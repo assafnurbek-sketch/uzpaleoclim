@@ -1,0 +1,302 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 300,
+        "d18o": 1.1969,
+        "d13c": 0.4062,
+        "treering_Z": "",
+        "air_T_C": 17.54,
+        "feels_like_C": 15.48,
+        "precip_mm": 490.6,
+        "river_Q_m3s": 806.4,
+        "aridity_idx": 0.351,
+        "best_crop": "Bug'doy (95.3)",
+        "agro_yield_100": 68.3,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 310,
+        "d18o": 1.1969,
+        "d13c": 0.3863,
+        "treering_Z": "",
+        "air_T_C": 17.52,
+        "feels_like_C": 15.46,
+        "precip_mm": 490.7,
+        "river_Q_m3s": 806.6,
+        "aridity_idx": 0.351,
+        "best_crop": "Bug'doy (95.4)",
+        "agro_yield_100": 68.4,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 320,
+        "d18o": 1.1969,
+        "d13c": 0.3664,
+        "treering_Z": "",
+        "air_T_C": 17.49,
+        "feels_like_C": 15.43,
+        "precip_mm": 490.9,
+        "river_Q_m3s": 806.9,
+        "aridity_idx": 0.351,
+        "best_crop": "Bug'doy (95.5)",
+        "agro_yield_100": 68.6,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 330,
+        "d18o": 1.1969,
+        "d13c": 0.3465,
+        "treering_Z": "",
+        "air_T_C": 17.48,
+        "feels_like_C": 15.42,
+        "precip_mm": 491.0,
+        "river_Q_m3s": 807.1,
+        "aridity_idx": 0.352,
+        "best_crop": "Bug'doy (95.5)",
+        "agro_yield_100": 68.8,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 340,
+        "d18o": 1.2087,
+        "d13c": 0.336,
+        "treering_Z": "",
+        "air_T_C": 17.42,
+        "feels_like_C": 15.34,
+        "precip_mm": 488.9,
+        "river_Q_m3s": 803.6,
+        "aridity_idx": 0.351,
+        "best_crop": "Bug'doy (95.8)",
+        "agro_yield_100": 68.7,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 350,
+        "d18o": 1.2205,
+        "d13c": 0.3256,
+        "treering_Z": "",
+        "air_T_C": 17.35,
+        "feels_like_C": 15.27,
+        "precip_mm": 486.8,
+        "river_Q_m3s": 800.2,
+        "aridity_idx": 0.35,
+        "best_crop": "Bug'doy (96.1)",
+        "agro_yield_100": 68.7,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 360,
+        "d18o": 1.2323,
+        "d13c": 0.3152,
+        "treering_Z": "",
+        "air_T_C": 17.41,
+        "feels_like_C": 15.33,
+        "precip_mm": 487.3,
+        "river_Q_m3s": 801.0,
+        "aridity_idx": 0.35,
+        "best_crop": "Bug'doy (95.9)",
+        "agro_yield_100": 68.8,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 370,
+        "d18o": 1.2441,
+        "d13c": 0.3047,
+        "treering_Z": "",
+        "air_T_C": 17.47,
+        "feels_like_C": 15.4,
+        "precip_mm": 487.7,
+        "river_Q_m3s": 801.7,
+        "aridity_idx": 0.349,
+        "best_crop": "Bug'doy (95.6)",
+        "agro_yield_100": 68.8,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 380,
+        "d18o": 1.2559,
+        "d13c": 0.2943,
+        "treering_Z": "",
+        "air_T_C": 17.5,
+        "feels_like_C": 15.43,
+        "precip_mm": 488.0,
+        "river_Q_m3s": 802.2,
+        "aridity_idx": 0.349,
+        "best_crop": "Bug'doy (95.5)",
+        "agro_yield_100": 68.8,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 390,
+        "d18o": 1.2677,
+        "d13c": 0.2839,
+        "treering_Z": "",
+        "air_T_C": 17.53,
+        "feels_like_C": 15.47,
+        "precip_mm": 488.2,
+        "river_Q_m3s": 802.5,
+        "aridity_idx": 0.349,
+        "best_crop": "Bug'doy (95.3)",
+        "agro_yield_100": 68.9,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "site": "Axsikent_IV_asr",
+        "lat": 40.88,
+        "lon": 71.45,
+        "year_CE": 400,
+        "d18o": 1.2795,
+        "d13c": 0.2734,
+        "treering_Z": "",
+        "air_T_C": 17.59,
+        "feels_like_C": 15.53,
+        "precip_mm": 488.4,
+        "river_Q_m3s": 802.8,
+        "aridity_idx": 0.349,
+        "best_crop": "Bug'doy (95.0)",
+        "agro_yield_100": 69.0,
+        "status": "Qurg'oqchil faza"
+      }
+    }
+  ]
+}

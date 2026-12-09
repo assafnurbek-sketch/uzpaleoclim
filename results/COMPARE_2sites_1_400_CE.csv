@@ -1,0 +1,3 @@
+site_key,name,lat,lon,soil_score,avg_T_C,avg_Feels_C,qish_min_C,qish_mean_C,bahor_mean_C,yoz_mean_C,yoz_max_C,kuz_mean_C,avg_P_mm,avg_River_Q,best_crop
+site_0,Axsikent (Farg'ona vodiysi),40.88,71.45,78.9,16.31,14.49,-2.8,3.3,15.9,29.4,36.6,15.4,477.7,527.9,Bug'doy (98.2)
+site_1,Qanqa (Toshkent vohasi),40.87,69.0,60.0,15.65,14.09,-3.4,3.2,15.0,28.2,35.7,14.9,409.8,1.0,Arpa (97.8)

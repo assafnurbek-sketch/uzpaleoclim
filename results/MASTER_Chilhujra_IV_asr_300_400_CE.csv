@@ -1,0 +1,12 @@
+site,lat,lon,year_CE,d18o,d13c,treering_Z,air_T_C,feels_like_C,precip_mm,river_Q_m3s,aridity_idx,best_crop,agro_yield_100,status
+Chilhujra_IV_asr,39.75,68.78,300,1.3495,0.3619,,8.95,6.42,938.4,1.0,0.853,Arpa (72.5),76.3,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,310,1.3495,0.3349,,8.93,6.4,938.5,1.0,0.853,Arpa (72.4),76.4,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,320,1.3495,0.308,,8.9,6.37,938.7,1.0,0.854,Arpa (72.3),76.6,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,330,1.3495,0.281,,8.89,6.36,938.8,1.0,0.855,Arpa (72.2),76.8,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,340,1.366,0.2669,,8.83,6.29,936.2,1.0,0.854,Arpa (72.0),76.9,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,350,1.3825,0.2528,,8.77,6.22,933.6,1.0,0.853,Arpa (71.7),76.9,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,360,1.3991,0.2386,,8.83,6.29,933.5,1.0,0.852,Arpa (72.0),77.0,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,370,1.4156,0.2245,,8.89,6.35,933.5,1.0,0.85,Arpa (72.2),77.1,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,380,1.4322,0.2104,,8.93,6.39,933.2,1.0,0.848,Arpa (72.4),77.2,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,390,1.4487,0.1963,,8.97,6.44,932.9,1.0,0.847,Arpa (72.6),77.3,Qurg'oqchil faza
+Chilhujra_IV_asr,39.75,68.78,400,1.4653,0.1822,,9.02,6.5,932.6,1.0,0.845,Arpa (72.8),77.4,Qurg'oqchil faza

@@ -1,0 +1,302 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 300,
+        "d18o": 1.3495,
+        "d13c": 0.3619,
+        "treering_Z": "",
+        "air_T_C": 8.95,
+        "feels_like_C": 6.42,
+        "precip_mm": 938.4,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.853,
+        "best_crop": "Arpa (72.5)",
+        "agro_yield_100": 76.3,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 310,
+        "d18o": 1.3495,
+        "d13c": 0.3349,
+        "treering_Z": "",
+        "air_T_C": 8.93,
+        "feels_like_C": 6.4,
+        "precip_mm": 938.5,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.853,
+        "best_crop": "Arpa (72.4)",
+        "agro_yield_100": 76.4,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 320,
+        "d18o": 1.3495,
+        "d13c": 0.308,
+        "treering_Z": "",
+        "air_T_C": 8.9,
+        "feels_like_C": 6.37,
+        "precip_mm": 938.7,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.854,
+        "best_crop": "Arpa (72.3)",
+        "agro_yield_100": 76.6,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 330,
+        "d18o": 1.3495,
+        "d13c": 0.281,
+        "treering_Z": "",
+        "air_T_C": 8.89,
+        "feels_like_C": 6.36,
+        "precip_mm": 938.8,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.855,
+        "best_crop": "Arpa (72.2)",
+        "agro_yield_100": 76.8,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 340,
+        "d18o": 1.366,
+        "d13c": 0.2669,
+        "treering_Z": "",
+        "air_T_C": 8.83,
+        "feels_like_C": 6.29,
+        "precip_mm": 936.2,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.854,
+        "best_crop": "Arpa (72.0)",
+        "agro_yield_100": 76.9,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 350,
+        "d18o": 1.3825,
+        "d13c": 0.2528,
+        "treering_Z": "",
+        "air_T_C": 8.77,
+        "feels_like_C": 6.22,
+        "precip_mm": 933.6,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.853,
+        "best_crop": "Arpa (71.7)",
+        "agro_yield_100": 76.9,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 360,
+        "d18o": 1.3991,
+        "d13c": 0.2386,
+        "treering_Z": "",
+        "air_T_C": 8.83,
+        "feels_like_C": 6.29,
+        "precip_mm": 933.5,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.852,
+        "best_crop": "Arpa (72.0)",
+        "agro_yield_100": 77.0,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 370,
+        "d18o": 1.4156,
+        "d13c": 0.2245,
+        "treering_Z": "",
+        "air_T_C": 8.89,
+        "feels_like_C": 6.35,
+        "precip_mm": 933.5,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.85,
+        "best_crop": "Arpa (72.2)",
+        "agro_yield_100": 77.1,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 380,
+        "d18o": 1.4322,
+        "d13c": 0.2104,
+        "treering_Z": "",
+        "air_T_C": 8.93,
+        "feels_like_C": 6.39,
+        "precip_mm": 933.2,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.848,
+        "best_crop": "Arpa (72.4)",
+        "agro_yield_100": 77.2,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 390,
+        "d18o": 1.4487,
+        "d13c": 0.1963,
+        "treering_Z": "",
+        "air_T_C": 8.97,
+        "feels_like_C": 6.44,
+        "precip_mm": 932.9,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.847,
+        "best_crop": "Arpa (72.6)",
+        "agro_yield_100": 77.3,
+        "status": "Qurg'oqchil faza"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "site": "Chilhujra_IV_asr",
+        "lat": 39.75,
+        "lon": 68.78,
+        "year_CE": 400,
+        "d18o": 1.4653,
+        "d13c": 0.1822,
+        "treering_Z": "",
+        "air_T_C": 9.02,
+        "feels_like_C": 6.5,
+        "precip_mm": 932.6,
+        "river_Q_m3s": 1.0,
+        "aridity_idx": 0.845,
+        "best_crop": "Arpa (72.8)",
+        "agro_yield_100": 77.4,
+        "status": "Qurg'oqchil faza"
+      }
+    }
+  ]
+}

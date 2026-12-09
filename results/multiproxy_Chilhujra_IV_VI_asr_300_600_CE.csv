@@ -1,0 +1,17 @@
+site,year_CE,multi_d18o,multi_d13c,volc_AOD,solar_TSI,air_T_C,feels_like_C,precip_mm,event_tag
+Chilhujra_IV_VI_asr,300,1.3495,0.3439,0.03,-0.1,6.38,3.85,938.3,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,320,1.3495,0.281,0.023,0.067,6.47,3.93,938.5,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,340,1.3784,0.2563,0.065,-0.1,6.34,3.8,935.4,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,360,1.4074,0.2316,0.09,-0.3,6.24,3.69,933.0,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,380,1.4363,0.2069,0.057,-0.183,6.36,3.83,932.8,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,400,1.4653,0.1822,0.03,-0.05,6.49,3.97,932.4,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,420,1.4683,0.1882,0.054,-0.15,6.41,3.88,931.3,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,440,1.4712,0.1941,0.078,-0.25,6.33,3.79,930.2,Qurg'oqchil faza
+Chilhujra_IV_VI_asr,460,1.4742,0.2001,0.132,-0.364,6.19,3.64,927.9,Vulqon sovishi / Ekstremal
+Chilhujra_IV_VI_asr,480,1.4326,0.2061,0.216,-0.492,5.96,3.39,926.7,Vulqon sovishi / Ekstremal
+Chilhujra_IV_VI_asr,500,1.391,0.2121,0.299,-0.62,5.73,3.14,925.4,Vulqon sovishi / Ekstremal
+Chilhujra_IV_VI_asr,520,1.3495,0.2181,0.383,-0.748,5.5,2.88,924.1,Vulqon sovishi / Ekstremal
+Chilhujra_IV_VI_asr,540,1.3784,0.263,0.384,-0.793,5.51,2.89,922.7,Vulqon sovishi / Ekstremal
+Chilhujra_IV_VI_asr,560,1.4074,0.308,0.184,-0.54,5.97,3.41,929.2,Vulqon sovishi / Ekstremal
+Chilhujra_IV_VI_asr,580,1.4363,0.3529,0.112,-0.32,6.21,3.67,930.6,Vulqon sovishi / Ekstremal
+Chilhujra_IV_VI_asr,600,1.4653,0.3978,0.04,-0.1,6.45,3.93,932.0,Qurg'oqchil faza

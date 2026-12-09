@@ -1,0 +1,5 @@
+site_key,name,lat,lon,soil_score,avg_T_C,avg_Feels_C,qish_min_C,qish_mean_C,bahor_mean_C,yoz_mean_C,yoz_max_C,kuz_mean_C,avg_P_mm,avg_River_Q,best_crop
+site_1,Qanqa (Toshkent vohasi),40.87,69.0,60.0,15.26,13.56,-1.0,3.4,15.1,28.3,35.7,15.0,413.5,1.0,Bug'doy (96.9)
+site_2,Chilhujra (Ustrushona),39.75,68.78,83.8,6.96,4.52,-2.4,1.6,14.8,27.2,35.1,12.7,896.8,1.0,Arpa (64.8)
+site_3,Afrosiyob (Samarqand),39.67,66.99,83.8,12.91,10.8,-2.4,1.6,14.8,27.2,35.1,12.7,510.7,1.0,Arpa (92.7)
+site_4,Poykent (Buxoro vohasi),39.58,64.01,60.0,14.34,13.57,-2.1,2.0,15.0,27.3,35.2,12.8,324.7,3.2,Arpa (97.3)

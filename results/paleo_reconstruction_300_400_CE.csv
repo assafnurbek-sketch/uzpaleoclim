@@ -1,0 +1,12 @@
+year_CE,year_BP,d18o_anom,d13c_anom,z_score_holocene,delta_T_vs_1951_80_C,reconstructed_T_C,reconstructed_precip_mm,climate_regime,data_source
+300,1650,1.4134,0.3427,2.15,-0.1,12.96,597.9,Qurg'oqchil / Issiq,Interpolyatsiya
+310,1640,1.4134,0.3127,2.15,-0.1,12.96,597.9,Qurg'oqchil / Issiq,Interpolyatsiya
+320,1630,1.4134,0.2827,2.15,-0.1,12.96,597.9,Qurg'oqchil / Issiq,Interpolyatsiya
+330,1620,1.4134,0.2527,2.15,-0.1,12.96,597.9,Qurg'oqchil / Issiq,To'g'ridan-to'g'ri
+340,1610,1.432,0.237,2.18,-0.08,12.98,597.3,Qurg'oqchil / Issiq,Interpolyatsiya
+350,1600,1.4505,0.2213,2.21,-0.07,12.99,596.8,Qurg'oqchil / Issiq,Interpolyatsiya
+360,1590,1.4691,0.2056,2.24,-0.05,13.01,596.2,Qurg'oqchil / Issiq,Interpolyatsiya
+370,1580,1.4877,0.1898,2.27,-0.04,13.02,595.6,Qurg'oqchil / Issiq,Interpolyatsiya
+380,1570,1.5063,0.1741,2.3,-0.02,13.04,595.0,Qurg'oqchil / Issiq,Interpolyatsiya
+390,1560,1.5248,0.1584,2.32,-0.01,13.05,594.4,Qurg'oqchil / Issiq,Interpolyatsiya
+400,1550,1.5434,0.1427,2.35,0.01,13.07,593.8,Qurg'oqchil / Issiq,To'g'ridan-to'g'ri

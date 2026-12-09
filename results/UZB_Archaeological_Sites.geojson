@@ -1,0 +1,3305 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.45,
+          40.88
+        ]
+      },
+      "properties": {
+        "name": "Axsikent (Farg'ona vodiysi)",
+        "type": "shahriston",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.0,
+          40.87
+        ]
+      },
+      "properties": {
+        "name": "Qanqa (Toshkent vohasi)",
+        "type": "shahriston",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.78,
+          39.75
+        ]
+      },
+      "properties": {
+        "name": "Chilhujra (Ustrushona)",
+        "type": "qala",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.99,
+          39.67
+        ]
+      },
+      "properties": {
+        "name": "Afrosiyob (Samarqand)",
+        "type": "shahriston",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          64.01,
+          39.58
+        ]
+      },
+      "properties": {
+        "name": "Poykent (Buxoro vohasi)",
+        "type": "shahriston",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.91,
+          38.22
+        ]
+      },
+      "properties": {
+        "name": "Dalvarzintepa (Surxondaryo)",
+        "type": "shahriston",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.95,
+          37.65
+        ]
+      },
+      "properties": {
+        "name": "Sopollitepa (Sherobod)",
+        "type": "manzilgoh",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          59.38,
+          42.4
+        ]
+      },
+      "properties": {
+        "name": "Mizdaxkon (Xorazm)",
+        "type": "shahriston",
+        "source": "Core"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.97876,
+          40.75692
+        ]
+      },
+      "properties": {
+        "name": "Abdubimozor",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.7153,
+          40.75331
+        ]
+      },
+      "properties": {
+        "name": "Abdullabiytepa II",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          61.12193,
+          41.74052
+        ]
+      },
+      "properties": {
+        "name": "Adamli qala",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.36065,
+          39.39736
+        ]
+      },
+      "properties": {
+        "name": "Ajdohotepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.217,
+          39.283
+        ]
+      },
+      "properties": {
+        "name": "Angilak",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.63333,
+          40.25
+        ]
+      },
+      "properties": {
+        "name": "Antiochia in Scythia",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.60808,
+          40.73163
+        ]
+      },
+      "properties": {
+        "name": "Aqchatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          60.71907,
+          41.8281
+        ]
+      },
+      "properties": {
+        "name": "Aqchaxon-Qal'a",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.83256,
+          40.85201
+        ]
+      },
+      "properties": {
+        "name": "Ashqoltepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.42979,
+          39.46231
+        ]
+      },
+      "properties": {
+        "name": "Avliyobobotepa (Samarqand viloyati, Urgut tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          61.02722,
+          42.00972
+        ]
+      },
+      "properties": {
+        "name": "Ayoz qalʼa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.03333,
+          40.83333
+        ]
+      },
+      "properties": {
+        "name": "Balandtepa (Namangan viloyati, Pop tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          58.67069,
+          43.24202
+        ]
+      },
+      "properties": {
+        "name": "Baraktom qal’asi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.64325,
+          40.71248
+        ]
+      },
+      "properties": {
+        "name": "Beshqoʻrgʻontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.01679,
+          37.6925
+        ]
+      },
+      "properties": {
+        "name": "Bobo-tepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.25112,
+          37.37615
+        ]
+      },
+      "properties": {
+        "name": "Bolaliktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.86252,
+          40.88684
+        ]
+      },
+      "properties": {
+        "name": "Boʻztepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.39405,
+          40.13823
+        ]
+      },
+      "properties": {
+        "name": "Burquttepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.10471,
+          37.44857
+        ]
+      },
+      "properties": {
+        "name": "Buston VI Necropolis",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.69794,
+          40.86739
+        ]
+      },
+      "properties": {
+        "name": "Changal mozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.17743,
+          40.60021
+        ]
+      },
+      "properties": {
+        "name": "Chayantepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.18592,
+          41.35025
+        ]
+      },
+      "properties": {
+        "name": "Chigʻatoy oqtepasi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.11185,
+          40.84853
+        ]
+      },
+      "properties": {
+        "name": "Chilla mozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.20633,
+          41.3082
+        ]
+      },
+      "properties": {
+        "name": "Chilonzor oqtepasi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          64.33444,
+          39.77444
+        ]
+      },
+      "properties": {
+        "name": "Chor Bakr meʼmoriy majmuasi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.3244,
+          40.79026
+        ]
+      },
+      "properties": {
+        "name": "Chordonatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.31442,
+          41.3736
+        ]
+      },
+      "properties": {
+        "name": "Choshtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.23249,
+          39.42447
+        ]
+      },
+      "properties": {
+        "name": "Choshtepa (Samarqand viloyati, Urgut tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.77765,
+          40.82299
+        ]
+      },
+      "properties": {
+        "name": "Dalvarzin",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.86056,
+          38.10111
+        ]
+      },
+      "properties": {
+        "name": "Dalvarzintepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.66508,
+          40.79992
+        ]
+      },
+      "properties": {
+        "name": "Dardaqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.83778,
+          40.88476
+        ]
+      },
+      "properties": {
+        "name": "Daxmatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.01114,
+          40.15547
+        ]
+      },
+      "properties": {
+        "name": "Deggaron",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.14237,
+          40.68939
+        ]
+      },
+      "properties": {
+        "name": "Devatagitepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.96267,
+          40.74184
+        ]
+      },
+      "properties": {
+        "name": "Devatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.4674,
+          40.76087
+        ]
+      },
+      "properties": {
+        "name": "Devatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.82727,
+          40.74913
+        ]
+      },
+      "properties": {
+        "name": "Devatepa I",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.66504,
+          40.70965
+        ]
+      },
+      "properties": {
+        "name": "Eshontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.18915,
+          40.86478
+        ]
+      },
+      "properties": {
+        "name": "Eski mozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.16552,
+          40.92215
+        ]
+      },
+      "properties": {
+        "name": "Eylaton shahristoni",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.18803,
+          37.28627
+        ]
+      },
+      "properties": {
+        "name": "Fayoztepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.16135,
+          41.27786
+        ]
+      },
+      "properties": {
+        "name": "Foziltepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.72679,
+          40.82654
+        ]
+      },
+      "properties": {
+        "name": "Goʻdakmozor",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          60.9815,
+          41.69308
+        ]
+      },
+      "properties": {
+        "name": "Guldursun qalʼasi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.05991,
+          40.74969
+        ]
+      },
+      "properties": {
+        "name": "Gurovontepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.97731,
+          40.65785
+        ]
+      },
+      "properties": {
+        "name": "Gʻalabatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.73405,
+          40.64829
+        ]
+      },
+      "properties": {
+        "name": "Gʻalabatepa (Yovkesaktepa)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          64.79673,
+          40.12956
+        ]
+      },
+      "properties": {
+        "name": "Gʻishtitepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.66445,
+          40.56644
+        ]
+      },
+      "properties": {
+        "name": "Gʻoztepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.3135,
+          40.52229
+        ]
+      },
+      "properties": {
+        "name": "Hakka dukka II",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          64.41019,
+          39.77846
+        ]
+      },
+      "properties": {
+        "name": "Hammom qoldiqlari (Ark majmuasi)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.28562,
+          37.2767
+        ]
+      },
+      "properties": {
+        "name": "Hayrabodtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.22284,
+          41.33986
+        ]
+      },
+      "properties": {
+        "name": "Hiyobon tepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.76747,
+          40.77
+        ]
+      },
+      "properties": {
+        "name": "Ijtimoyattepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.14088,
+          39.48071
+        ]
+      },
+      "properties": {
+        "name": "Jalil-bobotepa-1",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.80372,
+          40.74909
+        ]
+      },
+      "properties": {
+        "name": "Jannatbuloqtepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.91448,
+          40.76698
+        ]
+      },
+      "properties": {
+        "name": "Jannatmakontepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.97214,
+          40.70632
+        ]
+      },
+      "properties": {
+        "name": "Janubiytepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.95944,
+          37.62806
+        ]
+      },
+      "properties": {
+        "name": "Jarqoʻton",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.00529,
+          39.41095
+        ]
+      },
+      "properties": {
+        "name": "Jazmontepa-2",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.74673,
+          40.79796
+        ]
+      },
+      "properties": {
+        "name": "Jiydamozor",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.34146,
+          40.55131
+        ]
+      },
+      "properties": {
+        "name": "Jiydamozor II",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.68506,
+          40.7691
+        ]
+      },
+      "properties": {
+        "name": "Jiydamozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.29298,
+          40.95357
+        ]
+      },
+      "properties": {
+        "name": "Jiydamozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          61.08545,
+          41.98443
+        ]
+      },
+      "properties": {
+        "name": "Jonbos IV",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.20168,
+          37.37204
+        ]
+      },
+      "properties": {
+        "name": "Jumalak-tepe",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.28661,
+          40.47575
+        ]
+      },
+      "properties": {
+        "name": "Juntepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.99528,
+          40.7814
+        ]
+      },
+      "properties": {
+        "name": "Juntepa II (Eshonbuva qabristoni)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.01472,
+          40.69096
+        ]
+      },
+      "properties": {
+        "name": "Kamoltepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.02812,
+          37.4105
+        ]
+      },
+      "properties": {
+        "name": "Kampirtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          60.72478,
+          41.27663
+        ]
+      },
+      "properties": {
+        "name": "Kardaran Khas",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.09624,
+          39.43946
+        ]
+      },
+      "properties": {
+        "name": "Kattatepa (Samarqand viloyati, Urgut tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.63485,
+          40.74298
+        ]
+      },
+      "properties": {
+        "name": "Kichkina polvontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.26651,
+          40.91992
+        ]
+      },
+      "properties": {
+        "name": "Kindiktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.36194,
+          37.85333
+        ]
+      },
+      "properties": {
+        "name": "Kindyktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.02155,
+          39.57203
+        ]
+      },
+      "properties": {
+        "name": "Kofir-qal’a Samarqand",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.67139,
+          39.60556
+        ]
+      },
+      "properties": {
+        "name": "Kojtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.17124,
+          40.41629
+        ]
+      },
+      "properties": {
+        "name": "Koktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.11602,
+          39.5257
+        ]
+      },
+      "properties": {
+        "name": "Koʻknoritepa-2",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.91806,
+          39.89333
+        ]
+      },
+      "properties": {
+        "name": "Koʻktepa (Payariq tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.49068,
+          40.95792
+        ]
+      },
+      "properties": {
+        "name": "Koʻktoʻnlik ota",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          70.00635,
+          41.00868
+        ]
+      },
+      "properties": {
+        "name": "Koʻlbuloq makoni",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.96889,
+          39.65472
+        ]
+      },
+      "properties": {
+        "name": "Ko‘ksaroy (saroy)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.16619,
+          37.35816
+        ]
+      },
+      "properties": {
+        "name": "Kuchuktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.22133,
+          41.25439
+        ]
+      },
+      "properties": {
+        "name": "Kugaittepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.16465,
+          37.42715
+        ]
+      },
+      "properties": {
+        "name": "Kuyovqoʻrgʻon",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.68363,
+          40.59516
+        ]
+      },
+      "properties": {
+        "name": "Lotkontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.34349,
+          40.56997
+        ]
+      },
+      "properties": {
+        "name": "Loʻlitepa (Nomsiztepa)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.27475,
+          40.55035
+        ]
+      },
+      "properties": {
+        "name": "Loʻlitepa I",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.29947,
+          40.50051
+        ]
+      },
+      "properties": {
+        "name": "Loʻmbitepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.22701,
+          40.96125
+        ]
+      },
+      "properties": {
+        "name": "Lugʻumbektepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.95015,
+          39.31684
+        ]
+      },
+      "properties": {
+        "name": "Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.1592,
+          39.50581
+        ]
+      },
+      "properties": {
+        "name": "Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.9472,
+          39.6564
+        ]
+      },
+      "properties": {
+        "name": "Maracanda",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.28611,
+          41.29833
+        ]
+      },
+      "properties": {
+        "name": "Mingoʻrik",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.30801,
+          40.60659
+        ]
+      },
+      "properties": {
+        "name": "Mirishkor",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.20866,
+          40.90357
+        ]
+      },
+      "properties": {
+        "name": "Mondaktepa (Choʻmbogʻishtepa)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.36527,
+          40.55403
+        ]
+      },
+      "properties": {
+        "name": "Mozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.22381,
+          40.6723
+        ]
+      },
+      "properties": {
+        "name": "Mozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.40789,
+          39.36393
+        ]
+      },
+      "properties": {
+        "name": "Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.11765,
+          39.49555
+        ]
+      },
+      "properties": {
+        "name": "Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.47617,
+          40.56041
+        ]
+      },
+      "properties": {
+        "name": "Mozortepa I",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          70.94937,
+          40.50389
+        ]
+      },
+      "properties": {
+        "name": "Moʻyi muborak",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.54015,
+          41.27608
+        ]
+      },
+      "properties": {
+        "name": "Mugʻtepa, Koson shahristoni",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.50378,
+          40.73801
+        ]
+      },
+      "properties": {
+        "name": "Munchoqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.40889,
+          40.74938
+        ]
+      },
+      "properties": {
+        "name": "Mushuktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.21341,
+          40.97593
+        ]
+      },
+      "properties": {
+        "name": "Navjur shaharchasi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.83422,
+          40.73011
+        ]
+      },
+      "properties": {
+        "name": "Nomozliktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.57358,
+          40.66534
+        ]
+      },
+      "properties": {
+        "name": "Nomsiztepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.87823,
+          40.73339
+        ]
+      },
+      "properties": {
+        "name": "Nomsiztepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.09494,
+          39.52531
+        ]
+      },
+      "properties": {
+        "name": "Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.35728,
+          39.53753
+        ]
+      },
+      "properties": {
+        "name": "Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.12053,
+          39.46459
+        ]
+      },
+      "properties": {
+        "name": "Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.24444,
+          41.36734
+        ]
+      },
+      "properties": {
+        "name": "Noraztepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.28297,
+          39.52346
+        ]
+      },
+      "properties": {
+        "name": "Odamxoʻrtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.19249,
+          37.26398
+        ]
+      },
+      "properties": {
+        "name": "Old Termez",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.34148,
+          41.31687
+        ]
+      },
+      "properties": {
+        "name": "Oltintepa qadimiy manzilgohi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.21318,
+          39.47751
+        ]
+      },
+      "properties": {
+        "name": "Omonqoʻton gʻori",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.27976,
+          41.35504
+        ]
+      },
+      "properties": {
+        "name": "Oq Ota shahristoni (Oqil ota)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.20742,
+          40.67791
+        ]
+      },
+      "properties": {
+        "name": "Oq boʻyratepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.65884,
+          40.73169
+        ]
+      },
+      "properties": {
+        "name": "Oq echkitepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.34542,
+          40.53734
+        ]
+      },
+      "properties": {
+        "name": "Oq toʻnli ota",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.12149,
+          40.69359
+        ]
+      },
+      "properties": {
+        "name": "Oq toʻnlik mozortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.25752,
+          40.55633
+        ]
+      },
+      "properties": {
+        "name": "Oqboshtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.72964,
+          40.78787
+        ]
+      },
+      "properties": {
+        "name": "Oqtepa I",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.51411,
+          40.58987
+        ]
+      },
+      "properties": {
+        "name": "Oqtoshmomotepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.36141,
+          40.75141
+        ]
+      },
+      "properties": {
+        "name": "Oqtuyatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.02908,
+          39.06586
+        ]
+      },
+      "properties": {
+        "name": "Ovul-tepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.51017,
+          40.94814
+        ]
+      },
+      "properties": {
+        "name": "Ovushko ota",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.26842,
+          39.48273
+        ]
+      },
+      "properties": {
+        "name": "Rabottepa-1",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.27794,
+          39.49756
+        ]
+      },
+      "properties": {
+        "name": "Ravottepa-3",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.34724,
+          39.41025
+        ]
+      },
+      "properties": {
+        "name": "Rovathoʻjatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.37589,
+          41.34972
+        ]
+      },
+      "properties": {
+        "name": "Sadoqat tepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.14994,
+          41.3039
+        ]
+      },
+      "properties": {
+        "name": "Said Vaqqos ota maqbarasi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.25649,
+          39.49788
+        ]
+      },
+      "properties": {
+        "name": "Sanchiqultepa-1",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.94844,
+          39.62614
+        ]
+      },
+      "properties": {
+        "name": "Saratepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.02155,
+          40.3348
+        ]
+      },
+      "properties": {
+        "name": "Sariqoʻrgʻon",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.5833,
+          40.2833
+        ]
+      },
+      "properties": {
+        "name": "Sarmishsoy rasmlari",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.90139,
+          40.76611
+        ]
+      },
+      "properties": {
+        "name": "Shahrukhiya",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.1674,
+          40.89249
+        ]
+      },
+      "properties": {
+        "name": "Sharq yulduzi tepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.48701,
+          40.74464
+        ]
+      },
+      "properties": {
+        "name": "Sharq yulduzi tepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          71.96083,
+          40.78182
+        ]
+      },
+      "properties": {
+        "name": "Sherqoʻrgʻonmozor",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.68637,
+          40.70765
+        ]
+      },
+      "properties": {
+        "name": "Shimoliy tepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.43217,
+          40.62228
+        ]
+      },
+      "properties": {
+        "name": "Shimoliy uchtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.18889,
+          41.23194
+        ]
+      },
+      "properties": {
+        "name": "Shoshtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.20335,
+          41.32352
+        ]
+      },
+      "properties": {
+        "name": "Shoxnishintepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.29487,
+          40.53816
+        ]
+      },
+      "properties": {
+        "name": "Shoʻrqishloq",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.26976,
+          39.46117
+        ]
+      },
+      "properties": {
+        "name": "Sigirtepa-1",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.43236,
+          39.44625
+        ]
+      },
+      "properties": {
+        "name": "Sigirtepa-2",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.6667,
+          39.25
+        ]
+      },
+      "properties": {
+        "name": "Siypantosh",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.55646,
+          40.63151
+        ]
+      },
+      "properties": {
+        "name": "Softepa II",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.29506,
+          39.51313
+        ]
+      },
+      "properties": {
+        "name": "Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.24189,
+          39.38081
+        ]
+      },
+      "properties": {
+        "name": "Sulaymontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.98546,
+          40.76634
+        ]
+      },
+      "properties": {
+        "name": "Sultonobod",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.95913,
+          40.76897
+        ]
+      },
+      "properties": {
+        "name": "Sultonsupatepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.24705,
+          40.94026
+        ]
+      },
+      "properties": {
+        "name": "Sumalangan tepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.95684,
+          40.78409
+        ]
+      },
+      "properties": {
+        "name": "Sutkontepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.53624,
+          40.60683
+        ]
+      },
+      "properties": {
+        "name": "Tabirkon ota",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          63.65549,
+          44.26806
+        ]
+      },
+      "properties": {
+        "name": "Tagisken",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.51513,
+          40.61137
+        ]
+      },
+      "properties": {
+        "name": "Tayakitepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.47606,
+          40.58941
+        ]
+      },
+      "properties": {
+        "name": "Tegirmontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          70.93703,
+          40.54619
+        ]
+      },
+      "properties": {
+        "name": "Tepa qoʻrgʻon",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          58.64563,
+          43.18778
+        ]
+      },
+      "properties": {
+        "name": "Teshik qal’a (Yerikli qala)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.15651,
+          37.96596
+        ]
+      },
+      "properties": {
+        "name": "Teshik-Tosh",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.74485,
+          40.77514
+        ]
+      },
+      "properties": {
+        "name": "Toshadevatepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.16842,
+          40.66695
+        ]
+      },
+      "properties": {
+        "name": "Toshtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.45365,
+          40.5865
+        ]
+      },
+      "properties": {
+        "name": "Toshtepa-jingirtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.16574,
+          40.84852
+        ]
+      },
+      "properties": {
+        "name": "Toulditepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.01252,
+          40.76997
+        ]
+      },
+      "properties": {
+        "name": "Toʻngiztepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.27972,
+          40.50015
+        ]
+      },
+      "properties": {
+        "name": "Toʻrtkoʻltepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.41526,
+          40.9272
+        ]
+      },
+      "properties": {
+        "name": "Toʻrtkoʻltepa I",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.18938,
+          40.88682
+        ]
+      },
+      "properties": {
+        "name": "Toʻrtkoʻltepa II",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.26573,
+          39.70324
+        ]
+      },
+      "properties": {
+        "name": "Tugunbuloq (qadimiy shahar)",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          60.82083,
+          41.92861
+        ]
+      },
+      "properties": {
+        "name": "Tuproqqalʼa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.06022,
+          40.66049
+        ]
+      },
+      "properties": {
+        "name": "Tusqovultepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.14837,
+          40.83069
+        ]
+      },
+      "properties": {
+        "name": "Uchtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.66687,
+          40.5907
+        ]
+      },
+      "properties": {
+        "name": "Ugirtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.82861,
+          40.77308
+        ]
+      },
+      "properties": {
+        "name": "Ulugʻqozontepaligi",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.62713,
+          40.70423
+        ]
+      },
+      "properties": {
+        "name": "Urguttepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.33433,
+          39.48271
+        ]
+      },
+      "properties": {
+        "name": "Uzun-qishloqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.49526,
+          40.62119
+        ]
+      },
+      "properties": {
+        "name": "Uzunchoqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          64.07318,
+          39.86293
+        ]
+      },
+      "properties": {
+        "name": "Varaxsha",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          64.43556,
+          40.16028
+        ]
+      },
+      "properties": {
+        "name": "Vardonze",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.93684,
+          40.73272
+        ]
+      },
+      "properties": {
+        "name": "Xidirshatepa II",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.20673,
+          41.28758
+        ]
+      },
+      "properties": {
+        "name": "Xirmontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.97889,
+          38.29361
+        ]
+      },
+      "properties": {
+        "name": "Xolchayon",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          69.27107,
+          41.2222
+        ]
+      },
+      "properties": {
+        "name": "Xonobodtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.42499,
+          40.95631
+        ]
+      },
+      "properties": {
+        "name": "Xovoskon ota",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.36054,
+          40.52641
+        ]
+      },
+      "properties": {
+        "name": "Xoʻjatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          58.61679,
+          43.27614
+        ]
+      },
+      "properties": {
+        "name": "Yakka Porson",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.30939,
+          40.7726
+        ]
+      },
+      "properties": {
+        "name": "Yakkatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.78357,
+          40.762
+        ]
+      },
+      "properties": {
+        "name": "Yangiobodtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.29657,
+          40.92259
+        ]
+      },
+      "properties": {
+        "name": "Yangizamontepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.41464,
+          40.83887
+        ]
+      },
+      "properties": {
+        "name": "Yapaloqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.35083,
+          40.49934
+        ]
+      },
+      "properties": {
+        "name": "Yigʻloqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.95454,
+          40.75425
+        ]
+      },
+      "properties": {
+        "name": "Yodgorliktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.35991,
+          39.51049
+        ]
+      },
+      "properties": {
+        "name": "Yonchashmatepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.19981,
+          39.40765
+        ]
+      },
+      "properties": {
+        "name": "Yorbektepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.29705,
+          40.51577
+        ]
+      },
+      "properties": {
+        "name": "Yormattepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.7502,
+          40.5902
+        ]
+      },
+      "properties": {
+        "name": "Yortepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.36264,
+          40.63441
+        ]
+      },
+      "properties": {
+        "name": "Yoshliktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.09055,
+          40.80186
+        ]
+      },
+      "properties": {
+        "name": "Yumaloqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.78335,
+          38.82079
+        ]
+      },
+      "properties": {
+        "name": "Zahakiraman kurgan",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.6492,
+          40.55854
+        ]
+      },
+      "properties": {
+        "name": "Zangi ota",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          66.73466,
+          37.85807
+        ]
+      },
+      "properties": {
+        "name": "Zarautsoy rasmlari",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.10783,
+          40.78444
+        ]
+      },
+      "properties": {
+        "name": "Zargʻaldaqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.46949,
+          40.61569
+        ]
+      },
+      "properties": {
+        "name": "Zargʻaldaqtepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.15352,
+          37.4103
+        ]
+      },
+      "properties": {
+        "name": "Zartepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          72.19666,
+          40.58354
+        ]
+      },
+      "properties": {
+        "name": "Zirktepa",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          68.41389,
+          39.64833
+        ]
+      },
+      "properties": {
+        "name": "Крепость Мык",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          67.39405,
+          37.31887
+        ]
+      },
+      "properties": {
+        "name": "Кулял-тепе",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.08952,
+          39.28383
+        ]
+      },
+      "properties": {
+        "name": "Сарык-тепе",
+        "type": "archaeological_site",
+        "source": "Wikidata"
+      }
+    }
+  ]
+}
