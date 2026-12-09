@@ -1,0 +1,5 @@
+dataset,past_T3,med_T3,high_T3,high_bin5
+clean_ks06a.csv,-10.1564,-10.1531,-10.1483,0.2111
+clean_ks08.csv,-10.9967,-11.0306,-11.0816,0.1696
+clean_ton1.csv,-6.1,-6.1,-6.1,0.3341
+clean_ton2.csv,-5.6942,-5.6945,-5.6951,0.2106

@@ -1,0 +1,30 @@
+{
+  "Qish": {
+    "mean": -1.32,
+    "avg_max": 3.38,
+    "avg_min": -5.62,
+    "extreme_max": 2.01,
+    "extreme_min": -3.33
+  },
+  "Bahor": {
+    "mean": 14.44,
+    "avg_max": 20.94,
+    "avg_min": 7.94,
+    "extreme_max": 12.56,
+    "extreme_min": 4.76
+  },
+  "Yoz": {
+    "mean": 26.75,
+    "avg_max": 34.45,
+    "avg_min": 19.45,
+    "extreme_max": 20.67,
+    "extreme_min": 11.67
+  },
+  "Kuz": {
+    "mean": 12.34,
+    "avg_max": 18.94,
+    "avg_min": 5.94,
+    "extreme_max": 11.36,
+    "extreme_min": 3.56
+  }
+}

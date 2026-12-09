@@ -1,0 +1,186 @@
+# Central Asia 500Kyr Speleothem Stable Isotope and Trace Element Data
+#----------------------------------------------------
+#                World Data Service for Paleoclimatology, Boulder
+#                                  and
+#                     NOAA Paleoclimatology Program
+#             National Centers for Environmental Information (NCEI)
+#----------------------------------------------------
+# Template Version 4.0
+# Encoding: UTF-8
+# NOTE: Please cite original publication, NOAA Landing Page URL, dataset and publication DOIs (where available), and date accessed when using downloaded data. If there is no publication information, please cite investigator, study title, NOAA Landing Page URL, and date accessed.
+#
+# Description/Documentation lines begin with #
+# Data lines have no #
+#
+# NOAA_Landing_Page: https://www.ncei.noaa.gov/access/paleo-search/study/21350
+#   Landing_Page_Description: NOAA Landing Page of this file's parent study, which includes all study metadata.
+#
+# Study_Level_JSON_Metadata: https://www.ncei.noaa.gov/pub/data/metadata/published/paleo/json/noaa-cave-21350.json
+#   Study_Level_JSON_Description: JSON metadata of this data file's parent study, which includes all study metadata.
+#
+# Data_Type: Speleothems
+#
+# Dataset_DOI: 10.25921/73x9-kn53
+#
+# Science_Keywords: Monsoon
+#--------------------
+# Resource_Links
+#
+# Data_Download_Resource:  https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-2-hiso-noaa.txt
+#   Data_Download_Description: NOAA Template File; Kesang Cave Stalagmite KS08-2-H Stable Isotope Data
+#
+#--------------------
+# Contribution_Date
+#   Date: 2017-01-21
+#--------------------
+# File_Last_Modified_Date
+#   Date: 2024-02-21
+#--------------------
+# Title
+#   Study_Name: Central Asia 500Kyr Speleothem Stable Isotope and Trace Element Data
+#--------------------
+# Investigators
+#   Investigators: Cheng, H.(https://orcid.org/0000-0002-5305-9458); Spötl, C.(https://orcid.org/0000-0001-6084-6890); Breitenbach, S.F.M.(https://orcid.org/0000-0001-9615-2065); Sinha, A.(https://orcid.org/0000-0001-5700-2451); Wassenburg, J.A.(https://orcid.org/0000-0002-0698-5459); Jochum, K.P.(https://orcid.org/0000-0002-0135-4578); Scholz, D.(https://orcid.org/0000-0002-0055-8915); Li, X.L.(https://orcid.org/0000-0002-8464-9020); Yi, L.(https://orcid.org/0000-0003-3377-8591); Peng, Y.B.; Lv, Y.; Zhang, P.Z.; Votintseva, A.; Loginov, V.; Ning, Y.F.(https://orcid.org/0000-0002-2327-7307); Kathayat, G.(https://orcid.org/0000-0001-9333-9385); Edwards, R.L.(https://orcid.org/0000-0002-7027-5881)
+#--------------------
+# Description_Notes_and_Keywords
+#   Description: Speleothem oxygen and carbon isotope and trace element records from Tonnel’naya Cave, Uzbekistan, and Kesang cave, western China over most of the last 135,000 and 500,000 years, respectively.# Provided Keywords: Speleothem, oxygen and carbon isotope, trace element, Ton cave, Uybekistan, Kesang cave, paleoclimate
+#--------------------
+# Publication
+#   Authors: Hai Cheng, Christoph Spötl, Sebastian F.M. Breitenbach, Ashish Sinha, Jasper A. Wassenburg, Klaus Peter Jochum, Denis Scholz, Xianglei Li, Liang Yi, Youbing Peng, Yanbin Lv, Pingzhong Zhang, Antonina Votintseva, Vadim Loginov, Youfeng Ning, Gayatri Kathayat and R. Lawrence Edwards
+#   Journal_Name: Scientific Reports
+#   Published_Title: Climate variations of Central Asia on orbital to millennial timescales
+#   Published_Date_or_Year: 2016
+#   Volume: 5
+#   Pages: 
+#   Issue: 
+#   Report_Number: 36975
+#   DOI: 10.1038/srep36975
+#   Full_Citation:
+#   Abstract: The extent to which climate variability in Central Asia is causally linked to large-scale changes in the Asian monsoon on varying timescales remains a longstanding question. Here we present precisely dated high-resolution speleothem oxygen-carbon isotope and trace element records of Central Asia's hydroclimate variability from Tonnel'naya cave, Uzbekistan, and Kesang cave, western China. On orbital timescales, the supra-regional climate variance, inferred from our oxygen isotope records, exhibits a precessional rhythm, punctuated by millennial-scale abrupt climate events, suggesting a close coupling with the Asian monsoon. However, the local hydroclimatic variability at both cave sites, inferred from carbon isotope and trace element records, shows climate variations that are distinctly different from their supra-regional modes. Particularly, hydroclimatic changes in both Tonnel'naya and Kesang areas during the Holocene lag behind the supra-regional climate variability by several thousand years. These observations may reconcile the apparent out-of-phase hydroclimatic variability, inferred from the Holocene lake proxy records, between Westerly Central Asia and Monsoon Asia.
+#--------------------
+# Funding_Agency
+#   Funding_Agency_Name: Deutsche Forschungsgemeinschaft (DFG)
+#   Grant: DFG WA3532/1-1
+#--------------------
+# Funding_Agency
+#   Funding_Agency_Name: US National Science Foundation
+#   Grant: 0502535,0908792, 1103404, 1137693
+#--------------------
+# Funding_Agency
+#   Funding_Agency_Name: National Basic Research Program of China
+#   Grant: 2013CB955902
+#--------------------
+# Funding_Agency
+#   Funding_Agency_Name: National Science Foundation of China 
+#   Grant: 41230524, 41561144003
+#--------------------
+# Site_Information
+#   Site_Name: Kesang Cave
+#   Location: Xinjiang
+#   Northernmost_Latitude: 42.8667
+#   Southernmost_Latitude: 42.8667
+#   Easternmost_Longitude: 81.75
+#   Westernmost_Longitude: 81.75
+#   Elevation_m: 2000
+#--------------------
+# Data_Collection
+#   Collection_Name: KesangKS08-2-Hiso
+#   First_Year: 15009
+#   Last_Year: 8429
+#   Time_Unit: cal yr BP
+#   Core_Length_m: 0.0079
+#   Parameter_Keywords: carbon isotopes, oxygen isotopes
+#   Notes: 
+#--------------------
+# Chronology_Information
+#   Chronology: Uranium-Thorium
+#   Chronology_Download_Resource: https://www.ncei.noaa.gov/pub/data/paleo/templates/noaa-wds-paleo-uth-terms.csv
+#     Chronology_Download_Description: Uranium-Thorium terms and definitions.
+#   Chronology_Notes: 230Th dating was performed at the Isotope Laboratory of Xi’an Jaiotong University, China on a Multi-Collector Inductively Coupled Plasma Mass Spectrometer (Thermo-Scientific Neptune). Chronology table below is as reported by Cheng et al. 2012 (doi: 10.1029/2011GL050202).
+#   Rejection_Rationale:
+#   238U_Decay_Constant: Cheng et al. 2008
+#   234U_Decay_Constant: Cheng et al. 2008
+#   230Th_Decay_Constant: Cheng et al. 2008
+#   Initial_230Th/232Th: 4.4 ± 2.2 x 10−6
+#   Initial_230Th/232Th_Method: Values for a material at secular equilibrium with the bulk Earth 232Th/238U weight ratio of 3.8. The errors of this initial value are arbitrarily assumed to be 25% for Holocene samples and 50% for the rest of samples.
+#   Age_Model_Method:
+#   Missing_Values: na
+# Chronology_Table:
+# samp_id	depth_top_mm	238U_ppb	238U_2s_ppb	232Th_ppt	232Th_2s_ppt	230Th_232Th_atom_ppm	230Th_232Th_atom_2s_ppm	d234U_meas_permil	d234U_meas_2s_permil	230Th_238U_act	230Th_238U_act_2s	age_uncorr_kaBM	age_uncorr_2s_ka	age_corr_kaBP1950	age_corr_2s_ka	d234U_init_permil	d234U_init_2s_permil	date_used
+# KS08-2-H7(i)	0	178.3	0.4	19500	430	5	0.2											no
+# KS08-2-H5	3.6	2257	5	94000	2000	57	1	651.2	2.7	0.1425	0.0006	9.78	0.05	9.0	0.3	668	3	yes
+# KS08-2-H11	5.0	1625	3	9600	200	418	9	769.9	2.3	0.1498	0.0006	9.59	0.04	9.43	0.05	791	2	yes
+# KS08-2-H12	6.6	2816	4	42000	800	194	4	949.3	2.3	0.1756	0.0005	10.22	0.03	9.94	0.08	977	2	yes
+# KS08-2-H13	7.0	2291	3	111000	2000	73	1	1119.9	2.8	0.2141	0.0006	11.51	0.04	10.8	0.2	1155	3	yes
+# KS08-2-H14	7.9	1914	3	84000	2000	111	2	1191.3	3.0	0.2962	0.0010	15.64	0.06	15.0	0.2	1243	3	yes
+# KS08A-H18	8.2	1983	3	13300	3000	91	2	1045.0	3.1	0.3686	0.0013	21.32	0.09	20.3	0.4	1107	3	yes
+# KS08A-H19	8.4	1458	2	167000	3000	58	1	958.6	3.0	0.4008	0.0021	24.51	0.15	22.8	0.7	1022	4	yes
+#--------------------
+# Variables
+# PaST_Thesaurus_Download_Resource: https://www.ncei.noaa.gov/access/paleo-search/skos/past-thesaurus.rdf
+#   PaST_Thesaurus_Download_Description: Paleoenvironmental Standard Terms (PaST) Thesaurus terms, definitions, and relationships in SKOS format.
+#
+# Data variables follow that are preceded by '##' in columns one and two.
+# Variables list, one per line, shortname-tab-var components: what, material, error, units, seasonality, data type, detail, method, C or N for Character or Numeric data)
+#
+## depth_mm	depth,,,millimeter,,speleothems,,,N,distance from top
+## age_calkaBP	age,,,calendar kiloyear before present,,speleothems,,,N,
+## d18OcarbVPDB	delta 18O,calcium carbonate,,per mil VPDB,,speleothems,raw,isotope ratio mass spectrometry,N,
+## d13CcarbVPDB	delta 13C,calcium carbonate,,per mil VPDB,,speleothems,raw,isotope ratio mass spectrometry,N,
+#--------------------
+# Data:
+# Data lines follow (have no #)
+# Data line format - tab-delimited text, variable short name as header
+# Missing_Values:
+depth_mm	age_calkaBP	d18OcarbVPDB	d13CcarbVPDB
+2.9	8.429	-10.64	-5.49
+3	8.601	-10.33	-5.19
+3.1	8.772	-10.62	-5.36
+3.2	8.818	-10.86	-5.14
+3.3	8.863	-10.98	-5.12
+3.4	8.909	-11.04	-5.16
+3.5	8.955	-11.4	-5.15
+3.6	9.0	-11.54	-5.39
+3.7	9.031	-11.59	-5.41
+3.8	9.062	-11	-4.92
+3.9	9.092	-11	-5.08
+4	9.123	-10.83	-5.37
+4.1	9.154	-10.5	-5.13
+4.2	9.184	-10.33	-5.06
+4.3	9.215	-10.47	-5.18
+4.4	9.246	-10.65	-4.99
+4.5	9.277	-10.59	-5.07
+4.6	9.307	-10.75	-5.43
+4.7	9.338	-11.15	-5.64
+4.8	9.369	-11.25	-5.49
+4.9	9.4	-11.22	-5.36
+5	9.43	-10.81	-4.92
+5.1	9.462	-10.69	-4.54
+5.2	9.494	-10.8	-4.67
+5.3	9.526	-10.91	-4.77
+5.4	9.558	-10.83	-4.72
+5.5	9.589	-10.64	-4.22
+5.6	9.621	-10.27	-3.9
+5.7	9.653	-10.36	-3.57
+5.8	9.685	-10.34	-3.69
+5.9	9.717	-10.64	-4.18
+6	9.749	-10.86	-4.49
+6.1	9.781	-10.85	-4.54
+6.2	9.812	-10.65	-3.99
+6.3	9.844	-10.34	-3.95
+6.4	9.876	-10.31	-4.15
+6.5	9.908	-10.32	-4.58
+6.6	9.94	-10.19	-4.68
+6.7	10.152	-10.09	-4.3
+6.8	10.365	-10.38	-3.73
+6.9	10.577	-10.51	-3.58
+7	10.79	-10.27	-3.76
+7.1	11.259	-10.06	-3.39
+7.2	11.727	-9.7	-2.32
+7.3	12.196	-9.37	-1.97
+7.4	12.665	-8.15	-0.92
+7.5	13.134	-7.25	-0.75
+7.6	13.602	-6.55	-0.99
+7.7	14.071	-6.14	-0.05
+7.8	14.54	-2.46	4.96
+7.9	15.009	-4.87	0.08

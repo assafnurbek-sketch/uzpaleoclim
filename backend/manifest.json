@@ -1,0 +1,12 @@
+{
+  "service": "UzPaleoClim",
+  "bind": "127.0.0.1:8080",
+  "frontend_entry": "frontend/index.html",
+  "api_endpoints": ["/api/run_all", "/api/compare", "/api/feedback"],
+  "compute_modules": [
+    "paleo_master_cli.py",
+    "seasonal_paleo.py",
+    "ml_paleo_ensemble.py",
+    "multi_proxy_paleo_engine.py"
+  ]
+}
