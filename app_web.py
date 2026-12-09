@@ -2290,7 +2290,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get('PORT', '8080'))
-    server = HTTPServer(("127.0.0.1", port), UnifiedPaleoHandler)
+    server = HTTPServer(("0.0.0.0", port), UnifiedPaleoHandler)
     url = f"http://127.0.0.1:{port}"
     print(f"UzPaleoClim Yagona Web-Platforma ishga tushdi: {url}")
     threading.Timer(1.0, lambda: webbrowser.open(url)).start()
