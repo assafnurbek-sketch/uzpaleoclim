@@ -6,7 +6,7 @@ import sys
 
 from paleo_master_cli import (
     compute_weights, get_era5_full, load_cave_group,
-    interp_val, load_treerings, interp_forcing
+    interp_val, load_treerings, interp_forcing, NATURAL_FORCING
 )
 from integrate_all_external_sources import (
     load_guliya_ice, load_solar_tsi, get_glofas_baseline, evaluate_crops, interp_series
