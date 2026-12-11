@@ -1,342 +1,790 @@
 {
   "$schema": "./term.schema.json",
   "schema_version": "1.0.0",
-  "catalog_version": "0.1.0",
-  "language_pair": ["uz", "en"],
+  "catalog_version": "1.0.0",
+  "language_pair": [
+    "uz",
+    "en"
+  ],
   "updated_at": "2026-12-12T00:00:00Z",
   "terms": [
     {
       "term_id": "paleoclimate",
       "category": "scientific_term",
-      "domain": ["paleoclimatology", "archaeology"],
-      "preferred": {"uz": "paleoiqlim", "en": "paleoclimate"},
-      "aliases": {"uz": ["qadimgi iqlim"], "en": ["ancient climate"]},
+      "domain": [
+        "paleoclimatology",
+        "archaeology"
+      ],
+      "preferred": {
+        "uz": "paleoiqlim",
+        "en": "paleoclimate"
+      },
+      "aliases": {
+        "uz": [
+          "qadimgi iqlim"
+        ],
+        "en": [
+          "ancient climate"
+        ]
+      },
       "definitions": {
         "uz": "Yer tarixining o‘tmish davrlaridagi iqlim sharoitlari.",
         "en": "Climate conditions during past periods of Earth's history."
       },
-      "contexts": ["analysis", "chart_description", "scientific_report", "literature_review"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "chart_description",
+        "scientific_report",
+        "literature_review"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Ilmiy matnda asosiy atama sifatida “paleoiqlim” shaklini izchil qo‘llang.",
         "explanation_en": "Use “paleoclimate” consistently as the standard scientific term.",
-        "text_types": ["short_summary", "extended_analysis", "scientific_report", "literature_review"]
+        "text_types": [
+          "short_summary",
+          "extended_analysis",
+          "scientific_report",
+          "literature_review"
+        ]
       },
-      "status": "draft",
+      "status": "approved",
       "version": "0.1.0",
       "updated_at": "2026-12-12T00:00:00Z"
     },
     {
       "term_id": "paleoclimate_reconstruction",
       "category": "scientific_term",
-      "domain": ["paleoclimatology"],
-      "preferred": {"uz": "paleoiqlim rekonstruksiyasi", "en": "paleoclimate reconstruction"},
-      "aliases": {"uz": ["qadimgi iqlimni tiklash"], "en": ["past-climate reconstruction"]},
+      "domain": [
+        "paleoclimatology"
+      ],
+      "preferred": {
+        "uz": "paleoiqlim rekonstruksiyasi",
+        "en": "paleoclimate reconstruction"
+      },
+      "aliases": {
+        "uz": [
+          "qadimgi iqlimni tiklash"
+        ],
+        "en": [
+          "past-climate reconstruction"
+        ]
+      },
       "definitions": {
         "uz": "Tabiiy yoki arxeologik arxivlar asosida o‘tmish iqlim sharoitlarini ilmiy qayta tiklash jarayoni.",
         "en": "The scientific process of inferring past climate conditions from natural or archaeological archives."
       },
-      "contexts": ["analysis", "methodology", "results_discussion", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "results_discussion",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Rekonstruksiya natijasini bevosita kuzatilgan iqlim o‘lchovi sifatida ko‘rsatmang; dalil va noaniqliklarni ajrating.",
         "explanation_en": "Do not present a reconstruction as a direct instrumental observation; distinguish evidence from uncertainty.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["paleoclimate", "proxy_data", "uncertainty"],
-      "status": "draft",
+      "related_terms": [
+        "paleoclimate",
+        "proxy_data",
+        "uncertainty"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "proxy_data",
       "category": "scientific_term",
-      "domain": ["paleoclimatology", "environmental_archaeology"],
-      "preferred": {"uz": "proksi ma’lumotlar", "en": "proxy data"},
-      "aliases": {"uz": ["bilvosita iqlim ko‘rsatkichlari"], "en": ["proxy indicators"]},
+      "domain": [
+        "paleoclimatology",
+        "environmental_archaeology"
+      ],
+      "preferred": {
+        "uz": "proksi ma’lumotlar",
+        "en": "proxy data"
+      },
+      "aliases": {
+        "uz": [
+          "bilvosita iqlim ko‘rsatkichlari"
+        ],
+        "en": [
+          "proxy indicators"
+        ]
+      },
       "definitions": {
         "uz": "Bevosita instrumental kuzatuvlar mavjud bo‘lmagan davrlar yoki sharoitlar haqida bilvosita axborot beruvchi o‘lchovlar va belgilar.",
         "en": "Measurements or indicators that provide indirect information about periods or conditions without direct instrumental observations."
       },
-      "contexts": ["analysis", "methodology", "results_discussion", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "results_discussion",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Proksi ko‘rsatkichning qaysi muhit yoki jarayonni aks ettirishini aniq yozing; uni iqlim o‘zgaruvchisi bilan tenglashtirmang.",
         "explanation_en": "Specify which environment or process a proxy represents; do not equate it automatically with a climate variable.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report", "literature_review"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report",
+          "literature_review"
+        ]
       },
-      "related_terms": ["paleoclimate_reconstruction", "stable_isotope"],
-      "status": "draft",
+      "related_terms": [
+        "paleoclimate_reconstruction",
+        "stable_isotope"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "archaeobotany",
       "category": "scientific_term",
-      "domain": ["archaeology", "environmental_archaeology"],
-      "preferred": {"uz": "arxeobotanika", "en": "archaeobotany"},
-      "aliases": {"uz": ["arxeologik botanika"], "en": ["archaeological botany"]},
+      "domain": [
+        "archaeology",
+        "environmental_archaeology"
+      ],
+      "preferred": {
+        "uz": "arxeobotanika",
+        "en": "archaeobotany"
+      },
+      "aliases": {
+        "uz": [
+          "arxeologik botanika"
+        ],
+        "en": [
+          "archaeological botany"
+        ]
+      },
       "definitions": {
         "uz": "Arxeologik yodgorliklardan topilgan o‘simlik qoldiqlarini o‘rganish orqali inson va o‘simliklar o‘rtasidagi tarixiy munosabatlarni tadqiq qiluvchi yo‘nalish.",
         "en": "The study of plant remains from archaeological sites to investigate historical relationships between people and plants."
       },
-      "contexts": ["analysis", "methodology", "scientific_report", "literature_review"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "scientific_report",
+        "literature_review"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Arxeobotanik dalillarni arxeozoologik dalillardan farqlang; o‘simlik qoldig‘ining turi va kontekstini ko‘rsating.",
         "explanation_en": "Distinguish archaeobotanical evidence from archaeozoological evidence and identify the plant-remain type and context.",
-        "text_types": ["short_summary", "extended_analysis", "methodology", "scientific_report", "literature_review"]
+        "text_types": [
+          "short_summary",
+          "extended_analysis",
+          "methodology",
+          "scientific_report",
+          "literature_review"
+        ]
       },
-      "related_terms": ["phytolith", "starch_grain", "pollen_analysis"],
-      "status": "draft",
+      "related_terms": [
+        "phytolith",
+        "starch_grain",
+        "pollen_analysis"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "phytolith",
       "category": "scientific_term",
-      "domain": ["archaeobotany", "archaeology"],
-      "preferred": {"uz": "fitolit", "en": "phytolith"},
-      "aliases": {"uz": ["o‘simlik kremniy mikrofossili"], "en": ["plant silica body"]},
+      "domain": [
+        "archaeobotany",
+        "archaeology"
+      ],
+      "preferred": {
+        "uz": "fitolit",
+        "en": "phytolith"
+      },
+      "aliases": {
+        "uz": [
+          "o‘simlik kremniy mikrofossili"
+        ],
+        "en": [
+          "plant silica body"
+        ]
+      },
       "definitions": {
         "uz": "O‘simlik to‘qimalarida hosil bo‘ladigan va ko‘pincha tuproq hamda arxeologik qatlamlarda saqlanib qoladigan mikroskopik kremniyli tuzilma.",
         "en": "A microscopic silica structure formed in plant tissues that can persist in soils and archaeological deposits."
       },
-      "contexts": ["analysis", "methodology", "results_discussion", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "results_discussion",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Fitolit identifikatsiyasida taksonomik aniqlik darajasini oshirib ko‘rsatmang; morfotip va referens kolleksiya cheklovlarini qayd eting.",
         "explanation_en": "Do not overstate taxonomic precision in phytolith identification; report morphotype and reference-collection limitations.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["archaeobotany", "starch_grain"],
-      "status": "draft",
+      "related_terms": [
+        "archaeobotany",
+        "starch_grain"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "starch_grain",
       "category": "scientific_term",
-      "domain": ["archaeobotany", "microbotanical_analysis"],
-      "preferred": {"uz": "kraxmal donachasi", "en": "starch grain"},
-      "aliases": {"uz": ["kraxmal granulasi"], "en": ["starch granule"]},
+      "domain": [
+        "archaeobotany",
+        "microbotanical_analysis"
+      ],
+      "preferred": {
+        "uz": "kraxmal donachasi",
+        "en": "starch grain"
+      },
+      "aliases": {
+        "uz": [
+          "kraxmal granulasi"
+        ],
+        "en": [
+          "starch granule"
+        ]
+      },
       "definitions": {
         "uz": "O‘simlik hujayralarida zaxira modda sifatida to‘planadigan kraxmalning mikroskopik donachasi.",
         "en": "A microscopic granule of starch stored as a reserve substance in plant cells."
       },
-      "contexts": ["analysis", "methodology", "results_discussion", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "results_discussion",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Kraxmal donachalarini aniqlashda diagnostik belgilar, kontaminatsiya ehtimoli va identifikatsiya ishonchliligini alohida bayon qiling.",
         "explanation_en": "Report diagnostic traits, contamination risks, and identification confidence separately.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["archaeobotany", "phytolith"],
-      "status": "draft",
+      "related_terms": [
+        "archaeobotany",
+        "phytolith"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "pollen_analysis",
       "category": "scientific_term",
-      "domain": ["palynology", "paleoclimatology", "archaeology"],
-      "preferred": {"uz": "polen tahlili", "en": "pollen analysis"},
-      "aliases": {"uz": ["chang donachalari tahlili"], "en": ["pollen study"]},
+      "domain": [
+        "palynology",
+        "paleoclimatology",
+        "archaeology"
+      ],
+      "preferred": {
+        "uz": "polen tahlili",
+        "en": "pollen analysis"
+      },
+      "aliases": {
+        "uz": [
+          "chang donachalari tahlili"
+        ],
+        "en": [
+          "pollen study"
+        ]
+      },
       "definitions": {
         "uz": "Cho‘kindi va boshqa arxivlarda saqlangan gul changlarini aniqlash va miqdoriy o‘rganish usuli.",
         "en": "The identification and quantitative study of pollen preserved in sediments and other archives."
       },
-      "contexts": ["analysis", "methodology", "results_discussion", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "results_discussion",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Polen spektrini mahalliy o‘simlik qoplami bilan bog‘lashda polenning tarqalish xususiyatlari va saqlanish tafovutlarini hisobga oling.",
         "explanation_en": "When relating a pollen spectrum to local vegetation, account for pollen dispersal and preservation differences.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["paleoclimate", "sediment_core"],
-      "status": "draft",
+      "related_terms": [
+        "paleoclimate",
+        "sediment_core"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "stable_isotope",
       "category": "scientific_term",
-      "domain": ["isotope_analysis", "archaeology", "paleoclimatology"],
-      "preferred": {"uz": "barqaror izotop", "en": "stable isotope"},
-      "aliases": {"uz": ["turg‘un izotop"], "en": ["non-radioactive isotope"]},
+      "domain": [
+        "isotope_analysis",
+        "archaeology",
+        "paleoclimatology"
+      ],
+      "preferred": {
+        "uz": "barqaror izotop",
+        "en": "stable isotope"
+      },
+      "aliases": {
+        "uz": [
+          "turg‘un izotop"
+        ],
+        "en": [
+          "non-radioactive isotope"
+        ]
+      },
       "definitions": {
         "uz": "Radioaktiv parchalanishga uchramaydigan izotop; uning nisbatlari ekologik, biologik yoki parhezga oid jarayonlarni tadqiq qilishda qo‘llanadi.",
         "en": "An isotope that does not undergo radioactive decay; its ratios are used to investigate ecological, biological, or dietary processes."
       },
-      "contexts": ["analysis", "methodology", "results_discussion", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "results_discussion",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Izotop natijalarini talqin qilishda namuna materiali, izotop tizimi, laboratoriya protokoli va referens bazani ko‘rsating.",
         "explanation_en": "Interpret isotope results with reference to sample material, isotope system, laboratory protocol, and baseline.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["proxy_data", "uncertainty"],
-      "status": "draft",
+      "related_terms": [
+        "proxy_data",
+        "uncertainty"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "sediment_core",
       "category": "scientific_term",
-      "domain": ["geoarchaeology", "paleoclimatology"],
-      "preferred": {"uz": "cho‘kindi kerni", "en": "sediment core"},
-      "aliases": {"uz": ["cho‘kindi ustuni namunasi"], "en": ["sediment column sample"]},
+      "domain": [
+        "geoarchaeology",
+        "paleoclimatology"
+      ],
+      "preferred": {
+        "uz": "cho‘kindi kerni",
+        "en": "sediment core"
+      },
+      "aliases": {
+        "uz": [
+          "cho‘kindi ustuni namunasi"
+        ],
+        "en": [
+          "sediment column sample"
+        ]
+      },
       "definitions": {
         "uz": "Cho‘kindi qatlamlarining ketma-ketligini saqlagan holda silindrsimon shaklda olingan namuna.",
         "en": "A cylindrical sample collected to preserve the sequence of sediment layers."
       },
-      "contexts": ["methodology", "analysis", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "methodology",
+        "analysis",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Kernning chuqurligi, namuna olish joyi, qatlam yaxlitligi va namuna olish usulini qayd eting.",
         "explanation_en": "Report core depth, sampling location, stratigraphic integrity, and collection method.",
-        "text_types": ["methodology", "extended_analysis", "scientific_report"]
+        "text_types": [
+          "methodology",
+          "extended_analysis",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["pollen_analysis", "chronological_context"],
-      "status": "draft",
+      "related_terms": [
+        "pollen_analysis",
+        "chronological_context"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "chronological_context",
       "category": "scientific_term",
-      "domain": ["archaeology", "chronology"],
-      "preferred": {"uz": "xronologik kontekst", "en": "chronological context"},
-      "aliases": {"uz": ["davriy kontekst"], "en": ["dating context"]},
+      "domain": [
+        "archaeology",
+        "chronology"
+      ],
+      "preferred": {
+        "uz": "xronologik kontekst",
+        "en": "chronological context"
+      },
+      "aliases": {
+        "uz": [
+          "davriy kontekst"
+        ],
+        "en": [
+          "dating context"
+        ]
+      },
       "definitions": {
         "uz": "Arxeologik obyekt, qatlam yoki topilmaning vaqt bo‘yicha o‘rnini belgilashga xizmat qiluvchi stratigrafik, tipologik yoki mutlaq sanalash dalillari majmui.",
         "en": "The set of stratigraphic, typological, or absolute-dating evidence used to establish the temporal position of an archaeological feature, layer, or find."
       },
-      "contexts": ["analysis", "methodology", "results_discussion", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "methodology",
+        "results_discussion",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Sanani, sanalash usulini va xronologik talqinni farqlang; taxminiy sanani aniq sana sifatida bermang.",
         "explanation_en": "Distinguish a date, dating method, and chronological interpretation; do not present an estimated date as exact.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["archaeological_site", "sediment_core", "uncertainty"],
-      "status": "draft",
+      "related_terms": [
+        "archaeological_site",
+        "sediment_core",
+        "uncertainty"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "archaeological_site",
       "category": "scientific_term",
-      "domain": ["archaeology"],
-      "preferred": {"uz": "arxeologik yodgorlik", "en": "archaeological site"},
-      "aliases": {"uz": ["arxeologiya yodgorligi"], "en": ["archaeological locality"]},
+      "domain": [
+        "archaeology"
+      ],
+      "preferred": {
+        "uz": "arxeologik yodgorlik",
+        "en": "archaeological site"
+      },
+      "aliases": {
+        "uz": [
+          "arxeologiya yodgorligi"
+        ],
+        "en": [
+          "archaeological locality"
+        ]
+      },
       "definitions": {
         "uz": "Inson faoliyatining moddiy izlari saqlangan va arxeologik usullar bilan o‘rganiladigan joy.",
         "en": "A place containing material traces of human activity that can be investigated using archaeological methods."
       },
-      "contexts": ["analysis", "map_label", "scientific_report", "literature_review"],
-      "usage_rules": {"first_use": "preferred_only", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "map_label",
+        "scientific_report",
+        "literature_review"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_only",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Yodgorlik nomlari, koordinatalari va inventar identifikatorlarini tarjima qilmang yoki o‘zgartirmang.",
         "explanation_en": "Do not translate or alter site names, coordinates, or inventory identifiers.",
-        "text_types": ["short_summary", "extended_analysis", "scientific_report", "literature_review"],
+        "text_types": [
+          "short_summary",
+          "extended_analysis",
+          "scientific_report",
+          "literature_review"
+        ],
         "preserve_verbatim": false
       },
-      "related_terms": ["chronological_context", "artifact"],
-      "status": "draft",
+      "related_terms": [
+        "chronological_context",
+        "artifact"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "artifact",
       "category": "scientific_term",
-      "domain": ["archaeology", "material_culture"],
-      "preferred": {"uz": "artefakt", "en": "artifact"},
-      "aliases": {"uz": ["arxeologik buyum", "ashyoviy topilma"], "en": ["archaeological object"]},
+      "domain": [
+        "archaeology",
+        "material_culture"
+      ],
+      "preferred": {
+        "uz": "artefakt",
+        "en": "artifact"
+      },
+      "aliases": {
+        "uz": [
+          "arxeologik buyum",
+          "ashyoviy topilma"
+        ],
+        "en": [
+          "archaeological object"
+        ]
+      },
       "definitions": {
         "uz": "Inson tomonidan yasalgan, o‘zgartirilgan yoki foydalanilgan va arxeologik kontekstda topilgan moddiy obyekt.",
         "en": "A material object made, modified, or used by humans and recovered in an archaeological context."
       },
-      "contexts": ["analysis", "catalogue", "scientific_report"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "catalogue",
+        "scientific_report"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Artefaktni tabiiy eko-faktdan farqlang; material, funksional talqin va kontekstni alohida ko‘rsating.",
         "explanation_en": "Distinguish an artifact from a natural ecofact; report material, functional interpretation, and context separately.",
-        "text_types": ["extended_analysis", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["archaeological_site", "chronological_context"],
-      "status": "draft",
+      "related_terms": [
+        "archaeological_site",
+        "chronological_context"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "uncertainty",
       "category": "scientific_term",
-      "domain": ["research_methods", "statistics", "paleoclimatology"],
-      "preferred": {"uz": "noaniqlik", "en": "uncertainty"},
-      "aliases": {"uz": ["natijadagi noaniqlik"], "en": ["measurement uncertainty"]},
+      "domain": [
+        "research_methods",
+        "statistics",
+        "paleoclimatology"
+      ],
+      "preferred": {
+        "uz": "noaniqlik",
+        "en": "uncertainty"
+      },
+      "aliases": {
+        "uz": [
+          "natijadagi noaniqlik"
+        ],
+        "en": [
+          "measurement uncertainty"
+        ]
+      },
       "definitions": {
         "uz": "O‘lchov, namuna, model yoki talqinga xos bo‘lgan va natijaning aniqlik darajasini cheklaydigan miqdoriy yoki sifat jihatidan ifodalanadigan holat.",
         "en": "A quantitative or qualitative condition associated with a measurement, sample, model, or interpretation that limits the precision of a result."
       },
-      "contexts": ["analysis", "results_discussion", "scientific_report", "methodology"],
-      "usage_rules": {"first_use": "preferred_with_definition", "consistency": "fixed_term"},
+      "contexts": [
+        "analysis",
+        "results_discussion",
+        "scientific_report",
+        "methodology"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_with_definition",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Noaniqlikni xato bilan tenglashtirmang; mavjud bo‘lmagan ishonch oralig‘i yoki statistik ko‘rsatkichlarni to‘qib chiqarmang.",
         "explanation_en": "Do not equate uncertainty with error; never invent confidence intervals or statistical values that were not calculated.",
-        "text_types": ["extended_analysis", "methodology", "results_discussion", "scientific_report"]
+        "text_types": [
+          "extended_analysis",
+          "methodology",
+          "results_discussion",
+          "scientific_report"
+        ]
       },
-      "related_terms": ["proxy_data", "paleoclimate_reconstruction"],
-      "status": "draft",
+      "related_terms": [
+        "proxy_data",
+        "paleoclimate_reconstruction"
+      ],
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "methodology",
       "category": "report_section",
-      "domain": ["scientific_writing"],
-      "preferred": {"uz": "metodologiya", "en": "methodology"},
-      "aliases": {"uz": ["tadqiqot metodlari"], "en": ["methods"]},
+      "domain": [
+        "scientific_writing"
+      ],
+      "preferred": {
+        "uz": "metodologiya",
+        "en": "methodology"
+      },
+      "aliases": {
+        "uz": [
+          "tadqiqot metodlari"
+        ],
+        "en": [
+          "methods"
+        ]
+      },
       "definitions": {
         "uz": "Tadqiqot savollariga javob olish uchun qo‘llangan yondashuvlar, usullar, materiallar va tahlil tartibining bayoni.",
         "en": "An account of the approaches, methods, materials, and analytical procedures used to address the research questions."
       },
-      "contexts": ["report_section", "scientific_report", "extended_analysis"],
-      "usage_rules": {"first_use": "preferred_only", "consistency": "fixed_term"},
+      "contexts": [
+        "report_section",
+        "scientific_report",
+        "extended_analysis"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_only",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Faqat manbada yoki tadqiqot qaydlarida tasdiqlangan usullarni yozing; bajarilmagan laboratoriya amaliyotini qo‘shmang.",
         "explanation_en": "Include only methods documented in the source or research records; do not add laboratory procedures that were not performed.",
-        "text_types": ["methodology", "scientific_report"]
+        "text_types": [
+          "methodology",
+          "scientific_report"
+        ]
       },
-      "status": "draft",
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "results_discussion",
       "category": "report_section",
-      "domain": ["scientific_writing"],
-      "preferred": {"uz": "natijalar va muhokama", "en": "results and discussion"},
-      "aliases": {"uz": ["tadqiqot natijalari va ularning muhokamasi"], "en": ["findings and discussion"]},
+      "domain": [
+        "scientific_writing"
+      ],
+      "preferred": {
+        "uz": "natijalar va muhokama",
+        "en": "results and discussion"
+      },
+      "aliases": {
+        "uz": [
+          "tadqiqot natijalari va ularning muhokamasi"
+        ],
+        "en": [
+          "findings and discussion"
+        ]
+      },
       "definitions": {
         "uz": "Tadqiqot natijalari taqdim etiladigan va ularning ahamiyati, cheklovlari hamda boshqa tadqiqotlar bilan aloqasi tahlil qilinadigan bo‘lim.",
         "en": "The section presenting research findings and examining their significance, limitations, and relationship to other studies."
       },
-      "contexts": ["report_section", "scientific_report", "extended_analysis"],
-      "usage_rules": {"first_use": "preferred_only", "consistency": "fixed_term"},
+      "contexts": [
+        "report_section",
+        "scientific_report",
+        "extended_analysis"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_only",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Kuzatilgan natijalar, muallif talqini va oldingi tadqiqotlar xulosalarini bir-biridan ajrating.",
         "explanation_en": "Separate observed results, the author's interpretation, and conclusions from previous studies.",
-        "text_types": ["results_discussion", "scientific_report", "extended_analysis"]
+        "text_types": [
+          "results_discussion",
+          "scientific_report",
+          "extended_analysis"
+        ]
       },
-      "status": "draft",
+      "status": "approved",
       "version": "0.1.0"
     },
     {
       "term_id": "literature_review",
       "category": "report_section",
-      "domain": ["scientific_writing", "research_methods"],
-      "preferred": {"uz": "adabiyotlar sharhi", "en": "literature review"},
-      "aliases": {"uz": ["ilmiy adabiyotlar tahlili"], "en": ["review of the literature"]},
+      "domain": [
+        "scientific_writing",
+        "research_methods"
+      ],
+      "preferred": {
+        "uz": "adabiyotlar sharhi",
+        "en": "literature review"
+      },
+      "aliases": {
+        "uz": [
+          "ilmiy adabiyotlar tahlili"
+        ],
+        "en": [
+          "review of the literature"
+        ]
+      },
       "definitions": {
         "uz": "Mavzu bo‘yicha chop etilgan ilmiy ishlarni tanqidiy va tizimli tahlil qilish orqali tadqiqot holati, yondashuvlar va bo‘shliqlarni ko‘rsatadigan bo‘lim.",
         "en": "A critical and systematic analysis of published research that identifies the state of knowledge, approaches, and research gaps."
       },
-      "contexts": ["report_section", "scientific_report", "literature_review"],
-      "usage_rules": {"first_use": "preferred_only", "consistency": "fixed_term"},
+      "contexts": [
+        "report_section",
+        "scientific_report",
+        "literature_review"
+      ],
+      "usage_rules": {
+        "first_use": "preferred_only",
+        "consistency": "fixed_term"
+      },
       "ai_guidance": {
         "explanation_uz": "Mavjud bo‘lmagan manba yoki bibliografik ma’lumotni yaratmang; muallif, yil, DOI va nomlarni asl ko‘rinishida saqlang.",
         "explanation_en": "Never fabricate sources or bibliographic metadata; preserve author names, years, DOIs, and titles in their original form.",
-        "text_types": ["literature_review", "scientific_report"]
+        "text_types": [
+          "literature_review",
+          "scientific_report"
+        ]
       },
-      "status": "draft",
+      "status": "approved",
       "version": "0.1.0"
     }
   ]
