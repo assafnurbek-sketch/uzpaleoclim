@@ -7,6 +7,7 @@ import ml_paleo_ensemble as ml
 from paleo_master_cli import interp_val, load_cave_group
 
 from soil_self_healing import get_soilgrids_profile
+from seasonal_paleo import _strict_series_value
 from integrate_all_external_sources import read_discharge_cache
 
 
@@ -87,6 +88,10 @@ class MLGuardTests(unittest.TestCase):
             json.dump(verified, handle)
             handle.flush()
             self.assertEqual(read_discharge_cache(handle.name), [3.0, 4.0])
+
+    def test_seasonal_proxy_interpolation_rejects_missing_period(self):
+        with self.assertRaisesRegex(RuntimeError, "edge-value extrapolation is disabled"):
+            _strict_series_value({100: 0.1, 200: 0.2}, 300, "seasonal proxy")
 
 
 if __name__ == "__main__":
