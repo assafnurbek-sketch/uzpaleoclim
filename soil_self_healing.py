@@ -135,8 +135,17 @@ def get_soilgrids_profile(lat, lon, include_metadata=False):
     # 3. Keshdagi yaqin nuqtalardan IDW interpolyatsiya (Spatial Self-Healing)
     valid_neighbors = []
     for k_old, r_old in cache.items():
-        if not r_old.get("is_fallback"):
-            olat, olon = map(float, k_old.split("_"))
+        is_verified_neighbor = (
+            r_old.get("source") == "ISRIC_SoilGrids_v2"
+            and r_old.get("provenance_class") == "MODELLED"
+            and r_old.get("is_fallback") is False
+            and isinstance(r_old.get("score"), (int, float))
+        )
+        if is_verified_neighbor:
+            try:
+                olat, olon = map(float, k_old.split("_"))
+            except (TypeError, ValueError):
+                continue
             d = math.hypot((lat - olat) * 111.0, (lon - olon) * 85.0)
             if d < 120.0:
                 valid_neighbors.append((1.0 / max(d, 0.5), r_old["score"]))
