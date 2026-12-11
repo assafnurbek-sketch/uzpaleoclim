@@ -60,7 +60,7 @@ def _fetch_isric_soilgrids(lat, lon):
                 score = _calc_bonitet(soc, clay, sand, ph)
                 return {
                     "score": score, "soc": soc, "clay": clay, "sand": sand, "ph": ph,
-                    "source": "ISRIC_SoilGrids_v2", "updated_at": int(time.time()), "is_fallback": False
+                    "source": "ISRIC_SoilGrids_v2", "provenance_class": "MODELLED", "updated_at": int(time.time()), "is_fallback": False
                 }
         except Exception:
             time.sleep(1.2 * (attempt + 1))
@@ -82,12 +82,14 @@ def _fetch_openmeteo_fallback(lat, lon):
         return {
             "score": _calc_bonitet(soc, clay, sand, ph),
             "soc": soc, "clay": clay, "sand": sand, "ph": ph,
-            "source": "AutoFallback_GeoModel", "updated_at": int(time.time()), "is_fallback": True
+            "source": "AutoFallback_GeoModel", "provenance_class": "SYNTHETIC", "method": "elevation-based heuristic; not a soil measurement", "updated_at": int(time.time()), "is_fallback": True
         }
     except Exception:
         return {
-            "score": 73.5, "soc": 11.5, "clay": 22.0, "sand": 40.0, "ph": 7.5,
-            "source": "Offline_Default", "updated_at": int(time.time()), "is_fallback": True
+            "score": None, "soc": None, "clay": None, "sand": None, "ph": None,
+            "source": "Unavailable", "provenance_class": "UNAVAILABLE",
+            "method": "No SoilGrids or elevation data could be retrieved; no numeric default is fabricated.",
+            "updated_at": int(time.time()), "is_fallback": True
         }
 
 def _background_heal(key, lat, lon):
@@ -132,6 +134,7 @@ def get_soilgrids_profile(lat, lon, include_metadata=False):
         idw_score = round(sum(w * s for w, s in valid_neighbors) / sum(w for w, _ in valid_neighbors), 1)
         fb = {
             "score": idw_score, "source": "Spatial_IDW_Interpolation",
+            "provenance_class": "MODELLED",
             "method": "inverse-distance weighting from nearby SoilGrids cache points",
             "updated_at": now, "is_fallback": True,
         }
