@@ -1960,6 +1960,9 @@ async function runAll() {
   try {
     const resp = await fetch("/api/run_all?" + q.toString());
     const data = await resp.json();
+    if (!resp.ok || data.error) {
+      throw new Error(data.error || ("Analysis request failed with HTTP " + resp.status));
+    }
     renderAnalysisData(data);
     runFreeAiBot();
     refreshExportPanel();
