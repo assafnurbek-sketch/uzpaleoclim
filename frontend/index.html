@@ -829,6 +829,32 @@ function translateSiteName(nameStr) {
 
 // === UNIVERSAL UZ <-> EN TRANSLATION ENGINE ===
 const UNIVERSAL_I18N_PAIRS = [
+    ["AI Tahlil & Ilmiy Maqolalar Boti (Bepul)", "AI Analysis & Scientific Papers Bot (Free)"],
+    ["AI Tahlil & Ilmiy Maqolalar Boti", "AI Analysis & Scientific Papers Bot"],
+    ["Tanlangan yodgorlik va hisob-kitob natijalari asosida qisqa tahliliy xulosa tuzadi hamda shu joy va paleoiqlim/arxeologiya mavzusidagi maqolalarga havolalar beradi:", "Generates a concise analytical summary from the selected site and model results, and provides paper links on this site and paleoclimate/archaeology:"],
+    ["Savol yoki qo'shimcha kalit so'z (ixtiyoriy)", "Question or extra keyword (optional)"],
+    ["Masalan: ceramics, irrigation, pollen, Fergana, Sogd...", "e.g. ceramics, irrigation, pollen, Fergana, Sogd..."],
+    ["Mavzu yo'nalishi", "Topic / Domain"],
+    ["Arxeologiya va Paleoiqlim", "Archaeology & Paleoclimate"],
+    ["Tahlil va Maqolalar", "Analyze & Papers"],
+    ["Tahlil natijasi chiqqach, ushbu tugmani bosing yoki avtomatik tahlil va maqolalar ro'yxatini ko'ring.", "Once analysis results appear, click this button or view the automatic analysis and paper list."],
+    ["AI Tahliliy Xulosa", "AI Analytical Summary"],
+    ["Ilmiy Maqolalar", "Scientific Papers"],
+
+    ["Tanlangan yillar oralig'ida kutilmagan sovuq qish, anomal issiq yoz, yog'in yoki daryo oqimining keskin og'ishi hamda ML noaniqligi yuqori bo'lgan yillarni avtomatik ajratib ko'rsatadi:", "Automatically highlights years with unexpected cold winters, anomalous hot summers, sharp precipitation or river discharge shifts, and high ML uncertainty over the selected period:"],
+    ["Tahlil bajarilgach anomaliyalar avtomatik aniqlanadi.", "Anomalies will be detected automatically once the analysis runs."],
+    ["AI Tahlil & Ilmiy Maqolalar Boti (Bepul)", "AI Analysis & Scientific Papers Bot (Free)"],
+    ["Tanlangan yodgorlik va hisob-kitob natijalari asosida qisqa tahliliy xulosa tuzadi hamda shu joy va paleoiqlim/arxeologiya mavzusidagi maqolalarga havolalar beradi:", "Generates a concise analytical summary from the selected site and model results, and provides paper links on this site and paleoclimate/archaeology:"],
+    ["Savol yoki qo'shimcha kalit so'z (ixtiyoriy)", "Question or extra keyword (optional)"],
+    ["Masalan: ceramics, irrigation, pollen, Fergana, Sogd...", "e.g. ceramics, irrigation, pollen, Fergana, Sogd..."],
+    ["Mavzu yo'nalishi", "Topic / Domain"],
+    ["Arxeologiya va Paleoiqlim", "Archaeology & Paleoclimate"],
+    ["Tahlil va Maqolalar", "Analyze & Papers"],
+    ["Tahlil natijasi chiqqach, ushbu tugmani bosing yoki avtomatik tahlil va maqolalar ro'yxatini ko'ring.", "Once analysis results appear, click this button or view the automatic analysis and paper list."],
+    ["Barcha Erishilgan Natijalarni Eksport Qilish", "Export All Computed Results"],
+    ["Joriy sessiyada hisoblangan ML ansambl, 4 fasl ekstremumlari, vohalararo qiyosiy tahlil, anomaliyalar va bot tahlili natijalarini yuklab oling:", "Download results computed in the current session across ML ensemble, 4-season extremes, cross-oasis comparison, anomalies, and bot analysis:"],
+    ["Hozircha yuklangan natijalar holati tekshirilmoqda...", "Checking status of loaded results..."],
+
   ["Bug'doy", "Wheat"],
   ["Bug‘doy", "Wheat"],
   ["Arpa", "Barley"],
@@ -887,7 +913,12 @@ function runUniversalDomSync(targetLang) {
     const cur = node.nodeValue;
     if (!cur || !cur.trim()) continue;
     const upd = translateUniversalString(cur, lang);
-    if (upd !== cur) {
+    if (node.parentElement && node.parentElement.hasAttribute("placeholder")) {
+          const ph = node.parentElement.getAttribute("placeholder");
+          const phNext = translateUniversalString(ph, lang);
+          if (phNext !== ph) node.parentElement.setAttribute("placeholder", phNext);
+        }
+        if (upd !== cur) {
       node.nodeValue = upd;
     }
   }
