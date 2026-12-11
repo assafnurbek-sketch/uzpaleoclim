@@ -21,7 +21,7 @@ These are not automatically equivalent to local temperature. Their physical sens
 
 ## Calibration data
 
-Modern climate is a calibration target only when exact source, model/product, variable definitions, temporal sampling and quality flags are documented. Current code fetches daily values from the Open-Meteo historical archive API when no verified annual cache exists, requiring at least 300 daily observations per year for aggregation.
+Modern climate fields are calibration targets only when exact source, upstream model/product, variable definitions, temporal sampling and quality flags are documented. The Open-Meteo historical archive API currently provides gridded historical climate fields; these are not direct local weather-station observations. Until the exact upstream product is confirmed, the registry classifies them as MODELLED. The loader requires at least 300 daily values per year for annual aggregation.
 
 The prototype calibration window is 1950–2006. This is a technical configuration, not proof it is optimal. The code rejects legacy annual CSV caches without a matching provenance sidecar and refuses synthetic climate targets when calibration records are insufficient.
 
