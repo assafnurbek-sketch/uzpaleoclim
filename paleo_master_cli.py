@@ -164,17 +164,16 @@ def get_era5_full(lat, lon):
                         "precip_mm": round(rec["p"], 1),
                         "et0_mm": round(rec["et0"], 1),
                     })
+        with open(metadata_file, "w", encoding="utf-8") as meta_fp:
+            json.dump({
+                "source": "open-meteo-archive-api",
+                "product": "daily observations aggregated to annual records",
+                "latitude": float(lat),
+                "longitude": float(lon),
+                "synthetic": False,
+                "calibration_baseline": "1951-1980",
+            }, meta_fp, ensure_ascii=False, indent=2)
         rows = read_rows()
-        if rows:
-            with open(metadata_file, "w", encoding="utf-8") as meta_fp:
-                json.dump({
-                    "source": "open-meteo-archive-api",
-                    "product": "daily observations aggregated to annual records",
-                    "latitude": float(lat),
-                    "longitude": float(lon),
-                    "synthetic": False,
-                    "calibration_baseline": "1951-1980",
-                }, meta_fp, ensure_ascii=False, indent=2)
 
     baseline = [r for r in rows if 1951 <= r[0] <= 1980]
     if not baseline:
