@@ -234,8 +234,7 @@ def standardize_transform(X, means, stds):
 
 def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
     # Training years are sorted chronologically; the latest 20% are held out.
-    if not tr_map or not guliya_map or not solar_map:
-        lat, lon = 40.50, 68.50
+    # Always use the coordinates explicitly selected by the user.
     era_yearly = load_yearly_era5(lat, lon)
     years = sorted(y for y in era_yearly if 1950 <= y <= 2006)
 
