@@ -98,7 +98,8 @@ def get_era5_seasonal_baseline(lat, lon):
 
     baseline["_metadata"] = {
         "source": expected_source,
-        "product": "Open-Meteo historical daily archive",
+        "provenance_class": "MODELLED",
+        "product": "Open-Meteo gridded historical daily archive",
         "baseline_period": "1951-1980",
         "latitude": float(lat),
         "longitude": float(lon),
@@ -149,6 +150,7 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
         rec = {
             "year_CE": y,
             "baseline_source": base.get("_metadata", {}).get("source", "unknown"),
+            "baseline_provenance_class": base.get("_metadata", {}).get("provenance_class", "UNKNOWN"),
             "baseline_synthetic": False,
         }
         for s_name, dt in [("Qish", dt_winter), ("Bahor", dt_spring), ("Yoz", dt_summer), ("Kuz", dt_autumn)]:
