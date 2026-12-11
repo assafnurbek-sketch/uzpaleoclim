@@ -54,36 +54,94 @@ def compute_weights(lat, lon):
 def get_soil_profile(lat, lon):
     os.makedirs("data", exist_ok=True)
     cache_soil = f"data/soilgrids_{lat:.2f}_{lon:.2f}.json"
-    if not os.path.exists(cache_soil):
+    expected_source = "ISRIC_SoilGrids_v2"
+    profile = None
+
+    if os.path.isfile(cache_soil):
+        try:
+            with open(cache_soil, "r", encoding="utf-8") as f:
+                cached = json.load(f)
+            metadata = cached.get("_metadata", {}) if isinstance(cached, dict) else {}
+            if (
+                metadata.get("source") == expected_source
+                and metadata.get("provenance_class") == "MODELLED"
+                and metadata.get("synthetic") is False
+            ):
+                profile = cached
+        except (OSError, ValueError, TypeError):
+            profile = None
+
+    if profile is None:
         url = (
             f"https://rest.isric.org/soilgrids/v2.0/properties/query?"
             f"lon={lon}&lat={lat}&property=soc&property=clay&property=phh2o"
             f"&depth=0-5cm&depth=5-15cm&depth=15-30cm&value=mean"
         )
-        ctx = ssl._create_unverified_context()
         try:
-            raw = json.loads(urllib.request.urlopen(url, timeout=20, context=ctx).read().decode("utf-8"))
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "UzPaC-Paleoclimate-Platform/1.0"}
+            )
+            with urllib.request.urlopen(
+                request, timeout=20, context=ssl.create_default_context()
+            ) as response:
+                raw = json.loads(response.read().decode("utf-8"))
+
             parsed = {}
             for layer in raw.get("properties", {}).get("layers", []):
-                vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
-                if vals:
-                    parsed[layer["name"]] = sum(vals) / len(vals)
-            prof = {
-                "soc_g_kg": round(parsed.get("soc", 135.0) / 10.0, 2),
-                "clay_pct": round(parsed.get("clay", 210.0) / 10.0, 1),
-                "ph": round(parsed.get("phh2o", 78.0) / 10.0, 2),
+                values = [
+                    depth.get("values", {}).get("mean")
+                    for depth in layer.get("depths", [])
+                    if depth.get("values", {}).get("mean") is not None
+                ]
+                if values:
+                    parsed[layer["name"]] = sum(float(value) for value in values) / len(values)
+
+            required = ("soc", "clay", "phh2o")
+            if any(name not in parsed for name in required):
+                raise ValueError("SoilGrids response does not contain SOC, clay and pH estimates.")
+
+            profile = {
+                "soc_g_kg": round(parsed["soc"] / 10.0, 2),
+                "clay_pct": round(parsed["clay"] / 10.0, 1),
+                "ph": round(parsed["phh2o"] / 10.0, 2),
+                "source": expected_source,
+                "provenance_class": "MODELLED",
+                "_metadata": {
+                    "source": expected_source,
+                    "provenance_class": "MODELLED",
+                    "depth_intervals": ["0-5cm", "5-15cm", "15-30cm"],
+                    "latitude": float(lat),
+                    "longitude": float(lon),
+                    "synthetic": False,
+                    "note": "Contemporary gridded soil estimate; not a direct observation of ancient soil."
+                }
             }
+            with open(cache_soil, "w", encoding="utf-8") as f:
+                json.dump(profile, f, ensure_ascii=False, indent=2)
         except Exception:
-            prof = {"soc_g_kg": 13.5, "clay_pct": 21.0, "ph": 7.9}
-        with open(cache_soil, "w", encoding="utf-8") as f:
-            json.dump(prof, f, indent=2)
-    with open(cache_soil, "r", encoding="utf-8") as f:
-        prof = json.load(f)
-    soc_s = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
-    clay_s = max(0.0, (1.0 - abs(prof["clay_pct"] - 25.0) / 35.0) * 30.0)
-    ph_s = max(0.0, 1.0 - abs(prof["ph"] - 7.3) / 2.5) * 25.0
-    prof["bonitet"] = round(max(15.0, min(100.0, soc_s + clay_s + ph_s)), 1)
-    return prof
+            profile = None
+
+    if profile is None:
+        return {
+            "soc_g_kg": None, "clay_pct": None, "ph": None, "bonitet": None,
+            "source": "Unavailable", "provenance_class": "UNAVAILABLE",
+            "method": "No verified SoilGrids profile available; no default soil values were fabricated."
+        }
+
+    soc, clay, ph = profile.get("soc_g_kg"), profile.get("clay_pct"), profile.get("ph")
+    if soc is None or clay is None or ph is None:
+        return {
+            "soc_g_kg": soc, "clay_pct": clay, "ph": ph, "bonitet": None,
+            "source": "Unavailable", "provenance_class": "UNAVAILABLE"
+        }
+
+    soc_s = min(float(soc) / 25.0, 1.0) * 45.0
+    clay_s = max(0.0, (1.0 - abs(float(clay) - 25.0) / 35.0) * 30.0)
+    ph_s = max(0.0, 1.0 - abs(float(ph) - 7.3) / 2.5) * 25.0
+    profile["bonitet"] = round(max(15.0, min(100.0, soc_s + clay_s + ph_s)), 1)
+    profile.setdefault("source", expected_source)
+    profile.setdefault("provenance_class", "MODELLED")
+    return profile
 
 def get_era5_full(lat, lon):
     os.makedirs("data", exist_ok=True)
@@ -292,7 +350,10 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
         ai = round(precip / max(et0, 1.0), 3)
         ai_score = min(ai / 0.45, 1.0) * 35.0
         bio_score = max(0.0, min(20.0, 12.0 - d13c * 6.0))
-        agro_idx = round(min(100.0, soil["bonitet"] * 0.45 + ai_score + bio_score), 1)
+        agro_idx = (
+            round(min(100.0, soil["bonitet"] * 0.45 + ai_score + bio_score), 1)
+            if soil.get("bonitet") is not None else None
+        )
 
         if volc_aod >= 0.12:
             status = "Vulqon sovishi"
