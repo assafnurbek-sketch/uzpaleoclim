@@ -6,7 +6,7 @@ datasets = [
     ("d13C (merged)", "merged_regional_d13c.csv"),
 ]
 
-print(f"{'Ko\'rsatkich':16s} | {'Past(T+3)':9s} | {'Med(T+3)':9s} | {'High(T+3)':9s} | {'High_bin5'}")
+print(f"{'Ko‘rsatkich':16s} | {'Past(T+3)':9s} | {'Med(T+3)':9s} | {'High(T+3)':9s} | {'High_bin5'}")
 print("-" * 64)
 
 for label, fn in datasets:
