@@ -1617,19 +1617,7 @@ window.uzpToggleNextTable = function(btn) {
     .catch(function () {});
 })();
 </script>
-</body></html>`);
-    newWin.document.close();
-    return;
-  }
-  document.getElementById("welcomeView").style.display = "none";
-  document.getElementById("sourceSingleView").style.display = "none";
-  document.getElementById("analysisView").style.display = "none";
-  document.getElementById("sourcesView").style.display = "block";
-  renderSourcesCards();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
 
-let initializedAnalysis = false;
 function openAnalysis() {
   document.getElementById("welcomeView").style.display = "none";
   document.getElementById("sourcesView").style.display = "none";
