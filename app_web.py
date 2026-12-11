@@ -2894,6 +2894,39 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             else:
                 self.send_error(404, "Terminology catalog not found")
             return
+        if _uzp_path == "/api/i18n/term":
+            from i18n.terms import get_catalog_version, get_definition, get_guidance, get_term, translate
+            _query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            _term_id = _query.get("term_id", [""])[0]
+            _language = _query.get("lang", ["uz"])[0]
+            _text_type = _query.get("text_type", [None])[0]
+            if _language not in ("uz", "en"):
+                _payload = {"ok": False, "error": "lang must be 'uz' or 'en'."}
+                _status = 400
+            else:
+                _term = get_term(_term_id, approved_only=True)
+                if _term is None:
+                    _payload = {"ok": False, "error": "Approved terminology entry not found."}
+                    _status = 404
+                else:
+                    _payload = {
+                        "ok": True,
+                        "term_id": _term_id,
+                        "language": _language,
+                        "catalog_version": get_catalog_version(),
+                        "preferred": translate(_term_id, _language),
+                        "definition": get_definition(_term_id, _language),
+                        "guidance": get_guidance(_term_id, _language, text_type=_text_type),
+                    }
+                    _status = 200
+            _response = json.dumps(_payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(_status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(len(_response)))
+            self.end_headers()
+            self.wfile.write(_response)
+            return
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/":
             presets, options_html = load_presets_and_options()
