@@ -2818,6 +2818,8 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                     "GPR_T_C": float(r["GPR_T_C"]),
                     "Ensemble_T_C": float(r["Ensemble_T_C"]),
                     "Uncertainty_C": float(r["Uncertainty_C"]),
+                    "Uncertainty_Type": r.get("Uncertainty_Type", "GPR model SD only"),
+                    "Extrapolation_Flag": r.get("Extrapolation_Flag", "UNKNOWN"),
                     "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
                     "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
                     "River_Q_m3s": float(r["River_Q_m3s"]),
