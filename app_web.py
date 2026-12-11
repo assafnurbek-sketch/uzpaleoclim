@@ -893,7 +893,7 @@ function initUzpSidebarAndInfo() {
             <tr>
               <th data-t="th_yr">Yil (CE)</th><th>RF T</th><th>GBR T</th><th>GPR T</th>
               <th data-t="th_ens">Ansambl T (±σ)</th><th data-t="th_feels">Real his qil. T</th>
-              <th data-t="th_p">Yog'in (mm)</th><th data-t="th_q">Daryo Q</th><th data-t="th_crop">Eng mos ekin</th>
+              <th data-t="th_p">Yog'in (mm)</th><th>Calibration / uncertainty status</th><th data-t="th_q">Daryo Q</th><th data-t="th_crop">Eng mos ekin</th>
             </tr>
           </thead>
           <tbody id="mlTable"></tbody>
@@ -2025,6 +2025,7 @@ function exportAllResultsPdf() {
         <td>${r.Ensemble_P_mm.toFixed(1)} mm</td>
         <td>${r.River_Q_m3s.toFixed(1)} m³/s</td>
         <td>${translateCrop(r.Best_Crop)}</td>
+      <td><small>${r.Extrapolation_Flag === "OUT_OF_CALIBRATION_RANGE" ? "Outside calibration period" : "Within calibration period"}<br>${r.Uncertainty_Type || "GPR model SD only"}</small></td>
       </tr>
     `).join("");
 
@@ -2150,9 +2151,18 @@ function renderAnalysisData(data) {
   const maxYoz = Math.max(...sn.map(r => r.Yoz_max)).toFixed(1);
   const minQish = Math.min(...sn.map(r => r.Qish_min)).toFixed(1);
   const extLbl = currentLang === "en" ? "ext:" : "ekst:";
+  const soilScoreLabel = data.soil_score == null ? "N/A" : (typeof uzpFmtScore === "function" ? uzpFmtScore(data.soil_score) : String(data.soil_score)) + "/100";
+  const soilSource = data.soil_profile && data.soil_profile.source ? data.soil_profile.source : "source metadata unavailable";
+  const soilSourceLabel = soilSource === "ISRIC_SoilGrids_v2"
+    ? "ISRIC SoilGrids (modelled grid)"
+    : soilSource === "Spatial_IDW_Interpolation"
+      ? "IDW interpolation (approximate)"
+      : soilSource === "Unavailable"
+        ? "Unavailable — no soil score"
+        : "Elevation heuristic — not measured soil";
 
   document.getElementById("kpiRow").innerHTML = `
-    <div class="kpi"><div class="k-lbl">${tStr("ct_soil")}</div><div class="k-val">${uzpFmtScore(data.soil_score)}/100</div></div>
+    <div class="kpi"><div class="k-lbl">${tStr("ct_soil")}</div><div class="k-val">${soilScoreLabel}</div><small>${soilSourceLabel}</small></div>
     <div class="kpi"><div class="k-lbl">${currentLang === "en" ? "Mean Annual T / Precip" : "O'rtacha Yillik T / Yog'in"}</div><div class="k-val">${avgT}°C | ${avgP} mm</div></div>
     <div class="kpi"><div class="k-lbl">${currentLang === "en" ? "Winter Min .. Summer Max" : "Qish Min .. Yoz Max"}</div><div class="k-val">${minQish}°C .. ${maxYoz}°C</div></div>
     <div class="kpi"><div class="k-lbl">${tStr("ct_crop")}</div><div class="k-val">${translateCrop(ml[0].Best_Crop)}</div></div>
