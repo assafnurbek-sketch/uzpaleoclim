@@ -14,6 +14,11 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from .base import AIProvider, load_provider_config
+from .limits import (
+    load_generation_limits,
+    validate_generation_input,
+    validate_output_token_limit,
+)
 
 
 class GeminiProvider(AIProvider):
@@ -42,21 +47,34 @@ class GeminiProvider(AIProvider):
         self.model = (model or env.get("GEMINI_MODEL", "gemini-2.5-flash")).strip()
         if not self.model:
             raise ValueError("GEMINI_MODEL must not be empty.")
+
+        self.limits = load_generation_limits(env)
         try:
             self.timeout = float(
-                timeout if timeout is not None else env.get("GEMINI_TIMEOUT", "45")
+                timeout if timeout is not None else self.limits.timeout_seconds
             )
         except (TypeError, ValueError):
-            raise ValueError("GEMINI_TIMEOUT must be a positive number.") from None
-        if self.timeout <= 0:
-            raise ValueError("GEMINI_TIMEOUT must be a positive number.")
+            raise ValueError("timeout must be a positive number.") from None
+        if not 1.0 <= self.timeout <= 180.0:
+            raise ValueError("timeout must be between 1 and 180 seconds.")
 
-    def generate(self, prompt: str, *, system_instruction: str = "") -> str:
-        """Send one prompt to Gemini generateContent and return generated text."""
-        if not isinstance(prompt, str) or not prompt.strip():
-            raise ValueError("prompt must be a non-empty string.")
-        if not isinstance(system_instruction, str):
-            raise TypeError("system_instruction must be a string.")
+    def generate(
+        self,
+        prompt: str,
+        *,
+        system_instruction: str = "",
+        max_output_tokens: Optional[int] = None,
+    ) -> str:
+        """Send a bounded prompt to Gemini generateContent and return its text."""
+        validate_generation_input(
+            prompt, system_instruction=system_instruction, limits=self.limits
+        )
+        output_limit = validate_output_token_limit(
+            self.limits.max_output_tokens
+            if max_output_tokens is None
+            else max_output_tokens,
+            limits=self.limits,
+        )
 
         payload = {
             "contents": [
@@ -64,7 +82,10 @@ class GeminiProvider(AIProvider):
                     "role": "user",
                     "parts": [{"text": prompt}],
                 }
-            ]
+            ],
+            "generationConfig": {
+                "maxOutputTokens": output_limit,
+            },
         }
         if system_instruction.strip():
             payload["systemInstruction"] = {
