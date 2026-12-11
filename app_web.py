@@ -1936,6 +1936,121 @@ function drawLineChart(svgId, labels, s1, s2, c1, c2, l1, l2) {
 
 let lastAnalysisData = null;
 
+async function fetchBotTerminology(topic, language) {
+  const ids = ["paleoclimate", "archaeological_site", "methodology"];
+  if (topic.includes("archaeobotany")) ids.push("archaeobotany", "phytolith", "pollen_analysis");
+  if (topic.includes("geoarchaeology")) ids.push("proxy_data", "sediment_core", "chronological_context");
+
+  const entries = await Promise.all(ids.map(async termId => {
+    try {
+      const url = "/api/i18n/term?term_id=" + encodeURIComponent(termId) +
+        "&lang=" + encodeURIComponent(language);
+      const response = await fetch(url);
+      if (!response.ok) return null;
+      const item = await response.json();
+      return item && item.ok && item.preferred
+        ? { term_id: item.term_id, preferred: item.preferred, definition: item.definition || "" }
+        : null;
+    } catch (error) {
+      return null;
+    }
+  }));
+  return entries.filter(Boolean);
+}
+
+function escapeBotHtml(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+
+async function runFreeAiBot() {
+  const out = document.getElementById("botOutputBox");
+  const btn = document.getElementById("botRunBtn");
+  if (!out || !btn) return;
+
+  const siteRaw = (document.getElementById("siteName")?.value || "Axsikent").trim();
+  const cleanPlace = siteRaw.replace(/\(.*?\)/g, "").trim();
+  const extraQ = (document.getElementById("botQueryInput")?.value || "").trim();
+  const topic = document.getElementById("botTopicSelect")?.value || "archaeology paleoclimate";
+  const language = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
+
+  btn.disabled = true;
+  btn.innerText = language === "en" ? "Searching..." : "Qidirilmoqda...";
+  out.innerHTML = language === "en" ? "Preparing analysis and terminology..." : "Tahlil va terminologiya tayyorlanmoqda...";
+
+  try {
+    const termsPromise = fetchBotTerminology(topic, language);
+    let summaryNote = "";
+    if (lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length) {
+      const ml = lastAnalysisData.ml_records;
+      const avgT = (ml.reduce((a, b) => a + b.Ensemble_T_C, 0) / ml.length).toFixed(2);
+      const avgP = (ml.reduce((a, b) => a + b.Ensemble_P_mm, 0) / ml.length).toFixed(1);
+      const avgQ = (ml.reduce((a, b) => a + b.River_Q_m3s, 0) / ml.length).toFixed(1);
+      const crop = translateCrop(ml[0].Best_Crop);
+      summaryNote = `
+        <div style="background:#fff; border-left:4px solid #0f766e; padding:10px 12px; border-radius:8px; margin-bottom:12px;">
+          <b>${escapeBotHtml(cleanPlace)} (${escapeBotHtml(lastAnalysisData.start)}–${escapeBotHtml(lastAnalysisData.end)} CE) ${language === "en" ? "summary" : "qisqa tahlili"}:</b>
+          ${language === "en" ? "Mean air temperature" : "O‘rtacha havo harorati"} <b>${avgT}°C</b>,
+          ${language === "en" ? "annual precipitation" : "yillik yog‘in"} <b>${avgP} mm</b>,
+          ${language === "en" ? "river discharge" : "daryo oqimi"} <b>${avgQ} m³/s</b>,
+          ${language === "en" ? "soil suitability score" : "tuproq boniteti"} <b>${escapeBotHtml(lastAnalysisData.soil_score)}/100</b>,
+          ${language === "en" ? "most suitable crop" : "eng mos ekin"}: <b>${escapeBotHtml(crop)}</b>.
+          ${extraQ ? `<br><b>${language === "en" ? "Additional query" : "Qo‘shimcha so‘rov"}:</b> ${escapeBotHtml(extraQ)}` : ""}
+        </div>`;
+    } else {
+      summaryNote = `<div style="margin-bottom:10px;color:#64748b;">${language === "en" ? "Run the site analysis first to include its numerical results here." : "Raqamli natijalarni kiritish uchun avval yodgorlik tahlilini bajaring."}</div>`;
+    }
+
+    const qStr = `${cleanPlace} ${topic} ${extraQ}`.trim();
+    const gsUrl = "https://scholar.google.com/scholar?q=" + encodeURIComponent(qStr);
+    const oaSearchUrl = "https://openalex.org/works?search=" + encodeURIComponent(qStr);
+    let articlesHtml = "";
+    try {
+      const response = await fetch("https://api.openalex.org/works?search=" + encodeURIComponent(qStr) + "&per-page=5");
+      if (!response.ok) throw new Error("OpenAlex request failed");
+      const data = await response.json();
+      const results = data.results || [];
+      if (results.length) {
+        articlesHtml = `<div style="margin:12px 0 6px;"><b>${language === "en" ? "Research literature (OpenAlex)" : "Topilgan ilmiy maqolalar (OpenAlex)"}:</b></div><ul style="margin:0 0 12px 18px;padding:0;">` +
+          results.map(item => {
+            const title = escapeBotHtml(item.title || "Untitled");
+            const year = item.publication_year || "";
+            const rawLink = (item.primary_location && item.primary_location.landing_page_url) || item.id || "";
+            const safeLink = /^https:\/\//i.test(rawLink) ? rawLink : "";
+            return safeLink
+              ? `<li style="margin-bottom:6px;"><a href="${escapeBotHtml(safeLink)}" target="_blank" rel="noopener noreferrer">${title}</a> ${year ? "(" + escapeBotHtml(year) + ")" : ""}</li>`
+              : `<li style="margin-bottom:6px;">${title} ${year ? "(" + escapeBotHtml(year) + ")" : ""}</li>`;
+          }).join("") + "</ul>";
+      } else {
+        articlesHtml = `<p>${language === "en" ? "No direct records were returned." : "To‘g‘ridan-to‘g‘ri maqola natijasi topilmadi."}</p>`;
+      }
+    } catch (error) {
+      articlesHtml = `<p style="color:#64748b;">${language === "en" ? "OpenAlex could not be reached; use the search links below." : "OpenAlex bilan bog‘lanib bo‘lmadi; quyidagi qidiruv havolalaridan foydalaning."}</p>`;
+    }
+
+    const terms = await termsPromise;
+    const termsHtml = terms.length
+      ? `<section style="margin:12px 0;padding:10px 12px;background:#eef2ff;border-radius:8px;"><b>${language === "en" ? "Approved terminology used as the writing reference" : "Matn uchun tasdiqlangan ilmiy terminologik tayanch"}:</b><ul style="margin:6px 0 0 18px;padding:0;">` +
+        terms.map(item => `<li><b>${escapeBotHtml(item.preferred)}</b>${item.definition ? " — " + escapeBotHtml(item.definition) : ""}</li>`).join("") +
+        "</ul></section>"
+      : "";
+
+    out.innerHTML = summaryNote + termsHtml + articlesHtml + `
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="${gsUrl}" target="_blank" rel="noopener noreferrer" style="background:#0f766e;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:600;">Google Scholar ↗</a>
+        <a href="${oaSearchUrl}" target="_blank" rel="noopener noreferrer" style="background:#1e3a8a;color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:12.5px;font-weight:600;">OpenAlex ↗</a>
+      </div>`;
+  } catch (error) {
+    out.textContent = language === "en"
+      ? "The analysis could not be prepared. Please try again."
+      : "Tahlilni tayyorlashda xatolik yuz berdi. Qayta urinib ko‘ring.";
+  } finally {
+    btn.disabled = false;
+    btn.innerText = language === "en" ? "Analysis & Literature" : "Tahlil va Maqolalar";
+  }
+}
+
 function detectAndRenderAnomalies(data) {
   const box = document.getElementById("anomalyListBox");
   if (!box || !data || !data.ml_records || !data.ml_records.length) return;
