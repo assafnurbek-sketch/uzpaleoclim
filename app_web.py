@@ -1853,7 +1853,7 @@ window.uzpToggleNextTable = function(btn) {
     .catch(function () {});
 })();
 </script>
-
+<script>
 function openAnalysis() {
   document.getElementById("welcomeView").style.display = "none";
   document.getElementById("sourcesView").style.display = "none";
