@@ -314,7 +314,7 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
     print(f"YAKUNIY PALEOIQLIM + AGRO + BIOKLIMAT HISOBOTI: {label} ({lat}°N, {lon}°E) | {start_ce}–{end_ce} CE")
     print(f"Tuproq boniteti: {soil['bonitet']}/100 (SOC={soil['soc_g_kg']} g/kg, pH={soil['ph']}) | Bazaviy: T={base_t}°C, His={base_app}°C, P={base_p} mm")
     print("-" * 116)
-    print(f"{'Yil':6s} | {'Havo T':8s} | {'His qil. T':10s} | {'Yog\'in':8s} | {'Daryo Q':9s} | {'Hosildorlik':11s} | {'Eng mos ekin':16s} | {'Holat'}")
+    print(f"{'Yil':6s} | {'Havo T':8s} | {'His qil. T':10s} | {'Yog‘in':8s} | {'Daryo Q':9s} | {'Hosildorlik':11s} | {'Eng mos ekin':16s} | {'Holat'}")
     print("-" * 116)
     for r in records:
         tz_s = f"{r['treering_Z']:+.2f}" if r["treering_Z"] != "" else "—"
