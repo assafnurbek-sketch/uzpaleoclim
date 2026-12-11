@@ -2173,6 +2173,9 @@ function exportAllResultsPdf() {
     const mlRows = ml.map(r => `
       <tr>
         <td>${r.year_CE} CE</td>
+        <td>${r.RF_T_C.toFixed(2)}°C</td>
+        <td>${r.GBR_T_C.toFixed(2)}°C</td>
+        <td>${r.GPR_T_C.toFixed(2)}°C</td>
         <td><b>${r.Ensemble_T_C.toFixed(2)} ±${r.Uncertainty_C.toFixed(2)}°C</b></td>
         <td>${r.Ensemble_Feels_C.toFixed(2)}°C</td>
         <td>${r.Ensemble_P_mm.toFixed(1)} mm</td>
@@ -2197,7 +2200,7 @@ function exportAllResultsPdf() {
       <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
       <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
       <table>
-        <thead><tr><th>CE</th><th>Ensemble T (±σ)</th><th>Feels-Like</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
+        <thead><tr><th>CE</th><th>Random Forest T</th><th>Gradient Boosting T</th><th>Gaussian Process T</th><th>Ensemble T (±σ)</th><th>Feels-Like T</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
         <tbody>${mlRows}</tbody>
       </table>
       <h3>${isEn ? "4-Season Extremes (Min / Mean / Max °C)" : "4 Fasl Ekstremumlari (Min / O‘rt / Max °C)"}</h3>
