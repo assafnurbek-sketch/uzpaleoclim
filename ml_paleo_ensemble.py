@@ -188,9 +188,9 @@ class PureGaussianProcess:
 
 
 def load_yearly_era5(lat, lon):
+    # Revalidate legacy cache provenance before using any modern climate targets.
+    get_era5_full(lat, lon)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
-    if not os.path.exists(cache_file):
-        get_era5_full(lat, lon)
     era = {}
     with open(cache_file, "r", encoding="utf-8") as f:
         for r in csv.DictReader(f):
