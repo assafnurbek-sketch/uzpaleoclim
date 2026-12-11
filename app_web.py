@@ -1070,6 +1070,16 @@ let currentLang = localStorage.getItem("uzpaleoclim_lang") || "uz";
 
 const I18N = {
   uz: {
+    anom_badge: "Ekstremal Qiymatlar va Chetlanishlar",
+    anom_title: "Alohida Iqlimiy va Gidrologik Anomaliyalar (Anomaly Detection)",
+    anom_desc: "Tanlangan yillar oralig‘ida kutilmagan sovuq qish, anomal issiq yoz, yog‘in yoki daryo oqimining keskin og‘ishi hamda ML noaniqligi yuqori bo‘lgan yillarni avtomatik ajratib ko‘rsatadi:",
+    anom_wait: "Tahlil bajarilgach anomaliyalar avtomatik aniqlanadi.",
+    exp_badge: "CSV • HTML • JSON",
+    exp_title: "Barcha Erishilgan Natijalarni Eksport Qilish (All Results Export)",
+    exp_desc: "Joriy sessiyada hisoblangan ML ansambl, 4 fasl ekstremumlari, vohalararo qiyosiy tahlil, anomaliyalar va bot tahlili natijalarini yuklab oling:",
+    btn_exp_json: "Barcha Natijalarni JSON Qilib Yuklash",
+    btn_exp_pdf: "PDF Qilib Eksport Qilish",
+    btn_exp_ref: "Holatni Yangilash",
     notice_lbl: "O‘quv-Amaliyot Loyihasi Eslatmasi:",
     notice_txt: "Ushbu veb-platforma arxeometriya, paleoiqlim va agroekologiya yo‘nalishidagi o‘quv-amaliyot (ilmiy-tadqiqot mashg‘uloti) doirasida ishlab chiqilgan bo‘lib, ma’lumotlar bazasini yanada boyitish uchun taklif va mulohazalar ochiq.",
     badge: "O‘zbekiston Arxeologiyasi va Paleoiqlim Tadqiqotlari Uchun",
@@ -1158,6 +1168,16 @@ const I18N = {
     ack_sub: "Ochiq ilmiy ma’lumotlar uchun minnatdorchilik"
   },
   en: {
+    anom_badge: "Extremes & Outliers",
+    anom_title: "Distinct Climatic & Hydrological Anomalies (Anomaly Detection)",
+    anom_desc: "Automatically highlights years in the selected range with unexpected cold winters, anomalous hot summers, sharp deviations in precipitation or river flow, and high ML uncertainty.",
+    anom_wait: "Anomalies are detected automatically once the analysis is complete.",
+    exp_badge: "CSV • HTML • JSON",
+    exp_title: "Export All Results",
+    exp_desc: "Download the ML ensemble, 4-season extremes, cross-site comparison, anomalies and bot analysis results computed in the current session:",
+    btn_exp_json: "Export All Results as JSON",
+    btn_exp_pdf: "Export as PDF",
+    btn_exp_ref: "Refresh Status",
     notice_lbl: "Educational & Research Practice Notice:",
     notice_txt: "This web platform was developed as an educational and research practice project in archaeometry, paleoclimate, and agroecology; suggestions to enrich the database are welcome.",
     badge: "For Uzbekistan Archaeology & Paleoclimate Research",
