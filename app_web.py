@@ -92,9 +92,380 @@ HTML_PAGE = """<!doctype html>
   .ack-card:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(15,23,42,.07); border-color: #93c5fd; }
   .ack-name { font-size: 12.5px; font-weight: 600; color: #334155; line-height: 1.35; }
 
+
+/* === UZPALEO LEFT SIDEBAR LAYOUT === */
+#uzpSidebarToggle {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 1400;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #eceff3;
+  border: 1px solid #e2e6ec;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  transition: background 0.15s ease;
+}
+#uzpSidebarToggle:hover {
+  background: #e2e6ec;
+}
+#uzpSidebarToggle span {
+  display: block;
+  width: 20px;
+  height: 2.5px;
+  background: #33373d;
+  border-radius: 2px;
+}
+#uzpSidebarBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.28);
+  z-index: 1350;
+}
+#uzpSidebarBackdrop.open {
+  display: block;
+}
+#uzpSidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 275px;
+  background: #ffffff;
+  color: #0f172a;
+  border-right: 1px solid #e2e8f0;
+  padding: 68px 16px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 1380;
+  box-sizing: border-box;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08);
+  transform: translateX(-105%);
+  transition: transform 0.22s ease;
+  font-family: system-ui, -apple-system, sans-serif;
+  overflow-y: auto;
+}
+#uzpSidebar.open {
+  transform: translateX(0);
+}
+#uzpSidebar .sb-brand {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+#uzpSidebar .sb-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+#uzpSidebar .sb-lang {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 9px;
+}
+#uzpSidebar .sb-lang button {
+  flex: 1;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  color: #475569;
+}
+#uzpSidebar .sb-lang button.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+#uzpSidebar .sb-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  margin: 16px 0 6px 8px;
+}
+#uzpSidebar .sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#uzpSidebar .sb-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+}
+#uzpSidebar .sb-link:hover,
+#uzpSidebar .sb-link.active {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 600;
+}
+#uzpInfoDrawerCard {
+  position: fixed;
+  top: 68px;
+  left: 290px;
+  width: min(440px, calc(100vw - 310px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+  z-index: 1390;
+  display: none;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#uzpInfoDrawerCard.open {
+  display: block;
+}
+@media (max-width: 900px) {
+  #uzpInfoDrawerCard {
+    left: 14px;
+    right: 14px;
+    width: auto;
+    top: 68px;
+  }
+}
+#uzpInfoDrawerCard h4 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+#uzpInfoDrawerCard ul {
+  margin: 8px 0 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+}
+#uzpInfoDrawerCard .sb-close-btn {
+  float: right;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+#uzpSidebar .sb-footer {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 12px;
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+/* === END UZPALEO LEFT SIDEBAR LAYOUT === */
+
 </style>
 </head>
 <body>
+
+<button type="button" id="uzpSidebarToggle" aria-label="Menu" onclick="uzpToggleSidebar()">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+<div id="uzpSidebarBackdrop" onclick="uzpCloseAllSidebars()"></div>
+<aside id="uzpSidebar" aria-label="Primary Navigation">
+  <div>
+    <div class="sb-brand">UzPaleoClim</div>
+    <div class="sb-sub">Paleoclimate &amp; Agroecology</div>
+    <div class="sb-lang">
+      <button type="button" id="sbLangUz" onclick="uzpSwitchLang('uz')">UZ</button>
+      <button type="button" id="sbLangEn" onclick="uzpSwitchLang('en')">EN</button>
+    </div>
+
+    <div class="sb-section-label">Bo'limlar</div>
+    <nav class="sb-nav">
+      <button type="button" class="sb-link active" onclick="uzpNavTo('top')">🏠 <span>Bosh sahifa</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('analysis')">📊 <span>Paleoiqlim Tahlili</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('map')">🗺️ <span>220 Yodgorlik Xaritasi</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('anomalies')">⚡ <span>Anomaliyalar &amp; AI Bot</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('compare')">⚖️ <span>Vohalararo Qiyoslash</span></button>
+    </nav>
+
+    <div class="sb-section-label">Ma'lumot va Metodika</div>
+    <nav class="sb-nav">
+      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('sources')">🌐 <span>Ochiq Manbalar</span></button>
+      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('methodology')">🔬 <span>Metodologiya</span></button>
+      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('siteinfo')">ℹ️ <span>Sayt Haqida (Info)</span></button>
+    </nav>
+  </div>
+  <div class="sb-footer">
+    <div><strong>220</strong> Arxeologik Obyekt</div>
+    <div>Multi-Proxy • Top-3 ML • PRIMAP</div>
+  </div>
+</aside>
+
+<div id="uzpInfoDrawerCard" role="dialog" aria-live="polite">
+  <button type="button" class="sb-close-btn" onclick="uzpCloseInfoPanel()">✕</button>
+  <div id="uzpInfoDrawerBody"></div>
+</div>
+
+<script>
+(function initUzpSidebarAndInfo() {
+  const INFO_CONTENT = {
+    uz: {
+      sources: {
+        title: "🌐 Ochiq Manbalar (Open Sources)",
+        items: [
+          "<strong>Paleoiqlim arxivlari:</strong> G'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz ozagi va quyosh/vulqon faolligi ma'lumotlari.",
+          "<strong>Iqlim va gidrologiya:</strong> Copernicus ERA5-Land (4 fasl ekstremumlari), GloFAS daryo oqimi va PRIMAP-hist issiqxona gazlari (GHG).",
+          "<strong>Tuproq va ekin:</strong> ISRIC SoilGrids 2.0 tuproq boniteti va FAO EcoCrop ekin mosligi (Bug'doy, Arpa va b.).",
+          "<strong>Geografiya va yodgorliklar:</strong> OpenStreetMap, Wikidata hamda 220 ta arxeologik obyekt koordinatalari."
+        ]
+      },
+      methodology: {
+        title: "🔬 Metodologiya (Methodology)",
+        items: [
+          "<strong>Multi-Proxy + Top-3 ML Ansambl:</strong> Random Forest (RF), Gradient Boosting (GBR) va Gaussian Process (GPR) modellari o'rtacha harorat va ±σ noaniqlikni hisoblaydi.",
+          "<strong>4 Fasl va Agroekologiya:</strong> Qish, Bahor, Yoz va Kuz ekstremumlari, yog'ingarchilik, daryo oqimi hamda tuproq/ekin mosligi birgalikda baholanadi.",
+          "<strong>Anomaliyalar va AI Tahlil:</strong> Harorat, yog'in, daryo sarfi va model tafovutidagi og'ishlar ajratilib, tahliliy xulosa va ilmiy maqolalar havolalari shakllantiriladi."
+        ]
+      },
+      siteinfo: {
+        title: "ℹ️ Sayt Haqida (Site Info)",
+        items: [
+          "<strong>Platforma:</strong> UzPaleoClim — O'zbekiston arxeologik yodgorliklari uchun paleoiqlim, 4 fasl va agroekologiya tahlil tizimi.",
+          "<strong>Maqsad:</strong> Ochiq manbalar va AI/ML yondashuvlari asosida tarixiy iqlimni yodgorliklarga moslab tahlil qilish va bashorat imkoniyatlarini rivojlantirish.",
+          "<strong>Holat:</strong> 220 ta yodgorlik bazasi, UZ | EN ikki tilli interfeys hamda CSV / HTML / JSON eksport funksiyalari bilan ishlaydi."
+        ]
+      }
+    },
+    en: {
+      sources: {
+        title: "🌐 Open Sources",
+        items: [
+          "<strong>Paleoclimate Archives:</strong> Cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing datasets.",
+          "<strong>Climate &amp; Hydrology:</strong> Copernicus ERA5-Land (4-season extremes), GloFAS river discharge, and PRIMAP-hist greenhouse gases (GHG).",
+          "<strong>Soil &amp; Crops:</strong> ISRIC SoilGrids 2.0 soil quality score and FAO EcoCrop crop suitability (Wheat, Barley, etc.).",
+          "<strong>Geography &amp; Sites:</strong> OpenStreetMap, Wikidata, and coordinates for 220 archaeological sites."
+        ]
+      },
+      methodology: {
+        title: "🔬 Methodology",
+        items: [
+          "<strong>Multi-Proxy + Top-3 ML Ensemble:</strong> Random Forest (RF), Gradient Boosting (GBR), and Gaussian Process (GPR) estimate mean temperature and ±σ uncertainty.",
+          "<strong>4-Season &amp; Agroecology:</strong> Winter, Spring, Summer, and Autumn extremes, precipitation, river discharge, and soil/crop suitability are evaluated together.",
+          "<strong>Anomalies &amp; AI Analysis:</strong> Temperature, precipitation, discharge, and model-spread anomalies are highlighted alongside analytical summaries and literature links."
+        ]
+      },
+      siteinfo: {
+        title: "ℹ️ Site Info",
+        items: [
+          "<strong>Platform:</strong> UzPaleoClim — Paleoclimate, 4-season, and agroecology platform for Uzbekistan archaeological sites.",
+          "<strong>Goal:</strong> Reconstruct past climate tailored to archaeological sites using open data and AI/ML while expanding climate forecasting capabilities.",
+          "<strong>Status:</strong> Includes 220 archaeological sites, bidirectional UZ | EN interface, and CSV / HTML / JSON exports."
+        ]
+      }
+    }
+  };
+
+  let activeInfoKey = null;
+
+  window.uzpToggleSidebar = function() {
+    const sb = document.getElementById("uzpSidebar");
+    const bd = document.getElementById("uzpSidebarBackdrop");
+    if (!sb) return;
+    const isOpen = sb.classList.toggle("open");
+    if (bd) bd.classList.toggle("open", isOpen);
+    if (!isOpen) window.uzpCloseInfoPanel();
+  };
+
+  window.uzpCloseInfoPanel = function() {
+    activeInfoKey = null;
+    const card = document.getElementById("uzpInfoDrawerCard");
+    if (card) card.classList.remove("open");
+  };
+
+  window.uzpCloseAllSidebars = function() {
+    const sb = document.getElementById("uzpSidebar");
+    const bd = document.getElementById("uzpSidebarBackdrop");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("open");
+    window.uzpCloseInfoPanel();
+  };
+
+  window.uzpOpenInfoPanel = function(key) {
+    activeInfoKey = key;
+    const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
+    const data = (INFO_CONTENT[lang] && INFO_CONTENT[lang][key]) ? INFO_CONTENT[lang][key] : INFO_CONTENT.uz[key];
+    const card = document.getElementById("uzpInfoDrawerCard");
+    const body = document.getElementById("uzpInfoDrawerBody");
+    if (!card || !body || !data) return;
+    body.innerHTML = "<h4>" + data.title + "</h4><ul>" + data.items.map(i => "<li>" + i + "</li>").join("") + "</ul>";
+    card.classList.add("open");
+  };
+
+  function syncSbLangButtons() {
+    const lang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "uz";
+    const uzBtn = document.getElementById("sbLangUz");
+    const enBtn = document.getElementById("sbLangEn");
+    if (uzBtn) uzBtn.classList.toggle("active", lang === "uz");
+    if (enBtn) enBtn.classList.toggle("active", lang === "en");
+    if (activeInfoKey) window.uzpOpenInfoPanel(activeInfoKey);
+  }
+
+  window.uzpSwitchLang = function(lang) {
+    if (typeof setLang === "function") setLang(lang);
+    setTimeout(syncSbLangButtons, 40);
+  };
+
+  window.uzpNavTo = function(section) {
+    window.uzpCloseAllSidebars();
+    if (section === "top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const selectors = {
+      analysis: ["#btnRun", "#siteSelect", ".hero-card"],
+      map: ["#map", "#sitesMap"],
+      anomalies: ["[data-t='anom_title']", "#aiInput"],
+      compare: ["#compareSiteSelect", "#btnCompare"]
+    };
+    for (const sel of (selectors[section] || [])) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", syncSbLangButtons);
+  setTimeout(syncSbLangButtons, 150);
+})();
+</script>
+
 <div style="position:fixed; top:12px; right:16px; z-index:9999; background:#0f172a; border:1px solid #475569; border-radius:20px; padding:3px; display:flex; gap:3px; box-shadow:0 4px 14px rgba(15,23,42,.3);">
   <button type="button" id="btnLangUz" onclick="setLang('uz')" style="width:auto; min-width:38px; padding:4px 10px; border-radius:16px; font-size:11.5px; font-weight:700; background:#f59e0b; color:#0f172a;">UZ</button>
   <button type="button" id="btnLangEn" onclick="setLang('en')" style="width:auto; min-width:38px; padding:4px 10px; border-radius:16px; font-size:11.5px; font-weight:700; background:transparent; color:#e2e8f0;">EN</button>
@@ -1043,6 +1414,12 @@ function translateSiteName(nameStr) {
 
 // === UNIVERSAL UZ <-> EN TRANSLATION ENGINE ===
 const UNIVERSAL_I18N_PAIRS = [
+    ["Ochiq Manbalar", "Open Sources"],
+    ["Metodologiya", "Methodology"],
+    ["Sayt Haqida (Info)", "Site Info"],
+    ["Ma'lumot va Metodika", "Data & Methodology"],
+    ["Bo'limlar", "Sections"],
+
     ["Yodgorliklar Interaktiv Xaritasi (220 ta Arxeologik Obyekt)", "Interactive Sites Map (220 Archaeological Sites)"],
     ["Yodgorliklar Interaktiv Xaritasi", "Interactive Sites Map"],
     ["220 ta Arxeologik Obyekt", "220 Archaeological Sites"],
