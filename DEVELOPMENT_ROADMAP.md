@@ -12,6 +12,7 @@ The order reflects dependencies: source reliability first, scientific validation
 - [x] Use a threaded HTTP server.
 - [x] Enforce six-feature ML input validation and reject synthetic calibration targets.
 - [x] Replace in-sample ML error with an initial chronological holdout metric.
+- [x] Block ML and seasonal reconstruction when proxy/forcing coverage is absent; remove endpoint-hold and zero-value predictor substitutions.
 - [x] Reject legacy climate caches without provenance metadata.
 - [x] Remove synthetic monthly seasonal baseline substitution.
 - [x] Remove synthetic river discharge default.
