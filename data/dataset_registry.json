@@ -1,0 +1,125 @@
+{
+  "registry_version": "0.1.0",
+  "updated_at": "2026-12-11",
+  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated.",
+  "provenance_classes": ["OBSERVED", "PROXY", "RECONSTRUCTED", "MODELLED", "SCENARIO", "SYNTHETIC"],
+  "datasets": [
+    {
+      "dataset_id": "UZPAC-SITES-220",
+      "path": "data/master_220_sites.json",
+      "provenance_class": "OBSERVED",
+      "domain": "archaeological_site_registry",
+      "status": "inventory_present_quality_review_required",
+      "variables": ["site_id", "name", "lat", "lon", "region"],
+      "known_issues": ["region fields empty in inspected version", "repeated names need identity review"]
+    },
+    {
+      "dataset_id": "UZPAC-KS06A-D18O",
+      "path": "clean_ks06a.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": ["age unit and BP reference year need verification", "proxy units and original publication need citation"]
+    },
+    {
+      "dataset_id": "UZPAC-KS08-D18O",
+      "path": "clean_ks08.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": ["age unit and BP reference year need verification", "proxy units and original publication need citation"]
+    },
+    {
+      "dataset_id": "UZPAC-TON1-PROXY",
+      "path": "clean_ton1.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": ["age convention, proxy units and original publication need verification"]
+    },
+    {
+      "dataset_id": "UZPAC-TON2-PROXY",
+      "path": "clean_ton2.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": ["age convention, proxy units and original publication need verification"]
+    },
+    {
+      "dataset_id": "UZPAC-TREE-RING-KYRG",
+      "path": "data/kyrg_treering_master.csv",
+      "provenance_class": "PROXY",
+      "domain": "dendroclimatology",
+      "status": "source_metadata_review_required",
+      "variables": ["year_CE", "treering_z"],
+      "known_issues": ["species, site, chronology, detrending and source citation need verification"]
+    },
+    {
+      "dataset_id": "UZPAC-GULIYA-ICE",
+      "path": "data/external_sources/guliya_*.txt",
+      "provenance_class": "PROXY",
+      "domain": "ice_core",
+      "status": "parser_chronology_review_required",
+      "known_issues": ["parser infers age conventions by numeric magnitude", "unit and chronology need file-specific verification"]
+    },
+    {
+      "dataset_id": "UZPAC-SOLAR-TSI",
+      "path": "data/external_sources/solar_tsi_*.txt",
+      "provenance_class": "PROXY",
+      "domain": "solar_forcing",
+      "status": "source_metadata_review_required",
+      "known_issues": ["time scale, absolute or anomaly units and source variant need verification"]
+    },
+    {
+      "dataset_id": "UZPAC-VOLCANIC-FORCING",
+      "path": "paleo_master_cli.py:NATURAL_FORCING",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_forcing",
+      "status": "reference_and_units_required",
+      "known_issues": ["sparse curated points need source citations, units and interpolation justification"]
+    },
+    {
+      "dataset_id": "UZPAC-CLIMATE-DAILY",
+      "path": "data/era5_archive_daily_*.json",
+      "provenance_class": "OBSERVED",
+      "domain": "modern_climate_calibration",
+      "status": "source_metadata_recorded_on_new_cache",
+      "known_issues": ["exact upstream model/product must be recorded and checked"]
+    },
+    {
+      "dataset_id": "UZPAC-CLIMATE-ANNUAL",
+      "path": "data/era5_master_*.csv",
+      "provenance_class": "OBSERVED",
+      "status": "requires_open-meteo-archive-api_sidecar",
+      "known_issues": ["legacy CSV without matching .meta.json is not accepted for ML training"]
+    },
+    {
+      "dataset_id": "UZPAC-SEASONAL-BASELINE",
+      "path": "data/era5_seasonal_*.json",
+      "provenance_class": "OBSERVED",
+      "status": "new_cache_requires_source_metadata",
+      "known_issues": ["legacy synthetic or unlabelled cache is rejected"]
+    },
+    {
+      "dataset_id": "UZPAC-HYDROLOGY",
+      "path": "data/external_sources/glofas_*.json",
+      "provenance_class": "MODELLED",
+      "status": "validate_daily_river_discharge_before_use",
+      "known_issues": ["modelled discharge is not equivalent to a local river-gauge observation"]
+    },
+    {
+      "dataset_id": "UZPAC-SOIL",
+      "path": "data/soil_cache.json",
+      "provenance_class": "MODELLED",
+      "status": "source_specific_metadata_required",
+      "known_issues": ["SoilGrids, IDW and elevation heuristic must not be conflated", "modern soil is not a direct ancient-soil observation"]
+    },
+    {
+      "dataset_id": "UZPAC-ANOMALIES-220",
+      "path": "results/all_sites_3stage_anomalies.csv",
+      "provenance_class": "MODELLED",
+      "status": "invalid_or_stale_pending_regeneration",
+      "known_issues": ["previous audit found zero ML records and empty Stage1-Stage3 outputs"]
+    }
+  ]
+}
