@@ -82,7 +82,7 @@ def _fetch_openmeteo_fallback(lat, lon):
         return {
             "score": _calc_bonitet(soc, clay, sand, ph),
             "soc": soc, "clay": clay, "sand": sand, "ph": ph,
-            "source": "AutoFallback_GeoModel", "provenance_class": "SYNTHETIC", "method": "elevation-based heuristic; not a soil measurement", "updated_at": int(time.time()), "is_fallback": True
+            "source": "AutoFallback_GeoModel", "provenance_class": "MODELLED", "method": "elevation-based heuristic; not a soil measurement", "updated_at": int(time.time()), "is_fallback": True
         }
     except Exception:
         return {
