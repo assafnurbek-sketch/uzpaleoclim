@@ -5,7 +5,7 @@ import os
 import threading
 import urllib.parse
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from uzpaleoclim import UZB_PRESETS
 from ml_paleo_ensemble import run_ml_reconstruction
@@ -330,7 +330,6 @@ window.uzpFmtScore = function(v) {
 </div>
 
 <script>
-(
 function uzpFmtScore(v) {
   var n = parseFloat(v);
   return Number.isFinite(n) ? n.toFixed(1) : String(v ?? "");
@@ -1651,209 +1650,65 @@ function showSourceDetail(idx) {
 
 function openSourcesView() {
   const newWin = window.open("", "_blank");
-  if (newWin) {
-    const cardsHtml = OPEN_SOURCES_DATA.map((s, idx) => {
-      const loc = s[currentLang] || s.uz;
-      const linksHtml = s.links.map(l =>
-        `<a href="${l.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin:6px 8px 0 0; background:${s.color}; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:600;">${l.label}</a>`
-      ).join("");
-      return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid ${s.color}; border-radius:10px; padding:16px 18px; margin-bottom:14px;">
-        <span style="display:inline-block; font-size:11px; font-weight:700; color:#1e40af; background:#dbeafe; padding:2px 8px; border-radius:6px; margin-bottom:6px;">${loc.tag}</span>
-        <h3 style="margin:4px 0 8px 0; font-size:16px; color:#0f172a;">${loc.title}</h3>
-        <p style="margin:0 0 8px 0; font-size:13.5px; color:#334155; line-height:1.55;">${loc.desc}</p>
-        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#1e293b; margin-bottom:8px;">
-          <b>${currentLang === "en" ? "Role in UzPaC:" : "UzPaC tizimidagi vazifasi:"}</b> ${loc.role}
-        </div>
-        <div>${linksHtml}</div>
-      </div>`;
-    }).join("");
+  if (!newWin) return;
 
-    newWin.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC — Open Data Sources</title>
-<style>body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:24px}.box{max-width:1040px;margin:auto;background:#fff;padding:26px 30px;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.08)}h1{margin:0 0 8px 0;font-size:22px}.sub{margin:0 0 20px 0;color:#475569;font-size:13.5px}
-  .ack-box { margin-top: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 22px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
-  .ack-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .ack-head h4 { margin: 0; font-size: 15px; color: #0f172a; }
-  .ack-head span { font-size: 12px; color: #64748b; }
-  .ack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: stretch; }
-  .ack-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 10px; text-align: center; text-decoration: none; color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: transform .12s, box-shadow .12s, border-color .12s; }
-  .ack-card:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(15,23,42,.07); border-color: #93c5fd; }
-  .ack-card img { height: 28px; max-width: 110px; object-fit: contain; }
-  .ack-badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #e0f2fe; color: #0369a1; }
-  .ack-name { font-size: 11.5px; font-weight: 600; color: #334155; }
+  const doc = newWin.document;
+  doc.open();
+  doc.write("<!doctype html><html lang='uz'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>UzPaC — Open Data Sources</title><style>body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:24px}.box{max-width:1040px;margin:auto;background:#fff;padding:26px 30px;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.08)}h1{margin:0 0 8px;font-size:22px}.sub{margin:0 0 20px;color:#475569;font-size:13.5px}.card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px 18px;margin-bottom:14px}.tag{display:inline-block;font-size:11px;font-weight:700;color:#1e40af;background:#dbeafe;padding:2px 8px;border-radius:6px;margin-bottom:6px}.role{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#1e293b;margin:8px 0}.source-link{display:inline-block;margin:6px 8px 0 0;padding:8px 14px;border-radius:8px;color:#fff;text-decoration:none;font-size:12.5px;font-weight:600}</style></head><body><main class='box' id='uzp-source-root'></main></body></html>");
 
-</style></head>
-<body><div class="box">
-<h1>${currentLang === "en" ? "Open Scientific Data Sources (Direct Links)" : "Foydalanilgan Ochiq Ilmiy Ma’lumot Manbalari (Direct Links)"}</h1>
-<p class="sub">${currentLang === "en" ? "Detailed scientific methodology and direct repository links for all 7 open sources used in UzPaC." : "UzPaC platformasida foydalanilgan 7 ta ochiq manbaning batafsil tavsifi va to‘g‘ridan-to‘g‘ri havolalari."}</p>
-${cardsHtml}
-</div>
-<style id="uzpDesktopLayoutFix">
-@media (min-width: 960px) {
-  body > div, body > main, body > section,
-  .container, .main-container, .page-container, .app-container, .wrapper {
-    max-width: 1280px !important;
-    width: 92% !important;
-  }
-  .hero, .hero-card, [class*="hero"] {
-    max-width: 1280px !important;
-    width: 100% !important;
-  }
-}
-</style>
-<style id="uzpThemeBg">
-body {
-  background-color: #0b1f2a !important;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%230b1f2a'/><stop offset='55%' stop-color='%23123842'/><stop offset='100%' stop-color='%23194a45'/></linearGradient><pattern id='grid' width='80' height='80' patternUnits='userSpaceOnUse'><path d='M 80 0 L 0 0 0 80' fill='none' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='1'/></pattern></defs><rect width='1440' height='900' fill='url(%23g)'/><rect width='1440' height='900' fill='url(%23grid)'/><path d='M0 640 Q 360 540, 720 630 T 1440 600' fill='none' stroke='%235eead4' stroke-opacity='0.14' stroke-width='2'/><path d='M0 700 Q 400 620, 780 690 T 1440 660' fill='none' stroke='%23fbbf24' stroke-opacity='0.10' stroke-width='1.5'/><path d='M0 760 Q 320 690, 700 750 T 1440 720' fill='none' stroke='%2393c5fd' stroke-opacity='0.12' stroke-width='1.5'/></svg>") !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-}
-</style>
-<style id="uzpExternalBg">
-body {
-  background-color: #0b1f2a !important;
-  background-image: linear-gradient(rgba(11, 31, 42, 0.72), rgba(18, 56, 66, 0.78)), url("https://...") !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-}
-</style>
+  const root = doc.getElementById("uzp-source-root");
+  const heading = doc.createElement("h1");
+  heading.textContent = currentLang === "en"
+    ? "Open Scientific Data Sources (Direct Links)"
+    : "Foydalanilgan Ochiq Ilmiy Ma’lumot Manbalari (Direct Links)";
+  const intro = doc.createElement("p");
+  intro.className = "sub";
+  intro.textContent = currentLang === "en"
+    ? "Detailed descriptions and direct links for the open data sources used in UzPaC."
+    : "UzPaC platformasida foydalanilgan ochiq manbalarning tavsifi va to‘g‘ridan-to‘g‘ri havolalari.";
+  root.append(heading, intro);
 
-<script id="uzpSafeTableToggle">
-window.uzpToggleNextTable = function(btn) {
-  var tbl = btn && btn.parentElement ? btn.parentElement.nextElementSibling : null;
-  if (!tbl || tbl.tagName !== "TABLE") return;
-  var isHidden = tbl.style.display === "none";
-  tbl.style.display = isHidden ? "" : "none";
-  btn.textContent = isHidden ? "Yig'ish" : "Ochish";
-};
-<\\/script>
-<script>
-// === CLEAR OLD CACHE & CONNECT SITES TO OPENSTREETMAP (OSM) ===
-(function () {
-  const CACHE_VER = "1797020347";
-  try {
-    if (window.caches && caches.keys) {
-      caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
-    }
-  } catch (e) {}
+  OPEN_SOURCES_DATA.forEach((source) => {
+    const loc = source[currentLang] || source.uz || {};
+    const card = doc.createElement("section");
+    card.className = "card";
+    card.style.borderLeft = "4px solid " + (source.color || "#0f766e");
 
-  function ensureOsmLayerAndSites(mapObj, sitesList) {
-    if (!mapObj || typeof L === "undefined") return;
-    let hasOsm = false;
-    mapObj.eachLayer((layer) => {
-      if (layer && layer._url && String(layer._url).includes("openstreetmap.org")) {
-        hasOsm = true;
-      }
-    });
-    if (!hasOsm) {
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png?v=" + CACHE_VER, {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors"
-      }).addTo(mapObj);
-    }
-    if (Array.isArray(sitesList) && sitesList.length) {
-      const pts = [];
-      sitesList.forEach((s) => {
-        const lat = Number(s.lat ?? s.latitude);
-        const lon = Number(s.lon ?? s.longitude);
-        if (Number.isFinite(lat) && Number.isFinite(lon)) {
-          pts.push([lat, lon]);
-          const label = s.name || s.site || "Site";
-          L.circleMarker([lat, lon], { radius: 5, weight: 1.5, fillOpacity: 0.85 })
-            .bindPopup(`<strong>${label}</strong><br/>OSM: ${lat.toFixed(4)}, ${lon.toFixed(4)}`)
-            .addTo(mapObj);
-        }
-      });
-      if (pts.length) {
-        mapObj.fitBounds(pts, { padding: [24, 24] });
-      }
-    }
-  }
+    const tag = doc.createElement("span");
+    tag.className = "tag";
+    tag.textContent = loc.tag || "";
+    const title = doc.createElement("h3");
+    title.textContent = loc.title || "";
+    const desc = doc.createElement("p");
+    desc.textContent = loc.desc || "";
+    const role = doc.createElement("div");
+    role.className = "role";
+    role.textContent = (currentLang === "en" ? "Role in UzPaC: " : "UzPaC tizimidagi vazifasi: ") + (loc.role || "");
+    card.append(tag, title, desc, role);
 
-  window.addEventListener("DOMContentLoaded", () => {
-    const candidateMap = window.map || window.sitesMap || window.leafletMap || null;
-    const candidateSites = window.MASTER_220_SITES || window.UZB_SITES || window.allSites || null;
-    if (candidateMap) {
-      ensureOsmLayerAndSites(candidateMap, candidateSites);
-    }
-  });
-})();
-// === END CLEAR OLD CACHE & OSM CONNECTION ===
-</script>
-<script>
-(function () {
-  if (window.__uzpOsmCleanInit) return;
-  window.__uzpOsmCleanInit = true;
-
-  function findMap() {
-    if (typeof L === "undefined") return null;
-    for (var k in window) {
+    (Array.isArray(source.links) ? source.links : []).forEach((link) => {
       try {
-        var v = window[k];
-        if (v && typeof v.eachLayer === "function" && typeof v.setView === "function") {
-          return v;
-        }
-      } catch (e) {}
-    }
-    return null;
-  }
-
-  function bindToMap(sites) {
-    var mapObj = findMap();
-    if (!mapObj || mapObj.__uzpOsmDone) return;
-    mapObj.__uzpOsmDone = true;
-
-    var hasOsm = false;
-    mapObj.eachLayer(function (layer) {
-      if (layer && layer._url && String(layer._url).indexOf("openstreetmap.org") !== -1) {
-        hasOsm = true;
+        const url = new URL(link.url, window.location.href);
+        if (url.protocol !== "https:" && url.protocol !== "http:") return;
+        const anchor = doc.createElement("a");
+        anchor.className = "source-link";
+        anchor.href = url.href;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.style.background = source.color || "#0f766e";
+        anchor.textContent = link.label || url.hostname;
+        card.appendChild(anchor);
+      } catch (error) {
+        // Ignore invalid source URLs rather than writing unsafe markup.
       }
     });
-    if (!hasOsm) {
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors"
-      }).addTo(mapObj);
-    }
+    root.appendChild(card);
+  });
+  doc.close();
+}
 
-    if (Array.isArray(sites) && sites.length) {
-      var group = L.layerGroup().addTo(mapObj);
-      var bounds = [];
-      sites.forEach(function (s) {
-        var lat = Number(s.lat != null ? s.lat : s.latitude);
-        var lon = Number(s.lon != null ? s.lon : s.longitude);
-        if (Number.isFinite(lat) && Number.isFinite(lon)) {
-          bounds.push([lat, lon]);
-          var title = String(s.name || s.site || "Site").replace(/</g, "&lt;");
-          L.circleMarker([lat, lon], { radius: 4.5, weight: 1.4, fillOpacity: 0.85 })
-            .bindPopup("<strong>" + title + "</strong><br/>" + lat.toFixed(4) + ", " + lon.toFixed(4))
-            .addTo(group);
-        }
-      });
-      if (bounds.length) {
-        try { mapObj.fitBounds(bounds, { padding: [20, 20] }); } catch (e) {}
-      }
-    }
-  }
+let initializedAnalysis = false;
 
-  fetch("/data/master_220_sites.json?v=" + Date.now())
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) {
-      var list = Array.isArray(d) ? d : (d && Array.isArray(d.sites) ? d.sites : []);
-      var tries = 0;
-      var iv = setInterval(function () {
-        tries++;
-        bindToMap(list);
-        if (findMap() && findMap().__uzpOsmDone || tries > 30) clearInterval(iv);
-      }, 400);
-    })
-    .catch(function () {});
-})();
-</script>
-<script>
 function openAnalysis() {
   document.getElementById("welcomeView").style.display = "none";
   document.getElementById("sourcesView").style.display = "none";
@@ -2472,21 +2327,26 @@ async function runCompare() {
 }
 
 let lastFeedbackItems = null;
+function escapeHtml(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
 function renderFeedbackItems(items) {
-  lastFeedbackItems = items;
+  lastFeedbackItems = Array.isArray(items) ? items : [];
   const boxes = [document.getElementById("fbList"), document.getElementById("wFbList")].filter(Boolean);
   if (!boxes.length) return;
-  if (!items.length) {
+  if (!lastFeedbackItems.length) {
     boxes.forEach(b => b.innerHTML = `<div style="font-size:12.5px; color:#64748b; font-style:italic;">${tStr("empty_fb")}</div>`);
     return;
   }
-  const htmlStr = items.map(it => `
+  const htmlStr = lastFeedbackItems.map(it => `
     <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0f766e; border-radius:8px; padding:11px 14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
-        <div><b style="font-size:13px; color:#0f172a;">${it.author}</b> <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; margin-left:6px;">${it.category}</span></div>
-        <span style="font-size:11.5px; color:#64748b;">${it.created_at}</span>
+        <div><b style="font-size:13px; color:#0f172a;">${escapeHtml(it.author)}</b> <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; margin-left:6px;">${escapeHtml(it.category)}</span></div>
+        <span style="font-size:11.5px; color:#64748b;">${escapeHtml(it.created_at)}</span>
       </div>
-      <div style="font-size:13px; color:#334155; line-height:1.5; white-space:pre-wrap;">${it.text}</div>
+      <div style="font-size:13px; color:#334155; line-height:1.5; white-space:pre-wrap;">${escapeHtml(it.text)}</div>
     </div>
   `).join("");
   boxes.forEach(b => b.innerHTML = htmlStr);
@@ -2525,8 +2385,7 @@ async function submitWelcomeFeedback() {
 }
 
 
-async 
-  function translateBotTextToEn(str) {
+function translateBotTextToEn(str) {
     if (!str) return "";
     return str
       .replace("Fasllik Natijalar Tahlili", "Seasonal Results Analysis")
@@ -2859,6 +2718,21 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 return
         # UZP_SIDEBAR_ROUTE_END
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/data/master_220_sites.json":
+            from pathlib import Path as _UzpPath
+            _sites_json = _UzpPath(__file__).resolve().parent / "data" / "master_220_sites.json"
+            if _sites_json.is_file():
+                _sites_bytes = _sites_json.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "public, max-age=300")
+                self.send_header("Content-Length", str(len(_sites_bytes)))
+                self.end_headers()
+                self.wfile.write(_sites_bytes)
+                return
+            self.send_response(404)
+            self.end_headers()
+            return
         if parsed.path == "/":
             presets, options_html = load_presets_and_options()
             page = HTML_PAGE.replace("__PRESETS_JSON__", json.dumps(presets, ensure_ascii=False))
@@ -2997,17 +2871,25 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(items, ensure_ascii=False).encode("utf-8"))
         elif parsed.path == "/download":
             qs = urllib.parse.parse_qs(parsed.query)
-            fpath = qs.get("file", [""])[0]
-            if fpath.startswith("results/") and os.path.exists(fpath):
+            requested = qs.get("file", [""])[0]
+            results_root = os.path.realpath(os.path.join(os.path.dirname(__file__), "results"))
+            resolved = os.path.realpath(os.path.join(os.path.dirname(__file__), requested))
+            inside_results = os.path.commonpath([results_root, resolved]) == results_root
+            allowed_type = resolved.lower().endswith((".csv", ".html"))
+            if requested.startswith("results/") and inside_results and allowed_type and os.path.isfile(resolved):
                 self.send_response(200)
-                ctype = "text/csv; charset=utf-8" if fpath.endswith(".csv") else "text/html; charset=utf-8"
+                ctype = "text/csv; charset=utf-8" if resolved.lower().endswith(".csv") else "text/html; charset=utf-8"
                 self.send_header("Content-Type", ctype)
+                self.send_header("X-Content-Type-Options", "nosniff")
                 self.end_headers()
-                with open(fpath, "rb") as f:
+                with open(resolved, "rb") as f:
                     self.wfile.write(f.read())
             else:
                 self.send_response(404)
                 self.end_headers()
+        else:
+            self.send_response(404)
+            self.end_headers()
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -3037,7 +2919,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get('PORT', '8080'))
-    server = HTTPServer(("0.0.0.0", port), UnifiedPaleoHandler)
+    server = ThreadingHTTPServer(("0.0.0.0", port), UnifiedPaleoHandler)
     url = f"http://127.0.0.1:{port}"
     print(f"UzPaC Yagona Web-Platforma ishga tushdi: {url}")
     threading.Timer(1.0, lambda: webbrowser.open(url)).start()
