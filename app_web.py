@@ -2394,7 +2394,7 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   svg.innerHTML = `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#cbd5e1"/><text x="5" y="${padT+6}" font-size="10" fill="#64748b">${maxV.toFixed(1)}</text><text x="5" y="${h-padB}" font-size="10" fill="#64748b">${minV.toFixed(1)}</text>${paths}${legends}${xLabels}`;
 }
 
-let selectedCompareKeys = ["site_0", "site_1", "site_2", "site_3", "site_4"];
+let selectedCompareKeys = [];
 let lastCompareData = null;
 
 function renderCompareChips() {
