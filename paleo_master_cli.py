@@ -372,6 +372,7 @@ if __name__ == "__main__":
         os.system(f"open '{h}'")
 
 def _pm_safe_era5_daily(url, lat, lon):
+    import datetime
     import json
     from urllib.request import Request, urlopen
 
