@@ -88,61 +88,104 @@ def get_soil_profile(lat, lon):
 def get_era5_full(lat, lon):
     os.makedirs("data", exist_ok=True)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
-    if not os.path.exists(cache_file):
-        print(f"ERA5 (Harorat, His qilinadigan T, Yog'in, ET0) yuklanmoqda ({lat}°N, {lon}°E)...")
+
+    def read_rows():
+        rows = []
+        if os.path.isfile(cache_file):
+            with open(cache_file, "r", encoding="utf-8") as f:
+                for r in csv.DictReader(f):
+                    try:
+                        rows.append((
+                            int(r["year"]), float(r["temp_C"]), float(r["feels_C"]),
+                            float(r["precip_mm"]), float(r["et0_mm"])
+                        ))
+                    except (KeyError, TypeError, ValueError):
+                        continue
+        return rows
+
+    rows = read_rows()
+    if not rows:
+        print(f"Open-Meteo archive (daily observations) yuklanmoqda ({lat}°N, {lon}°E)...")
         url = (
             f"https://archive-api.open-meteo.com/v1/archive?"
             f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
             f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=auto"
         )
-        ctx = ssl._create_unverified_context()
-        d = _pm_safe_era5_daily(url, lat, lon)
-        by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "et0": 0.0, "c": 0})
-        for dt_s, t, app, p, et in zip(d["time"], d["temperature_2m_mean"], d["apparent_temperature_mean"], d["precipitation_sum"], d["et0_fao_evapotranspiration"]):
-            yr = int(dt_s[:4])
+        daily = _pm_safe_era5_daily(url, lat, lon)
+        required = (
+            "time", "temperature_2m_mean", "apparent_temperature_mean",
+            "precipitation_sum", "et0_fao_evapotranspiration"
+        )
+        if any(key not in daily for key in required):
+            raise RuntimeError("Archive API response is missing one or more required daily variables.")
+
+        by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "et0": 0.0, "c": 0, "pc": 0})
+        series = [daily[key] for key in required]
+        if len({len(values) for values in series}) != 1:
+            raise RuntimeError("Archive API daily arrays have inconsistent lengths.")
+
+        for dt_s, t, app, p, et in zip(*series):
+            if not dt_s:
+                continue
+            yr = int(str(dt_s)[:4])
             if t is not None and app is not None:
                 by_y[yr]["t"] += float(t)
                 by_y[yr]["app"] += float(app)
                 by_y[yr]["c"] += 1
             if p is not None:
                 by_y[yr]["p"] += float(p)
+                by_y[yr]["pc"] += 1
             if et is not None:
                 by_y[yr]["et0"] += float(et)
+
         with open(cache_file, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["year", "temp_C", "feels_C", "precip_mm", "et0_mm"])
-            w.writeheader()
-            for yr in sorted(by_y.keys()):
-                c = by_y[yr]["c"]
-                if c > 300:
-                    w.writerow({
+            writer = csv.DictWriter(f, fieldnames=["year", "temp_C", "feels_C", "precip_mm", "et0_mm"])
+            writer.writeheader()
+            for yr in sorted(by_y):
+                rec = by_y[yr]
+                if rec["c"] >= 300 and rec["pc"] >= 300:
+                    writer.writerow({
                         "year": yr,
-                        "temp_C": round(by_y[yr]["t"] / c, 3),
-                        "feels_C": round(by_y[yr]["app"] / c, 3),
-                        "precip_mm": round(by_y[yr]["p"], 1),
-                        "et0_mm": round(by_y[yr]["et0"], 1),
+                        "temp_C": round(rec["t"] / rec["c"], 3),
+                        "feels_C": round(rec["app"] / rec["c"], 3),
+                        "precip_mm": round(rec["p"], 1),
+                        "et0_mm": round(rec["et0"], 1),
                     })
-    rows = []
-    with open(cache_file, "r", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            rows.append((int(r["year"]), float(r["temp_C"]), float(r["feels_C"]), float(r["precip_mm"]), float(r["et0_mm"])))
-    b = [r for r in rows if 1951 <= r[0] <= 1980]
-    n = len(b)
+        rows = read_rows()
+
+    baseline = [r for r in rows if 1951 <= r[0] <= 1980]
+    if not baseline:
+        raise RuntimeError(
+            f"No valid 1951-1980 daily-derived annual baseline for {lat:.3f}, {lon:.3f}. "
+            "The application will not substitute synthetic climate values."
+        )
+    n = len(baseline)
     return (
-        (round(sum(r[1] for r in b) / n, 2) if n else 12.0) if n else 12.0,
-        (round(sum(r[2] for r in b) / n, 2) if n else 10.5) if n else 10.5,
-        (round(sum(r[3] for r in b) / n, 1) if n else 1.0),
-        (round(sum(r[4] for r in b) / n, 1) if n else 2.5),
+        round(sum(r[1] for r in baseline) / n, 2),
+        round(sum(r[2] for r in baseline) / n, 2),
+        round(sum(r[3] for r in baseline) / n, 1),
+        round(sum(r[4] for r in baseline) / n, 1),
     )
 
 def load_cave_group(sources, step_yr):
+    if step_yr <= 0:
+        raise ValueError("step_yr must be a positive integer.")
     bins = defaultdict(list)
     for fn, scale in sources:
+        if not os.path.isfile(fn):
+            continue
         s_rows = []
         with open(fn, "r", encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                age_bp = float(r["age_bp"]) * scale
-                if age_bp <= 11700.0:
-                    s_rows.append((age_bp, float(r["proxy_val"])))
+                try:
+                    age_bp = float(r["age_bp"]) * float(scale)
+                    proxy_val = float(r["proxy_val"])
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if math.isfinite(age_bp) and math.isfinite(proxy_val) and 0.0 <= age_bp <= 11700.0:
+                    s_rows.append((age_bp, proxy_val))
+        if not s_rows:
+            continue
         mean_v = sum(v for _, v in s_rows) / len(s_rows)
         for age_bp, val in s_rows:
             ce = 1950 - age_bp
@@ -151,6 +194,8 @@ def load_cave_group(sources, step_yr):
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
 def interp_val(d_map, sorted_k, y):
+    if not d_map or not sorted_k:
+        return 0.0
     if y in d_map:
         return d_map[y]
     if y <= sorted_k[0]:
@@ -327,50 +372,51 @@ if __name__ == "__main__":
         os.system(f"open '{h}'")
 
 def _pm_safe_era5_daily(url, lat, lon):
-    import json, os, re
+    import json
+    from urllib.request import Request, urlopen
+
     os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lm = re.search(r"latitude=([-0-9.]+)", u)
-    lo = re.search(r"longitude=([-0-9.]+)", u)
-    lat_v = float(lm.group(1)) if lm else float(lat)
-    lon_v = float(lo.group(1)) if lo else float(lon)
-    cpath = f"data/era5_safe_daily_{lat_v:.2f}_{lon_v:.2f}.json"
-    if os.path.exists(cpath):
+    cpath = f"data/era5_archive_daily_{float(lat):.2f}_{float(lon):.2f}.json"
+    required = (
+        "time", "temperature_2m_mean", "apparent_temperature_mean",
+        "precipitation_sum", "et0_fao_evapotranspiration"
+    )
+    if os.path.isfile(cpath):
         try:
             with open(cpath, "r", encoding="utf-8") as fp:
                 cached = json.load(fp)
-            if isinstance(cached, dict) and cached.get("time"):
+            if (
+                isinstance(cached, dict)
+                and cached.get("_metadata", {}).get("source") == "open-meteo-archive-api"
+                and all(key in cached for key in required)
+                and len(cached["time"]) > 5000
+            ):
                 return cached
-        except Exception:
+        except (OSError, ValueError, TypeError):
             pass
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
-    times, t_mean, app_mean, precip, et0 = [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            t_mean.append(round(tm, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-    daily = {
-        "time": times,
-        "temperature_2m_mean": t_mean,
-        "apparent_temperature_mean": app_mean,
-        "precipitation_sum": precip,
-        "et0_fao_evapotranspiration": et0,
-    }
+
+    request = Request(str(url), headers={"User-Agent": "UzPaC-Paleoclimate-Platform/1.0"})
     try:
-        with open(cpath, "w", encoding="utf-8") as fp:
-            json.dump(daily, fp)
-    except Exception:
-        pass
+        with urlopen(request, timeout=90) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        raise RuntimeError(
+            "Open-Meteo archive API could not be reached. No synthetic ERA5 substitute was generated."
+        ) from exc
+
+    daily = payload.get("daily") if isinstance(payload, dict) else None
+    if not isinstance(daily, dict) or any(key not in daily for key in required):
+        raise RuntimeError("Open-Meteo archive API returned an incomplete daily dataset.")
+    if len(daily["time"]) <= 5000 or any(len(daily[key]) != len(daily["time"]) for key in required[1:]):
+        raise RuntimeError("Open-Meteo archive API returned too few or misaligned daily observations.")
+
+    daily["_metadata"] = {
+        "source": "open-meteo-archive-api",
+        "latitude": float(lat),
+        "longitude": float(lon),
+        "retrieved_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "synthetic": False,
+    }
+    with open(cpath, "w", encoding="utf-8") as fp:
+        json.dump(daily, fp)
     return daily
