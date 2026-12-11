@@ -8,7 +8,7 @@ from paleo_master_cli import interp_val, load_cave_group
 
 from soil_self_healing import get_soilgrids_profile
 from seasonal_paleo import _strict_series_value
-from integrate_all_external_sources import read_discharge_cache, parse_noaa_guliya_decadal_text
+from integrate_all_external_sources import read_discharge_cache, parse_noaa_guliya_decadal_text, parse_noaa_steinhilber_tsi_text
 
 
 
@@ -109,6 +109,32 @@ class MLGuardTests(unittest.TestCase):
     def test_noaa_guliya_parser_refuses_unknown_chronology(self):
         with self.assertRaisesRegex(ValueError, "PERIOD OF RECORD"):
             parse_noaa_guliya_decadal_text("Data:\\n1990 -12.35\\n")
+
+    def test_noaa_solar_parser_uses_named_tsi_column_and_cal_bp(self):
+        fixture = (
+            "# NOAA_Landing_Page: https://www.ncei.noaa.gov/access/paleo-search/study/12894\\n"
+            "#   First_Year: 9389\\n"
+            "#   Last_Year: -27\\n"
+            "#   Time_Unit: cal yr BP\\n"
+            "age_calBP\\t1.PC\\t1.PCErr\\tPhi\\tPhiErr\\tTSI\\tTSIErr\\n"
+            "-27\\t1.0\\t0.03\\t617\\t63\\t0.31\\t0.53\\n"
+            "17\\t1.06\\t0.06\\t512\\t107\\t0.19\\t0.49\\n"
+            "9389\\t0.2\\t0.01\\t50\\t10\\t-0.8\\t0.5\\n"
+        )
+        self.assertEqual(
+            parse_noaa_steinhilber_tsi_text(fixture),
+            [(1977, 0.31), (1933, 0.19), (-7439, -0.8)],
+        )
+
+    def test_noaa_solar_parser_refuses_unknown_time_unit(self):
+        fixture = (
+            "# NOAA_Landing_Page: https://www.ncei.noaa.gov/access/paleo-search/study/12894\\n"
+            "#   First_Year: 9389\\n#   Last_Year: -27\\n#   Time_Unit: BP\\n"
+            "age_calBP\\t1.PC\\t1.PCErr\\tPhi\\tPhiErr\\tTSI\\tTSIErr\\n"
+            "-27\\t1\\t0.03\\t617\\t63\\t0.31\\t0.53\\n"
+        )
+        with self.assertRaisesRegex(ValueError, "cal yr BP"):
+            parse_noaa_steinhilber_tsi_text(fixture)
 
 
 if __name__ == "__main__":
