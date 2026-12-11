@@ -9,6 +9,7 @@ the provider-reported token counts and actual estimated charge.
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 import sqlite3
 import uuid
@@ -44,8 +45,8 @@ def load_usage_policy(environ: Optional[Mapping[str, str]] = None) -> UsagePolic
             value = float(env.get(name, default))
         except (TypeError, ValueError):
             raise ValueError("{} must be a non-negative number.".format(name)) from None
-        if value < 0:
-            raise ValueError("{} must be a non-negative number.".format(name))
+        if not math.isfinite(value) or value < 0:
+            raise ValueError("{} must be a finite non-negative number.".format(name))
         return value
 
     return UsagePolicy(
@@ -151,8 +152,8 @@ def reserve_request(
         estimate = float(estimated_cost_usd)
     except (TypeError, ValueError):
         raise ValueError("estimated_cost_usd must be positive.") from None
-    if estimate <= 0:
-        raise ValueError("estimated_cost_usd must be positive.")
+    if not math.isfinite(estimate) or estimate <= 0:
+        raise ValueError("estimated_cost_usd must be a finite positive number.")
 
     active_policy = policy or load_usage_policy(environ)
     user_digest = _user_hash(user_key)
@@ -216,8 +217,8 @@ def finalize_usage(
         cost = float(actual_cost_usd)
     except (TypeError, ValueError):
         raise ValueError("actual_cost_usd must be non-negative.") from None
-    if cost < 0:
-        raise ValueError("actual_cost_usd must be non-negative.")
+    if not math.isfinite(cost) or cost < 0:
+        raise ValueError("actual_cost_usd must be a finite non-negative number.")
 
     path = Path(database_path).expanduser() if database_path else _database_path(environ)
     now = _utc_now().isoformat()
