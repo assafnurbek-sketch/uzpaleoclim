@@ -1443,7 +1443,7 @@ function translateSiteName(nameStr) {
     .replace("Toshkent vohasi", "Tashkent Oasis")
     .replace("Samarqand / So'g'd", "Samarkand / Sogd")
     .replace("Buxoro vohasi", "Bukhara Oasis")
-    .replace(/Surxondaryo \\/ Baqtriya/g, "Surkhandarya / Bactria")
+    .replace(/Surxondaryo \/ Baqtriya/g, "Surkhandarya / Bactria")
     .replace("Xorazm vohasi", "Khorezm Oasis");
 }
 
@@ -1732,7 +1732,12 @@ window.uzpToggleNextTable = function(btn) {
   tbl.style.display = isHidden ? "" : "none";
   btn.textContent = isHidden ? "Yig'ish" : "Ochish";
 };
-<\\/script>
+<\/script>
+</body></html>`);
+    newWin.document.close();
+  }
+}
+</script>
 <script>
 // === CLEAR OLD CACHE & CONNECT SITES TO OPENSTREETMAP (OSM) ===
 (function () {
