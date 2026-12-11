@@ -2533,8 +2533,7 @@ async function submitWelcomeFeedback() {
 }
 
 
-async 
-  function translateBotTextToEn(str) {
+function translateBotTextToEn(str) {
     if (!str) return "";
     return str
       .replace("Fasllik Natijalar Tahlili", "Seasonal Results Analysis")
