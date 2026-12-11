@@ -69,44 +69,78 @@ def load_guliya_ice():
         for year, values in sorted(by_year.items())
     }
 
-# 2. Steinhilber 2012 Quyosh TSI (.txt) faylini avtomatik o'qish
-def load_solar_tsi():
-    candidates = [
-        "solar_tsi_steinhilber2012-noaa.txt",
-        "solar_tsi_steinhilber2012.txt",
-        "solar_tsi_steinhilber2009tsi.txt",
-    ]
-    rows = []
-    for fn in candidates:
-        path = os.path.join(EXT_DIR, fn)
-        if not os.path.exists(path):
-            continue
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                s = line.strip()
-                if not s or s.startswith("#"):
-                    continue
-                parts = re.split(r"[\t\s,;]+", s)
-                nums = []
-                for p in parts:
-                    try:
-                        v = float(p)
-                        if not math.isnan(v) and abs(v) < 9000:
-                            nums.append(v)
-                    except ValueError:
-                        pass
-                if len(nums) >= 2:
-                    age_raw, tsi_val = nums[0], nums[1]
-                    # Steinhilber 2012: 1-ustun age_BP (yoki age_CE), 2-ustun dTSI (W/m2)
-                    ce = int(round(1950 - age_raw)) if age_raw > 2025 else int(round(age_raw))
-                    if -2000 <= ce <= 2025 and abs(tsi_val) < 10.0:
-                        rows.append((ce, tsi_val))
-        if len(rows) > 50:
+# 2. NOAA Steinhilber 2012 solar TSI series (22-year averages)
+def parse_noaa_steinhilber_tsi_text(text):
+    """Parse NOAA 12894 using declared cal yr BP chronology and the named TSI column."""
+    if not re.search(r"NOAA_Landing_Page:\\s*https://www\\.ncei\\.noaa\\.gov/access/paleo-search/study/12894", text):
+        raise ValueError("File is not the expected NOAA Steinhilber study 12894.")
+    time_unit = re.search(r"^#\\s*Time_Unit:\\s*(.+)$", text, flags=re.MULTILINE)
+    first_year = re.search(r"^#\\s*First_Year:\\s*(-?\\d+)", text, flags=re.MULTILINE)
+    last_year = re.search(r"^#\\s*Last_Year:\\s*(-?\\d+)", text, flags=re.MULTILINE)
+    if not time_unit or time_unit.group(1).strip().lower() != "cal yr bp":
+        raise ValueError("NOAA solar chronology is not declared as cal yr BP.")
+    if not first_year or not last_year:
+        raise ValueError("NOAA solar data are missing First_Year / Last_Year metadata.")
+
+    upper_age, lower_age = int(first_year.group(1)), int(last_year.group(1))
+    header_index = None
+    headers = None
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if line.strip().startswith("age_calBP"):
+            headers = re.split(r"\\s+", line.strip())
+            header_index = index
             break
-    by_y = defaultdict(list)
-    for ce, v in rows:
-        by_y[ce].append(v)
-    return {y: round(sum(vs) / len(vs), 3) for y, vs in sorted(by_y.items())}
+    if headers is None or header_index is None:
+        raise ValueError("NOAA solar TSI data header age_calBP was not found.")
+    if "TSI" not in headers:
+        raise ValueError("NOAA solar table does not contain a named TSI column.")
+
+    age_index, tsi_index = headers.index("age_calBP"), headers.index("TSI")
+    rows = []
+    for line in lines[header_index + 1:]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        columns = re.split(r"\\s+", stripped)
+        if len(columns) <= max(age_index, tsi_index):
+            continue
+        try:
+            age_cal_bp = float(columns[age_index])
+            tsi_anomaly = float(columns[tsi_index])
+        except ValueError:
+            continue
+        if not (math.isfinite(age_cal_bp) and math.isfinite(tsi_anomaly)):
+            continue
+        if not (min(lower_age, upper_age) <= age_cal_bp <= max(lower_age, upper_age)):
+            continue
+        # NOAA metadata declares calendar years BP; the BP reference epoch is 1950.
+        year_ce = int(round(1950.0 - age_cal_bp))
+        rows.append((year_ce, tsi_anomaly))
+
+    if not rows:
+        raise ValueError("NOAA Steinhilber file produced no valid TSI records.")
+    return rows
+
+
+def load_solar_tsi():
+    # The NOAA 2012 file has explicit column names and cal yr BP chronology.
+    # Other variants are ignored until their own units and schemas are verified.
+    filename = "solar_tsi_steinhilber2012-noaa.txt"
+    path = os.path.join(EXT_DIR, filename)
+    if not os.path.isfile(path):
+        return {}
+
+    with open(path, "r", encoding="utf-8", errors="replace") as stream:
+        raw_text = stream.read()
+    rows = parse_noaa_steinhilber_tsi_text(raw_text)
+    by_year = defaultdict(list)
+    for year_ce, tsi_anomaly in rows:
+        by_year[year_ce].append(tsi_anomaly)
+    return {
+        year: round(sum(values) / len(values), 3)
+        for year, values in sorted(by_year.items())
+    }
 
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
 def read_discharge_cache(path):
