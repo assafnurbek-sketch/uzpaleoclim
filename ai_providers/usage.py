@@ -109,30 +109,24 @@ def _day_total(
     *,
     user_hash: Optional[str] = None,
 ) -> tuple[int, float]:
-    if user_hash is None:
-        row = connection.execute(
-            """
-            SELECT COUNT(*) AS requests,
-                   COALESCE(SUM(estimated_cost_usd), 0) AS reserved_cost,
-                   COALESCE(SUM(actual_cost_usd), 0) AS actual_cost
-            FROM ai_usage
-            WHERE utc_day = ?
-            """,
-            (day,),
-        ).fetchone()
-    else:
-        row = connection.execute(
-            """
-            SELECT COUNT(*) AS requests,
-                   COALESCE(SUM(estimated_cost_usd), 0) AS reserved_cost,
-                   COALESCE(SUM(actual_cost_usd), 0) AS actual_cost
-            FROM ai_usage
-            WHERE utc_day = ? AND user_hash = ?
-            """,
-            (day, user_hash),
-        ).fetchone()
-    return int(row["requests"]), float(row["reserved_cost"]) + float(row["actual_cost"])
-
+    query = """
+        SELECT COUNT(*) AS requests,
+               COALESCE(SUM(
+                   CASE
+                       WHEN status = 'reserved' THEN estimated_cost_usd
+                       WHEN status = 'completed' THEN actual_cost_usd
+                       ELSE 0
+                   END
+               ), 0) AS spend
+        FROM ai_usage
+        WHERE utc_day = ?
+    """
+    params = (day,)
+    if user_hash is not None:
+        query += " AND user_hash = ?"
+        params = (day, user_hash)
+    row = connection.execute(query, params).fetchone()
+    return int(row["requests"]), float(row["spend"])
 
 def reserve_request(
     *,
@@ -156,9 +150,9 @@ def reserve_request(
     try:
         estimate = float(estimated_cost_usd)
     except (TypeError, ValueError):
-        raise ValueError("estimated_cost_usd must be non-negative.") from None
-    if estimate < 0:
-        raise ValueError("estimated_cost_usd must be non-negative.")
+        raise ValueError("estimated_cost_usd must be positive.") from None
+    if estimate <= 0:
+        raise ValueError("estimated_cost_usd must be positive.")
 
     active_policy = policy or load_usage_policy(environ)
     user_digest = _user_hash(user_key)
@@ -253,7 +247,7 @@ def cancel_reservation(
         cursor = connection.execute(
             """
             UPDATE ai_usage
-            SET status = 'failed', completed_at = ?
+            SET status = 'failed', estimated_cost_usd = 0, completed_at = ?
             WHERE reservation_id = ? AND status = 'reserved'
             """,
             (_utc_now().isoformat(), reservation_id),
