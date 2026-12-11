@@ -87,24 +87,40 @@
     },
     {
       "dataset_id": "UZPAC-GULIYA-ICE",
-      "path": "data/external_sources/guliya_*.txt",
+      "path": "data/external_sources/guliya_ice_2437_guliya-d18o.txt",
       "provenance_class": "PROXY",
       "domain": "ice_core",
-      "status": "parser_chronology_review_required",
+      "status": "NOAA_metadata_parser_added_source_decadal_AD_1000_1990",
       "known_issues": [
-        "parser infers age conventions by numeric magnitude",
-        "unit and chronology need file-specific verification"
-      ]
+        "Record is decadal d18O, not annual temperature",
+        "Use source-specific NOAA DATA section parser; other Guliya variants remain disabled pending independent chronology review",
+        "Verify exact age-interval convention and d18O interpretation before calibration"
+      ],
+      "temporal_coverage": "1000-1990 CE; decadal mean d18O",
+      "source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/12894",
+      "citation": "Thompson, L.G. et al. (2004). Guliya, China Ice Core Oxygen Isotope Data. IGBP PAGES/WDC Paleo Data Contribution Series #2004-057; original reference Thompson et al. (1997), Science 276, 1821-1825."
     },
     {
       "dataset_id": "UZPAC-SOLAR-TSI",
-      "path": "data/external_sources/solar_tsi_*.txt",
+      "path": "data/external_sources/solar_tsi_steinhilber2012-noaa.txt",
       "provenance_class": "PROXY",
       "domain": "solar_forcing",
-      "status": "source_metadata_review_required",
+      "status": "NOAA_named_column_and_cal_BP_parser_added",
       "known_issues": [
-        "time scale, absolute or anomaly units and source variant need verification"
-      ]
+        "Use the named sixth TSI column, not 1.PC",
+        "TSI is a difference relative to PMOD 1986 minimum (1365.57 W/m2), not absolute irradiance",
+        "22-year temporal averages; do not treat as annual observations",
+        "Chronology uses cal yr BP and BP reference epoch must be retained as 1950"
+      ],
+      "temporal_coverage": "9389 to -27 cal yr BP; approximately 7439 BCE to 1977 CE; 22-year means",
+      "source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/12894",
+      "doi": "10.25921/ytyh-f437",
+      "variables": [
+        "age_calBP",
+        "TSI_anomaly_W_m2",
+        "TSI_uncertainty_W_m2"
+      ],
+      "citation": "Steinhilber, F. et al. (2012). 9,400 years of cosmic radiation and solar activity from ice cores and tree rings. PNAS 109(16), 5967-5971. DOI: 10.1073/pnas.1118965109. NOAA dataset DOI: 10.25921/ytyh-f437."
     },
     {
       "dataset_id": "UZPAC-VOLCANIC-FORCING",
