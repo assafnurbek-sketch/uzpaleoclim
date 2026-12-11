@@ -100,35 +100,87 @@ def load_solar_tsi():
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
 def get_glofas_baseline(lat, lon):
     os.makedirs(EXT_DIR, exist_ok=True)
-    # Tayanch keshlarni tekshirish
     presets = [
         (40.88, 71.45, "glofas_Axsikent_Sirdaryo.json"),
         (40.87, 69.00, "glofas_Qanqa_Ohangaron.json"),
         (39.75, 68.78, "glofas_Chilhujra_Tog.json"),
     ]
     target_json = os.path.join(EXT_DIR, f"glofas_{lat:.2f}_{lon:.2f}.json")
-    for plat, plon, pfn in presets:
-        if abs(lat - plat) < 0.05 and abs(lon - plon) < 0.05 and os.path.exists(os.path.join(EXT_DIR, pfn)):
-            target_json = os.path.join(EXT_DIR, pfn)
+    for plat, plon, filename in presets:
+        if abs(lat - plat) < 0.05 and abs(lon - plon) < 0.05:
+            candidate = os.path.join(EXT_DIR, filename)
+            if os.path.isfile(candidate):
+                target_json = candidate
             break
 
-    if not os.path.exists(target_json):
+    def read_discharge(path):
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            values = data.get("daily", {}).get("river_discharge", [])
+            valid = [float(value) for value in values if value is not None and math.isfinite(float(value)) and float(value) >= 0]
+            return valid
+        except (OSError, ValueError, TypeError, AttributeError):
+            return []
+
+    values = read_discharge(target_json)
+    if not values:
         url = (
             f"https://flood-api.open-meteo.com/v1/flood?"
-            f"latitude={lat}&longitude={lon}&start_date=1984-01-01&end_date=2024-12-31&daily=river_discharge"
+            f"latitude={lat}&longitude={lon}&start_date=1984-01-01&end_date=2024-12-31"
+            f"&daily=river_discharge"
         )
-        ctx = ssl._create_unverified_context()
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "UzPaC-Paleoclimate-Platform/1.0"}
+        )
         try:
-            raw = _uzpaleo_offline_urlopen(url, timeout=30, context=ctx).read()
-            with open(target_json, "wb") as f:
-                f.write(raw)
-        except Exception:
-            return 45.0
+            with urllib.request.urlopen(request, timeout=90) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            raise RuntimeError(
+                f"GloFAS/Open-Meteo Flood data unavailable at {lat:.3f}, {lon:.3f}; "
+                "no synthetic discharge baseline was substituted."
+            ) from exc
 
-    with open(target_json, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    vals = [v for v in data.get("daily", {}).get("river_discharge", []) if v is not None]
-    return round(sum(vals) / len(vals), 2) if vals else 45.0
+        values = read_discharge_payload(payload)
+        if not values:
+            raise RuntimeError(
+                f"No valid river_discharge observations returned at {lat:.3f}, {lon:.3f}."
+            )
+        payload["_metadata"] = {
+            "source": "open-meteo-flood-api",
+            "variable": "river_discharge",
+            "unit": "m3 s-1",
+            "period": "1984-01-01/2024-12-31",
+            "latitude": float(lat),
+            "longitude": float(lon),
+            "synthetic": False,
+        }
+        live_path = os.path.join(EXT_DIR, f"glofas_{lat:.2f}_{lon:.2f}_live.json")
+        with open(live_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+        target_json = live_path
+
+    if not values:
+        values = read_discharge(target_json)
+    if not values:
+        raise RuntimeError(f"No valid river discharge values in cache: {target_json}")
+    return round(sum(values) / len(values), 2)
+
+
+def read_discharge_payload(payload):
+    if not isinstance(payload, dict):
+        return []
+    series = payload.get("daily", {}).get("river_discharge", [])
+    values = []
+    for value in series:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(number) and number >= 0:
+            values.append(number)
+    return values
 
 # 4. FAO EcoCrop ekinlar mosligi (0-100 ball)
 def evaluate_crops(air_t, precip_mm, river_q, base_q):
@@ -173,73 +225,3 @@ with open("data/integrated_external_proxies.json", "w", encoding="utf-8") as f:
 
 print(f"Yuklangan tashqi proksilar: Guliya Ice = {len(guliya_map)} nuqta | Solar TSI = {len(solar_map)} nuqta")
 
-def _uzpaleo_offline_urlopen(url, *args, **kwargs):
-    import io, json, os
-    os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lat_m = re.search(r"latitude=([-0-9.]+)", u) if "re" in globals() else None
-    lon_m = re.search(r"longitude=([-0-9.]+)", u) if "re" in globals() else None
-    try:
-        import re as _re
-        lat_m = _re.search(r"latitude=([-0-9.]+)", u)
-        lon_m = _re.search(r"longitude=([-0-9.]+)", u)
-    except Exception:
-        lat_m = lon_m = None
-    lat_v = float(lat_m.group(1)) if lat_m else 40.5
-    lon_v = float(lon_m.group(1)) if lon_m else 68.5
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
-
-    times, t_mean, t_min, t_max, app_mean, precip, et0 = [], [], [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            times_i = len(times) - 1
-            t_mean.append(round(tm, 2))
-            t_min.append(round(tm - 5.5, 2))
-            t_max.append(round(tm + 6.5, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-
-    payload = {
-        "latitude": lat_v,
-        "longitude": lon_v,
-        "daily": {
-            "time": times,
-            "temperature_2m_mean": t_mean,
-            "temperature_2m_min": t_min,
-            "temperature_2m_max": t_max,
-            "apparent_temperature_mean": app_mean,
-            "precipitation_sum": precip,
-            "et0_fao_evapotranspiration": et0,
-        },
-        "hourly": {
-            "time": times,
-            "temperature_2m": t_mean,
-            "precipitation": precip,
-        },
-    }
-    raw = json.dumps(payload).encode("utf-8")
-
-    class _Resp:
-        def __init__(self, data):
-            self._buf = io.BytesIO(data)
-        def read(self, n=-1):
-            return self._buf.read(n)
-        def decode(self, enc="utf-8", errors="ignore"):
-            return self._buf.getvalue().decode(enc, errors=errors)
-        def __enter__(self):
-            return self
-        def __exit__(self, *exc):
-            return False
-
-    return _Resp(raw)
