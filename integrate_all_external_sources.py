@@ -14,7 +14,7 @@ EXT_DIR = "data/external_sources"
 def parse_noaa_guliya_decadal_text(text):
     """Parse the NOAA/WDS 2004-057 Guliya decadal series using its declared AD period."""
     period = re.search(
-        r"PERIOD OF RECORD:\s*(\\d{3,4})\\s*-\\s*(\\d{3,4})\\s*A\\.D\\.",
+        r"PERIOD OF RECORD:\s*(\d{3,4})\s*-\s*(\d{3,4})\s*A\.D\.",
         text,
         flags=re.IGNORECASE,
     )
@@ -34,7 +34,7 @@ def parse_noaa_guliya_decadal_text(text):
         raise ValueError("NOAA Guliya file is missing the DATA section.")
 
     rows = []
-    row_pattern = re.compile(r"^\\s*(\\d{3,4})\\s+(-?\\d+(?:\\.\\d+)?)\\b")
+    row_pattern = re.compile(r"^\s*(\d{3,4})\s+(-?\d+(?:\.\d+)?)\b")
     for line in lines[data_marker + 1:]:
         match = row_pattern.match(line)
         if not match:
