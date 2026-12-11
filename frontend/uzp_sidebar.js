@@ -134,7 +134,7 @@
       ".head{width:100%;border:0;background:transparent;padding:12px 14px;font-size:15px;font-weight:600;color:#0f172a;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left}" +
       ".head:hover{background:#eef2f6}" +
       ".body{display:none;padding:10px 14px 14px;border-top:1px dashed #cbd5e1;color:#334155;line-height:1.55;font-size:14px}" +
-      ".item:hover .body,.item.open .body{display:block}";
+      ".item.open .body{display:block}";
     doc.head.appendChild(style);
 
     var box = doc.createElement("div");
