@@ -72,11 +72,11 @@ def load_guliya_ice():
 # 2. NOAA Steinhilber 2012 solar TSI series (22-year averages)
 def parse_noaa_steinhilber_tsi_text(text):
     """Parse NOAA 12894 using declared cal yr BP chronology and the named TSI column."""
-    if not re.search(r"NOAA_Landing_Page:\\s*https://www\\.ncei\\.noaa\\.gov/access/paleo-search/study/12894", text):
+    if not re.search(r"NOAA_Landing_Page:\s*https://www\.ncei\.noaa\.gov/access/paleo-search/study/12894", text):
         raise ValueError("File is not the expected NOAA Steinhilber study 12894.")
-    time_unit = re.search(r"^#\\s*Time_Unit:\\s*(.+)$", text, flags=re.MULTILINE)
-    first_year = re.search(r"^#\\s*First_Year:\\s*(-?\\d+)", text, flags=re.MULTILINE)
-    last_year = re.search(r"^#\\s*Last_Year:\\s*(-?\\d+)", text, flags=re.MULTILINE)
+    time_unit = re.search(r"^#\s*Time_Unit:\s*(.+)$", text, flags=re.MULTILINE)
+    first_year = re.search(r"^#\s*First_Year:\s*(-?\d+)", text, flags=re.MULTILINE)
+    last_year = re.search(r"^#\s*Last_Year:\s*(-?\d+)", text, flags=re.MULTILINE)
     if not time_unit or time_unit.group(1).strip().lower() != "cal yr bp":
         raise ValueError("NOAA solar chronology is not declared as cal yr BP.")
     if not first_year or not last_year:
@@ -88,7 +88,7 @@ def parse_noaa_steinhilber_tsi_text(text):
     lines = text.splitlines()
     for index, line in enumerate(lines):
         if line.strip().startswith("age_calBP"):
-            headers = re.split(r"\\s+", line.strip())
+            headers = re.split(r"\s+", line.strip())
             header_index = index
             break
     if headers is None or header_index is None:
@@ -102,7 +102,7 @@ def parse_noaa_steinhilber_tsi_text(text):
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
-        columns = re.split(r"\\s+", stripped)
+        columns = re.split(r"\s+", stripped)
         if len(columns) <= max(age_index, tsi_index):
             continue
         try:
