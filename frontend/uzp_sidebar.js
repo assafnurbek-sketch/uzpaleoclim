@@ -1,21 +1,6 @@
 (function () {
-  if (window.__uzpSidebarLoaded) return;
-  window.__uzpSidebarLoaded = true;
-
-  var UI_TEXT = {
-    uz: {
-      sub: "Ochiq Manbalar \u2022 Metodologiya \u2022 Ma'lumot",
-      sources: "Ochiq Manbalar",
-      methodology: "Metodologiya",
-      siteinfo: "Sayt Haqida"
-    },
-    en: {
-      sub: "Open Sources \u2022 Methodology \u2022 Site Info",
-      sources: "Open Sources",
-      methodology: "Methodology",
-      siteinfo: "Site Info"
-    }
-  };
+  if (window.__uzpWinInterceptorLoaded) return;
+  window.__uzpWinInterceptorLoaded = true;
 
   var INFO_DATA = {
     uz: {
@@ -35,9 +20,10 @@
       methodology: [
         "Ilmiy Metodologiya",
         [
-          ["Top-3 ML Ansambli (RF, GBR, GPR)", "Random Forest, Gradient Boosting va Gaussian Process modellari o'rtacha harorat va +-sigma noaniqlikni hisoblaydi."],
-          ["4 Fasl va Agroekologiya", "Qish, Bahor, Yoz va Kuz ekstremumlari, yog'ingarchilik, daryo oqimi va FAO EcoCrop ekin mosligi birgalikda baholanadi."],
-          ["Anomaliya va Ilmiy Maqolalar Boti", "Iqlim va gidrologiya og'ishlari aniqlanib, OpenAlex / Google Scholar manbalari hamda tahliliy xulosalar bilan bog'lanadi."]
+          ["Top-3 ML Ansambli (RF, GBR, GPR)", "Random Forest, Gradient Boosting va Gaussian Process modellari o'rtacha harorat va +-sigma noaniqlik diapazonini hisoblaydi."],
+          ["4 Fasl va Agroekologiya Sintezi", "Qish, Bahor, Yoz va Kuz ekstremumlari, yog'ingarchilik, daryo oqimi va FAO EcoCrop ekin mosligi ballari birgalikda baholanadi."],
+          ["Anomaliya Aniqlash va Ilmiy Maqolalar Boti", "Ko'p omilli iqlim/gidrologiya og'ishlari aniqlanib, OpenAlex va Google Scholar adabiyotlari bilan bog'lanadi."],
+          ["Validatsiya Yo'l Xaritasi", "1880-2020 instrumental hindcasting (RMSE, MAE, R2) va arxeologik qazishma faktlari (Ground Truth) bilan 3 tomonlama tekshiruv."]
         ]
       ],
       siteinfo: [
@@ -66,9 +52,10 @@
       methodology: [
         "Scientific Methodology",
         [
-          ["Top-3 ML Ensemble (RF, GBR, GPR)", "Random Forest, Gradient Boosting, and Gaussian Process compute mean temperature and +-sigma uncertainty spread."],
-          ["4-Season & Agroecology", "Winter, Spring, Summer, and Autumn extremes, precipitation, river discharge, and FAO EcoCrop suitability are evaluated together."],
-          ["Anomalies & Literature Bot", "Climate and hydrological anomalies are detected and linked with OpenAlex / Google Scholar literature and analytical summaries."]
+          ["Top-3 ML Ensemble (RF, GBR, GPR)", "Random Forest, Gradient Boosting, and Gaussian Process compute mean temperature and +-sigma ensemble spread."],
+          ["4-Season & Agroecological Synthesis", "Annual and seasonal extremes, precipitation, river discharge, and FAO EcoCrop suitability scores are evaluated jointly."],
+          ["Anomaly Detection & AI Literature Bot", "Multi-factor climate and hydrological outliers are identified and linked with OpenAlex and Google Scholar literature."],
+          ["Validation Roadmap", "1880-2020 instrumental hindcasting (RMSE, MAE, R2) and 3-way Trio validation against excavated archaeological Ground Truth."]
         ]
       ],
       siteinfo: [
@@ -82,10 +69,15 @@
     }
   };
 
-  function getLang() {
+  function getLang(clickedText) {
     try {
-      if (typeof window.currentLang === "string" && window.currentLang === "en") return "en";
+      if (typeof currentLang !== "undefined" && currentLang === "en") return "en";
+      if (typeof currentLang !== "undefined" && currentLang === "uz") return "uz";
     } catch (e) {}
+    var t = (clickedText || "").toLowerCase();
+    if (t.indexOf("open sources") !== -1 || t.indexOf("methodology") !== -1 || t.indexOf("site info") !== -1) {
+      return "en";
+    }
     return "uz";
   }
 
@@ -97,29 +89,31 @@
       .replace(/"/g, "&quot;");
   }
 
-  function openDetailWindow(key) {
-    var lang = getLang();
+  function openSeparateWindow(key, clickedText) {
+    var lang = getLang(clickedText);
     var pack = (INFO_DATA[lang] && INFO_DATA[lang][key]) ? INFO_DATA[lang][key] : INFO_DATA.uz[key];
     if (!pack) return;
-    setOpen(false);
 
     var title = pack[0];
     var rows = pack[1];
-    var w = window.open("", "_blank");
+    var winW = Math.min(920, Math.max(640, window.screen.availWidth - 160));
+    var winH = Math.min(760, Math.max(520, window.screen.availHeight - 140));
+    var left = Math.max(40, Math.round((window.screen.availWidth - winW) / 2));
+    var top = Math.max(40, Math.round((window.screen.availHeight - winH) / 2));
+    var features =
+      "popup=yes,width=" + winW +
+      ",height=" + winH +
+      ",left=" + left +
+      ",top=" + top +
+      ",menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=yes";
+
+    var w = window.open("", "uzpWin_" + key, features);
     if (!w) {
-      var itemsHtml = rows.map(function (r) {
-        return "<details class='item'><summary class='head'>" + escapeHtml(r[0]) + "</summary><div class='body'>" + escapeHtml(r[1]) + "</div></details>";
-      }).join("");
-      var fallbackHtml = "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>" +
-        escapeHtml(title) + "</title><style>body{margin:0;padding:28px 16px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif}.box{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px}.item{border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-top:8px;padding:10px 14px}.head{font-weight:600;cursor:pointer}.body{margin-top:8px;color:#334155;line-height:1.55}</style></head><body><div class='box'><h1>" +
-        escapeHtml(title) + "</h1>" + itemsHtml + "</div></body></html>";
-      var blob = new Blob([fallbackHtml], { type: "text/html;charset=utf-8" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.click();
+      alert(
+        lang === "en"
+          ? "Please allow pop-up windows for uzpaleoclim.onrender.com in your browser settings (Safari: Settings -> Websites -> Pop-up Windows -> Allow)."
+          : "Alohida oyna ochilishi uchun brauzer sozlamalarida uzpaleoclim.onrender.com uchun pop-up oynalarga ruxsat bering (Safari: Settings -> Websites -> Pop-up Windows -> Allow)."
+      );
       return;
     }
 
@@ -130,9 +124,12 @@
 
     var style = doc.createElement("style");
     style.textContent =
-      "body{margin:0;padding:30px 18px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif}" +
-      ".box{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:26px;box-shadow:0 4px 16px rgba(15,23,42,.05)}" +
-      "h1{margin:0 0 14px;font-size:22px}" +
+      "body{margin:0;padding:26px 18px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif}" +
+      ".box{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:24px;box-shadow:0 4px 16px rgba(15,23,42,.06)}" +
+      ".top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}" +
+      "h1{margin:0;font-size:21px}" +
+      ".close-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}" +
+      ".close-btn:hover{background:#e2e8f0}" +
       ".item{border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-top:8px;overflow:hidden}" +
       ".head{width:100%;border:0;background:transparent;padding:12px 14px;font-size:15px;font-weight:600;color:#0f172a;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left}" +
       ".head:hover{background:#eef2f6}" +
@@ -142,9 +139,19 @@
 
     var box = doc.createElement("div");
     box.className = "box";
+
+    var topBar = doc.createElement("div");
+    topBar.className = "top";
     var h1 = doc.createElement("h1");
     h1.textContent = title;
-    box.appendChild(h1);
+    var closeBtn = doc.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "close-btn";
+    closeBtn.textContent = lang === "en" ? "Close Window" : "Oynani yopish";
+    closeBtn.addEventListener("click", function () { w.close(); });
+    topBar.appendChild(h1);
+    topBar.appendChild(closeBtn);
+    box.appendChild(topBar);
 
     rows.forEach(function (r) {
       var wrap = doc.createElement("div");
@@ -173,134 +180,46 @@
     });
 
     doc.body.appendChild(box);
+    try { w.focus(); } catch (e) {}
   }
 
-  var drawerEl = null;
-  var backdropEl = null;
-  var subEl = null;
-  var btnUzEl = null;
-  var btnEnEl = null;
-  var navButtons = {};
+  function matchSidebarKey(el) {
+    if (!el || !el.getBoundingClientRect) return null;
+    var txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (!txt || txt.length > 48) return null;
 
-  function syncLangUi() {
-    var l = getLang();
-    var t = UI_TEXT[l] || UI_TEXT.uz;
-    if (subEl) subEl.textContent = t.sub;
-    if (btnUzEl) btnUzEl.classList.toggle("active", l === "uz");
-    if (btnEnEl) btnEnEl.classList.toggle("active", l === "en");
-    Object.keys(navButtons).forEach(function (k) {
-      navButtons[k].textContent = t[k];
-    });
-  }
+    var rect = el.getBoundingClientRect();
+    var inLeftPanel =
+      !!el.closest("aside, nav, [id*='sidebar' i], [id*='drawer' i], [class*='sidebar' i], [class*='drawer' i], [id*='uzp' i]") ||
+      (rect.left >= 0 && rect.left < 300 && rect.width > 40 && rect.width < 320);
+    if (!inLeftPanel) return null;
 
-  function setOpen(isOpen) {
-    if (drawerEl) drawerEl.classList.toggle("open", !!isOpen);
-    if (backdropEl) backdropEl.classList.toggle("open", !!isOpen);
-    syncLangUi();
-  }
+    var low = txt.toLowerCase();
+    var dk = (el.getAttribute("data-key") || "").toLowerCase();
+    var oc = (el.getAttribute("onclick") || "").toLowerCase();
 
-  function mount() {
-    if (document.getElementById("uzpSidebarToggle")) return;
-
-    var css = document.createElement("style");
-    css.id = "uzpSidebarStyle";
-    css.textContent =
-      "#uzpSidebarToggle{position:fixed!important;top:14px!important;left:14px!important;z-index:999999!important;width:44px;height:44px;border-radius:10px;background:#eceff3;border:1px solid #d5dbe3;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(15,23,42,.12)}" +
-      "#uzpSidebarToggle span{display:block;width:20px;height:2.5px;background:#33373d;border-radius:2px;pointer-events:none}" +
-      "#uzpBackdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:999990}" +
-      "#uzpBackdrop.open{display:block}" +
-      "#uzpDrawer{position:fixed;top:0;left:0;bottom:0;width:275px;background:#ffffff;color:#0f172a;border-right:1px solid #e2e8f0;padding:72px 16px 18px;box-sizing:border-box;z-index:999995;transform:translateX(-110%);transition:transform .2s ease;overflow-y:auto;font-family:system-ui,-apple-system,sans-serif}" +
-      "#uzpDrawer.open{transform:translateX(0)}" +
-      ".uzp-sb-title{font-size:18px;font-weight:700}" +
-      ".uzp-sb-sub{font-size:12px;color:#64748b;margin-top:2px}" +
-      ".uzp-lang-row{display:flex;gap:6px;margin:14px 0}" +
-      ".uzp-lang-row button{flex:1;padding:6px;border-radius:7px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-weight:700;cursor:pointer}" +
-      ".uzp-lang-row button.active{background:#0f172a;color:#ffffff;border-color:#0f172a}" +
-      ".uzp-sb-btn{display:flex;align-items:center;width:100%;padding:10px 12px;margin-top:8px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;color:#0f172a;font-size:14px;font-weight:600;cursor:pointer;text-align:left}" +
-      ".uzp-sb-btn:hover{background:#eef2f6}";
-    document.head.appendChild(css);
-
-    var toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.id = "uzpSidebarToggle";
-    toggle.setAttribute("aria-label", "Menu");
-    for (var i = 0; i < 3; i++) {
-      toggle.appendChild(document.createElement("span"));
+    if (dk === "sources" || low.indexOf("open sources") !== -1 || low.indexOf("ochiq manba") !== -1 || oc.indexOf("source") !== -1) {
+      return "sources";
     }
-
-    backdropEl = document.createElement("div");
-    backdropEl.id = "uzpBackdrop";
-
-    drawerEl = document.createElement("aside");
-    drawerEl.id = "uzpDrawer";
-
-    var title = document.createElement("div");
-    title.className = "uzp-sb-title";
-    title.textContent = "UzPaleoClim";
-
-    subEl = document.createElement("div");
-    subEl.className = "uzp-sb-sub";
-
-    var langRow = document.createElement("div");
-    langRow.className = "uzp-lang-row";
-    btnUzEl = document.createElement("button");
-    btnUzEl.type = "button";
-    btnUzEl.id = "uzpBtnUz";
-    btnUzEl.textContent = "UZ";
-    btnEnEl = document.createElement("button");
-    btnEnEl.type = "button";
-    btnEnEl.id = "uzpBtnEn";
-    btnEnEl.textContent = "EN";
-    langRow.appendChild(btnUzEl);
-    langRow.appendChild(btnEnEl);
-
-    drawerEl.appendChild(title);
-    drawerEl.appendChild(subEl);
-    drawerEl.appendChild(langRow);
-
-    ["sources", "methodology", "siteinfo"].forEach(function (key) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "uzp-sb-btn";
-      btn.setAttribute("data-key", key);
-      btn.addEventListener("click", function () {
-        openDetailWindow(key);
-      });
-      navButtons[key] = btn;
-      drawerEl.appendChild(btn);
-    });
-
-    document.body.appendChild(toggle);
-    document.body.appendChild(backdropEl);
-    document.body.appendChild(drawerEl);
-
-    toggle.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      setOpen(!drawerEl.classList.contains("open"));
-    });
-    backdropEl.addEventListener("click", function () {
-      setOpen(false);
-    });
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") setOpen(false);
-    });
-
-    btnUzEl.addEventListener("click", function () {
-      if (typeof window.setLang === "function") window.setLang("uz");
-      setTimeout(syncLangUi, 40);
-    });
-    btnEnEl.addEventListener("click", function () {
-      if (typeof window.setLang === "function") window.setLang("en");
-      setTimeout(syncLangUi, 40);
-    });
-
-    syncLangUi();
+    if (dk === "methodology" || low.indexOf("methodology") !== -1 || low.indexOf("metodologiya") !== -1 || oc.indexOf("method") !== -1) {
+      return "methodology";
+    }
+    if (dk === "siteinfo" || low.indexOf("site info") !== -1 || low.indexOf("sayt haqida") !== -1 || oc.indexOf("siteinfo") !== -1) {
+      return "siteinfo";
+    }
+    return null;
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
-  } else {
-    mount();
-  }
+  // Mavjud sidebar tugmalari bosilishini modal ochilishidan oldin ushlash (capture phase)
+  document.addEventListener("click", function (ev) {
+    var target = ev.target && ev.target.closest ? ev.target.closest("button, a, [role='button'], li, div") : null;
+    if (!target) return;
+    var key = matchSidebarKey(target);
+    if (!key) return;
+
+    ev.preventDefault();
+    ev.stopPropagation();
+    ev.stopImmediatePropagation();
+    openSeparateWindow(key, target.textContent || "");
+  }, true);
 })();
