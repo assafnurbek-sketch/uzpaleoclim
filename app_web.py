@@ -2666,6 +2666,37 @@ document.addEventListener("click", (ev) => {
 </script>
 
 
+<style>
+.uzp-ch{cursor:pointer;user-select:none}
+.uzp-ch::after{content:" \25be";font-size:.8em;opacity:.6}
+.uzp-closed .uzp-ch::after{content:" \25b8"}
+.uzp-hide{display:none !important}
+</style>
+<script>
+(function(){
+var SEL = ".card";
+function mark(){
+  document.querySelectorAll(SEL).forEach(function(c){
+    var h = c.querySelector("h2, h3");
+    if (h) h.classList.add("uzp-ch");
+  });
+}
+document.addEventListener("click", function(e){
+  var h = e.target.closest(".uzp-ch");
+  if (!h) return;
+  var c = h.closest(SEL);
+  if (!c) return;
+  var r = h;
+  while (r.parentElement && r.parentElement !== c) r = r.parentElement;
+  var closed = c.classList.toggle("uzp-closed");
+  Array.prototype.forEach.call(c.children, function(k){
+    if (k !== r) k.classList.toggle("uzp-hide", closed);
+  });
+});
+mark();
+new MutationObserver(mark).observe(document.body, {childList:true, subtree:true});
+})();
+</script>
 <script src="/uzp_sidebar.js" defer></script>
 </body>
 </html>
