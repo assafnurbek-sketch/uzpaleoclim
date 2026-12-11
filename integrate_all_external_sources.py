@@ -117,8 +117,19 @@ def get_glofas_baseline(lat, lon):
         try:
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
+            metadata = data.get("_metadata", {}) if isinstance(data, dict) else {}
+            if (
+                metadata.get("source") != "open-meteo-flood-api"
+                or metadata.get("provenance_class") != "MODELLED"
+                or metadata.get("synthetic") is not False
+                or metadata.get("variable") != "river_discharge"
+            ):
+                return []
             values = data.get("daily", {}).get("river_discharge", [])
-            valid = [float(value) for value in values if value is not None and math.isfinite(float(value)) and float(value) >= 0]
+            valid = [
+                float(value) for value in values
+                if value is not None and math.isfinite(float(value)) and float(value) >= 0
+            ]
             return valid
         except (OSError, ValueError, TypeError, AttributeError):
             return []
@@ -149,6 +160,7 @@ def get_glofas_baseline(lat, lon):
             )
         payload["_metadata"] = {
             "source": "open-meteo-flood-api",
+            "provenance_class": "MODELLED",
             "variable": "river_discharge",
             "unit": "m3 s-1",
             "period": "1984-01-01/2024-12-31",
