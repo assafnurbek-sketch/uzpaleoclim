@@ -22,7 +22,7 @@ The order reflects dependencies: source reliability first, scientific validation
 
 ## Phase 1 — Data architecture and governance
 
-- [ ] Create immutable RAW / PROCESSED / ANALYSIS_READY / RESULTS layers.
+- [ ] Create immutable RAW / PROCESSED / ANALYSIS_READY / RESULTS layers; current registry and schemas are foundations, not yet a full storage migration.
 - [ ] Introduce dataset/source IDs, checksums, licences, access dates and versioned manifests.
 - [ ] Complete source citation, age unit, time scale, proxy unit and parser review for each cave / ice / solar / tree-ring file.
 - [ ] Fill site-region values only from verified gazetteers or archaeological publications.
