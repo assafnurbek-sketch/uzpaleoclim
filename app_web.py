@@ -68,7 +68,7 @@ HTML_PAGE = """<!doctype html>
   .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%); color: #fff; padding: 44px 38px; border-radius: 18px; box-shadow: 0 12px 30px rgba(15,23,42,.15); }
   .hero-badge { display: inline-block; background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 14px; }
   .hero h1 { margin: 0 0 14px 0; font-size: 30px; line-height: 1.25; }
-  .hero p { margin: 0 0 26px 0; font-size: 15px; line-height: 1.6; color: #e2e8f0; max-width: 820px; }
+  .hero p { margin: 0 0 26px 0; font-size: 15px; line-height: 1.6; color: #e2e8f0; max-width: 1280px; }
   .hero-btn { width: auto; background: #f59e0b; color: #0f172a; font-size: 15px; font-weight: 700; padding: 13px 26px; border-radius: 10px; box-shadow: 0 4px 14px rgba(245,158,11,.35); }
   .hero-btn:hover { background: #fbbf24; }
   .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 22px; }
@@ -245,7 +245,7 @@ HTML_PAGE = """<!doctype html>
 #uzpInfoDrawerCard.open {
   display: block;
 }
-@media (max-width: 900px) {
+@media (max-width: 1280px) {
   #uzpInfoDrawerCard {
     left: 14px;
     right: 14px;
@@ -482,7 +482,7 @@ HTML_PAGE = """<!doctype html>
     <p data-t="hero_desc">Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.</p>
     <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
       <button class="hero-btn" onclick="openAnalysis()" data-t="btn_launch">Tahlil Platformasiga O‘tish →</button>
-      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (7 ta) →</button>
+      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (10 ta) →</button>
     </div>
   </div>
 
@@ -1063,7 +1063,7 @@ const I18N = {
     hero_title: "UzPaC — O‘zbekiston Yodgorliklari Uchun Paleoiqlim va Agroekologiya Platformasi",
     hero_desc: "Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.",
     btn_launch: "Tahlil Platformasiga O‘tish →",
-    btn_sources: "Ochiq Ma’lumot Manbalari (7 ta) →",
+    btn_sources: "Ochiq Ma’lumot Manbalari (10 ta) →",
     f1_t: "1. Multi-Proxy & Top-3 ML Ansambl",
     f1_d: "Random Forest, Gradient Boosting va Gaussian Process algoritmlari asosida o‘rtacha havo harorati (±σ aniqlik bilan) va real his qilinadigan haroratni hisoblaydi.",
     f2_t: "2. 4 Fasl Extremum Rekonstruksiyasi",
@@ -1151,7 +1151,7 @@ const I18N = {
     hero_title: "UzPaC — Paleoclimate & Agroecology Platform for Uzbekistan Sites",
     hero_desc: "This analytical system reconstructs annual and 4-season climate, water resources, and agricultural productivity for ancient cities and settlements of Uzbekistan using Central Asian paleoclimate archives (cave speleothems, Tien Shan tree rings, Guliya ice core, solar and volcanic forcing) and a machine learning ensemble.",
     btn_launch: "Launch Analysis Platform →",
-    btn_sources: "Open Data Sources (7) →",
+    btn_sources: "Open Data Sources (10) →",
     f1_t: "1. Multi-Proxy & Top-3 ML Ensemble",
     f1_d: "Computes mean air temperature (with ±σ uncertainty) and apparent feels-like temperature using Random Forest, Gradient Boosting, and Gaussian Process models.",
     f2_t: "2. 4-Season Extremes Reconstruction",
@@ -1654,6 +1654,19 @@ function openSourcesView() {
 <p class="sub">${currentLang === "en" ? "Detailed scientific methodology and direct repository links for all 7 open sources used in UzPaC." : "UzPaC platformasida foydalanilgan 7 ta ochiq manbaning batafsil tavsifi va to‘g‘ridan-to‘g‘ri havolalari."}</p>
 ${cardsHtml}
 </div>
+<style id="uzpDesktopLayoutFix">
+@media (min-width: 960px) {
+  body > div, body > main, body > section,
+  .container, .main-container, .page-container, .app-container, .wrapper {
+    max-width: 1280px !important;
+    width: 92% !important;
+  }
+  .hero, .hero-card, [class*="hero"] {
+    max-width: 1280px !important;
+    width: 100% !important;
+  }
+}
+</style>
 </body></html>`);
     newWin.document.close();
     return;
