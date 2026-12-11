@@ -1,0 +1,72 @@
+=== BUGUN (9-DEC) O'ZGARGAN FAYLLAR ===
+
+=== .BAK FAYLLAR ===
+-rw-r--r--  1 vahabavich  staff  124407  9 Dec 18:49 app_web.py.bak
+-rw-r--r--  1 vahabavich  staff    6868  9 Dec 19:52 calibrate_uzb_meteo.py.bak
+-rw-r--r--  1 vahabavich  staff    1531  9 Dec 19:52 download_kyrg_taj_rwl.py.bak
+-rw-r--r--  1 vahabavich  staff    7004  9 Dec 19:52 download_open_sources.py.bak
+-rw-r--r--  1 vahabavich  staff    1437  9 Dec 19:52 fetch_ca_treerings.py.bak
+-rw-r--r--  1 vahabavich  staff    6287  9 Dec 19:52 fetch_uzb_archaeology.py.bak
+-rw-r--r--  1 vahabavich  staff    1210  9 Dec 19:52 fix_compare.py.bak
+-rw-r--r--  1 vahabavich  staff    5751  9 Dec 19:52 fix_river_snap.py.bak
+-rw-r--r--  1 vahabavich  staff    6728  9 Dec 19:52 integrate_all_external_sources.py.bak
+-rw-r--r--  1 vahabavich  staff   11226  9 Dec 19:52 multi_proxy_paleo_engine.py.bak
+-rw-r--r--  1 vahabavich  staff   12064  9 Dec 19:52 paleo_agro_system.py.bak
+-rw-r--r--  1 vahabavich  staff   11598  9 Dec 19:52 paleo_feels_like_system.py.bak
+-rw-r--r--  1 vahabavich  staff   16101  9 Dec 19:43 paleo_master_cli.py.bak
+-rw-r--r--  1 vahabavich  staff   13133  9 Dec 19:52 paleo_query.py.bak
+-rw-r--r--  1 vahabavich  staff    9679  9 Dec 19:28 seasonal_paleo.py.bak
+-rw-r--r--  1 vahabavich  staff   12576  9 Dec 19:52 site_paleo_analyzer.py.bak
+-rw-r--r--  1 vahabavich  staff    6492  9 Dec 19:52 soil_self_healing.py.bak
+
+=== OXIRGI LOG ===
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 315, in _handle_request_noblock
+    self.process_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 346, in process_request
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/http/server.py", line 474, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/http/server.py", line 462, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/Users/vahabavich/paleo_climate/app_web.py", line 1979, in do_GET
+    "label": place or name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
+             ^^^^^
+NameError: name 'place' is not defined. Did you mean: 'slice'?
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 59720)
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 315, in _handle_request_noblock
+    self.process_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 346, in process_request
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/http/server.py", line 474, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.16/lib/python3.16/http/server.py", line 462, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/Users/vahabavich/paleo_climate/app_web.py", line 1979, in do_GET
+    "label": place or name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
+             ^^^^^
+NameError: name 'place' is not defined. Did you mean: 'slice'?
+----------------------------------------
