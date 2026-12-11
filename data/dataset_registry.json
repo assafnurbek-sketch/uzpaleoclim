@@ -2,7 +2,14 @@
   "registry_version": "0.1.0",
   "updated_at": "2026-12-11",
   "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated.",
-  "provenance_classes": ["OBSERVED", "PROXY", "RECONSTRUCTED", "MODELLED", "SCENARIO", "SYNTHETIC"],
+  "provenance_classes": [
+    "OBSERVED",
+    "PROXY",
+    "RECONSTRUCTED",
+    "MODELLED",
+    "SCENARIO",
+    "SYNTHETIC"
+  ],
   "datasets": [
     {
       "dataset_id": "UZPAC-SITES-220",
@@ -10,8 +17,17 @@
       "provenance_class": "OBSERVED",
       "domain": "archaeological_site_registry",
       "status": "inventory_present_quality_review_required",
-      "variables": ["site_id", "name", "lat", "lon", "region"],
-      "known_issues": ["region fields empty in inspected version", "repeated names need identity review"]
+      "variables": [
+        "site_id",
+        "name",
+        "lat",
+        "lon",
+        "region"
+      ],
+      "known_issues": [
+        "region fields empty in inspected version",
+        "repeated names need identity review"
+      ]
     },
     {
       "dataset_id": "UZPAC-KS06A-D18O",
@@ -19,7 +35,10 @@
       "provenance_class": "PROXY",
       "domain": "speleothem",
       "status": "source_metadata_review_required",
-      "known_issues": ["age unit and BP reference year need verification", "proxy units and original publication need citation"]
+      "known_issues": [
+        "age unit and BP reference year need verification",
+        "proxy units and original publication need citation"
+      ]
     },
     {
       "dataset_id": "UZPAC-KS08-D18O",
@@ -27,7 +46,10 @@
       "provenance_class": "PROXY",
       "domain": "speleothem",
       "status": "source_metadata_review_required",
-      "known_issues": ["age unit and BP reference year need verification", "proxy units and original publication need citation"]
+      "known_issues": [
+        "age unit and BP reference year need verification",
+        "proxy units and original publication need citation"
+      ]
     },
     {
       "dataset_id": "UZPAC-TON1-PROXY",
@@ -35,7 +57,9 @@
       "provenance_class": "PROXY",
       "domain": "speleothem",
       "status": "source_metadata_review_required",
-      "known_issues": ["age convention, proxy units and original publication need verification"]
+      "known_issues": [
+        "age convention, proxy units and original publication need verification"
+      ]
     },
     {
       "dataset_id": "UZPAC-TON2-PROXY",
@@ -43,7 +67,9 @@
       "provenance_class": "PROXY",
       "domain": "speleothem",
       "status": "source_metadata_review_required",
-      "known_issues": ["age convention, proxy units and original publication need verification"]
+      "known_issues": [
+        "age convention, proxy units and original publication need verification"
+      ]
     },
     {
       "dataset_id": "UZPAC-TREE-RING-KYRG",
@@ -51,8 +77,13 @@
       "provenance_class": "PROXY",
       "domain": "dendroclimatology",
       "status": "source_metadata_review_required",
-      "variables": ["year_CE", "treering_z"],
-      "known_issues": ["species, site, chronology, detrending and source citation need verification"]
+      "variables": [
+        "year_CE",
+        "treering_z"
+      ],
+      "known_issues": [
+        "species, site, chronology, detrending and source citation need verification"
+      ]
     },
     {
       "dataset_id": "UZPAC-GULIYA-ICE",
@@ -60,7 +91,10 @@
       "provenance_class": "PROXY",
       "domain": "ice_core",
       "status": "parser_chronology_review_required",
-      "known_issues": ["parser infers age conventions by numeric magnitude", "unit and chronology need file-specific verification"]
+      "known_issues": [
+        "parser infers age conventions by numeric magnitude",
+        "unit and chronology need file-specific verification"
+      ]
     },
     {
       "dataset_id": "UZPAC-SOLAR-TSI",
@@ -68,7 +102,9 @@
       "provenance_class": "PROXY",
       "domain": "solar_forcing",
       "status": "source_metadata_review_required",
-      "known_issues": ["time scale, absolute or anomaly units and source variant need verification"]
+      "known_issues": [
+        "time scale, absolute or anomaly units and source variant need verification"
+      ]
     },
     {
       "dataset_id": "UZPAC-VOLCANIC-FORCING",
@@ -76,7 +112,9 @@
       "provenance_class": "MODELLED",
       "domain": "volcanic_forcing",
       "status": "reference_and_units_required",
-      "known_issues": ["sparse curated points need source citations, units and interpolation justification"]
+      "known_issues": [
+        "sparse curated points need source citations, units and interpolation justification"
+      ]
     },
     {
       "dataset_id": "UZPAC-CLIMATE-DAILY",
@@ -84,42 +122,111 @@
       "provenance_class": "MODELLED",
       "domain": "gridded_modern_climate_calibration",
       "status": "source_metadata_recorded_on_new_cache",
-      "known_issues": ["exact upstream model/product must be recorded and checked"]
+      "known_issues": [
+        "exact upstream model/product must be recorded and checked"
+      ]
     },
     {
       "dataset_id": "UZPAC-CLIMATE-ANNUAL",
       "path": "data/era5_master_*.csv",
       "provenance_class": "MODELLED",
       "status": "requires_open-meteo-archive-api_sidecar",
-      "known_issues": ["legacy CSV without matching .meta.json is not accepted for ML training"]
+      "known_issues": [
+        "legacy CSV without matching .meta.json is not accepted for ML training"
+      ]
     },
     {
       "dataset_id": "UZPAC-SEASONAL-BASELINE",
       "path": "data/era5_seasonal_*.json",
       "provenance_class": "OBSERVED",
       "status": "new_cache_requires_source_metadata",
-      "known_issues": ["legacy synthetic or unlabelled cache is rejected"]
+      "known_issues": [
+        "legacy synthetic or unlabelled cache is rejected"
+      ]
     },
     {
       "dataset_id": "UZPAC-HYDROLOGY",
       "path": "data/external_sources/glofas_*.json",
       "provenance_class": "MODELLED",
       "status": "validate_daily_river_discharge_before_use",
-      "known_issues": ["modelled discharge is not equivalent to a local river-gauge observation"]
+      "known_issues": [
+        "modelled discharge is not equivalent to a local river-gauge observation"
+      ]
     },
     {
       "dataset_id": "UZPAC-SOIL",
       "path": "data/soil_cache.json",
       "provenance_class": "MODELLED",
       "status": "source_specific_metadata_required",
-      "known_issues": ["SoilGrids, IDW and elevation heuristic must not be conflated", "modern soil is not a direct ancient-soil observation"]
+      "known_issues": [
+        "SoilGrids, IDW and elevation heuristic must not be conflated",
+        "modern soil is not a direct ancient-soil observation"
+      ]
     },
     {
       "dataset_id": "UZPAC-ANOMALIES-220",
       "path": "results/all_sites_3stage_anomalies.csv",
       "provenance_class": "MODELLED",
       "status": "invalid_or_stale_pending_regeneration",
-      "known_issues": ["previous audit found zero ML records and empty Stage1-Stage3 outputs"]
+      "known_issues": [
+        "previous audit found zero ML records and empty Stage1-Stage3 outputs"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-EVOLV2K-V3",
+      "path": "data/external_sources/evolv2k_v3_*",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_stratospheric_aerosol",
+      "status": "candidate_source_not_yet_ingested",
+      "source_url": "https://doi.org/10.26050/WDCC/eVolv2k_v3",
+      "temporal_coverage": "500 BCE to 1900 CE",
+      "variables": [
+        "volcanic_sulfur_injection",
+        "stratospheric_aerosol_optical_depth"
+      ],
+      "license": "CC BY 4.0",
+      "citation": "Toohey, M. and Sigl, M. (2019), eVolv2k version 3, WDCC, doi:10.26050/WDCC/eVolv2k_v3",
+      "known_issues": [
+        "download source files and verify monthly/annual time resolution before integration",
+        "harmonise with modern Sato/GloSSAC AOD series over overlap period"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-NASA-GISS-SAOD",
+      "path": "data/external_sources/tau.line_2012.12.txt",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_stratospheric_aerosol",
+      "status": "candidate_source_not_yet_ingested",
+      "source_url": "https://data.giss.nasa.gov/modelforce/strataer/original_GISS_data/",
+      "temporal_coverage": "1850-2012 monthly",
+      "variables": [
+        "aerosol_optical_depth_550nm_global",
+        "aerosol_optical_depth_550nm_northern_hemisphere",
+        "aerosol_optical_depth_550nm_southern_hemisphere"
+      ],
+      "citation": "Sato, M. et al. (1993), Stratospheric aerosol optical depth, 1850-1990, JGR 98, 22987-22994; NASA GISS updates through 2012",
+      "known_issues": [
+        "monthly global/hemispheric data; must aggregate with a documented rule",
+        "background aerosol floor and historical interpolation assumptions must be preserved"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-GLOSSAC-V224",
+      "path": "data/external_sources/glossac_v2_24_*",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_stratospheric_aerosol",
+      "status": "candidate_source_not_yet_ingested",
+      "source_url": "https://data.giss.nasa.gov/modelforce/strataer/",
+      "temporal_coverage": "1979-2025",
+      "variables": [
+        "stratospheric_aerosol_optical_depth",
+        "effective_particle_radius"
+      ],
+      "citation": "GloSSAC v2.24 as listed by NASA GISS; source-specific documentation must be retained",
+      "known_issues": [
+        "verify product grid, vertical levels, units and temporal aggregation",
+        "merge with NASA Sato-Lacis only after overlap diagnostics"
+      ]
     }
   ]
 }
