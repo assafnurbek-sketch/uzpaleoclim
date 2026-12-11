@@ -335,7 +335,7 @@ function uzpFmtScore(v) {
   return Number.isFinite(n) ? n.toFixed(1) : String(v ?? "");
 }
 
-function initUzpSidebarAndInfo() {
+(function initUzpSidebarAndInfo() {
   const INFO_CONTENT = {
     uz: {
       sources: {
