@@ -216,12 +216,27 @@ def interp_series(d_map, y):
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
     return 0.0
 
-# Master fayllarni yig'ish va tekshirish
-guliya_map = load_guliya_ice()
-solar_map = load_solar_tsi()
-os.makedirs("data", exist_ok=True)
-with open("data/integrated_external_proxies.json", "w", encoding="utf-8") as f:
-    json.dump({"guliya": guliya_map, "solar_tsi": solar_map}, f)
+def build_integrated_external_proxy_cache(output_path="data/integrated_external_proxies.json"):
+    """Build the combined proxy cache explicitly; importing this module has no side effects."""
+    guliya_map = load_guliya_ice()
+    solar_map = load_solar_tsi()
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump({
+            "_metadata": {
+                "synthetic": False,
+                "description": "Parsed source proxy series; chronology and units must be checked per source.",
+            },
+            "guliya": guliya_map,
+            "solar_tsi": solar_map,
+        }, f, ensure_ascii=False, indent=2)
+    print(
+        f"Yuklangan tashqi proksilar: Guliya Ice = {len(guliya_map)} nuqta | "
+        f"Solar TSI = {len(solar_map)} nuqta"
+    )
+    return output_path
 
-print(f"Yuklangan tashqi proksilar: Guliya Ice = {len(guliya_map)} nuqta | Solar TSI = {len(solar_map)} nuqta")
+
+if __name__ == "__main__":
+    build_integrated_external_proxy_cache()
 
