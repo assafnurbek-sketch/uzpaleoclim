@@ -8,7 +8,7 @@ from paleo_master_cli import interp_val, load_cave_group
 
 from soil_self_healing import get_soilgrids_profile
 from seasonal_paleo import _strict_series_value
-from integrate_all_external_sources import read_discharge_cache
+from integrate_all_external_sources import read_discharge_cache, parse_noaa_guliya_decadal_text
 
 
 
@@ -92,6 +92,23 @@ class MLGuardTests(unittest.TestCase):
     def test_seasonal_proxy_interpolation_rejects_missing_period(self):
         with self.assertRaisesRegex(RuntimeError, "edge-value extrapolation is disabled"):
             _strict_series_value({100: 0.1, 200: 0.2}, 300, "seasonal proxy")
+
+    def test_noaa_guliya_parser_uses_declared_period_and_primary_columns(self):
+        fixture = (
+            "PERIOD OF RECORD: 1990 - 1000 A.D.\\n"
+            "Data:\\n"
+            "1990  -12.35                         2000 1990 -16.91\\n"
+            "1980  -13.75                         1990 1980 -17.20\\n"
+            "999   -10.00\\n"
+        )
+        self.assertEqual(
+            parse_noaa_guliya_decadal_text(fixture),
+            [(1990, -12.35), (1980, -13.75)],
+        )
+
+    def test_noaa_guliya_parser_refuses_unknown_chronology(self):
+        with self.assertRaisesRegex(ValueError, "PERIOD OF RECORD"):
+            parse_noaa_guliya_decadal_text("Data:\\n1990 -12.35\\n")
 
 
 if __name__ == "__main__":
