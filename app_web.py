@@ -2836,6 +2836,7 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 })();
 </script>
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
+<script src="/uzp_i18n.js?v=1.0.0" defer></script>
 </body>
 </html>
 """
@@ -2865,6 +2866,20 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.wfile.write(_uzp_bytes)
                 return
         # UZP_SIDEBAR_ROUTE_END
+        if _uzp_path == "/uzp_i18n.js":
+            from pathlib import Path as _UzpPath
+            _uzp_i18n_js = _UzpPath(__file__).resolve().parent / "frontend" / "uzp_i18n.js"
+            if _uzp_i18n_js.exists():
+                _uzp_i18n_bytes = _uzp_i18n_js.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", str(len(_uzp_i18n_bytes)))
+                self.end_headers()
+                self.wfile.write(_uzp_i18n_bytes)
+            else:
+                self.send_error(404, "Terminology loader not found")
+            return
         if _uzp_path == "/i18n/terms.json":
             from pathlib import Path as _UzpPath
             _terms_path = _UzpPath(__file__).resolve().parent / "i18n" / "terms.json"
