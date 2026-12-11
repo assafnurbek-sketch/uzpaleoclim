@@ -2162,6 +2162,23 @@ function exportAllResultsPdf() {
   const botHtml = localizeBotHtmlForReport(document.getElementById("botOutputBox")?.innerHTML || "", currentLang);
   const anomHtml = document.getElementById("anomalyListBox")?.innerHTML || "";
 
+  // Capture the three site-analysis SVG charts so the exported report preserves
+  // the visual evidence shown in the analysis dashboard.
+  const chartDefinitions = [
+    ["tempChart", isEn ? "Temperature and feels-like temperature" : "Havo harorati va his qilinadigan harorat"],
+    ["precipChart", isEn ? "Precipitation and river discharge" : "Yog‘ingarchilik va daryo oqimi"],
+    ["seasonChart", isEn ? "Seasonal temperature extremes" : "Fasllar bo‘yicha harorat ekstremumlari"]
+  ];
+  const chartCards = chartDefinitions.map(([id, title]) => {
+    const svg = document.getElementById(id);
+    return svg && svg.querySelector("path, polyline, line, circle")
+      ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
+      : "";
+  }).filter(Boolean);
+  const chartBlock = hasSite && chartCards.length
+    ? `<h2>${isEn ? "Site Analysis Diagrams" : "Tahlil diagrammalari"}</h2><div class="report-charts">${chartCards.join("")}</div>`
+    : "";
+
   let siteBlock = "";
   if (hasSite) {
     const ml = lastAnalysisData.ml_records;
@@ -2248,6 +2265,9 @@ function exportAllResultsPdf() {
     h2 { font-size: 14px; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
     h3 { font-size: 12.5px; margin: 12px 0 6px 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .report-charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
+    .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
     th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }
     th { background: #f1f5f9; }
     .no-print { margin-bottom: 12px; }
@@ -2257,6 +2277,7 @@ function exportAllResultsPdf() {
     <h1>UzPaC — ${isEn ? "Analytical Report" : "Tahliliy Hisobot"}</h1>
     <div style="color:#64748b; margin-bottom:10px;">${new Date().toLocaleString()}</div>
     ${siteBlock}
+    ${chartBlock}
     ${cmpBlock}
     <h2>3. ${isEn ? "Anomalies & Bot Analysis" : "Anomaliyalar va Bot Tahlili"}</h2>
     <div>${anomHtml}</div>
