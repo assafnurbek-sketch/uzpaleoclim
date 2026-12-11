@@ -68,7 +68,7 @@ Each run must record model name/version/source commit, target and units, feature
 
 - Guliya and solar parsers still infer chronology conventions from numeric ranges; source-specific header and metadata review is required.
 - Cave isotope CSVs are mean-centred and ages use source-specific scale factors. Confirm age units, BP reference, standardisation and source provenance.
-- Sparse `NATURAL_FORCING` points need references, units and justified interpolation.
+- Sparse `NATURAL_FORCING` points need references, units and justified interpolation. Candidate replacement chain has been registered but not ingested: eVolv2k v3 (500 BCE–1900 CE), NASA GISS Sato–Lacis AOD550 (1850–2012 monthly), and GloSSAC v2.24 (1979–2025). Use overlap diagnostics and document baseline offsets before stitching; do not concatenate products blindly.
 - Flood API / GloFAS values are modern modelled hydrological estimates, not direct discharge observations at every archaeological site.
 - SoilGrids is a contemporary gridded soil product; it is not direct evidence for ancient soils.
 - RF, GBR and GPR share predictors and calibration targets; their agreement is not independent replication.
