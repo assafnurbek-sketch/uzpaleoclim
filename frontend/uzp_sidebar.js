@@ -369,7 +369,7 @@
       ".row-k{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#475569;margin-bottom:2px}" +
       ".row-v{font-size:13.8px;color:#1e293b}" +
       ".note{background:#fffbeb;border-color:#fde68a}" +
-      ".link-row{margin-top:10px}" +
+      ".link-row{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}" +
       ".ext-link{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:13px;font-weight:600;text-decoration:none}" +
       ".ext-link:hover{background:#e2e8f0}";
     doc.head.appendChild(style);
@@ -427,7 +427,8 @@
       parent.appendChild(row);
     }
 
-    rows.forEach(function (r) {
+    var DIRECT_LINKS = {"uz": [[["NOAA Tadqiqot #13163", "https://www.ncei.noaa.gov/access/paleo-search/study/13163"], ["NOAA Tadqiqot #14116", "https://www.ncei.noaa.gov/access/paleo-search/study/14116"], ["PANGAEA Dataset (DOI 871249)", "https://doi.pangaea.de/10.1594/PANGAEA.871249"], ["NOAA Paleolimnologiya (Osiyo)", "https://www.ncei.noaa.gov/pub/data/paleo/paleolimnology/asia/"], ["Neotoma DB (Markaziy Osiyo API)", "https://api.neotomadb.org/v2.0/data/sites?loc=POLYGON((64%2036,78%2036,78%2045,64%2045,64%2036))"], ["NOAA Speleotem Sahifasi", "https://www.ncei.noaa.gov/products/paleoclimatology/speleothem"]], [["NOAA Tree-Ring Xronologiyalari (Osiyo)", "https://www.ncei.noaa.gov/pub/data/paleo/treering/chronologies/asia/"], ["NOAA Tree-Ring O'lchovlari (Osiyo)", "https://www.ncei.noaa.gov/pub/data/paleo/treering/measurements/asia/"], ["NOAA Dendroiqlim Portali", "https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring"]], [["NOAA Guliya Muz O'zagi Katalogi", "https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/guliya/"], ["NOAA Quyosh Faolligi Katalogi", "https://www.ncei.noaa.gov/pub/data/paleo/climate_forcing/solar_variability/"], ["NOAA Vulqon Majburlash Katalogi", "https://www.ncei.noaa.gov/pub/data/paleo/climate_forcing/volcanic/"], ["NOAA Ice-Core Sahifasi", "https://www.ncei.noaa.gov/products/paleoclimatology/ice-core"]], [["Copernicus ERA5-Land Dataset (CDS)", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"], ["Open-Meteo Historical Weather API (ERA5)", "https://open-meteo.com/en/docs/historical-weather-api"]], [["Open-Meteo GloFAS Flood API", "https://open-meteo.com/en/docs/flood-api"], ["Copernicus GloFAS Portali", "https://www.globalfloods.eu/"], ["ISRIC SoilGrids v2.0 REST API (Axsikent misoli)", "https://rest.isric.org/soilgrids/v2.0/properties/query?lon=71.45&lat=40.88&property=clay&property=soc&property=phh2o&depth=0-30cm&value=mean"], ["ISRIC SoilGrids Xaritasi", "https://soilgrids.org/"]], [["FAO GAEZ Portali", "https://gaez.fao.org/"], ["FAO GAEZ EcoCrop Bo'limi", "https://gaez.fao.org/pages/ecocrop"]], [["PRIMAP-hist Rasmiy Sahifasi", "https://primap.org/primap-hist/"], ["Zenodo: PRIMAP-hist v2.8 Qidiruvi", "https://zenodo.org/search?q=PRIMAP-hist+v2.8"]], [["OSM Overpass Turbo", "https://overpass-turbo.eu/"], ["Overpass API Endpoint", "https://overpass-api.de/api/interpreter"], ["Wikidata SPARQL Xizmati", "https://query.wikidata.org/"]], [["OpenAlex Works API (Uzbekistan Paleoclimate)", "https://api.openalex.org/works?search=Uzbekistan+paleoclimate+archaeology"], ["OpenAlex Qidiruv", "https://openalex.org/works?search=Uzbekistan+paleoclimate+archaeology"], ["Google Scholar Qidiruv", "https://scholar.google.com/scholar?q=Uzbekistan+paleoclimate+archaeology"]], [["Open-Meteo Elevation API (Axsikent misoli)", "https://api.open-meteo.com/v1/elevation?latitude=40.88&longitude=71.45"], ["Macrostrat API va Geologiya", "https://macrostrat.org/docs/data-services"], ["GEM Global Active Faults (GeoJSON)", "https://github.com/GEMScienceTools/gem-global-active-faults"], ["HydroSHEDS Ma'lumotlari", "https://www.hydrosheds.org/products"], ["USGS MRDS Konlar Bazasi", "https://mrdata.usgs.gov/mrds/"]]], "en": [[["NOAA Study #13163", "https://www.ncei.noaa.gov/access/paleo-search/study/13163"], ["NOAA Study #14116", "https://www.ncei.noaa.gov/access/paleo-search/study/14116"], ["PANGAEA Dataset (DOI 871249)", "https://doi.pangaea.de/10.1594/PANGAEA.871249"], ["NOAA Paleolimnology (Asia)", "https://www.ncei.noaa.gov/pub/data/paleo/paleolimnology/asia/"], ["Neotoma DB (Central Asia API)", "https://api.neotomadb.org/v2.0/data/sites?loc=POLYGON((64%2036,78%2036,78%2045,64%2045,64%2036))"], ["NOAA Speleothem Portal", "https://www.ncei.noaa.gov/products/paleoclimatology/speleothem"]], [["NOAA Tree-Ring Chronologies (Asia)", "https://www.ncei.noaa.gov/pub/data/paleo/treering/chronologies/asia/"], ["NOAA Tree-Ring Measurements (Asia)", "https://www.ncei.noaa.gov/pub/data/paleo/treering/measurements/asia/"], ["NOAA Tree-Ring Portal", "https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring"]], [["NOAA Guliya Ice Core Directory", "https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/guliya/"], ["NOAA Solar Variability Directory", "https://www.ncei.noaa.gov/pub/data/paleo/climate_forcing/solar_variability/"], ["NOAA Volcanic Forcing Directory", "https://www.ncei.noaa.gov/pub/data/paleo/climate_forcing/volcanic/"], ["NOAA Ice-Core Portal", "https://www.ncei.noaa.gov/products/paleoclimatology/ice-core"]], [["Copernicus ERA5-Land Dataset (CDS)", "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"], ["Open-Meteo Historical Weather API (ERA5)", "https://open-meteo.com/en/docs/historical-weather-api"]], [["Open-Meteo GloFAS Flood API", "https://open-meteo.com/en/docs/flood-api"], ["Copernicus GloFAS Portal", "https://www.globalfloods.eu/"], ["ISRIC SoilGrids v2.0 REST API (Axsikent sample)", "https://rest.isric.org/soilgrids/v2.0/properties/query?lon=71.45&lat=40.88&property=clay&property=soc&property=phh2o&depth=0-30cm&value=mean"], ["ISRIC SoilGrids Viewer", "https://soilgrids.org/"]], [["FAO GAEZ Portal", "https://gaez.fao.org/"], ["FAO GAEZ EcoCrop Page", "https://gaez.fao.org/pages/ecocrop"]], [["PRIMAP-hist Official Page", "https://primap.org/primap-hist/"], ["Zenodo: PRIMAP-hist v2.8 Search", "https://zenodo.org/search?q=PRIMAP-hist+v2.8"]], [["OSM Overpass Turbo", "https://overpass-turbo.eu/"], ["Overpass API Endpoint", "https://overpass-api.de/api/interpreter"], ["Wikidata SPARQL Service", "https://query.wikidata.org/"]], [["OpenAlex Works API (Uzbekistan Paleoclimate)", "https://api.openalex.org/works?search=Uzbekistan+paleoclimate+archaeology"], ["OpenAlex Web Search", "https://openalex.org/works?search=Uzbekistan+paleoclimate+archaeology"], ["Google Scholar Search", "https://scholar.google.com/scholar?q=Uzbekistan+paleoclimate+archaeology"]], [["Open-Meteo Elevation API (Axsikent sample)", "https://api.open-meteo.com/v1/elevation?latitude=40.88&longitude=71.45"], ["Macrostrat API & Data Services", "https://macrostrat.org/docs/data-services"], ["GEM Global Active Faults (GeoJSON)", "https://github.com/GEMScienceTools/gem-global-active-faults"], ["HydroSHEDS Data Products", "https://www.hydrosheds.org/products"], ["USGS MRDS Mineral Resources", "https://mrdata.usgs.gov/mrds/"]]]};
+    rows.forEach(function (r, idx) {
       var isRich = !Array.isArray(r);
       var itemTitle = isRich ? r.name : r[0];
 
@@ -475,16 +476,21 @@
         addMetaRow(grid, lbl.note, r.note, "note");
         body.appendChild(grid);
 
-        if (r.url) {
+        var directList = (key === "sources" && DIRECT_LINKS[lang] && DIRECT_LINKS[lang][idx])
+          ? DIRECT_LINKS[lang][idx]
+          : (r.url ? [[lbl.portal, r.url]] : []);
+        if (directList.length) {
           var linkWrap = doc.createElement("div");
           linkWrap.className = "link-row";
-          var a = doc.createElement("a");
-          a.className = "ext-link";
-          a.href = r.url;
-          a.target = "_blank";
-          a.rel = "noopener noreferrer";
-          a.textContent = lbl.portal + " \u2197";
-          linkWrap.appendChild(a);
+          directList.forEach(function (pair) {
+            var a = doc.createElement("a");
+            a.className = "ext-link";
+            a.href = pair[1];
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = pair[0] + " \u2197";
+            linkWrap.appendChild(a);
+          });
           body.appendChild(linkWrap);
         }
       } else {
