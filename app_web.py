@@ -330,7 +330,7 @@ window.uzpFmtScore = function(v) {
 </div>
 
 <script>
-(
+(function () {
 function uzpFmtScore(v) {
   var n = parseFloat(v);
   return Number.isFinite(n) ? n.toFixed(1) : String(v ?? "");
@@ -475,6 +475,9 @@ function initUzpSidebarAndInfo() {
 
   window.addEventListener("DOMContentLoaded", syncSbLangButtons);
   setTimeout(syncSbLangButtons, 150);
+}
+
+initUzpSidebarAndInfo();
 })();
 </script>
 
@@ -1440,7 +1443,7 @@ function translateSiteName(nameStr) {
     .replace("Toshkent vohasi", "Tashkent Oasis")
     .replace("Samarqand / So'g'd", "Samarkand / Sogd")
     .replace("Buxoro vohasi", "Bukhara Oasis")
-    .replace(/Surxondaryo \\/ Baqtriya/g, "Surkhandarya / Bactria")
+    .replace(/Surxondaryo \/ Baqtriya/g, "Surkhandarya / Bactria")
     .replace("Xorazm vohasi", "Khorezm Oasis");
 }
 
@@ -1729,7 +1732,12 @@ window.uzpToggleNextTable = function(btn) {
   tbl.style.display = isHidden ? "" : "none";
   btn.textContent = isHidden ? "Yig'ish" : "Ochish";
 };
-<\\/script>
+<\/script>
+</body></html>`);
+    newWin.document.close();
+  }
+}
+</script>
 <script>
 // === CLEAR OLD CACHE & CONNECT SITES TO OPENSTREETMAP (OSM) ===
 (function () {
@@ -2525,8 +2533,7 @@ async function submitWelcomeFeedback() {
 }
 
 
-async 
-  function translateBotTextToEn(str) {
+function translateBotTextToEn(str) {
     if (!str) return "";
     return str
       .replace("Fasllik Natijalar Tahlili", "Seasonal Results Analysis")

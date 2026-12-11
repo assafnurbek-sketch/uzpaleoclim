@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UzPaC Bilingual Terminology Catalog",
+  "description": "Versioned Uzbek-English interface and scientific terminology catalog. Terms are stable identifiers with language-specific preferred forms, definitions, contexts, and AI usage guidance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_version", "language_pair", "terms"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Version of this catalog structure, independent from individual term versions."
+    },
+    "catalog_version": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Release version of the complete terminology catalog."
+    },
+    "language_pair": {
+      "type": "array",
+      "const": ["uz", "en"],
+      "description": "Supported language pair and canonical order."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "terms": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/term" }
+    },
+    "extensions": {
+      "type": "object",
+      "description": "Reserved extension point for future catalog-level metadata.",
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uz", "en"],
+      "properties": {
+        "uz": { "type": "string", "minLength": 1 },
+        "en": { "type": "string", "minLength": 1 }
+      }
+    },
+    "localizedAliases": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "uz": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "en": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["term_id", "category", "domain", "preferred", "status", "version"],
+      "properties": {
+        "term_id": {
+          "type": "string",
+          "minLength": 3,
+          "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+          "description": "Stable, language-neutral identifier. Do not derive it from a translated label."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ui", "scientific_term", "phrase", "report_section", "instruction", "message"]
+        },
+        "domain": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "preferred": { "$ref": "#/$defs/localizedText" },
+        "aliases": { "$ref": "#/$defs/localizedAliases" },
+        "definitions": { "$ref": "#/$defs/localizedText" },
+        "contexts": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Where the term is valid: analysis, chart_description, long_form_ai_report, methodology, export, and similar contexts."
+        },
+        "usage_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "uz": { "type": "string" },
+            "en": { "type": "string" },
+            "first_use": {
+              "type": "string",
+              "enum": ["preferred_only", "preferred_with_translation", "preferred_with_definition"]
+            },
+            "consistency": {
+              "type": "string",
+              "enum": ["fixed_term", "contextual_variants_allowed"]
+            }
+          }
+        },
+        "ai_guidance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "explanation_uz": { "type": "string" },
+            "explanation_en": { "type": "string" },
+            "avoid_uz": { "type": "array", "items": { "type": "string" } },
+            "avoid_en": { "type": "array", "items": { "type": "string" } },
+            "text_types": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": ["short_summary", "extended_analysis", "methodology", "results_discussion", "scientific_report", "literature_review"]
+              }
+            },
+            "preserve_verbatim": {
+              "type": "boolean",
+              "description": "When true, do not translate or rewrite this item automatically."
+            }
+          }
+        },
+        "grammar": {
+          "type": "object",
+          "description": "Optional language-specific inflection and grammatical metadata.",
+          "properties": {
+            "uz": { "type": "object", "additionalProperties": true },
+            "en": { "type": "object", "additionalProperties": true }
+          },
+          "additionalProperties": false
+        },
+        "related_terms": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "authors": { "type": "array", "items": { "type": "string" } },
+              "year": { "type": "integer", "minimum": 1 },
+              "doi": { "type": "string" },
+              "url": { "type": "string", "format": "uri" },
+              "citation": { "type": "string" }
+            },
+            "anyOf": [
+              { "required": ["title"] },
+              { "required": ["doi"] },
+              { "required": ["url"] },
+              { "required": ["citation"] }
+            ]
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "reviewed", "approved", "deprecated"]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string" },
+        "extensions": {
+          "type": "object",
+          "description": "Reserved extension point for future term metadata without changing the core schema.",
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}
