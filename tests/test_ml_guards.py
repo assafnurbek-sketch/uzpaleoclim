@@ -1,0 +1,30 @@
+import unittest
+from unittest.mock import patch
+
+import ml_paleo_ensemble as ml
+from paleo_master_cli import interp_val, load_cave_group
+
+
+class MLGuardTests(unittest.TestCase):
+    def test_scaler_rejects_feature_dimension_mismatch(self):
+        with self.assertRaisesRegex(ValueError, "Feature dimension mismatch"):
+            ml.standardize_transform([[1.0, 2.0, 3.0]], [0.0, 0.0], [1.0, 1.0])
+
+    def test_scaler_rejects_mismatched_scaler_dimensions(self):
+        with self.assertRaisesRegex(ValueError, "Scaler means/stds dimension mismatch"):
+            ml.standardize_transform([[1.0]], [0.0], [])
+
+    @patch.object(ml, "load_yearly_era5", return_value={})
+    def test_model_training_refuses_synthetic_calibration(self, _mock_loader):
+        with self.assertRaisesRegex(RuntimeError, "Synthetic training fallback is disabled"):
+            ml.train_top3_models(40.88, 71.45, {}, {}, {}, {})
+
+    def test_empty_proxy_group_does_not_divide_by_zero(self):
+        self.assertEqual(load_cave_group([("missing-file-for-test.csv", 1.0)], 10), {})
+
+    def test_interpolation_handles_empty_proxy(self):
+        self.assertEqual(interp_val({}, [], 500), 0.0)
+
+
+if __name__ == "__main__":
+    unittest.main()
