@@ -2704,7 +2704,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
-        if _uzp_path == "/uzp_sidebar.js?v=1797020347":
+        if _uzp_path == "/uzp_sidebar.js":
             from pathlib import Path as _UzpPath
             _uzp_js = _UzpPath(__file__).resolve().parent / "frontend" / "uzp_sidebar.js"
             if _uzp_js.exists():
@@ -2807,7 +2807,8 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             ml_csv = ml_html.replace(".html", ".csv")
             season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
             season_csv = season_html.replace(".html", ".csv")
-            soil_score = get_soilgrids_profile(lat, lon)
+            soil_profile = get_soilgrids_profile(lat, lon, include_metadata=True)
+            soil_score = soil_profile.get("score") if isinstance(soil_profile, dict) else soil_profile
 
             with open(ml_csv, "r", encoding="utf-8") as f:
                 ml_records = [{
@@ -2835,6 +2836,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             payload = json.dumps({
                 "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
                 "soil_score": soil_score,
+                "soil_profile": soil_profile,
                 "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
                 "ml_records": ml_records, "season_records": season_records
             }, ensure_ascii=False).encode("utf-8")
@@ -2893,28 +2895,54 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/api/feedback":
-            length = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
-            os.makedirs("data", exist_ok=True)
-            fb_path = "data/suggestions.json"
-            items = []
-            if os.path.exists(fb_path):
-                with open(fb_path, "r", encoding="utf-8") as f:
-                    items = json.load(f)
-            entry = {
-                "author": str(body.get("author", "Anonim"))[:80],
-                "category": str(body.get("category", "Umumiy"))[:80],
-                "text": str(body.get("text", ""))[:1500],
-                "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-            }
-            items.insert(0, entry)
-            with open(fb_path, "w", encoding="utf-8") as f:
-                json.dump(items, f, ensure_ascii=False, indent=2)
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+        if parsed.path != "/api/feedback":
+            self.send_response(404)
             self.end_headers()
-            self.wfile.write(json.dumps({"ok": True}, ensure_ascii=False).encode("utf-8"))
+            return
+
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if length <= 0 or length > 10000:
+                self.send_response(413 if length > 10000 else 400)
+                self.end_headers()
+                return
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(body, dict):
+                raise ValueError("JSON body must be an object.")
+            text_value = str(body.get("text", "")).strip()
+            if not text_value:
+                self.send_response(400)
+                self.end_headers()
+                return
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            self.send_response(400)
+            self.end_headers()
+            return
+
+        os.makedirs("data", exist_ok=True)
+        fb_path = os.path.join(os.path.dirname(__file__), "data", "suggestions.json")
+        items = []
+        if os.path.isfile(fb_path):
+            try:
+                with open(fb_path, "r", encoding="utf-8") as f:
+                    loaded = json.load(f)
+                items = loaded if isinstance(loaded, list) else []
+            except (OSError, ValueError):
+                items = []
+        entry = {
+            "author": str(body.get("author") or "Anonim")[:80],
+            "category": str(body.get("category") or "Umumiy")[:80],
+            "text": text_value[:1500],
+            "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        }
+        items.insert(0, entry)
+        with open(fb_path, "w", encoding="utf-8") as f:
+            json.dump(items, f, ensure_ascii=False, indent=2)
+        self.send_response(201)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(json.dumps({"ok": True}, ensure_ascii=False).encode("utf-8"))
 
 
 if __name__ == "__main__":
