@@ -323,7 +323,13 @@ HTML_PAGE = """<!doctype html>
 </div>
 
 <script>
-(function initUzpSidebarAndInfo() {
+(
+function uzpFmtScore(v) {
+  var n = parseFloat(v);
+  return Number.isFinite(n) ? n.toFixed(1) : String(v ?? "");
+}
+
+function initUzpSidebarAndInfo() {
   const INFO_CONTENT = {
     uz: {
       sources: {
@@ -1677,6 +1683,16 @@ body {
   background-repeat: no-repeat !important;
 }
 </style>
+<style id="uzpExternalBg">
+body {
+  background-color: #0b1f2a !important;
+  background-image: linear-gradient(rgba(11, 31, 42, 0.72), rgba(18, 56, 66, 0.78)), url("https://...") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat !important;
+}
+</style>
 </body></html>`);
     newWin.document.close();
     return;
@@ -2041,7 +2057,7 @@ function exportAllResultsPdf() {
     const cmpRows = lastCompareData.summary.map(r => `
       <tr>
         <td><b>${translateSiteName(r.name)}</b></td>
-        <td>${r.soil_score}/100</td>
+        <td>${uzpFmtScore(r.soil_score)}/100</td>
         <td>${r.avg_T_C}°C</td>
         <td>${r.qish_min_C}° / ${r.qish_mean_C}°</td>
         <td>${r.yoz_mean_C}° / ${r.yoz_max_C}°</td>
@@ -2133,7 +2149,7 @@ function renderAnalysisData(data) {
   const extLbl = currentLang === "en" ? "ext:" : "ekst:";
 
   document.getElementById("kpiRow").innerHTML = `
-    <div class="kpi"><div class="k-lbl">${tStr("ct_soil")}</div><div class="k-val">${data.soil_score} / 100</div></div>
+    <div class="kpi"><div class="k-lbl">${tStr("ct_soil")}</div><div class="k-val">${uzpFmtScore(data.soil_score)}/100</div></div>
     <div class="kpi"><div class="k-lbl">${currentLang === "en" ? "Mean Annual T / Precip" : "O'rtacha Yillik T / Yog'in"}</div><div class="k-val">${avgT}°C | ${avgP} mm</div></div>
     <div class="kpi"><div class="k-lbl">${currentLang === "en" ? "Winter Min .. Summer Max" : "Qish Min .. Yoz Max"}</div><div class="k-val">${minQish}°C .. ${maxYoz}°C</div></div>
     <div class="kpi"><div class="k-lbl">${tStr("ct_crop")}</div><div class="k-val">${translateCrop(ml[0].Best_Crop)}</div></div>
@@ -2271,7 +2287,7 @@ function renderCompareData(data) {
   document.getElementById("cmpTableBody").innerHTML = data.summary.map(r => `
     <tr>
       <td><b>${translateSiteName(r.name)}</b><br><small style="color:#64748b">${r.lat}°N, ${r.lon}°E</small></td>
-      <td><b>${r.soil_score}</b>/100</td>
+      <td><b>${uzpFmtScore(r.soil_score)}</b>/100</td>
       <td style="background:#fef2f2;"><b>${r.avg_T_C}°C</b></td>
       <td>${r.avg_Feels_C}°C</td>
       <td style="background:#eff6ff;">${r.qish_min_C}° / <b>${r.qish_mean_C}°</b></td>
