@@ -240,16 +240,18 @@
   const INFO_CONTENT = {
     uz: {
       sources: {
-        title: "🌐 Ochiq Ilmiy Manbalar (Open Data Sources)",
-        items: [
-          "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi (-300–2026 CE rekonstruksiyasi uchun).",
-          "<strong>2. Copernicus ERA5-Land:</strong> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq to'lqin ekstremumlari.",
-          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100 ball) ko'rsatkichlari.",
-          "<strong>4. FAO EcoCrop:</strong> Tarixiy harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligi.",
-          "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Inson tomonidan chiqarilayotgan issiqxona gazlari (CO₂, CH₄, N₂O) emissiyasi va iqlimiy siljishlar tahlili.",
-          "<strong>6. OpenStreetMap &amp; Wikidata:</strong> O'zbekiston hududidagi 220 ta arxeologik yodgorlik koordinatalari va voha pasportlari."
-        ]
-      },
+    title: "🌐 Ochiq Ilmiy Manbalar (Qayerdan olingan va Nima maqsadda ishlatilgan)",
+    items: [
+      "<strong>1. G'or speleotemlari va Paleoiqlim arxivlari</strong> — <em>Qayerdan olingan:</em> NOAA National Centers for Environmental Information (NCEI) / SISAL va Markaziy Osiyo paleoiqlim ma'lumotlar bazalari. <em>Maqsadi:</em> Qadimgi namlik, yog'ingarchilik va karbonat izotoplari signallari orqali o'tmishdagi iqlim tebranishlarini tiklash[cite: 11, 12].",
+      "<strong>2. Tyan-Shan daraxt halqalari (Dendroklimatologiya)</strong> — <em>Qayerdan olingan:</em> ITRDB / NOAA Paleoclimate Markaziy Osiyo va Tyan-Shan daraxt yillik halqalari seriyalari. <em>Maqsadi:</em> Yillik va fasliy harorat/namlik o'zgarishlarini yuqori aniqlikdagi tabiiy proksi sifatida ML modelga kiritish[cite: 11, 12].",
+      "<strong>3. Guliya muz ozagi va Quyosh/Vulqon faolligi</strong> — <em>Qayerdan olingan:</em> NOAA Paleoclimate muz ozagi arxivlari hamda quyosh nurlanishi va vulqon aerozollari rekonstruksiyalari. <em>Maqsadi:</em> Uzoq muddatli sovish/isish fazalari va tabiiy iqlim majburlashlarini (-300–2026 CE) ajratib ko'rsatish[cite: 11, 12].",
+      "<strong>4. Copernicus ERA5-Land</strong> — <em>Qayerdan olingan:</em> ECMWF / Copernicus Climate Data Store (CDS) qayta tahlil bazasi. <em>Maqsadi:</em> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq ekstremumlarni modellashtirish[cite: 11, 12].",
+      "<strong>5. GloFAS (Daryo oqimi) va ISRIC SoilGrids 2.0 (Tuproq)</strong> — <em>Qayerdan olingan:</em> Copernicus GloFAS gidrologik ma'lumotlari va ISRIC World Soil Information (SoilGrids 2.0). <em>Maqsadi:</em> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100) orqali vohalar suv va tuproq sharoitini baholash[cite: 11, 12].",
+      "<strong>6. FAO EcoCrop</strong> — <em>Qayerdan olingan:</em> BMT Oziq-ovqat va qishloq xo'jaligi tashkiloti (FAO) EcoCrop ekin ekologiyasi bazasi. <em>Maqsadi:</em> Harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligini aniqlash[cite: 11, 12].",
+      "<strong>7. PRIMAP-hist v2.8 (Issiqxona gazlari — GHG)</strong> — <em>Qayerdan olingan:</em> Potsdam Institute / Gütschow et al. (2026) PRIMAP-hist v2.8 dataseti (<code>data/Guetschow_et_al_2026-PRIMAP-hist_v2.8_final_22-Sep-2026.csv</code>). <em>Maqsadi:</em> Antropogen issiqxona gazlari (CO₂, CH₄, N₂O) emissiyasi dinamikasini tahlil qilish va iqlim o'zgarishlari/ssenariylari tahliliga ulash[cite: 11, 13].",
+      "<strong>8. OpenStreetMap va Wikidata (220 Arxeologik Obyekt)</strong> — <em>Qayerdan olingan:</em> OpenStreetMap va Wikidata ochiq geografik/madaniy bazalari. <em>Maqsadi:</em> O'zbekiston bo'yicha 220 ta arxeologik yodgorlik koordinatalari, voha joylashuvi va xarita markerlarini shakllantirish[cite: 11, 12]."
+    ]
+  },
       methodology: {
         title: "🔬 Ilmiy Metodologiya (Methodology)",
         items: [
@@ -271,16 +273,18 @@
     },
     en: {
       sources: {
-        title: "🌐 Open Scientific Data Sources",
-        items: [
-          "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing (-300–2026 CE reconstruction).",
-          "<strong>2. Copernicus ERA5-Land:</strong> Winter, Spring, Summer, and Autumn T_min, T_mean, T_max, and heatwave/cold-spell extremes.",
-          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and soil fertility scores (0–100) across oases and basins.",
-          "<strong>4. FAO EcoCrop:</strong> Crop suitability modeling for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate regimes.",
-          "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Anthropogenic greenhouse gas emissions (CO₂, CH₄, N₂O) for modern and scenario climate attribution.",
-          "<strong>6. OpenStreetMap &amp; Wikidata:</strong> Georeferenced coordinates and oasis metadata for 220 archaeological sites in Uzbekistan."
-        ]
-      },
+    title: "🌐 Open Scientific Data Sources (Provenance & Purpose)",
+    items: [
+      "<strong>1. Cave Speleothems &amp; Paleoclimate Archives</strong> — <em>Source:</em> NOAA National Centers for Environmental Information (NCEI) / SISAL and Central Asian paleoclimate repositories. <em>Purpose:</em> Reconstruct past moisture, precipitation, and isotopic variability across historical periods[cite: 11, 12].",
+      "<strong>2. Tien Shan Tree Rings (Dendroclimatology)</strong> — <em>Source:</em> ITRDB / NOAA Paleoclimate Central Asia and Tien Shan ring-width archives. <em>Purpose:</em> Provide annual/seasonal temperature and hydroclimatic proxy signals to the ML ensemble[cite: 11, 12].",
+      "<strong>3. Guliya Ice Core &amp; Solar/Volcanic Forcing</strong> — <em>Source:</em> NOAA Paleoclimate ice-core records and solar irradiance / volcanic aerosol reconstructions. <em>Purpose:</em> Capture natural forcing and cooling/warming episodes across -300–2026 CE[cite: 11, 12].",
+      "<strong>4. Copernicus ERA5-Land</strong> — <em>Source:</em> ECMWF / Copernicus Climate Data Store (CDS) reanalysis dataset. <em>Purpose:</em> Model 4-season (Winter, Spring, Summer, Autumn) T_min, T_mean, T_max, and heat/cold extremes[cite: 11, 12].",
+      "<strong>5. GloFAS (River Discharge) &amp; ISRIC SoilGrids 2.0 (Soil)</strong> — <em>Source:</em> Copernicus GloFAS hydrological data and ISRIC World Soil Information (SoilGrids 2.0). <em>Purpose:</em> Evaluate river discharge (m³/s) and soil fertility scores (0–100) for oasis agroecology[cite: 11, 12].",
+      "<strong>6. FAO EcoCrop</strong> — <em>Source:</em> Food and Agriculture Organization of the United Nations (FAO) EcoCrop database. <em>Purpose:</em> Assess suitability for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate and soil conditions[cite: 11, 12].",
+      "<strong>7. PRIMAP-hist v2.8 (Greenhouse Gases — GHG)</strong> — <em>Source:</em> Gütschow et al. (2026) PRIMAP-hist v2.8 dataset (<code>data/Guetschow_et_al_2026-PRIMAP-hist_v2.8_final_22-Sep-2026.csv</code>). <em>Purpose:</em> Track anthropogenic GHG emissions (CO₂, CH₄, N₂O) for climate change attribution and scenario modeling[cite: 11, 13].",
+      "<strong>8. OpenStreetMap &amp; Wikidata (220 Archaeological Sites)</strong> — <em>Source:</em> OpenStreetMap and Wikidata open geographic/heritage datasets. <em>Purpose:</em> Supply coordinates, oasis context, and interactive map markers for 220 archaeological sites in Uzbekistan[cite: 11, 12]."
+    ]
+  },
       methodology: {
         title: "🔬 Scientific Methodology",
         items: [
