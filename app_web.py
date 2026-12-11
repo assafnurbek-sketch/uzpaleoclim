@@ -2424,7 +2424,7 @@ function runFreeAiBot() {
   const out = document.getElementById("botOutputBox");
   const btn = document.getElementById("botRunBtn");
   const siteRaw = (document.getElementById("siteName")?.value || "Axsikent").trim();
-  const cleanPlace = siteRaw.replace("\(.*?\)", "").trim();
+  const cleanPlace = siteRaw.replace(/\\(.*?\\)/g, "").trim();
   const qRaw = (document.getElementById("botQueryInput")?.value || "").trim().toLowerCase();
   const topic = document.getElementById("botTopicSelect")?.value || "archaeology paleoclimate";
 
