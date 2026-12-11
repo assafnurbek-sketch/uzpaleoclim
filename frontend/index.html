@@ -61,6 +61,8 @@
 
 
 
+
+
 /* === UZPALEO LEFT SIDEBAR LAYOUT === */
 #uzpSidebarToggle {
   position: fixed !important;
@@ -80,7 +82,6 @@
   cursor: pointer;
   padding: 0;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-  pointer-events: auto !important;
 }
 #uzpSidebarToggle:hover {
   background: #e2e6ec;
@@ -236,71 +237,71 @@
 </aside>
 
 <script>
-(function initUzpSidebarFixed() {
+(function () {
   const INFO_CONTENT = {
     uz: {
       sources: {
-    title: "🌐 Ochiq Ilmiy Manbalar (Qayerdan olingan va Nima maqsadda ishlatilgan)",
-    items: [
-      "<strong>1. G'or speleotemlari va Paleoiqlim arxivlari</strong> — <em>Qayerdan olingan:</em> NOAA National Centers for Environmental Information (NCEI) / SISAL va Markaziy Osiyo paleoiqlim ma'lumotlar bazalari. <em>Maqsadi:</em> Qadimgi namlik, yog'ingarchilik va karbonat izotoplari signallari orqali o'tmishdagi iqlim tebranishlarini tiklash[cite: 11, 12].",
-      "<strong>2. Tyan-Shan daraxt halqalari (Dendroklimatologiya)</strong> — <em>Qayerdan olingan:</em> ITRDB / NOAA Paleoclimate Markaziy Osiyo va Tyan-Shan daraxt yillik halqalari seriyalari. <em>Maqsadi:</em> Yillik va fasliy harorat/namlik o'zgarishlarini yuqori aniqlikdagi tabiiy proksi sifatida ML modelga kiritish[cite: 11, 12].",
-      "<strong>3. Guliya muz ozagi va Quyosh/Vulqon faolligi</strong> — <em>Qayerdan olingan:</em> NOAA Paleoclimate muz ozagi arxivlari hamda quyosh nurlanishi va vulqon aerozollari rekonstruksiyalari. <em>Maqsadi:</em> Uzoq muddatli sovish/isish fazalari va tabiiy iqlim majburlashlarini (-300–2026 CE) ajratib ko'rsatish[cite: 11, 12].",
-      "<strong>4. Copernicus ERA5-Land</strong> — <em>Qayerdan olingan:</em> ECMWF / Copernicus Climate Data Store (CDS) qayta tahlil bazasi. <em>Maqsadi:</em> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq ekstremumlarni modellashtirish[cite: 11, 12].",
-      "<strong>5. GloFAS (Daryo oqimi) va ISRIC SoilGrids 2.0 (Tuproq)</strong> — <em>Qayerdan olingan:</em> Copernicus GloFAS gidrologik ma'lumotlari va ISRIC World Soil Information (SoilGrids 2.0). <em>Maqsadi:</em> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100) orqali vohalar suv va tuproq sharoitini baholash[cite: 11, 12].",
-      "<strong>6. FAO EcoCrop</strong> — <em>Qayerdan olingan:</em> BMT Oziq-ovqat va qishloq xo'jaligi tashkiloti (FAO) EcoCrop ekin ekologiyasi bazasi. <em>Maqsadi:</em> Harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligini aniqlash[cite: 11, 12].",
-      "<strong>7. PRIMAP-hist v2.8 (Issiqxona gazlari — GHG)</strong> — <em>Qayerdan olingan:</em> Potsdam Institute / Gütschow et al. (2026) PRIMAP-hist v2.8 dataseti (<code>data/Guetschow_et_al_2026-PRIMAP-hist_v2.8_final_22-Sep-2026.csv</code>). <em>Maqsadi:</em> Antropogen issiqxona gazlari (CO₂, CH₄, N₂O) emissiyasi dinamikasini tahlil qilish va iqlim o'zgarishlari/ssenariylari tahliliga ulash[cite: 11, 13].",
-      "<strong>8. OpenStreetMap va Wikidata (220 Arxeologik Obyekt)</strong> — <em>Qayerdan olingan:</em> OpenStreetMap va Wikidata ochiq geografik/madaniy bazalari. <em>Maqsadi:</em> O'zbekiston bo'yicha 220 ta arxeologik yodgorlik koordinatalari, voha joylashuvi va xarita markerlarini shakllantirish[cite: 11, 12]."
-    ]
-  },
+        title: "🌐 Ochiq Ilmiy Manbalar (Qayerdan olingan va Maqsadi)",
+        items: [
+          ["1. G'or speleotemlari va Paleoiqlim arxivlari", "Qayerdan olingan: NOAA NCEI / SISAL va Markaziy Osiyo paleoiqlim bazalari. Maqsadi: Qadimgi namlik, yog'ingarchilik va izotop signallari orqali o'tmishdagi iqlimni tiklash."],
+          ["2. Tyan-Shan daraxt halqalari (Dendroklimatologiya)", "Qayerdan olingan: ITRDB / NOAA Paleoclimate Markaziy Osiyo daraxt halqalari seriyalari. Maqsadi: Yillik va fasliy harorat/namlik tebranishlarini ML ansamblga kiritish."],
+          ["3. Guliya muz ozagi va Quyosh/Vulqon faolligi", "Qayerdan olingan: NOAA Paleoclimate muz ozagi hamda quyosh/vulqon rekonstruksiyalari. Maqsadi: -300–2026 CE davridagi sovish/isish va tabiiy majburlashlarni aniqlash."],
+          ["4. Copernicus ERA5-Land", "Qayerdan olingan: ECMWF / Copernicus Climate Data Store (CDS). Maqsadi: Qish, Bahor, Yoz va Kuz fasllari uchun T_min, T_o'rt, T_max ekstremumlarini hisoblash."],
+          ["5. GloFAS va ISRIC SoilGrids 2.0", "Qayerdan olingan: Copernicus GloFAS gidrologiyasi va ISRIC SoilGrids 2.0. Maqsadi: Daryo oqimi sarfi (m³/s) va tuproq bonitetini (0–100) baholash."],
+          ["6. FAO EcoCrop", "Qayerdan olingan: BMT FAO EcoCrop ekin ekologiyasi bazasi. Maqsadi: Bug'doy, Arpa, Tariq, Sholi va Paxta mosligini aniqlash."],
+          ["7. PRIMAP-hist v2.8 (GHG)", "Qayerdan olingan: Gütschow et al. (2026) PRIMAP-hist v2.8 dataseti. Maqsadi: Antropogen issiqxona gazlari (CO₂, CH₄, N₂O) ta'sirini modellashtirish."],
+          ["8. OpenStreetMap va Wikidata (220 Obyekt)", "Qayerdan olingan: OpenStreetMap va Wikidata ochiq bazalari. Maqsadi: O'zbekistondagi 220 ta arxeologik yodgorlik koordinatalari va xarita markerlari."]
+        ]
+      },
       methodology: {
         title: "🔬 Ilmiy Metodologiya (Methodology)",
         items: [
-          "<strong>Top-3 ML Ansambli (RF • GBR • GPR):</strong> Random Forest, Gradient Boosting va Gaussian Process modellari birgalikda o'rtacha harorat va ±σ model dispersiyasini hisoblaydi.",
-          "<strong>4 Fasl va Agroekologik Sintez:</strong> Yillik va fasliy ekstremumlar, yog'ingarchilik, daryo oqimi hamda ekin mosligi ballari o'zaro bog'langan holda baholanadi.",
-          "<strong>Anomaliya va AI Tahlil:</strong> Harorat, namlik, daryo sarfi va model tafovutidagi keskin og'ishlar ajratilib, OpenAlex va Google Scholar adabiyotlari bilan bog'lanadi.",
-          "<strong>Validatsiya va Kelajak Yo'nalishi:</strong> 1880–2020 meteorologik kuzatuvlar bilan hindcasting (RMSE, MAE, R²) hamda arxeologik qazishma faktlari (Ground Truth) asosida 3 tomonlama tekshiruv."
+          ["Top-3 ML Ansambli (RF • GBR • GPR)", "Random Forest, Gradient Boosting va Gaussian Process modellari o'rtacha harorat hamda ±σ model dispersiyasini hisoblaydi."],
+          ["4 Fasl va Agroekologik Sintez", "Yillik va fasliy ekstremumlar, yog'ingarchilik, daryo oqimi va ekin mosligi ballari birgalikda baholanadi."],
+          ["Anomaliya va AI Tahlil", "Harorat, namlik, daryo sarfi va model tafovutidagi og'ishlar ajratilib, OpenAlex va Google Scholar maqolalari bilan bog'lanadi."],
+          ["Validatsiya Yo'nalishi", "1880–2020 meteorologik kuzatuvlar bilan hindcasting (RMSE, MAE, R²) va arxeologik qazishma faktlari bilan 3 tomonlama tekshiruv."]
         ]
       },
       siteinfo: {
         title: "ℹ️ UzPaleoClim Haqida (Site Info)",
         items: [
-          "<strong>Platforma:</strong> UzPaleoClim — O'zbekiston arxeologik yodgorliklari uchun yagona paleoiqlim, 4 fasl va agroekologiya tahlil tizimi.",
-          "<strong>Muallif:</strong> Jamshidjon Kholdorov (Arxeometriya, Paleoiqlim, Agroekologiya, Bioarxeologiya va Geoarxeologiya yo'nalishi).",
-          "<strong>4 Ustunli Ilmiy Maqsad:</strong> Paleoiqlim/Agroekologiya asosini Arxeobotanika (don, gulchang, fitolit), Arxeozoologiya (fauna va izotoplar) hamda Geoarxeologiya (paleo-o'zanlar, litologiya, seysmik yoriqlar) bilan birlashtirish.",
-          "<strong>Iqtibos (How to Cite):</strong> Kholdorov, J. (2026). <em>UzPaleoClim: Paleoclimate &amp; Agroecology Platform for Uzbekistan Archaeological Sites</em> (220 Sites Dataset &amp; Multi-Proxy ML Ensemble)."
+          ["Platforma", "UzPaleoClim — O'zbekiston arxeologik yodgorliklari uchun yagona paleoiqlim, 4 fasl va agroekologiya tahlil tizimi."],
+          ["Muallif", "Jamshidjon Kholdorov (Arxeometriya, Paleoiqlim, Agroekologiya, Bioarxeologiya va Geoarxeologiya yo'nalishi)."],
+          ["4 Ustunli Maqsad", "Paleoiqlim/Agroekologiya asosini Arxeobotanika, Arxeozoologiya va Geoarxeologiya bilan birlashtirish."],
+          ["Iqtibos (How to Cite)", "Kholdorov, J. (2026). UzPaleoClim: Paleoclimate & Agroecology Platform for Uzbekistan Archaeological Sites."]
         ]
       }
     },
     en: {
       sources: {
-    title: "🌐 Open Scientific Data Sources (Provenance & Purpose)",
-    items: [
-      "<strong>1. Cave Speleothems &amp; Paleoclimate Archives</strong> — <em>Source:</em> NOAA National Centers for Environmental Information (NCEI) / SISAL and Central Asian paleoclimate repositories. <em>Purpose:</em> Reconstruct past moisture, precipitation, and isotopic variability across historical periods[cite: 11, 12].",
-      "<strong>2. Tien Shan Tree Rings (Dendroclimatology)</strong> — <em>Source:</em> ITRDB / NOAA Paleoclimate Central Asia and Tien Shan ring-width archives. <em>Purpose:</em> Provide annual/seasonal temperature and hydroclimatic proxy signals to the ML ensemble[cite: 11, 12].",
-      "<strong>3. Guliya Ice Core &amp; Solar/Volcanic Forcing</strong> — <em>Source:</em> NOAA Paleoclimate ice-core records and solar irradiance / volcanic aerosol reconstructions. <em>Purpose:</em> Capture natural forcing and cooling/warming episodes across -300–2026 CE[cite: 11, 12].",
-      "<strong>4. Copernicus ERA5-Land</strong> — <em>Source:</em> ECMWF / Copernicus Climate Data Store (CDS) reanalysis dataset. <em>Purpose:</em> Model 4-season (Winter, Spring, Summer, Autumn) T_min, T_mean, T_max, and heat/cold extremes[cite: 11, 12].",
-      "<strong>5. GloFAS (River Discharge) &amp; ISRIC SoilGrids 2.0 (Soil)</strong> — <em>Source:</em> Copernicus GloFAS hydrological data and ISRIC World Soil Information (SoilGrids 2.0). <em>Purpose:</em> Evaluate river discharge (m³/s) and soil fertility scores (0–100) for oasis agroecology[cite: 11, 12].",
-      "<strong>6. FAO EcoCrop</strong> — <em>Source:</em> Food and Agriculture Organization of the United Nations (FAO) EcoCrop database. <em>Purpose:</em> Assess suitability for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate and soil conditions[cite: 11, 12].",
-      "<strong>7. PRIMAP-hist v2.8 (Greenhouse Gases — GHG)</strong> — <em>Source:</em> Gütschow et al. (2026) PRIMAP-hist v2.8 dataset (<code>data/Guetschow_et_al_2026-PRIMAP-hist_v2.8_final_22-Sep-2026.csv</code>). <em>Purpose:</em> Track anthropogenic GHG emissions (CO₂, CH₄, N₂O) for climate change attribution and scenario modeling[cite: 11, 13].",
-      "<strong>8. OpenStreetMap &amp; Wikidata (220 Archaeological Sites)</strong> — <em>Source:</em> OpenStreetMap and Wikidata open geographic/heritage datasets. <em>Purpose:</em> Supply coordinates, oasis context, and interactive map markers for 220 archaeological sites in Uzbekistan[cite: 11, 12]."
-    ]
-  },
+        title: "🌐 Open Scientific Data Sources (Provenance & Purpose)",
+        items: [
+          ["1. Cave Speleothems & Paleoclimate Archives", "Source: NOAA NCEI / SISAL and Central Asian paleoclimate repositories. Purpose: Reconstruct past moisture, precipitation, and isotopic variability."],
+          ["2. Tien Shan Tree Rings (Dendroclimatology)", "Source: ITRDB / NOAA Paleoclimate Central Asia ring-width archives. Purpose: Supply annual/seasonal temperature and hydroclimatic proxy signals to the ML ensemble."],
+          ["3. Guliya Ice Core & Solar/Volcanic Forcing", "Source: NOAA Paleoclimate ice-core records and solar/volcanic reconstructions. Purpose: Capture cooling/warming episodes and natural forcing across -300–2026 CE."],
+          ["4. Copernicus ERA5-Land", "Source: ECMWF / Copernicus Climate Data Store (CDS). Purpose: Model 4-season (Winter, Spring, Summer, Autumn) T_min, T_mean, T_max extremes."],
+          ["5. GloFAS & ISRIC SoilGrids 2.0", "Source: Copernicus GloFAS hydrology and ISRIC SoilGrids 2.0. Purpose: Evaluate river discharge (m³/s) and soil fertility scores (0–100)."],
+          ["6. FAO EcoCrop", "Source: UN FAO EcoCrop database. Purpose: Assess suitability for Wheat, Barley, Millet, Rice, and Cotton."],
+          ["7. PRIMAP-hist v2.8 (GHG)", "Source: Gütschow et al. (2026) PRIMAP-hist v2.8 dataset. Purpose: Track anthropogenic greenhouse gas emissions (CO₂, CH₄, N₂O)."],
+          ["8. OpenStreetMap & Wikidata (220 Sites)", "Source: OpenStreetMap and Wikidata open datasets. Purpose: Georeferenced coordinates and interactive map markers for 220 archaeological sites."]
+        ]
+      },
       methodology: {
         title: "🔬 Scientific Methodology",
         items: [
-          "<strong>Top-3 ML Ensemble (RF • GBR • GPR):</strong> Random Forest, Gradient Boosting, and Gaussian Process models compute mean temperature and ±σ ensemble spread.",
-          "<strong>4-Season &amp; Agroecological Synthesis:</strong> Annual and seasonal extremes, precipitation, river discharge, and crop suitability scores are evaluated jointly.",
-          "<strong>Anomaly Detection &amp; AI Literature Bot:</strong> Multi-factor climate/hydrological outliers are identified and linked with OpenAlex and Google Scholar literature.",
-          "<strong>Validation Roadmap:</strong> 1880–2020 instrumental hindcasting (RMSE, MAE, R²) and 3-way Trio validation against excavated archaeological Ground Truth."
+          ["Top-3 ML Ensemble (RF • GBR • GPR)", "Random Forest, Gradient Boosting, and Gaussian Process models estimate mean temperature and ±σ ensemble spread."],
+          ["4-Season & Agroecological Synthesis", "Annual and seasonal extremes, precipitation, river discharge, and crop suitability scores are evaluated jointly."],
+          ["Anomaly Detection & AI Literature Bot", "Multi-factor climate/hydrological outliers are identified and linked with OpenAlex and Google Scholar literature."],
+          ["Validation Roadmap", "1880–2020 instrumental hindcasting (RMSE, MAE, R²) and 3-way Trio validation against excavated Ground Truth."]
         ]
       },
       siteinfo: {
         title: "ℹ️ About UzPaleoClim (Site Info)",
         items: [
-          "<strong>Platform:</strong> UzPaleoClim — Integrated paleoclimate, 4-season, and agroecology platform for Uzbekistan archaeological sites.",
-          "<strong>Author:</strong> Jamshidjon Kholdorov (Archaeometry, Paleoclimate, Agroecology, Bioarchaeology &amp; Geoarchaeology).",
-          "<strong>4-Pillar Synthesis Vision:</strong> Integrating Paleoclimate/Agroecology with Archaeobotany (macroremains, pollen, phytoliths), Archaeozoology (fauna &amp; isotopes), and Geoarchaeology (paleochannels, lithology, active faults).",
-          "<strong>How to Cite:</strong> Kholdorov, J. (2026). <em>UzPaleoClim: Paleoclimate &amp; Agroecology Platform for Uzbekistan Archaeological Sites</em> (220 Sites Dataset &amp; Multi-Proxy ML Ensemble)."
+          ["Platform", "UzPaleoClim — Integrated paleoclimate, 4-season, and agroecology platform for Uzbekistan archaeological sites."],
+          ["Author", "Jamshidjon Kholdorov (Archaeometry, Paleoclimate, Agroecology, Bioarchaeology & Geoarchaeology)."],
+          ["4-Pillar Vision", "Integrating Paleoclimate/Agroecology with Archaeobotany, Archaeozoology, and Geoarchaeology."],
+          ["How to Cite", "Kholdorov, J. (2026). UzPaleoClim: Paleoclimate & Agroecology Platform for Uzbekistan Archaeological Sites."]
         ]
       }
     }
@@ -329,77 +330,68 @@
     if (enBtn) enBtn.classList.toggle("active", lang === "en");
   }
 
-  function openInfoInNewTab(key) {
+  function escHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function openInfoWindow(key) {
     const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
     const data = (INFO_CONTENT[lang] && INFO_CONTENT[lang][key]) ? INFO_CONTENT[lang][key] : INFO_CONTENT.uz[key];
     if (!data) return;
     closeSidebar();
 
     const closeLabel = (lang === "en") ? "Close Window" : "Oynani yopish";
-    const subLabel = (lang === "en")
-      ? "UzPaleoClim — Paleoclimate & Agroecology Platform (220 Archaeological Sites)"
-      : "UzPaleoClim — Paleoiqlim va Agroekologiya Platformasi (220 ta Arxeologik Obyekt)";
     const hintLabel = (lang === "en")
       ? "Hover over or click any item to expand details"
       : "Ma'lumotni kengaytirish uchun nom ustiga olib boring yoki bosing";
 
-    const cardsHtml = data.items.map(raw => {
-      const parts = raw.split(" — ");
-      const head = parts[0] || raw;
-      const detail = parts.slice(1).join(" — ") || raw;
-      return "<div class='acc-item' tabindex='0' onclick='this.classList.toggle(\"open\")'>" +
-        "<div class='acc-title'><span>" + head + "</span><span class='acc-chev'>▾</span></div>" +
-        "<div class='acc-body'><div class='acc-detail'>" + detail + "</div></div>" +
+    const cardsHtml = data.items.map(function (pair) {
+      return "<div class='acc-item' tabindex='0' onclick='this.classList.toggle("open")'>" +
+        "<div class='acc-title'><span>" + escHtml(pair[0]) + "</span><span class='acc-chev'>▾</span></div>" +
+        "<div class='acc-body'><div class='acc-detail'>" + escHtml(pair[1]) + "</div></div>" +
       "</div>";
     }).join("");
 
-    const html = "<!doctype html><html lang='" + lang + "'><head><meta charset='utf-8'>" +
+    const pageHtml = "<!doctype html><html lang='" + lang + "'><head><meta charset='utf-8'>" +
       "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
-      "<title>" + data.title.replace(/<[^>]+>/g, "") + " — UzPaleoClim</title>" +
+      "<title>" + escHtml(data.title) + " — UzPaleoClim</title>" +
       "<style>" +
       "body{margin:0;padding:36px 20px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;}" +
-      ".wrap{max-width:840px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:28px 30px;box-shadow:0 12px 32px rgba(15,23,42,0.07);}" +
-      ".badge{display:inline-block;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;margin-bottom:12px;}" +
-      "h1{margin:0 0 6px 0;font-size:23px;line-height:1.3;color:#0f172a;}" +
+      ".wrap{max-width:840px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:28px 30px;box-shadow:0 12px 32px rgba(15,23,42,0.07);}" +
+      "h1{margin:0 0 6px 0;font-size:22px;color:#0f172a;}" +
       ".hint{margin:0 0 18px 0;font-size:13px;color:#64748b;}" +
       ".acc-list{display:flex;flex-direction:column;gap:8px;}" +
-      ".acc-item{border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;overflow:hidden;transition:border-color 0.18s ease,box-shadow 0.18s ease,background 0.18s ease;cursor:pointer;}" +
-      ".acc-item:hover,.acc-item:focus-within,.acc-item.open{background:#ffffff;border-color:#94a3b8;box-shadow:0 6px 18px rgba(15,23,42,0.06);}" +
-      ".acc-title{padding:12px 15px;font-size:14.5px;font-weight:600;color:#0f172a;display:flex;justify-content:space-between;align-items:center;gap:12px;}" +
-      ".acc-chev{color:#64748b;font-size:13px;transition:transform 0.2s ease;}" +
-      ".acc-item:hover .acc-chev,.acc-item:focus-within .acc-chev,.acc-item.open .acc-chev{transform:rotate(180deg);color:#0f172a;}" +
-      ".acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.22s ease;}" +
+      ".acc-item{border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;overflow:hidden;cursor:pointer;}" +
+      ".acc-item:hover,.acc-item:focus-within,.acc-item.open{background:#fff;border-color:#94a3b8;}" +
+      ".acc-title{padding:12px 15px;font-size:14.5px;font-weight:600;color:#0f172a;display:flex;justify-content:space-between;align-items:center;}" +
+      ".acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.2s ease;}" +
       ".acc-item:hover .acc-body,.acc-item:focus-within .acc-body,.acc-item.open .acc-body{grid-template-rows:1fr;}" +
-      ".acc-detail{overflow:hidden;padding:0 15px;font-size:14px;line-height:1.6;color:#334155;transition:padding 0.22s ease;}" +
-      ".acc-item:hover .acc-detail,.acc-item:focus-within .acc-detail,.acc-item.open .acc-detail{padding:0 15px 14px 15px;border-top:1px dashed #e2e8f0;padding-top:10px;}" +
-      ".foot{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#64748b;}" +
+      ".acc-detail{overflow:hidden;padding:0 15px;font-size:14px;line-height:1.6;color:#334155;}" +
+      ".acc-item:hover .acc-detail,.acc-item:focus-within .acc-detail,.acc-item.open .acc-detail{padding:10px 15px 14px 15px;border-top:1px dashed #e2e8f0;}" +
+      ".foot{margin-top:22px;padding-top:14px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#64748b;}" +
       "button{background:#0f172a;color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13.5px;font-weight:600;cursor:pointer;}" +
       "</style></head><body><div class='wrap'>" +
-      "<div class='badge'>" + subLabel + "</div>" +
-      "<h1>" + data.title + "</h1>" +
-      "<p class='hint'>" + hintLabel + "</p>" +
+      "<h1>" + escHtml(data.title) + "</h1>" +
+      "<p class='hint'>" + escHtml(hintLabel) + "</p>" +
       "<div class='acc-list'>" + cardsHtml + "</div>" +
       "<div class='foot'><span>Jamshidjon Kholdorov • UzPaleoClim</span>" +
-      "<button type='button' onclick='window.close()'>" + closeLabel + "</button></div>" +
+      "<button type='button' onclick='window.close()'>" + escHtml(closeLabel) + "</button></div>" +
       "</div></body></html>";
 
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.open();
+      win.document.write(pageHtml);
+      win.document.close();
+    }
   }
 
-  function bindSidebarEvents() {
+  function bindEvents() {
     const toggleBtn = document.getElementById("uzpSidebarToggle");
     const backdrop = document.getElementById("uzpSidebarBackdrop");
     if (toggleBtn && !toggleBtn.dataset.bound) {
       toggleBtn.dataset.bound = "1";
-      toggleBtn.addEventListener("click", function(e) {
+      toggleBtn.addEventListener("click", function (e) {
         e.preventDefault();
         e.stopPropagation();
         toggleSidebar();
@@ -409,21 +401,21 @@
       backdrop.dataset.bound = "1";
       backdrop.addEventListener("click", closeSidebar);
     }
-    document.querySelectorAll("#uzpSidebar [data-uzp-lang]").forEach(btn => {
+    document.querySelectorAll("#uzpSidebar [data-uzp-lang]").forEach(function (btn) {
       if (!btn.dataset.bound) {
         btn.dataset.bound = "1";
-        btn.addEventListener("click", function() {
+        btn.addEventListener("click", function () {
           const lang = btn.getAttribute("data-uzp-lang");
           if (typeof setLang === "function") setLang(lang);
           setTimeout(syncLangButtons, 40);
         });
       }
     });
-    document.querySelectorAll("#uzpSidebar [data-uzp-info]").forEach(btn => {
+    document.querySelectorAll("#uzpSidebar [data-uzp-info]").forEach(function (btn) {
       if (!btn.dataset.bound) {
         btn.dataset.bound = "1";
-        btn.addEventListener("click", function() {
-          openInfoInNewTab(btn.getAttribute("data-uzp-info"));
+        btn.addEventListener("click", function () {
+          openInfoWindow(btn.getAttribute("data-uzp-info"));
         });
       }
     });
@@ -431,13 +423,15 @@
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindSidebarEvents);
+    document.addEventListener("DOMContentLoaded", bindEvents);
   } else {
-    bindSidebarEvents();
+    bindEvents();
   }
-  setTimeout(bindSidebarEvents, 200);
+  setTimeout(bindEvents, 200);
 })();
 </script>
+
+
 
 
 
