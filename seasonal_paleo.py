@@ -109,6 +109,18 @@ def get_era5_seasonal_baseline(lat, lon):
         json.dump(baseline, f, ensure_ascii=False, indent=2)
     return baseline
 
+def _strict_series_value(series, year, source_name):
+    years = sorted(series) if series else []
+    if not years:
+        raise RuntimeError(f"Seasonal reconstruction blocked: {source_name} has no data.")
+    if year < years[0] or year > years[-1]:
+        raise RuntimeError(
+            f"Seasonal reconstruction blocked: {source_name} has no coverage for {year} CE "
+            f"(available {years[0]} to {years[-1]} CE); edge-value extrapolation is disabled."
+        )
+    return interp_val(series, years, year)
+
+
 def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
     if step_yr <= 0 or end_ce < start_ce:
         raise ValueError("Invalid reconstruction period or step_yr.")
@@ -123,22 +135,32 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
     solar_map = load_solar_tsi()
 
     # Kalibratsiya tayanchi (1965 CE)
-    ref_o = w_ks * interp_val(ks_o, ks_ok, 1965) + w_ton * interp_val(ton_o, ton_ok, 1965) + w_iss * (0.6 * interp_val(ks_o, ks_ok, 1965) + 0.4 * interp_val(ton_o, ton_ok, 1965))
+    ks_ref = _strict_series_value(ks_o, 1965, "Kesang speleothem")
+    ton_ref = _strict_series_value(ton_o, 1965, "Tonnelnaya speleothem")
+    ref_o = w_ks * ks_ref + w_ton * ton_ref + w_iss * (0.6 * ks_ref + 0.4 * ton_ref)
 
     rows = []
     for y in range(start_ce, end_ce + 1, step_yr):
-        vo_ks = interp_val(ks_o, ks_ok, y)
-        vo_ton = interp_val(ton_o, ton_ok, y)
+        vo_ks = _strict_series_value(ks_o, y, "Kesang speleothem")
+        vo_ton = _strict_series_value(ton_o, y, "Tonnelnaya speleothem")
         d18o = w_ks * vo_ks + w_ton * vo_ton + w_iss * (0.6 * vo_ks + 0.4 * vo_ton)
         dv = d18o - ref_o
 
         half = max(1, step_yr // 2)
         tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-        tr_z = (sum(tr_vals) / len(tr_vals)) if tr_vals else 0.0
+        if not tr_vals:
+            raise RuntimeError(
+                f"Seasonal reconstruction blocked: tree-ring series has no observations near {y} CE."
+            )
+        tr_z = sum(tr_vals) / len(tr_vals)
 
+        if y < NATURAL_FORCING[0][0] or y > NATURAL_FORCING[-1][0]:
+            raise RuntimeError(
+                f"Seasonal reconstruction blocked: volcanic forcing does not cover {y} CE."
+            )
         volc_aod, _ = interp_forcing(y)
-        solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-        gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
+        solar_tsi = _strict_series_value(solar_map, y, "solar TSI")
+        gul_anom = _strict_series_value(guliya_map, y, "Guliya ice-core")
 
         # Fasllarga xos fizik sezgirlik koeffitsientlari:
         # Qish ko'proq speleotem va muz o'zagiga, Yoz esa daraxt halqasi va vulqon/quyosh radiatsiyasiga sezgir
