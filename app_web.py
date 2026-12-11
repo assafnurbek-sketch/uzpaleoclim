@@ -1041,6 +1041,92 @@ function translateSiteName(nameStr) {
     .replace("Xorazm vohasi", "Khorezm Oasis");
 }
 
+// === UNIVERSAL UZ <-> EN TRANSLATION ENGINE ===
+const UNIVERSAL_I18N_PAIRS = [
+  ["Bug'doy", "Wheat"],
+  ["Bug‘doy", "Wheat"],
+  ["Arpa", "Barley"],
+  ["Tariq", "Millet"],
+  ["Sholi", "Rice"],
+  ["Paxta", "Cotton"],
+  ["Uzum", "Grape"],
+  ["Qish", "Winter"],
+  ["Bahor", "Spring"],
+  ["Yoz", "Summer"],
+  ["Kuz", "Autumn"],
+  ["Dominant Ekin", "Dominant Crop"],
+  ["Tuproq boniteti", "Soil Quality Score"],
+  ["O'rtacha Yillik T / Yog'in", "Mean Annual T / Precip"],
+  ["O‘rtacha Yillik T / Yog‘in", "Mean Annual T / Precip"],
+  ["Daryo Oqimi", "River Discharge"],
+  ["Yillik Yog'in", "Annual Precip"],
+  ["Real his qilinadigan T", "Apparent Feels-Like T"],
+  ["Sovuq Qish Anomaliyasi", "Cold Winter Anomaly"],
+  ["Jazirama Yoz Anomaliyasi", "Hot Summer Anomaly"],
+  ["Qurg'oqchil Yog'in Anomaliyasi", "Dry Precipitation Anomaly"],
+  ["Yuqori Namlik Anomaliyasi", "High Moisture Anomaly"],
+  ["Daryo Oqimi Og'ishi", "River Discharge Anomaly"],
+  ["Alohida Iqlimiy va Gidrologik Anomaliyalar", "Distinct Climatic & Hydrological Anomalies"],
+  ["Vohalararo Qiyosiy Tahlil", "Cross-Oasis Comparative Analysis"],
+  ["Anomaliyalar va Bot Tahlili", "Anomalies & Bot Analysis"],
+  ["Bot va Anomaliyalar: Tayyor", "Bot & Anomalies: Ready"],
+  ["Bot va Anomaliyalar: Kutilmoqda", "Bot & Anomalies: Pending"]
+];
+
+function translateUniversalString(text, targetLang) {
+  if (!text || typeof text !== "string") return text;
+  const toEn = (targetLang === "en");
+  const ordered = [...UNIVERSAL_I18N_PAIRS].sort(
+    (a, b) => (toEn ? b[0].length - a[0].length : b[1].length - a[1].length)
+  );
+  let result = text;
+  for (const [uz, en] of ordered) {
+    const fromVal = toEn ? uz : en;
+    const toVal = toEn ? en : uz;
+    if (result.includes(fromVal)) {
+      result = result.split(fromVal).join(toVal);
+    }
+  }
+  return result;
+}
+
+function runUniversalDomSync(targetLang) {
+  if (typeof document === "undefined" || !document.body) return;
+  const lang = targetLang || ((typeof currentLang !== "undefined" && currentLang) ? currentLang : "uz");
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+  let node;
+  while ((node = walker.nextNode())) {
+    const tag = node.parentElement ? node.parentElement.tagName : "";
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA" || tag === "INPUT") continue;
+    const cur = node.nodeValue;
+    if (!cur || !cur.trim()) continue;
+    const upd = translateUniversalString(cur, lang);
+    if (upd !== cur) {
+      node.nodeValue = upd;
+    }
+  }
+}
+
+if (typeof window !== "undefined" && !window.__uzpCleanUniversalBound) {
+  window.__uzpCleanUniversalBound = true;
+  let syncTimer = null;
+  const domObs = new MutationObserver(() => {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => {
+      const lang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "uz";
+      runUniversalDomSync(lang);
+    }, 70);
+  });
+  window.addEventListener("DOMContentLoaded", () => {
+    if (document.body) {
+      domObs.observe(document.body, { childList: true, subtree: true });
+      const lang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "uz";
+      runUniversalDomSync(lang);
+    }
+  });
+}
+// === END UNIVERSAL UZ <-> EN TRANSLATION ENGINE ===
+
 function applyLangToDom() {
   document.documentElement.lang = currentLang;
   document.querySelectorAll("[data-t]").forEach(el => {
