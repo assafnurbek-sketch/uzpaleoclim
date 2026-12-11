@@ -6,7 +6,7 @@
 
 Every value exposed by the platform must be classified:
 
-- `OBSERVED`: directly measured or archived observations (for example modern daily climate data).
+- `OBSERVED`: directly measured observations, for example a traceable weather-station record.\n- Gridded historical archive / reanalysis outputs should be marked `MODELLED` until the exact upstream product is identified.
 - `PROXY`: measured material that indirectly records environmental conditions (speleothem isotope, tree-ring, ice-core).
 - `RECONSTRUCTED`: environmental estimate calibrated from proxy evidence.
 - `MODELLED`: numerical/statistical model output (for example gridded hydrology or crop suitability).
@@ -35,7 +35,7 @@ Derived records should include `dataset_id`, `source_id`, `source_file`, `proven
 | Guliya ice | `data/external_sources/guliya_*.txt` | Parser currently guesses age convention from numeric magnitude; verify each file variant |
 | Solar forcing | `data/external_sources/solar_tsi_*.txt` | Verify time scale, units, baseline and source variant |
 | Volcanic forcing | `NATURAL_FORCING` in `paleo_master_cli.py` | Sparse curated points need references, units and interpolation justification |
-| Modern climate | `data/era5_archive_daily_*.json`, `data/era5_master_*.csv` | New caches carry provenance; legacy annual CSV without matching `.meta.json` is rejected |
+| Gridded modern climate | `data/era5_archive_daily_*.json`, `data/era5_master_*.csv` | Classify as MODELLED / gridded archive; new caches carry source metadata; legacy annual CSV without matching `.meta.json` is rejected |
 | Seasonal baseline | `data/era5_seasonal_*.json` | Only new Open-Meteo archive caches with metadata are accepted |
 | Hydrology | `data/external_sources/glofas_*.json` | Require valid `daily.river_discharge`; modelled flood API output is not necessarily a local gauge observation |
 | Soil | `data/soil_cache.json` | Distinguish SoilGrids, IDW interpolation and elevation heuristic; modern soil is not ancient soil |
