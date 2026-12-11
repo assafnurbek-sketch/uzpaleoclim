@@ -241,7 +241,7 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
     print(f"KO'P PROKSILI PALEOIQLIM TAHLILI: {label} ({lat}°N, {lon}°E) | {start_ce}–{end_ce} CE")
     print(f"Vaznlar: Kesang={w_ks} | Tonnel'naya={w_ton} | Ko'l proksi={w_iss} | Bazaviy T={base_t}°C, His={base_app}°C")
     print("-" * 110)
-    print(f"{'Yil':6s} | {'d18O':7s} | {'d13C':7s} | {'Vulqon AOD':10s} | {'Quyosh TSI':10s} | {'Havo T':8s} | {'His qil. T':10s} | {'Yog\'in':8s} | {'Hodisa'}")
+    print(f"{'Yil':6s} | {'d18O':7s} | {'d13C':7s} | {'Vulqon AOD':10s} | {'Quyosh TSI':10s} | {'Havo T':8s} | {'His qil. T':10s} | {'Yog‘in':8s} | {'Hodisa'}")
     print("-" * 110)
     for r in records:
         print(
