@@ -201,24 +201,72 @@ def load_yearly_era5(lat, lon):
             }
     return era
 
+def _strict_proxy_value(values, years, year, feature_name):
+    if not values or not years:
+        raise RuntimeError(f"Missing predictor coverage for {feature_name}.")
+    if year < years[0] or year > years[-1]:
+        raise RuntimeError(
+            f"{feature_name} has no proxy coverage for {year} CE "
+            f"(available {years[0]} to {years[-1]} CE); edge-value extrapolation is disabled."
+        )
+    return interp_val(values, years, year)
+
+
+def validate_feature_coverage(proxies, tr_map, guliya_map, solar_map, start_year, end_year):
+    """Fail closed when a calibration predictor does not span the whole calibration window."""
+    series = [
+        ("Kesang d18O", proxies.get("ks_o", {})),
+        ("Tonnelnaya d18O", proxies.get("ton_o", {})),
+        ("Kesang d13C", proxies.get("ks_c", {})),
+        ("Tonnelnaya d13C", proxies.get("ton_c", {})),
+        ("tree-ring", tr_map),
+        ("Guliya ice-core", guliya_map),
+        ("solar TSI", solar_map),
+    ]
+    problems = []
+    for name, values in series:
+        years = sorted(values) if values else []
+        if not years:
+            problems.append(f"{name}: no records")
+        elif years[0] > start_year or years[-1] < end_year:
+            problems.append(f"{name}: {years[0]}–{years[-1]} CE, required {start_year}–{end_year} CE")
+
+    forcing_start = NATURAL_FORCING[0][0]
+    forcing_end = NATURAL_FORCING[-1][0]
+    if forcing_start > start_year or forcing_end < end_year:
+        problems.append(
+            f"volcanic forcing: {forcing_start}–{forcing_end} CE, "
+            f"required {start_year}–{end_year} CE"
+        )
+    if problems:
+        raise RuntimeError(
+            "ML calibration blocked: proxy/forcing time coverage does not span the calibration window. "
+            + "; ".join(problems)
+            + ". No constant edge-value extrapolation or zero-filled proxy values were substituted."
+        )
+
+
 def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
     w_ks, w_ton, w_iss = proxies["weights"]
-    vo_ks = interp_val(proxies["ks_o"], proxies["ks_ok"], y)
-    vo_ton = interp_val(proxies["ton_o"], proxies["ton_ok"], y)
-    vc_ks = interp_val(proxies["ks_c"], proxies["ks_ck"], y)
-    vc_ton = interp_val(proxies["ton_c"], proxies["ton_ck"], y)
+    vo_ks = _strict_proxy_value(proxies["ks_o"], proxies["ks_ok"], y, "Kesang d18O")
+    vo_ton = _strict_proxy_value(proxies["ton_o"], proxies["ton_ok"], y, "Tonnelnaya d18O")
+    vc_ks = _strict_proxy_value(proxies["ks_c"], proxies["ks_ck"], y, "Kesang d13C")
+    vc_ton = _strict_proxy_value(proxies["ton_c"], proxies["ton_ck"], y, "Tonnelnaya d13C")
 
     lake_p = 0.6 * vo_ks + 0.4 * vo_ton - 0.15 * vc_ks
     d18o = w_ks * vo_ks + w_ton * vo_ton + w_iss * lake_p
     d13c = (w_ks + 0.5 * w_iss) * vc_ks + (w_ton + 0.5 * w_iss) * vc_ton
 
-    half = max(1, step_yr // 2)
-    tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-    tr_z = (sum(tr_vals) / len(tr_vals)) if tr_vals else 0.0
+    tr_z = _strict_proxy_value(tr_map, sorted(tr_map), y, "tree-ring")
+    gul_anom = _strict_proxy_value(guliya_map, sorted(guliya_map), y, "Guliya ice-core")
+    solar_tsi = _strict_proxy_value(solar_map, sorted(solar_map), y, "solar TSI")
 
+    if y < NATURAL_FORCING[0][0] or y > NATURAL_FORCING[-1][0]:
+        raise RuntimeError(
+            f"Volcanic forcing has no coverage for {y} CE "
+            f"(available {NATURAL_FORCING[0][0]} to {NATURAL_FORCING[-1][0]} CE)."
+        )
     volc_aod, _ = interp_forcing(y)
-    solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-    gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
     return [d18o, d13c, tr_z, gul_anom, volc_aod, solar_tsi]
 
 def standardize_fit(X):
@@ -254,6 +302,10 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
             "at least 10 are required. Synthetic training fallback is disabled."
         )
 
+    validate_feature_coverage(
+        proxies, tr_map, guliya_map, solar_map,
+        train_years[0], train_years[-1]
+    )
     X_raw = [
         build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1)
         for y in train_years
