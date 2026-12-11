@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uzpac.example/schemas/proxy_measurement.schema.json",
+  "title": "UzPaC Proxy Measurement Record",
+  "type": "object",
+  "required": [
+    "record_id", "dataset_id", "source_id", "site_id", "proxy_type",
+    "raw_age", "raw_age_unit", "measurement", "measurement_value",
+    "measurement_unit", "provenance_class"
+  ],
+  "properties": {
+    "record_id": {"type": "string", "minLength": 1},
+    "dataset_id": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "site_id": {"type": "string", "minLength": 1},
+    "sample_id": {"type": ["string", "null"]},
+    "context_id": {"type": ["string", "null"]},
+    "proxy_type": {
+      "enum": ["SPELEOTHEM_D18O", "SPELEOTHEM_D13C", "TREE_RING_WIDTH", "TREE_RING_DENSITY", "ICE_CORE_D18O", "ICE_CORE_D2H", "SEDIMENT", "POLLEN", "OTHER"]
+    },
+    "material": {"type": "string"},
+    "raw_age": {"type": "number"},
+    "raw_age_unit": {"enum": ["CE", "BP", "KA_BP", "CAL_BP", "RADIOCARBON_BP", "DEPTH"]},
+    "bp_reference_year": {"type": ["integer", "null"]},
+    "converted_year_ce": {"type": ["number", "null"]},
+    "age_uncertainty_lower": {"type": ["number", "null"]},
+    "age_uncertainty_upper": {"type": ["number", "null"]},
+    "age_model_id": {"type": ["string", "null"]},
+    "measurement": {"type": "string", "minLength": 1},
+    "measurement_value": {"type": "number"},
+    "measurement_unit": {"type": "string", "minLength": 1},
+    "analytical_error": {"type": ["number", "null"], "minimum": 0},
+    "lab_code": {"type": ["string", "null"]},
+    "pretreatment": {"type": ["string", "null"]},
+    "method": {"type": ["string", "null"]},
+    "provenance_class": {"const": "PROXY"},
+    "source_file": {"type": "string"},
+    "processing_version": {"type": "string"},
+    "quality_flag": {"enum": ["PASS", "REVIEW", "FAIL"]},
+    "notes": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"raw_age_unit": {"const": "BP"}}},
+      "then": {"required": ["bp_reference_year"]}
+    },
+    {
+      "if": {"properties": {"raw_age_unit": {"const": "KA_BP"}}},
+      "then": {"required": ["bp_reference_year"]}
+    }
+  ],
+  "additionalProperties": false
+}
