@@ -167,7 +167,8 @@ def get_era5_full(lat, lon):
         with open(metadata_file, "w", encoding="utf-8") as meta_fp:
             json.dump({
                 "source": "open-meteo-archive-api",
-                "product": "daily observations aggregated to annual records",
+                "provenance_class": "MODELLED",
+                "product": "gridded daily historical archive aggregated to annual records",
                 "latitude": float(lat),
                 "longitude": float(lon),
                 "synthetic": False,
@@ -435,6 +436,7 @@ def _pm_safe_era5_daily(url, lat, lon):
 
     daily["_metadata"] = {
         "source": "open-meteo-archive-api",
+        "provenance_class": "MODELLED",
         "latitude": float(lat),
         "longitude": float(lon),
         "retrieved_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
