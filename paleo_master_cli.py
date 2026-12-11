@@ -89,9 +89,22 @@ def get_era5_full(lat, lon):
     os.makedirs("data", exist_ok=True)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
 
+    metadata_file = cache_file + ".meta.json"
+
     def read_rows():
         rows = []
-        if os.path.isfile(cache_file):
+        metadata = {}
+        if os.path.isfile(metadata_file):
+            try:
+                with open(metadata_file, "r", encoding="utf-8") as meta_fp:
+                    metadata = json.load(meta_fp)
+            except (OSError, ValueError):
+                metadata = {}
+        if (
+            metadata.get("source") == "open-meteo-archive-api"
+            and metadata.get("synthetic") is False
+            and os.path.isfile(cache_file)
+        ):
             with open(cache_file, "r", encoding="utf-8") as f:
                 for r in csv.DictReader(f):
                     try:
@@ -152,6 +165,16 @@ def get_era5_full(lat, lon):
                         "et0_mm": round(rec["et0"], 1),
                     })
         rows = read_rows()
+        if rows:
+            with open(metadata_file, "w", encoding="utf-8") as meta_fp:
+                json.dump({
+                    "source": "open-meteo-archive-api",
+                    "product": "daily observations aggregated to annual records",
+                    "latitude": float(lat),
+                    "longitude": float(lon),
+                    "synthetic": False,
+                    "calibration_baseline": "1951-1980",
+                }, meta_fp, ensure_ascii=False, indent=2)
 
     baseline = [r for r in rows if 1951 <= r[0] <= 1980]
     if not baseline:
