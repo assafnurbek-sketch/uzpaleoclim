@@ -3,7 +3,9 @@ from unittest.mock import patch
 
 import ml_paleo_ensemble as ml
 from paleo_master_cli import interp_val, load_cave_group
+
 from soil_self_healing import get_soilgrids_profile
+
 
 
 class MLGuardTests(unittest.TestCase):
@@ -48,6 +50,19 @@ class MLGuardTests(unittest.TestCase):
         self.assertIsNone(result["score"])
         self.assertEqual(result["source"], "Unavailable")
         fallback.assert_called_once()
+
+    def test_strict_proxy_interpolation_rejects_edge_extrapolation(self):
+        with self.assertRaisesRegex(RuntimeError, "edge-value extrapolation is disabled"):
+            ml._strict_proxy_value({100: 1.0, 200: 2.0}, [100, 200], 50, "test proxy")
+
+    def test_feature_coverage_guard_reports_missing_series(self):
+        empty = {}
+        proxies = {
+            "ks_o": empty, "ton_o": empty,
+            "ks_c": empty, "ton_c": empty,
+        }
+        with self.assertRaisesRegex(RuntimeError, "ML calibration blocked"):
+            ml.validate_feature_coverage(proxies, empty, empty, empty, 1950, 2006)
 
 
 if __name__ == "__main__":
