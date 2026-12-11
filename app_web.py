@@ -418,9 +418,45 @@ HTML_PAGE = """<!doctype html>
     activeInfoKey = key;
     const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
     const data = (INFO_CONTENT[lang] && INFO_CONTENT[lang][key]) ? INFO_CONTENT[lang][key] : INFO_CONTENT.uz[key];
+    if (!data) return;
+    window.uzpCloseAllSidebars();
+
+    const win = window.open("", "_blank");
+    if (win && win.document) {
+      const itemsHtml = data.items.map(i => "<li>" + i + "</li>").join("");
+      const backLabel = (lang === "en") ? "Close Window" : "Oynani yopish";
+      const subLabel = (lang === "en")
+        ? "UzPaleoClim — Paleoclimate & Agroecology Platform (220 Archaeological Sites)"
+        : "UzPaleoClim — Paleoiqlim va Agroekologiya Platformasi (220 ta Arxeologik Obyekt)";
+      win.document.open();
+      win.document.write(
+        "<!doctype html><html lang=\"" + lang + "\"><head><meta charset=\"utf-8\">" +
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
+        "<title>" + data.title.replace(/<[^>]+>/g, "") + " — UzPaleoClim</title>" +
+        "<style>" +
+        "body{margin:0;padding:32px 18px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;}" +
+        ".wrap{max-width:820px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:28px 30px;box-shadow:0 10px 30px rgba(15,23,42,0.06);}" +
+        ".badge{display:inline-block;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;margin-bottom:12px;}" +
+        "h1{margin:0 0 16px 0;font-size:23px;line-height:1.3;color:#0f172a;}" +
+        "ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.65;color:#334155;}" +
+        ".foot{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:#64748b;}" +
+        "button{background:#0f172a;color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;}" +
+        "</style></head><body><div class=\"wrap\">" +
+        "<div class=\"badge\">" + subLabel + "</div>" +
+        "<h1>" + data.title + "</h1>" +
+        "<ul>" + itemsHtml + "</ul>" +
+        "<div class=\"foot\"><span>Jamshidjon Kholdorov • UzPaleoClim</span>" +
+        "<button type=\"button\" onclick=\"window.close()\">" + backLabel + "</button></div>" +
+        "</div></body></html>"
+      );
+      win.document.close();
+      return;
+    }
+
+    // Agar brauzer pop-up oynani bloklasa, zaxira karta ochiladi
     const card = document.getElementById("uzpInfoDrawerCard");
     const body = document.getElementById("uzpInfoDrawerBody");
-    if (!card || !body || !data) return;
+    if (!card || !body) return;
     body.innerHTML = "<h4>" + data.title + "</h4><ul>" + data.items.map(i => "<li>" + i + "</li>").join("") + "</ul>";
     card.classList.add("open");
   };
