@@ -1227,14 +1227,14 @@ function renderSourcesCards() {
   if (!grid) return;
   grid.innerHTML = OPEN_SOURCES_DATA.map((s, idx) => {
     const loc = s[currentLang] || s.uz;
-    return `<div class="src-item" onclick="showSourceDetail(${idx})" style="border-left-color:${s.color}; cursor:pointer;">
+    return `<div class="src-item" onclick="showSourceDetail(${idx})" style="border-left-color:${s.color}; cursor:pointer;">`
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span class="src-tag">${loc.tag}</span>
         <span style="font-size:11.5px; color:#1d4ed8; font-weight:600;">${tStr("card_link_lbl")}</span>
       </div>
       <h5>${loc.title}</h5>
       <p>${loc.short}</p>
-    </div>`;
+    </div>``;
   }).join("");
 }
 
@@ -1266,7 +1266,7 @@ function openSourcesView() {
       const linksHtml = s.links.map(l =>
         `<a href="${l.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin:6px 8px 0 0; background:${s.color}; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:600;">${l.label}</a>`
       ).join("");
-      return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid ${s.color}; border-radius:10px; padding:16px 18px; margin-bottom:14px;">
+      return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid ${s.color}; border-radius:10px; padding:16px 18px; margin-bottom:14px;">`
         <span style="display:inline-block; font-size:11px; font-weight:700; color:#1e40af; background:#dbeafe; padding:2px 8px; border-radius:6px; margin-bottom:6px;">${loc.tag}</span>
         <h3 style="margin:4px 0 8px 0; font-size:16px; color:#0f172a;">${loc.title}</h3>
         <p style="margin:0 0 8px 0; font-size:13.5px; color:#334155; line-height:1.55;">${loc.desc}</p>
@@ -1274,10 +1274,10 @@ function openSourcesView() {
           <b>${currentLang === "en" ? "Role in UzPaleoClim:" : "UzPaleoClim tizimidagi vazifasi:"}</b> ${loc.role}
         </div>
         <div>${linksHtml}</div>
-      </div>`;
+      </div>``;
     }).join("");
 
-    newWin.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaleoClim — Open Data Sources</title>
+    newWin.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaleoClim — Open Data Sources</title>`
 <style>body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:24px}.box{max-width:1040px;margin:auto;background:#fff;padding:26px 30px;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.08)}h1{margin:0 0 8px 0;font-size:22px}.sub{margin:0 0 20px 0;color:#475569;font-size:13.5px}
   .ack-box { margin-top: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 22px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
   .ack-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
