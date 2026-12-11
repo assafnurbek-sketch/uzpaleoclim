@@ -17,7 +17,7 @@ The current `build_feature_vector()` assembles six values:
 5. volcanic forcing value;
 6. solar forcing value.
 
-These are not automatically equivalent to local temperature. Their physical sensitivity, sign, seasonal response, chronology, spatial representativeness and calibration relationship must be justified source by source. A missing proxy must be recorded as missing with a coverage indicator; replacing it silently with zero is not scientifically neutral.
+These are not automatically equivalent to local temperature. Their physical sensitivity, sign, seasonal response, chronology, spatial representativeness and calibration relationship must be justified source by source. A missing proxy must be recorded as missing with a coverage indicator; replacing it silently with zero is not scientifically neutral. The ML feature builder now rejects values outside a proxy's time coverage rather than holding the first / last value constant. Training also requires every declared predictor series and the volcanic-forcing series to span the full calibration interval. This is intentionally fail-closed: the repository's present proxy coverage may therefore prevent a model run until modern instrumental-overlap calibration data and a post-1950 volcanic-forcing series are provided.
 
 ## Calibration data
 
