@@ -107,12 +107,23 @@ def get_soilgrids_profile(lat, lon, include_metadata=False):
     # 1. Agar keshda haqiqiy ISRIC ma'lumoti bo'lsa (30 kungacha yangi hisoblanadi)
     if key in cache:
         rec = cache[key]
-        if not rec.get("is_fallback") and (now - rec.get("updated_at", 0) < 30 * 86400):
+        is_verified_soilgrids = (
+            rec.get("source") == "ISRIC_SoilGrids_v2"
+            and rec.get("provenance_class") == "MODELLED"
+            and not rec.get("is_fallback")
+            and isinstance(rec.get("score"), (int, float))
+        )
+        is_labelled_fallback = (
+            rec.get("is_fallback") is True
+            and rec.get("source") in {"Spatial_IDW_Interpolation", "AutoFallback_GeoModel", "Unavailable"}
+        )
+        if is_verified_soilgrids and (now - rec.get("updated_at", 0) < 30 * 86400):
             return rec if include_metadata else rec["score"]
-        # Agar oldin fallback yozilgan bo'lsa, fonda ISRIC ni qayta tekshirib yangilaydi
-        if rec.get("is_fallback"):
+        if is_labelled_fallback:
             threading.Thread(target=_background_heal, args=(key, lat, lon), daemon=True).start()
-            return rec if include_metadata else rec["score"]
+            return rec if include_metadata else rec.get("score")
+
+        # Legacy cache without provenance is not trusted as a soil measurement.
 
     # 2. ISRIC SoilGrids v2.0 dan olishga urinish
     live = _fetch_isric_soilgrids(lat, lon)
