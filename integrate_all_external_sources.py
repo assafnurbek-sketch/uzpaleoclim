@@ -11,52 +11,63 @@ from collections import defaultdict
 EXT_DIR = "data/external_sources"
 
 # 1. Guliya Ice Core (.txt) faylini avtomatik o'qish
-def load_guliya_ice():
-    candidates = [
-        "guliya_ice_2437_guliya2015_raw_d180_dex.txt",
-        "guliya_ice_2437_guliya2015_100yavgs_d180_dex.txt",
-        "guliya_ice_2437_guliya-d18o.txt",
-        "guliya_ice_2437_guliya1997.txt",
-    ]
+def parse_noaa_guliya_decadal_text(text):
+    """Parse the NOAA/WDS 2004-057 Guliya decadal series using its declared AD period."""
+    period = re.search(
+        r"PERIOD OF RECORD:\s*(\\d{3,4})\\s*-\\s*(\\d{3,4})\\s*A\\.D\\.",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not period:
+        raise ValueError("NOAA Guliya file has no recognised PERIOD OF RECORD metadata.")
+
+    upper_year, lower_year = int(period.group(1)), int(period.group(2))
+    if lower_year > upper_year:
+        lower_year, upper_year = upper_year, lower_year
+
+    lines = text.splitlines()
+    data_marker = next(
+        (index for index, line in enumerate(lines) if line.strip().lower() == "data:"),
+        None,
+    )
+    if data_marker is None:
+        raise ValueError("NOAA Guliya file is missing the DATA section.")
+
     rows = []
-    for fn in candidates:
-        path = os.path.join(EXT_DIR, fn)
-        if not os.path.exists(path):
+    row_pattern = re.compile(r"^\\s*(\\d{3,4})\\s+(-?\\d+(?:\\.\\d+)?)\\b")
+    for line in lines[data_marker + 1:]:
+        match = row_pattern.match(line)
+        if not match:
             continue
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                s = line.strip()
-                if not s or s.startswith("#") or s.startswith("Age") or s.startswith("Year"):
-                    continue
-                parts = re.split(r"[\t\s,;]+", s)
-                nums = []
-                for p in parts:
-                    try:
-                        v = float(p)
-                        if not math.isnan(v) and abs(v) < 900:
-                            nums.append(v)
-                    except ValueError:
-                        pass
-                if len(nums) >= 2:
-                    age_raw, val = nums[0], nums[1]
-                    # Agar age > 2026 bo'lsa BP (1950 - age), aks holda CE yoki kyr BP
-                    if 0 <= age_raw <= 12.0:
-                        ce = int(round(1950 - age_raw * 1000.0))
-                    elif age_raw > 2026:
-                        ce = int(round(1950 - age_raw))
-                    else:
-                        ce = int(round(age_raw))
-                    if -2000 <= ce <= 2025:
-                        rows.append((ce, val))
-        if len(rows) > 30:
-            break
+        year_ce, d18o = int(match.group(1)), float(match.group(2))
+        if lower_year <= year_ce <= upper_year and math.isfinite(d18o):
+            rows.append((year_ce, d18o))
+
     if not rows:
+        raise ValueError("No Guliya decadal rows matched the declared AD period.")
+    return rows
+
+
+def load_guliya_ice():
+    # The NOAA 2004-057 file explicitly declares a decadal AD series (1000-1990).
+    # Other repository variants are not parsed until their own chronology schemas
+    # are verified; guessing BP/CE from numerical magnitude is disabled.
+    filename = "guliya_ice_2437_guliya-d18o.txt"
+    path = os.path.join(EXT_DIR, filename)
+    if not os.path.isfile(path):
         return {}
-    mean_v = sum(v for _, v in rows) / len(rows)
-    by_y = defaultdict(list)
-    for ce, v in rows:
-        by_y[ce].append(v - mean_v)
-    return {y: round(sum(vs) / len(vs), 4) for y, vs in sorted(by_y.items())}
+
+    with open(path, "r", encoding="utf-8", errors="replace") as stream:
+        raw_text = stream.read()
+    rows = parse_noaa_guliya_decadal_text(raw_text)
+    mean_v = sum(value for _, value in rows) / len(rows)
+    by_year = defaultdict(list)
+    for year_ce, value in rows:
+        by_year[year_ce].append(value - mean_v)
+    return {
+        year: round(sum(values) / len(values), 4)
+        for year, values in sorted(by_year.items())
+    }
 
 # 2. Steinhilber 2012 Quyosh TSI (.txt) faylini avtomatik o'qish
 def load_solar_tsi():
