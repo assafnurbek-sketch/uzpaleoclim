@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://uzpac.example/schemas/dataset_registry.schema.json",
+  "$id": "urn:uzpac:schemas:dataset_registry.schema.json",
   "title": "UzPaC Dataset Registry",
   "type": "object",
   "required": ["registry_version", "provenance_classes", "datasets"],
