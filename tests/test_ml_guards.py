@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import ml_paleo_ensemble as ml
 from paleo_master_cli import interp_val, load_cave_group
+from soil_self_healing import get_soilgrids_profile
 
 
 class MLGuardTests(unittest.TestCase):
@@ -24,6 +25,29 @@ class MLGuardTests(unittest.TestCase):
 
     def test_interpolation_handles_empty_proxy(self):
         self.assertEqual(interp_val({}, [], 500), 0.0)
+ 
+    @patch("soil_self_healing._load_cache")
+    @patch("soil_self_healing._fetch_isric_soilgrids", return_value=None)
+    @patch("soil_self_healing._fetch_openmeteo_fallback")
+    @patch("soil_self_healing._save_cache")
+    @patch("soil_self_healing.threading.Thread")
+    def test_unverified_legacy_soil_cache_is_not_trusted(
+        self, _thread, _save, fallback, _isric, load_cache
+    ):
+        load_cache.return_value = {
+            "1.000_2.000": {
+                "score": 99.0, "source": "OldCache", "is_fallback": False,
+                "updated_at": 9999999999,
+            }
+        }
+        fallback.return_value = {
+            "score": None, "source": "Unavailable",
+            "provenance_class": "UNAVAILABLE", "is_fallback": True,
+        }
+        result = get_soilgrids_profile(1.0, 2.0, include_metadata=True)
+        self.assertIsNone(result["score"])
+        self.assertEqual(result["source"], "Unavailable")
+        fallback.assert_called_once()
 
 
 if __name__ == "__main__":
