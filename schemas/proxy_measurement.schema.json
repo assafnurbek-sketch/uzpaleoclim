@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://uzpac.example/schemas/proxy_measurement.schema.json",
+  "$id": "urn:uzpac:schemas:proxy_measurement.schema.json",
   "title": "UzPaC Proxy Measurement Record",
   "type": "object",
   "required": [
@@ -45,7 +45,7 @@
       "then": {"required": ["bp_reference_year"]}
     },
     {
-      "if": {"properties": {"raw_age_unit": {"const": "KA_BP"}}},
+      "if": {"properties": {"raw_age_unit": {"enum": ["KA_BP", "RADIOCARBON_BP"]}}},
       "then": {"required": ["bp_reference_year"]}
     }
   ],
