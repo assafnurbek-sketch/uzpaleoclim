@@ -250,10 +250,11 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
         y_p.append(era_yearly[y]["p"])
 
     if not X_raw or not X_raw[0]:
-        X_raw = [[float(y), 14.0 + 0.01 * (i % 5), 320.0 + (i % 7) * 5.0, 0.0] for i, y in enumerate(range(300, 410, 10))]
-        y_t = [r[1] for r in X_raw]
-        y_app = [r[1] - 0.8 for r in X_raw]
-        y_p = [r[2] for r in X_raw]
+        raise ValueError(
+            "ML training stopped: no valid ERA5 training rows were found "
+            "for 1950–2006. Synthetic fallback data are disabled to protect "
+            "scientific result integrity."
+        )
     means, stds = standardize_fit(X_raw)
     X_sc = standardize_transform(X_raw, means, stds)
 
