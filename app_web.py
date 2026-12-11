@@ -330,7 +330,7 @@ window.uzpFmtScore = function(v) {
 </div>
 
 <script>
-(
+(function () {
 function uzpFmtScore(v) {
   var n = parseFloat(v);
   return Number.isFinite(n) ? n.toFixed(1) : String(v ?? "");
@@ -475,6 +475,9 @@ function initUzpSidebarAndInfo() {
 
   window.addEventListener("DOMContentLoaded", syncSbLangButtons);
   setTimeout(syncSbLangButtons, 150);
+}
+
+initUzpSidebarAndInfo();
 })();
 </script>
 
