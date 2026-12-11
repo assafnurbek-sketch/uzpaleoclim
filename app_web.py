@@ -1694,57 +1694,15 @@ body {
 }
 </style>
 
-<script id="uzpExactTableCollapse">
-(function () {
-  if (window.__uzpExactTableCollapse) return;
-  window.__uzpExactTableCollapse = true;
-
-  function tagTables() {
-    var tables = document.querySelectorAll("table");
-    tables.forEach(function (tbl, idx) {
-      if (tbl.dataset.uzpExactTagged) return;
-      var thTexts = Array.from(tbl.querySelectorAll("th")).map(function (th) { return th.textContent.trim(); });
-      var isTarget = thTexts.some(function (t) {
-        return /Ensemble T|Winter|Qish|Site|Joy|River Q/i.test(t);
-      });
-      if (!isTarget && tbl.rows.length < 3) return;
-      tbl.dataset.uzpExactTagged = "1";
-      tbl.dataset.uzpCollapsible = "1";
-
-      if (!tbl.previousElementSibling || !tbl.previousElementSibling.classList.contains("uzp-tbl-bar")) {
-        var bar = document.createElement("div");
-        bar.className = "uzp-tbl-bar";
-        bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px;padding:4px 8px;background:#f1f5f9;border-radius:6px;font-size:12px;";
-
-        var lbl = document.createElement("span");
-        lbl.style.fontWeight = "600";
-        lbl.textContent = (thTexts[0] ? thTexts[0] : "Jadval") + " (" + Math.max(0, tbl.rows.length - 1) + " qator)";
-
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "uzp-toggle-btn";
-        btn.textContent = "Yig'ish / Ochish";
-        btn.addEventListener("click", function () {
-          var hidden = tbl.classList.toggle("uzp-collapsed-body");
-          btn.textContent = hidden ? "Ochish" : "Yig'ish";
-        });
-
-        bar.appendChild(lbl);
-        bar.appendChild(btn);
-        tbl.parentNode.insertBefore(bar, tbl);
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", tagTables);
-  } else {
-    tagTables();
-  }
-  new MutationObserver(tagTables).observe(document.body, { childList: true, subtree: true });
-})();
+<script id="uzpSafeTableToggle">
+window.uzpToggleNextTable = function(btn) {
+  var tbl = btn && btn.parentElement ? btn.parentElement.nextElementSibling : null;
+  if (!tbl || tbl.tagName !== "TABLE") return;
+  var isHidden = tbl.style.display === "none";
+  tbl.style.display = isHidden ? "" : "none";
+  btn.textContent = isHidden ? "Yig'ish" : "Ochish";
+};
 </script>
-
 </body></html>`);
     newWin.document.close();
     return;
