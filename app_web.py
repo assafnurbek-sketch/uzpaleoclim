@@ -1192,9 +1192,17 @@ function showWelcome() {
 function applyPreset() {
   const k = document.getElementById("preset").value;
   if (PRESETS[k]) {
-    document.getElementById("siteName").value = PRESETS[k].name;
-    document.getElementById("lat").value = PRESETS[k].lat;
-    document.getElementById("lon").value = PRESETS[k].lon;
+    const p = PRESETS[k];
+    document.getElementById("sitename").value = p.name;
+    document.getElementById("lat").value = p.lat;
+    document.getElementById("lon").value = p.lon;
+    const out = document.getElementById("outputArea");
+    if (out) out.style.display = "none";
+    const titleEl = document.getElementById("resTitle");
+    if (titleEl) {
+      const disp = typeof translateSiteName === "function" ? translateSiteName(p.name) : p.name;
+      titleEl.innerText = `${disp} (${p.lat}°N, ${p.lon}°E)`;
+    }
   }
 }
 

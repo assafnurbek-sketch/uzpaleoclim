@@ -104,7 +104,11 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
         for r in summary_rows
     )
     html = f"""<!doctype html><html lang="uz"><head><meta charset="utf-8"><title>Qiyosiy Tahlil ({start_ce}–{end_ce} CE)</title>
-<style>body{{font-family:system-ui,sans-serif;background:#f1f5f9;margin:20px}}.wrap{{max-width:1260px;margin:auto;background:#fff;padding:22px;border-radius:12px}}table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{border:1px solid #cbd5e1;padding:7px;text-align:center}}th{{background:#0f172a;color:#fff}}</style></head>
+<style>body{{font-family:system-ui,sans-serif;background:#f1f5f9;margin:20px}}.wrap{{max-width:1260px;margin:auto;background:#fff;padding:22px;border-radius:12px}}table{{width:100%;border-collapse:collapse;font-size:12px}}th,td{{border:1px solid #cbd5e1;padding:7px;text-align:center}}th{{background:#0f172a;color:#fff}}@media print {
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+}
+</style></head>
 <body><div class="wrap"><h2>O'zbekiston Yodgorliklari — Barcha Aspektlar Bo'yicha Qiyosiy Hisobot ({start_ce}–{end_ce} CE)</h2>
 <table><thead><tr><th>Yodgorlik</th><th>Tuproq</th><th>O'rt T</th><th>His qil. T</th><th>Qish (Min/O'rt)</th><th>Bahor O'rt</th><th>Yoz (O'rt/Max)</th><th>Kuz O'rt</th><th>Yog'in</th><th>Daryo Q</th><th>Dominant Ekin</th></tr></thead>
 <tbody>{tr_html}</tbody></table></div></body></html>"""
