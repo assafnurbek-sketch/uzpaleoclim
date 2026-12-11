@@ -2204,6 +2204,9 @@ async function runAll() {
   try {
     const resp = await fetch("/api/run_all?" + q.toString());
     const data = await resp.json();
+    if (!resp.ok || data.error) {
+      throw new Error(data.error || ("Analysis request failed with HTTP " + resp.status));
+    }
     renderAnalysisData(data);
     runFreeAiBot();
     refreshExportPanel();
@@ -2805,57 +2808,92 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             return
 
         elif parsed.path == "/api/run_all":
-            qs = urllib.parse.parse_qs(parsed.query)
-            name = qs.get("name", ["Axsikent"])[0]
-            lat = float(qs.get("lat", [40.88])[0])
-            lon = float(qs.get("lon", [71.45])[0])
-            s_ce = int(qs.get("start", [300])[0])
-            e_ce = int(qs.get("end", [400])[0])
-            step = max(1, int(qs.get("step", [10])[0]))
+            try:
+                qs = urllib.parse.parse_qs(parsed.query)
+                name = qs.get("name", ["Axsikent"])[0]
+                lat = float(qs.get("lat", [40.88])[0])
+                lon = float(qs.get("lon", [71.45])[0])
+                s_ce = int(qs.get("start", [300])[0])
+                e_ce = int(qs.get("end", [400])[0])
+                step = max(1, int(qs.get("step", [10])[0]))
 
-            ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
-            ml_csv = ml_html.replace(".html", ".csv")
-            season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
-            season_csv = season_html.replace(".html", ".csv")
-            soil_profile = get_soilgrids_profile(lat, lon, include_metadata=True)
-            soil_score = soil_profile.get("score") if isinstance(soil_profile, dict) else soil_profile
+                ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
+                ml_csv = ml_html.replace(".html", ".csv")
+                season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
+                season_csv = season_html.replace(".html", ".csv")
+                soil_profile = get_soilgrids_profile(lat, lon, include_metadata=True)
+                soil_score = soil_profile.get("score") if isinstance(soil_profile, dict) else soil_profile
 
-            with open(ml_csv, "r", encoding="utf-8") as f:
-                ml_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "RF_T_C": float(r["RF_T_C"]),
-                    "GBR_T_C": float(r["GBR_T_C"]),
-                    "GPR_T_C": float(r["GPR_T_C"]),
-                    "Ensemble_T_C": float(r["Ensemble_T_C"]),
-                    "Uncertainty_C": float(r["Uncertainty_C"]),
-                    "Uncertainty_Type": r.get("Uncertainty_Type", "GPR model SD only"),
-                    "Extrapolation_Flag": r.get("Extrapolation_Flag", "UNKNOWN"),
-                    "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
-                    "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
-                    "River_Q_m3s": float(r["River_Q_m3s"]),
-                    "Best_Crop": r["Best_Crop"],
-                } for r in csv.DictReader(f)]
+                with open(ml_csv, "r", encoding="utf-8") as f:
+                    ml_records = [{
+                        "year_CE": int(r["year_CE"]),
+                        "RF_T_C": float(r["RF_T_C"]),
+                        "GBR_T_C": float(r["GBR_T_C"]),
+                        "GPR_T_C": float(r["GPR_T_C"]),
+                        "Ensemble_T_C": float(r["Ensemble_T_C"]),
+                        "Uncertainty_C": float(r["Uncertainty_C"]),
+                        "Uncertainty_Type": r.get("Uncertainty_Type", "GPR model SD only"),
+                        "Extrapolation_Flag": r.get("Extrapolation_Flag", "UNKNOWN"),
+                        "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
+                        "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
+                        "River_Q_m3s": float(r["River_Q_m3s"]),
+                        "Best_Crop": r["Best_Crop"],
+                    } for r in csv.DictReader(f)]
 
-            with open(season_csv, "r", encoding="utf-8") as f:
-                season_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
-                    "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
-                    "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
-                    "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
-                } for r in csv.DictReader(f)]
+                with open(season_csv, "r", encoding="utf-8") as f:
+                    season_records = [{
+                        "year_CE": int(r["year_CE"]),
+                        "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
+                        "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
+                        "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
+                        "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
+                    } for r in csv.DictReader(f)]
 
-            payload = json.dumps({
-                "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
-                "soil_score": soil_score,
-                "soil_profile": soil_profile,
-                "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
-                "ml_records": ml_records, "season_records": season_records
-            }, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(payload)
+                payload = json.dumps({
+                    "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
+                    "soil_score": soil_score,
+                    "soil_profile": soil_profile,
+                    "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
+                    "ml_records": ml_records, "season_records": season_records
+                }, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(payload)
+
+            except RuntimeError as exc:
+                error_payload = json.dumps({
+                    "error": str(exc),
+                    "error_type": "data_validation",
+                }, ensure_ascii=False).encode("utf-8")
+                self.send_response(422)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(error_payload)
+            except (ValueError, TypeError, KeyError) as exc:
+                error_payload = json.dumps({
+                    "error": "Invalid analysis request or data format.",
+                    "error_type": "invalid_request",
+                }).encode("utf-8")
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(error_payload)
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                error_payload = json.dumps({
+                    "error": "The analysis could not be completed due to an internal server error.",
+                    "error_type": "internal_error",
+                }).encode("utf-8")
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(error_payload)
+
         elif parsed.path == "/api/compare":
             qs = urllib.parse.parse_qs(parsed.query)
             keys = qs.get("sites", ["axsikent,qanqa,chilhujra,afrosiyob,poykent"])[0].split(",")
