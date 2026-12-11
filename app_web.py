@@ -336,55 +336,63 @@ HTML_PAGE = """<!doctype html>
   const INFO_CONTENT = {
     uz: {
       sources: {
-        title: "🌐 Ochiq Manbalar (Open Sources)",
+        title: "🌐 Ochiq Ilmiy Manbalar (Open Data Sources)",
         items: [
-          "<strong>Paleoiqlim arxivlari:</strong> G'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz ozagi va quyosh/vulqon faolligi ma'lumotlari.",
-          "<strong>Iqlim va gidrologiya:</strong> Copernicus ERA5-Land (4 fasl ekstremumlari), GloFAS daryo oqimi va PRIMAP-hist issiqxona gazlari (GHG).",
-          "<strong>Tuproq va ekin:</strong> ISRIC SoilGrids 2.0 tuproq boniteti va FAO EcoCrop ekin mosligi (Bug'doy, Arpa va b.).",
-          "<strong>Geografiya va yodgorliklar:</strong> OpenStreetMap, Wikidata hamda 220 ta arxeologik obyekt koordinatalari."
+          "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi (-300–2026 CE rekonstruksiyasi uchun).",
+          "<strong>2. Copernicus ERA5-Land:</strong> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq to'lqin ekstremumlari.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100 ball) ko'rsatkichlari.",
+          "<strong>4. FAO EcoCrop:</strong> Tarixiy harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligi.",
+          "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Inson tomonidan chiqarilayotgan issiqxona gazlari (CO₂, CH₄, N₂O) emissiyasi va iqlimiy siljishlar tahlili.",
+          "<strong>6. OpenStreetMap &amp; Wikidata:</strong> O'zbekiston hududidagi 220 ta arxeologik yodgorlik koordinatalari va voha pasportlari."
         ]
       },
       methodology: {
-        title: "🔬 Metodologiya (Methodology)",
+        title: "🔬 Ilmiy Metodologiya (Methodology)",
         items: [
-          "<strong>Multi-Proxy + Top-3 ML Ansambl:</strong> Random Forest (RF), Gradient Boosting (GBR) va Gaussian Process (GPR) modellari o'rtacha harorat va ±σ noaniqlikni hisoblaydi.",
-          "<strong>4 Fasl va Agroekologiya:</strong> Qish, Bahor, Yoz va Kuz ekstremumlari, yog'ingarchilik, daryo oqimi hamda tuproq/ekin mosligi birgalikda baholanadi.",
-          "<strong>Anomaliyalar va AI Tahlil:</strong> Harorat, yog'in, daryo sarfi va model tafovutidagi og'ishlar ajratilib, tahliliy xulosa va ilmiy maqolalar havolalari shakllantiriladi."
+          "<strong>Top-3 ML Ansambli (RF • GBR • GPR):</strong> Random Forest, Gradient Boosting va Gaussian Process modellari birgalikda o'rtacha harorat va ±σ model dispersiyasini hisoblaydi.",
+          "<strong>4 Fasl va Agroekologik Sintez:</strong> Yillik va fasliy ekstremumlar, yog'ingarchilik, daryo oqimi hamda ekin mosligi ballari o'zaro bog'langan holda baholanadi.",
+          "<strong>Anomaliya va AI Tahlil:</strong> Harorat, namlik, daryo sarfi va model tafovutidagi keskin og'ishlar ajratilib, OpenAlex va Google Scholar adabiyotlari bilan bog'lanadi.",
+          "<strong>Validatsiya va Kelajak Yo'nalishi:</strong> 1880–2020 meteorologik kuzatuvlar bilan hindcasting (RMSE, MAE, R²) hamda arxeologik qazishma faktlari (Ground Truth) asosida 3 tomonlama tekshiruv."
         ]
       },
       siteinfo: {
-        title: "ℹ️ Sayt Haqida (Site Info)",
+        title: "ℹ️ UzPaleoClim Haqida (Site Info)",
         items: [
-          "<strong>Platforma:</strong> UzPaleoClim — O'zbekiston arxeologik yodgorliklari uchun paleoiqlim, 4 fasl va agroekologiya tahlil tizimi.",
-          "<strong>Maqsad:</strong> Ochiq manbalar va AI/ML yondashuvlari asosida tarixiy iqlimni yodgorliklarga moslab tahlil qilish va bashorat imkoniyatlarini rivojlantirish.",
-          "<strong>Holat:</strong> 220 ta yodgorlik bazasi, UZ | EN ikki tilli interfeys hamda CSV / HTML / JSON eksport funksiyalari bilan ishlaydi."
+          "<strong>Platforma:</strong> UzPaleoClim — O'zbekiston arxeologik yodgorliklari uchun yagona paleoiqlim, 4 fasl va agroekologiya tahlil tizimi.",
+          "<strong>Muallif:</strong> Jamshidjon Kholdorov (Arxeometriya, Paleoiqlim, Agroekologiya, Bioarxeologiya va Geoarxeologiya yo'nalishi).",
+          "<strong>4 Ustunli Ilmiy Maqsad:</strong> Paleoiqlim/Agroekologiya asosini Arxeobotanika (don, gulchang, fitolit), Arxeozoologiya (fauna va izotoplar) hamda Geoarxeologiya (paleo-o'zanlar, litologiya, seysmik yoriqlar) bilan birlashtirish.",
+          "<strong>Iqtibos (How to Cite):</strong> Kholdorov, J. (2026). <em>UzPaleoClim: Paleoclimate &amp; Agroecology Platform for Uzbekistan Archaeological Sites</em> (220 Sites Dataset &amp; Multi-Proxy ML Ensemble)."
         ]
       }
     },
     en: {
       sources: {
-        title: "🌐 Open Sources",
+        title: "🌐 Open Scientific Data Sources",
         items: [
-          "<strong>Paleoclimate Archives:</strong> Cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing datasets.",
-          "<strong>Climate &amp; Hydrology:</strong> Copernicus ERA5-Land (4-season extremes), GloFAS river discharge, and PRIMAP-hist greenhouse gases (GHG).",
-          "<strong>Soil &amp; Crops:</strong> ISRIC SoilGrids 2.0 soil quality score and FAO EcoCrop crop suitability (Wheat, Barley, etc.).",
-          "<strong>Geography &amp; Sites:</strong> OpenStreetMap, Wikidata, and coordinates for 220 archaeological sites."
+          "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing (-300–2026 CE reconstruction).",
+          "<strong>2. Copernicus ERA5-Land:</strong> Winter, Spring, Summer, and Autumn T_min, T_mean, T_max, and heatwave/cold-spell extremes.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and soil fertility scores (0–100) across oases and basins.",
+          "<strong>4. FAO EcoCrop:</strong> Crop suitability modeling for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate regimes.",
+          "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Anthropogenic greenhouse gas emissions (CO₂, CH₄, N₂O) for modern and scenario climate attribution.",
+          "<strong>6. OpenStreetMap &amp; Wikidata:</strong> Georeferenced coordinates and oasis metadata for 220 archaeological sites in Uzbekistan."
         ]
       },
       methodology: {
-        title: "🔬 Methodology",
+        title: "🔬 Scientific Methodology",
         items: [
-          "<strong>Multi-Proxy + Top-3 ML Ensemble:</strong> Random Forest (RF), Gradient Boosting (GBR), and Gaussian Process (GPR) estimate mean temperature and ±σ uncertainty.",
-          "<strong>4-Season &amp; Agroecology:</strong> Winter, Spring, Summer, and Autumn extremes, precipitation, river discharge, and soil/crop suitability are evaluated together.",
-          "<strong>Anomalies &amp; AI Analysis:</strong> Temperature, precipitation, discharge, and model-spread anomalies are highlighted alongside analytical summaries and literature links."
+          "<strong>Top-3 ML Ensemble (RF • GBR • GPR):</strong> Random Forest, Gradient Boosting, and Gaussian Process models compute mean temperature and ±σ ensemble spread.",
+          "<strong>4-Season &amp; Agroecological Synthesis:</strong> Annual and seasonal extremes, precipitation, river discharge, and crop suitability scores are evaluated jointly.",
+          "<strong>Anomaly Detection &amp; AI Literature Bot:</strong> Multi-factor climate/hydrological outliers are identified and linked with OpenAlex and Google Scholar literature.",
+          "<strong>Validation Roadmap:</strong> 1880–2020 instrumental hindcasting (RMSE, MAE, R²) and 3-way Trio validation against excavated archaeological Ground Truth."
         ]
       },
       siteinfo: {
-        title: "ℹ️ Site Info",
+        title: "ℹ️ About UzPaleoClim (Site Info)",
         items: [
-          "<strong>Platform:</strong> UzPaleoClim — Paleoclimate, 4-season, and agroecology platform for Uzbekistan archaeological sites.",
-          "<strong>Goal:</strong> Reconstruct past climate tailored to archaeological sites using open data and AI/ML while expanding climate forecasting capabilities.",
-          "<strong>Status:</strong> Includes 220 archaeological sites, bidirectional UZ | EN interface, and CSV / HTML / JSON exports."
+          "<strong>Platform:</strong> UzPaleoClim — Integrated paleoclimate, 4-season, and agroecology platform for Uzbekistan archaeological sites.",
+          "<strong>Author:</strong> Jamshidjon Kholdorov (Archaeometry, Paleoclimate, Agroecology, Bioarchaeology &amp; Geoarchaeology).",
+          "<strong>4-Pillar Synthesis Vision:</strong> Integrating Paleoclimate/Agroecology with Archaeobotany (macroremains, pollen, phytoliths), Archaeozoology (fauna &amp; isotopes), and Geoarchaeology (paleochannels, lithology, active faults).",
+          "<strong>How to Cite:</strong> Kholdorov, J. (2026). <em>UzPaleoClim: Paleoclimate &amp; Agroecology Platform for Uzbekistan Archaeological Sites</em> (220 Sites Dataset &amp; Multi-Proxy ML Ensemble)."
         ]
       }
     }
