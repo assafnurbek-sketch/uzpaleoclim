@@ -10,7 +10,7 @@
       provider: "Manba / Tashkilot",
       coverage: "Qamrov va rezolyutsiya",
       variables: "Asosiy ko'rsatkichlar",
-      role: "UzPaleoClim'dagi roli",
+      role: "UzPaC'dagi roli",
       note: "Ilmiy eslatma / cheklov",
       portal: "Rasmiy portalga o'tish",
       active: "Faol",
@@ -23,7 +23,7 @@
       provider: "Source / Provider",
       coverage: "Coverage & Resolution",
       variables: "Key Variables",
-      role: "Role in UzPaleoClim",
+      role: "Role in UzPaC",
       note: "Scientific Note / Limitation",
       portal: "Open Official Portal",
       active: "Active",
@@ -152,7 +152,7 @@
         title: "Sayt Haqida (Site Info)",
         subtitle: "Platforma pasporti va maqsadi.",
         items: [
-          ["Platforma", "UzPaleoClim - O'zbekistonning 220 ta arxeologik yodgorligi uchun yagona paleoiqlim, 4 fasl va agroekologiya platformasi."],
+          ["Platforma", "UzPaC - O'zbekistonning 220 ta arxeologik yodgorligi uchun yagona paleoiqlim, 4 fasl va agroekologiya platformasi."],
           ["Muallif", "Jamshidjon Kholdorov - Arxeometriya, Paleoiqlim, Agroekologiya, Bioarxeologiya va Geoarxeologiya."],
           ["Maqsad", "Ochiq ilmiy manbalar va AI/ML yordamida qadimgi iqlimni yodgorliklarga moslab ilmiy rekonstruksiya va bashorat qilish."]
         ]
@@ -258,7 +258,7 @@
             provider: "Copernicus DEM 30m / SRTM / HydroSHEDS, Macrostrat API / OneGeology, GEM Active Faults, USGS MRDS / Mindat",
             coverage: "30 m terrain, lithology/loess layers, active faults, 20-50 km ancient mines, plus pilot bioarchaeology sites (Poykent, Tugunbuloq, Axsikent, Afrosiyob, Sopollitepa)",
             variables: "Paleochannels, slope/aspect, seismic fault proximity, mineral deposits, archaeobotany (macroremains, pollen, phytoliths), and archaeozoology (fauna ratios, d13C/d15N)",
-            role: "Evolves UzPaleoClim into a 4-pillar Geo-Bio-Archaeological 'Deep Research' platform validated against excavated Ground Truth.",
+            role: "Evolves UzPaC into a 4-pillar Geo-Bio-Archaeological 'Deep Research' platform validated against excavated Ground Truth.",
             note: "Rolling out over the 1-2 month roadmap via structured JSON schemas for 5-10 anchor sites and interactive GeoJSON map layers.",
             url: "https://macrostrat.org"
           }
@@ -275,10 +275,10 @@
         ]
       },
       siteinfo: {
-        title: "About UzPaleoClim (Site Info)",
+        title: "About UzPaC (Site Info)",
         subtitle: "Platform passport and scientific mission.",
         items: [
-          ["Platform", "UzPaleoClim - Unified paleoclimate, 4-season, and agroecology platform covering 220 archaeological sites in Uzbekistan."],
+          ["Platform", "UzPaC - Unified paleoclimate, 4-season, and agroecology platform covering 220 archaeological sites in Uzbekistan."],
           ["Author", "Jamshidjon Kholdorov - Archaeometry, Paleoclimate, Agroecology, Bioarchaeology & Geoarchaeology."],
           ["Mission", "Reconstruct and forecast climate tailored to archaeological sites using open scientific data and AI/ML."]
         ]
