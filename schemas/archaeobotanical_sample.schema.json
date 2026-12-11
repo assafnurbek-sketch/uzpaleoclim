@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://uzpac.example/schemas/archaeobotanical_sample.schema.json",
+  "$id": "urn:uzpac:schemas:archaeobotanical_sample.schema.json",
   "title": "UzPaC Archaeobotanical Sample",
   "type": "object",
   "required": [
