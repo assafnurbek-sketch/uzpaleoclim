@@ -93,19 +93,377 @@ HTML_PAGE = """<!doctype html>
   .ack-name { font-size: 12.5px; font-weight: 600; color: #334155; line-height: 1.35; }
 
 
-
-
-
-
+/* === UZPALEO LEFT SIDEBAR LAYOUT === */
+#uzpSidebarToggle {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 1400;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #eceff3;
+  border: 1px solid #e2e6ec;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  transition: background 0.15s ease;
+}
+#uzpSidebarToggle:hover {
+  background: #e2e6ec;
+}
+#uzpSidebarToggle span {
+  display: block;
+  width: 20px;
+  height: 2.5px;
+  background: #33373d;
+  border-radius: 2px;
+}
+#uzpSidebarBackdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.28);
+  z-index: 1350;
+}
+#uzpSidebarBackdrop.open {
+  display: block;
+}
+#uzpSidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 275px;
+  background: #ffffff;
+  color: #0f172a;
+  border-right: 1px solid #e2e8f0;
+  padding: 68px 16px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 1380;
+  box-sizing: border-box;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.08);
+  transform: translateX(-105%);
+  transition: transform 0.22s ease;
+  font-family: system-ui, -apple-system, sans-serif;
+  overflow-y: auto;
+}
+#uzpSidebar.open {
+  transform: translateX(0);
+}
+#uzpSidebar .sb-brand {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+#uzpSidebar .sb-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 2px;
+}
+#uzpSidebar .sb-lang {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 9px;
+}
+#uzpSidebar .sb-lang button {
+  flex: 1;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: transparent;
+  color: #475569;
+}
+#uzpSidebar .sb-lang button.active {
+  background: #0f172a;
+  color: #ffffff;
+}
+#uzpSidebar .sb-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  margin: 16px 0 6px 8px;
+}
+#uzpSidebar .sb-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#uzpSidebar .sb-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  text-align: left;
+  width: 100%;
+}
+#uzpSidebar .sb-link:hover,
+#uzpSidebar .sb-link.active {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 600;
+}
+#uzpInfoDrawerCard {
+  position: fixed;
+  top: 68px;
+  left: 290px;
+  width: min(440px, calc(100vw - 310px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+  z-index: 1390;
+  display: none;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#uzpInfoDrawerCard.open {
+  display: block;
+}
+@media (max-width: 900px) {
+  #uzpInfoDrawerCard {
+    left: 14px;
+    right: 14px;
+    width: auto;
+    top: 68px;
+  }
+}
+#uzpInfoDrawerCard h4 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #0f172a;
+}
+#uzpInfoDrawerCard ul {
+  margin: 8px 0 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+}
+#uzpInfoDrawerCard .sb-close-btn {
+  float: right;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+#uzpSidebar .sb-footer {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 12px;
+  margin-top: 14px;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+/* === END UZPALEO LEFT SIDEBAR LAYOUT === */
 
 </style>
 </head>
 <body>
 
+<button type="button" id="uzpSidebarToggle" aria-label="Menu" onclick="uzpToggleSidebar()">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
+<div id="uzpSidebarBackdrop" onclick="uzpCloseAllSidebars()"></div>
+<aside id="uzpSidebar" aria-label="Primary Navigation">
+  <div>
+    <div class="sb-brand">UzPaleoClim</div>
+    <div class="sb-sub">Paleoclimate &amp; Agroecology</div>
+    <div class="sb-lang">
+      <button type="button" id="sbLangUz" onclick="uzpSwitchLang('uz')">UZ</button>
+      <button type="button" id="sbLangEn" onclick="uzpSwitchLang('en')">EN</button>
+    </div>
 
+    <div class="sb-section-label">Ma'lumot va Metodika</div>
+    <nav class="sb-nav">
+      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('sources')">🌐 <span>Ochiq Manbalar</span></button>
+      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('methodology')">🔬 <span>Metodologiya</span></button>
+      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('siteinfo')">ℹ️ <span>Sayt Haqida (Info)</span></button>
+    </nav>
+  </div>
+  <div class="sb-footer">
+    <div><strong>220</strong> Arxeologik Obyekt</div>
+    <div>Multi-Proxy • Top-3 ML • PRIMAP</div>
+  </div>
+</aside>
 
+<div id="uzpInfoDrawerCard" role="dialog" aria-live="polite">
+  <button type="button" class="sb-close-btn" onclick="uzpCloseInfoPanel()">✕</button>
+  <div id="uzpInfoDrawerBody"></div>
+</div>
 
+<script>
+(function initUzpSidebarAndInfo() {
+  const INFO_CONTENT = {
+    uz: {
+      sources: {
+        title: "🌐 Ochiq Ilmiy Manbalar (Open Data Sources)",
+        items: [
+          "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi (-300–2026 CE rekonstruksiyasi uchun).",
+          "<strong>2. Copernicus ERA5-Land:</strong> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq to'lqin ekstremumlari.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100 ball) ko'rsatkichlari.",
+          "<strong>4. FAO EcoCrop:</strong> Tarixiy harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligi.",
+          "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Inson tomonidan chiqarilayotgan issiqxona gazlari (CO₂, CH₄, N₂O) emissiyasi va iqlimiy siljishlar tahlili.",
+          "<strong>6. OpenStreetMap &amp; Wikidata:</strong> O'zbekiston hududidagi 220 ta arxeologik yodgorlik koordinatalari va voha pasportlari."
+        ]
+      },
+      methodology: {
+        title: "🔬 Ilmiy Metodologiya (Methodology)",
+        items: [
+          "<strong>Top-3 ML Ansambli (RF • GBR • GPR):</strong> Random Forest, Gradient Boosting va Gaussian Process modellari birgalikda o'rtacha harorat va ±σ model dispersiyasini hisoblaydi.",
+          "<strong>4 Fasl va Agroekologik Sintez:</strong> Yillik va fasliy ekstremumlar, yog'ingarchilik, daryo oqimi hamda ekin mosligi ballari o'zaro bog'langan holda baholanadi.",
+          "<strong>Anomaliya va AI Tahlil:</strong> Harorat, namlik, daryo sarfi va model tafovutidagi keskin og'ishlar ajratilib, OpenAlex va Google Scholar adabiyotlari bilan bog'lanadi.",
+          "<strong>Validatsiya va Kelajak Yo'nalishi:</strong> 1880–2020 meteorologik kuzatuvlar bilan hindcasting (RMSE, MAE, R²) hamda arxeologik qazishma faktlari (Ground Truth) asosida 3 tomonlama tekshiruv."
+        ]
+      },
+      siteinfo: {
+        title: "ℹ️ UzPaleoClim Haqida (Site Info)",
+        items: [
+          "<strong>Platforma:</strong> UzPaleoClim — O'zbekiston arxeologik yodgorliklari uchun yagona paleoiqlim, 4 fasl va agroekologiya tahlil tizimi.",
+          "<strong>Muallif:</strong> Jamshidjon Kholdorov (Arxeometriya, Paleoiqlim, Agroekologiya, Bioarxeologiya va Geoarxeologiya yo'nalishi).",
+          "<strong>4 Ustunli Ilmiy Maqsad:</strong> Paleoiqlim/Agroekologiya asosini Arxeobotanika (don, gulchang, fitolit), Arxeozoologiya (fauna va izotoplar) hamda Geoarxeologiya (paleo-o'zanlar, litologiya, seysmik yoriqlar) bilan birlashtirish.",
+          "<strong>Iqtibos (How to Cite):</strong> Kholdorov, J. (2026). <em>UzPaleoClim: Paleoclimate &amp; Agroecology Platform for Uzbekistan Archaeological Sites</em> (220 Sites Dataset &amp; Multi-Proxy ML Ensemble)."
+        ]
+      }
+    },
+    en: {
+      sources: {
+        title: "🌐 Open Scientific Data Sources",
+        items: [
+          "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing (-300–2026 CE reconstruction).",
+          "<strong>2. Copernicus ERA5-Land:</strong> Winter, Spring, Summer, and Autumn T_min, T_mean, T_max, and heatwave/cold-spell extremes.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and soil fertility scores (0–100) across oases and basins.",
+          "<strong>4. FAO EcoCrop:</strong> Crop suitability modeling for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate regimes.",
+          "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Anthropogenic greenhouse gas emissions (CO₂, CH₄, N₂O) for modern and scenario climate attribution.",
+          "<strong>6. OpenStreetMap &amp; Wikidata:</strong> Georeferenced coordinates and oasis metadata for 220 archaeological sites in Uzbekistan."
+        ]
+      },
+      methodology: {
+        title: "🔬 Scientific Methodology",
+        items: [
+          "<strong>Top-3 ML Ensemble (RF • GBR • GPR):</strong> Random Forest, Gradient Boosting, and Gaussian Process models compute mean temperature and ±σ ensemble spread.",
+          "<strong>4-Season &amp; Agroecological Synthesis:</strong> Annual and seasonal extremes, precipitation, river discharge, and crop suitability scores are evaluated jointly.",
+          "<strong>Anomaly Detection &amp; AI Literature Bot:</strong> Multi-factor climate/hydrological outliers are identified and linked with OpenAlex and Google Scholar literature.",
+          "<strong>Validation Roadmap:</strong> 1880–2020 instrumental hindcasting (RMSE, MAE, R²) and 3-way Trio validation against excavated archaeological Ground Truth."
+        ]
+      },
+      siteinfo: {
+        title: "ℹ️ About UzPaleoClim (Site Info)",
+        items: [
+          "<strong>Platform:</strong> UzPaleoClim — Integrated paleoclimate, 4-season, and agroecology platform for Uzbekistan archaeological sites.",
+          "<strong>Author:</strong> Jamshidjon Kholdorov (Archaeometry, Paleoclimate, Agroecology, Bioarchaeology &amp; Geoarchaeology).",
+          "<strong>4-Pillar Synthesis Vision:</strong> Integrating Paleoclimate/Agroecology with Archaeobotany (macroremains, pollen, phytoliths), Archaeozoology (fauna &amp; isotopes), and Geoarchaeology (paleochannels, lithology, active faults).",
+          "<strong>How to Cite:</strong> Kholdorov, J. (2026). <em>UzPaleoClim: Paleoclimate &amp; Agroecology Platform for Uzbekistan Archaeological Sites</em> (220 Sites Dataset &amp; Multi-Proxy ML Ensemble)."
+        ]
+      }
+    }
+  };
 
+  let activeInfoKey = null;
+
+  window.uzpToggleSidebar = function() {
+    const sb = document.getElementById("uzpSidebar");
+    const bd = document.getElementById("uzpSidebarBackdrop");
+    if (!sb) return;
+    const isOpen = sb.classList.toggle("open");
+    if (bd) bd.classList.toggle("open", isOpen);
+    if (!isOpen) window.uzpCloseInfoPanel();
+  };
+
+  window.uzpCloseInfoPanel = function() {
+    activeInfoKey = null;
+    const card = document.getElementById("uzpInfoDrawerCard");
+    if (card) card.classList.remove("open");
+  };
+
+  window.uzpCloseAllSidebars = function() {
+    const sb = document.getElementById("uzpSidebar");
+    const bd = document.getElementById("uzpSidebarBackdrop");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("open");
+    window.uzpCloseInfoPanel();
+  };
+
+  window.uzpOpenInfoPanel = function(key) {
+    activeInfoKey = key;
+    const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
+    const data = (INFO_CONTENT[lang] && INFO_CONTENT[lang][key]) ? INFO_CONTENT[lang][key] : INFO_CONTENT.uz[key];
+    const card = document.getElementById("uzpInfoDrawerCard");
+    const body = document.getElementById("uzpInfoDrawerBody");
+    if (!card || !body || !data) return;
+    body.innerHTML = "<h4>" + data.title + "</h4><ul>" + data.items.map(i => "<li>" + i + "</li>").join("") + "</ul>";
+    card.classList.add("open");
+  };
+
+  function syncSbLangButtons() {
+    const lang = (typeof currentLang !== "undefined" && currentLang) ? currentLang : "uz";
+    const uzBtn = document.getElementById("sbLangUz");
+    const enBtn = document.getElementById("sbLangEn");
+    if (uzBtn) uzBtn.classList.toggle("active", lang === "uz");
+    if (enBtn) enBtn.classList.toggle("active", lang === "en");
+    if (activeInfoKey) window.uzpOpenInfoPanel(activeInfoKey);
+  }
+
+  window.uzpSwitchLang = function(lang) {
+    if (typeof setLang === "function") setLang(lang);
+    setTimeout(syncSbLangButtons, 40);
+  };
+
+  window.uzpNavTo = function(section) {
+    window.uzpCloseAllSidebars();
+    if (section === "top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const selectors = {
+      analysis: ["#btnRun", "#siteSelect", ".hero-card"],
+      map: ["#map", "#sitesMap"],
+      anomalies: ["[data-t='anom_title']", "#aiInput"],
+      compare: ["#compareSiteSelect", "#btnCompare"]
+    };
+    for (const sel of (selectors[section] || [])) {
+      const el = document.querySelector(sel);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", syncSbLangButtons);
+  setTimeout(syncSbLangButtons, 150);
+})();
+</script>
 
 <div style="position:fixed; top:12px; right:16px; z-index:9999; background:#0f172a; border:1px solid #475569; border-radius:20px; padding:3px; display:flex; gap:3px; box-shadow:0 4px 14px rgba(15,23,42,.3);">
   <button type="button" id="btnLangUz" onclick="setLang('uz')" style="width:auto; min-width:38px; padding:4px 10px; border-radius:16px; font-size:11.5px; font-weight:700; background:#f59e0b; color:#0f172a;">UZ</button>
@@ -1227,14 +1585,14 @@ function renderSourcesCards() {
   if (!grid) return;
   grid.innerHTML = OPEN_SOURCES_DATA.map((s, idx) => {
     const loc = s[currentLang] || s.uz;
-    return `<div class="src-item" onclick="showSourceDetail(${idx})" style="border-left-color:${s.color}; cursor:pointer;">`
+    return `<div class="src-item" onclick="showSourceDetail(${idx})" style="border-left-color:${s.color}; cursor:pointer;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span class="src-tag">${loc.tag}</span>
         <span style="font-size:11.5px; color:#1d4ed8; font-weight:600;">${tStr("card_link_lbl")}</span>
       </div>
       <h5>${loc.title}</h5>
       <p>${loc.short}</p>
-    </div>``;
+    </div>`;
   }).join("");
 }
 
@@ -1266,7 +1624,7 @@ function openSourcesView() {
       const linksHtml = s.links.map(l =>
         `<a href="${l.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin:6px 8px 0 0; background:${s.color}; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:600;">${l.label}</a>`
       ).join("");
-      return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid ${s.color}; border-radius:10px; padding:16px 18px; margin-bottom:14px;">`
+      return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid ${s.color}; border-radius:10px; padding:16px 18px; margin-bottom:14px;">
         <span style="display:inline-block; font-size:11px; font-weight:700; color:#1e40af; background:#dbeafe; padding:2px 8px; border-radius:6px; margin-bottom:6px;">${loc.tag}</span>
         <h3 style="margin:4px 0 8px 0; font-size:16px; color:#0f172a;">${loc.title}</h3>
         <p style="margin:0 0 8px 0; font-size:13.5px; color:#334155; line-height:1.55;">${loc.desc}</p>
@@ -1274,10 +1632,10 @@ function openSourcesView() {
           <b>${currentLang === "en" ? "Role in UzPaleoClim:" : "UzPaleoClim tizimidagi vazifasi:"}</b> ${loc.role}
         </div>
         <div>${linksHtml}</div>
-      </div>``;
+      </div>`;
     }).join("");
 
-    newWin.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaleoClim — Open Data Sources</title>`
+    newWin.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaleoClim — Open Data Sources</title>
 <style>body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:24px}.box{max-width:1040px;margin:auto;background:#fff;padding:26px 30px;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.08)}h1{margin:0 0 8px 0;font-size:22px}.sub{margin:0 0 20px 0;color:#475569;font-size:13.5px}
   .ack-box { margin-top: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 22px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
   .ack-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -1296,150 +1654,6 @@ function openSourcesView() {
 <p class="sub">${currentLang === "en" ? "Detailed scientific methodology and direct repository links for all 7 open sources used in UzPaleoClim." : "UzPaleoClim platformasida foydalanilgan 7 ta ochiq manbaning batafsil tavsifi va to‘g‘ridan-to‘g‘ri havolalari."}</p>
 ${cardsHtml}
 </div>
-<!-- UZP_SIDEBAR_START -->
-<style>
-#uzpSidebarToggle{position:fixed!important;top:14px!important;left:14px!important;z-index:999999!important;width:44px;height:44px;border-radius:10px;background:#eceff3;border:1px solid #d5dbe3;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(15,23,42,.12)}
-#uzpSidebarToggle span{display:block;width:20px;height:2.5px;background:#33373d;border-radius:2px;pointer-events:none}
-#uzpBackdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:999990}
-#uzpBackdrop.open{display:block}
-#uzpDrawer{position:fixed;top:0;left:0;bottom:0;width:275px;background:#ffffff;color:#0f172a;border-right:1px solid #e2e8f0;padding:72px 16px 18px;box-sizing:border-box;z-index:999995;transform:translateX(-110%);transition:transform .2s ease;overflow-y:auto;font-family:system-ui,-apple-system,sans-serif}
-#uzpDrawer.open{transform:translateX(0)}
-.uzp-sb-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;margin-top:6px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;color:#0f172a;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
-.uzp-sb-btn:hover{background:#eef2f6}
-.uzp-lang-row{display:flex;gap:6px;margin:12px 0}
-.uzp-lang-row button{flex:1;padding:6px;border-radius:7px;border:1px solid #cbd5e1;background:#ffffff;font-weight:700;cursor:pointer}
-.uzp-lang-row button.active{background:#0f172a;color:#ffffff;border-color:#0f172a}
-</style>
-<button type="button" id="uzpSidebarToggle" aria-label="Menu"><span></span><span></span><span></span></button>
-<div id="uzpBackdrop"></div>
-<aside id="uzpDrawer">
-  <div style="font-size:18px;font-weight:700">UzPaleoClim</div>
-  <div style="font-size:12px;color:#64748b">Open Sources &bull; Methodology &bull; Info</div>
-  <div class="uzp-lang-row">
-    <button type="button" id="uzpBtnUz">UZ</button>
-    <button type="button" id="uzpBtnEn">EN</button>
-  </div>
-  <button type="button" class="uzp-sb-btn" data-key="sources">Ochiq Manbalar (Open Sources)</button>
-  <button type="button" class="uzp-sb-btn" data-key="methodology">Metodologiya (Methodology)</button>
-  <button type="button" class="uzp-sb-btn" data-key="siteinfo">Sayt Haqida (Site Info)</button>
-</aside>
-<script>
-(function () {
-  var INFO_DATA = {
-    uz: {
-      sources: ["Ochiq Manbalar (Qayerdan olingan va Maqsadi)", [
-        ["G'or speleotemlari va Paleoiqlim arxivlari", "Manba: NOAA NCEI / SISAL va Markaziy Osiyo paleoiqlim arxivlari. Maqsad: Qadimgi namlik, yog'ingarchilik va izotop tebranishlarini tiklash."],
-        ["Tyan-Shan daraxt halqalari", "Manba: ITRDB / NOAA Paleoclimate seriyalari. Maqsad: Yillik va fasliy harorat/namlik proksi signallarini ML ansamblga berish."],
-        ["Guliya muz ozagi, Quyosh va Vulqon", "Manba: NOAA Paleoclimate muz ozagi hamda quyosh/vulqon ma'lumotlari. Maqsad: -300-2026 CE davridagi tabiiy majburlash va sovish/isish fazalarini baholash."],
-        ["Copernicus ERA5-Land", "Manba: ECMWF / Copernicus CDS qayta tahlil bazasi. Maqsad: Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max ekstremumlarini hisoblash."],
-        ["GloFAS va ISRIC SoilGrids 2.0", "Manba: Copernicus GloFAS va ISRIC SoilGrids 2.0. Maqsad: Daryo oqimi (m3/s) va tuproq bonitetini (0-100) baholash."],
-        ["FAO EcoCrop", "Manba: BMT FAO EcoCrop bazasi. Maqsad: Bug'doy, Arpa, Tariq, Sholi va Paxta ekinlari mosligini aniqlash."],
-        ["PRIMAP-hist v2.8 (GHG)", "Manba: Guetschow et al. (2026) PRIMAP-hist v2.8 dataseti. Maqsad: Antropogen issiqxona gazlari (CO2, CH4, N2O) ta'sirini modellashtirish."],
-        ["OpenStreetMap va Wikidata (220 Obyekt)", "Manba: OpenStreetMap va Wikidata ochiq bazalari. Maqsad: 220 ta arxeologik obyekt koordinatalari va xarita markerlari."]
-      ]],
-      methodology: ["Ilmiy Metodologiya", [
-        ["Top-3 ML Ansambli (RF, GBR, GPR)", "Random Forest, Gradient Boosting va Gaussian Process modellari o'rtacha harorat va +-sigma noaniqlikni hisoblaydi."],
-        ["4 Fasl va Agroekologiya", "Qish, Bahor, Yoz va Kuz ekstremumlari, yog'in, daryo oqimi va FAO EcoCrop ekin mosligi birgalikda baholanadi."],
-        ["Anomaliya va Ilmiy Maqolalar Boti", "Iqlim/gidrologiya og'ishlari aniqlanib, ilmiy adabiyotlar va tahliliy xulosalar bilan bog'lanadi."]
-      ]],
-      siteinfo: ["Sayt Haqida (Site Info)", [
-        ["Platforma", "UzPaleoClim - O'zbekiston arxeologik yodgorliklari uchun paleoiqlim, 4 fasl va agroekologiya platformasi."],
-        ["Muallif", "Jamshidjon Kholdorov - Arxeometriya, Paleoiqlim, Agroekologiya, Bioarxeologiya va Geoarxeologiya."],
-        ["Maqsad", "Ochiq manbalar va AI/ML asosida qadimgi iqlimni yodgorliklarga moslab tahlil va bashorat qilish."]
-      ]]
-    },
-    en: {
-      sources: ["Open Scientific Data Sources (Provenance & Purpose)", [
-        ["Cave Speleothems & Paleoclimate Archives", "Source: NOAA NCEI / SISAL and Central Asian repositories. Purpose: Reconstruct past moisture, precipitation, and climate variability."],
-        ["Tien Shan Tree Rings", "Source: ITRDB / NOAA Paleoclimate archives. Purpose: Supply annual/seasonal temperature and hydroclimatic proxy signals to the ML ensemble."],
-        ["Guliya Ice Core, Solar & Volcanic Forcing", "Source: NOAA Paleoclimate ice cores and solar/volcanic records. Purpose: Evaluate natural forcing and cooling/warming across -300-2026 CE."],
-        ["Copernicus ERA5-Land", "Source: ECMWF / Copernicus CDS reanalysis. Purpose: Model 4-season T_min, T_mean, T_max, and extremes."],
-        ["GloFAS & ISRIC SoilGrids 2.0", "Source: Copernicus GloFAS and ISRIC SoilGrids 2.0. Purpose: Assess river discharge (m3/s) and soil fertility (0-100)."],
-        ["FAO EcoCrop", "Source: UN FAO EcoCrop. Purpose: Assess suitability for Wheat, Barley, Millet, Rice, and Cotton."],
-        ["PRIMAP-hist v2.8 (GHG)", "Source: Guetschow et al. (2026) PRIMAP-hist v2.8. Purpose: Model anthropogenic greenhouse gas emissions (CO2, CH4, N2O)."],
-        ["OpenStreetMap & Wikidata (220 Sites)", "Source: OpenStreetMap and Wikidata. Purpose: Georeferenced coordinates and map markers for 220 archaeological sites."]
-      ]],
-      methodology: ["Scientific Methodology", [
-        ["Top-3 ML Ensemble (RF, GBR, GPR)", "Random Forest, Gradient Boosting, and Gaussian Process compute mean temperature and +-sigma spread."],
-        ["4-Season & Agroecology", "Winter, Spring, Summer, and Autumn extremes, precipitation, river discharge, and FAO EcoCrop suitability are evaluated together."],
-        ["Anomalies & Literature Bot", "Climate/hydrological anomalies are detected and linked to scientific literature and summaries."]
-      ]],
-      siteinfo: ["About UzPaleoClim (Site Info)", [
-        ["Platform", "UzPaleoClim - Paleoclimate, 4-season, and agroecology platform for Uzbekistan archaeological sites."],
-        ["Author", "Jamshidjon Kholdorov - Archaeometry, Paleoclimate, Agroecology, Bioarchaeology & Geoarchaeology."],
-        ["Goal", "Reconstruct and forecast climate tailored to archaeological sites using open data and AI/ML."]
-      ]]
-    }
-  };
-
-  function curLang() {
-    return (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
-  }
-  function syncLangUi() {
-    var l = curLang();
-    var u = document.getElementById("uzpBtnUz");
-    var e = document.getElementById("uzpBtnEn");
-    if (u) u.classList.toggle("active", l === "uz");
-    if (e) e.classList.toggle("active", l === "en");
-  }
-  function setOpen(isOpen) {
-    var d = document.getElementById("uzpDrawer");
-    var b = document.getElementById("uzpBackdrop");
-    if (d) d.classList.toggle("open", !!isOpen);
-    if (b) b.classList.toggle("open", !!isOpen);
-    syncLangUi();
-  }
-  function showDetail(key) {
-    var l = curLang();
-    var pack = (INFO_DATA[l] && INFO_DATA[l][key]) ? INFO_DATA[l][key] : INFO_DATA.uz[key];
-    if (!pack) return;
-    setOpen(false);
-    var w = window.open("", "_blank");
-    if (!w) return;
-    var doc = w.document;
-    doc.open();
-    doc.write("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>" + pack[0] + "</title><style>body{margin:0;padding:30px 18px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif}.box{max-width:820px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:26px}.item{border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-top:8px;overflow:hidden}.head{width:100%;border:0;background:transparent;padding:12px 14px;font-size:15px;font-weight:600;color:#0f172a;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:left}.body{display:none;padding:10px 14px 14px;border-top:1px dashed #e2e8f0;color:#334155;line-height:1.55}.item:hover .body,.item.open .body{display:block}</style></head><body><div class='box'><h1>" + pack[0] + "</h1><div id='list'></div></div></body></html>");
-    doc.close();
-    var root = doc.getElementById("list");
-    pack[1].forEach(function (r) {
-      var wrap = doc.createElement("div");
-      wrap.className = "item";
-      var btn = doc.createElement("button");
-      btn.type = "button";
-      btn.className = "head";
-      btn.innerHTML = "<span>" + r[0] + "</span><span>&#9662;</span>";
-      btn.addEventListener("click", function () { wrap.classList.toggle("open"); });
-      var det = doc.createElement("div");
-      det.className = "body";
-      det.textContent = r[1];
-      wrap.appendChild(btn);
-      wrap.appendChild(det);
-      root.appendChild(wrap);
-    });
-  }
-
-  var toggle = document.getElementById("uzpSidebarToggle");
-  var backdrop = document.getElementById("uzpBackdrop");
-  var btnUz = document.getElementById("uzpBtnUz");
-  var btnEn = document.getElementById("uzpBtnEn");
-  if (toggle) {
-    toggle.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      var d = document.getElementById("uzpDrawer");
-      setOpen(!(d && d.classList.contains("open")));
-    });
-  }
-  if (backdrop) backdrop.addEventListener("click", function () { setOpen(false); });
-  if (btnUz) btnUz.addEventListener("click", function () { if (typeof setLang === "function") setLang("uz"); setTimeout(syncLangUi, 30); });
-  if (btnEn) btnEn.addEventListener("click", function () { if (typeof setLang === "function") setLang("en"); setTimeout(syncLangUi, 30); });
-  document.querySelectorAll("#uzpDrawer [data-key]").forEach(function (btn) {
-    btn.addEventListener("click", function () { showDetail(btn.getAttribute("data-key")); });
-  });
-  syncLangUi();
-})();
-</script>
-<!-- UZP_SIDEBAR_END -->
 </body></html>`);
     newWin.document.close();
     return;
@@ -2406,10 +2620,6 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
-        if self.path.split("?", 1)[0] == "/favicon.ico":
-            self.send_response(204)
-            self.end_headers()
-            return
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/":
             presets, options_html = load_presets_and_options()
