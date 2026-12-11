@@ -1702,7 +1702,7 @@ window.uzpToggleNextTable = function(btn) {
   tbl.style.display = isHidden ? "" : "none";
   btn.textContent = isHidden ? "Yig'ish" : "Ochish";
 };
-</script>
+<\\/script>
 </body></html>`);
     newWin.document.close();
     return;
