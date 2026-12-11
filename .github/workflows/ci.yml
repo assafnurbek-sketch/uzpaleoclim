@@ -37,5 +37,8 @@ jobs:
       - name: Check JavaScript syntax
         run: python tests/check_js_syntax.py
 
+      - name: Audit dataset registry and site coordinates
+        run: python audit_data_registry.py --strict > /tmp/uzpac-data-audit.json
+
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
