@@ -98,6 +98,24 @@ def load_solar_tsi():
     return {y: round(sum(vs) / len(vs), 3) for y, vs in sorted(by_y.items())}
 
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
+def read_discharge_cache(path):
+    """Return only provenance-verified modelled discharge values from a cache file."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        metadata = data.get("_metadata", {}) if isinstance(data, dict) else {}
+        if (
+            metadata.get("source") != "open-meteo-flood-api"
+            or metadata.get("provenance_class") != "MODELLED"
+            or metadata.get("synthetic") is not False
+            or metadata.get("variable") != "river_discharge"
+        ):
+            return []
+        return read_discharge_payload(data)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
+
+
 def get_glofas_baseline(lat, lon):
     os.makedirs(EXT_DIR, exist_ok=True)
     presets = [
@@ -113,28 +131,9 @@ def get_glofas_baseline(lat, lon):
                 target_json = candidate
             break
 
-    def read_discharge(path):
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            metadata = data.get("_metadata", {}) if isinstance(data, dict) else {}
-            if (
-                metadata.get("source") != "open-meteo-flood-api"
-                or metadata.get("provenance_class") != "MODELLED"
-                or metadata.get("synthetic") is not False
-                or metadata.get("variable") != "river_discharge"
-            ):
-                return []
-            values = data.get("daily", {}).get("river_discharge", [])
-            valid = [
-                float(value) for value in values
-                if value is not None and math.isfinite(float(value)) and float(value) >= 0
-            ]
-            return valid
-        except (OSError, ValueError, TypeError, AttributeError):
-            return []
 
-    values = read_discharge(target_json)
+
+    values = read_discharge_cache(target_json)
     if not values:
         url = (
             f"https://flood-api.open-meteo.com/v1/flood?"
@@ -174,7 +173,7 @@ def get_glofas_baseline(lat, lon):
         target_json = live_path
 
     if not values:
-        values = read_discharge(target_json)
+        values = read_discharge_cache(target_json)
     if not values:
         raise RuntimeError(f"No valid river discharge values in cache: {target_json}")
     return round(sum(values) / len(values), 2)
