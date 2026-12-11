@@ -95,11 +95,11 @@ class MLGuardTests(unittest.TestCase):
 
     def test_noaa_guliya_parser_uses_declared_period_and_primary_columns(self):
         fixture = (
-            "PERIOD OF RECORD: 1990 - 1000 A.D.\\n"
-            "Data:\\n"
-            "1990  -12.35                         2000 1990 -16.91\\n"
-            "1980  -13.75                         1990 1980 -17.20\\n"
-            "999   -10.00\\n"
+            "PERIOD OF RECORD: 1990 - 1000 A.D.\n"
+            "Data:\n"
+            "1990  -12.35                         2000 1990 -16.91\n"
+            "1980  -13.75                         1990 1980 -17.20\n"
+            "999   -10.00\n"
         )
         self.assertEqual(
             parse_noaa_guliya_decadal_text(fixture),
@@ -108,18 +108,18 @@ class MLGuardTests(unittest.TestCase):
 
     def test_noaa_guliya_parser_refuses_unknown_chronology(self):
         with self.assertRaisesRegex(ValueError, "PERIOD OF RECORD"):
-            parse_noaa_guliya_decadal_text("Data:\\n1990 -12.35\\n")
+            parse_noaa_guliya_decadal_text("Data:\n1990 -12.35\n")
 
     def test_noaa_solar_parser_uses_named_tsi_column_and_cal_bp(self):
         fixture = (
-            "# NOAA_Landing_Page: https://www.ncei.noaa.gov/access/paleo-search/study/12894\\n"
-            "#   First_Year: 9389\\n"
-            "#   Last_Year: -27\\n"
-            "#   Time_Unit: cal yr BP\\n"
-            "age_calBP\\t1.PC\\t1.PCErr\\tPhi\\tPhiErr\\tTSI\\tTSIErr\\n"
-            "-27\\t1.0\\t0.03\\t617\\t63\\t0.31\\t0.53\\n"
-            "17\\t1.06\\t0.06\\t512\\t107\\t0.19\\t0.49\\n"
-            "9389\\t0.2\\t0.01\\t50\\t10\\t-0.8\\t0.5\\n"
+            "# NOAA_Landing_Page: https://www.ncei.noaa.gov/access/paleo-search/study/12894\n"
+            "#   First_Year: 9389\n"
+            "#   Last_Year: -27\n"
+            "#   Time_Unit: cal yr BP\n"
+            "age_calBP\t1.PC\t1.PCErr\tPhi\tPhiErr\tTSI\tTSIErr\n"
+            "-27\t1.0\t0.03\t617\t63\t0.31\t0.53\n"
+            "17\t1.06\t0.06\t512\t107\t0.19\t0.49\n"
+            "9389\t0.2\t0.01\t50\t10\t-0.8\t0.5\n"
         )
         self.assertEqual(
             parse_noaa_steinhilber_tsi_text(fixture),
@@ -128,10 +128,10 @@ class MLGuardTests(unittest.TestCase):
 
     def test_noaa_solar_parser_refuses_unknown_time_unit(self):
         fixture = (
-            "# NOAA_Landing_Page: https://www.ncei.noaa.gov/access/paleo-search/study/12894\\n"
-            "#   First_Year: 9389\\n#   Last_Year: -27\\n#   Time_Unit: BP\\n"
-            "age_calBP\\t1.PC\\t1.PCErr\\tPhi\\tPhiErr\\tTSI\\tTSIErr\\n"
-            "-27\\t1\\t0.03\\t617\\t63\\t0.31\\t0.53\\n"
+            "# NOAA_Landing_Page: https://www.ncei.noaa.gov/access/paleo-search/study/12894\n"
+            "#   First_Year: 9389\n#   Last_Year: -27\n#   Time_Unit: BP\n"
+            "age_calBP\t1.PC\t1.PCErr\tPhi\tPhiErr\tTSI\tTSIErr\n"
+            "-27\t1\t0.03\t617\t63\t0.31\t0.53\n"
         )
         with self.assertRaisesRegex(ValueError, "cal yr BP"):
             parse_noaa_steinhilber_tsi_text(fixture)
