@@ -286,6 +286,13 @@ HTML_PAGE = """<!doctype html>
 /* === END UZPALEO LEFT SIDEBAR LAYOUT === */
 
 </style>
+<script id="uzpGlobalFmtScore">
+window.uzpFmtScore = function(v) {
+  if (v === null || v === undefined || v === "") return "";
+  var n = parseFloat(String(v).replace(",", "."));
+  return Number.isFinite(n) ? n.toFixed(1) : String(v);
+};
+</script>
 </head>
 <body>
 
