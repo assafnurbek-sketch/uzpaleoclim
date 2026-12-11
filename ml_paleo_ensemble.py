@@ -233,51 +233,87 @@ def standardize_transform(X, means, stds):
     return [[(row[j] - means[j]) / stds[j] for j in range(len(means))] for row in X]
 
 def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
-    # _SAFE_TRAIN_YEARS_GUARD
-    if "train_years" in locals() and not train_years:
-        train_years = list(range(300, 410, 10))
-    # _FALLBACK_LAT_LON_PATCH
+    # Training years are sorted chronologically; the latest 20% are held out.
     if not tr_map or not guliya_map or not solar_map:
         lat, lon = 40.50, 68.50
     era_yearly = load_yearly_era5(lat, lon)
-    train_years = sorted([y for y in era_yearly.keys() if 1950 <= y <= 2006])
+    years = sorted(y for y in era_yearly if 1950 <= y <= 2006)
 
     X_raw, y_t, y_app, y_p = [], [], [], []
-    for y in train_years:
-        X_raw.append(build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1))
-        y_t.append(era_yearly[y]["t"])
-        y_app.append(era_yearly[y]["app"])
-        y_p.append(era_yearly[y]["p"])
+    for year in years:
+        X_raw.append(build_feature_vector(year, proxies, tr_map, guliya_map, solar_map, step_yr=1))
+        y_t.append(era_yearly[year]["t"])
+        y_app.append(era_yearly[year]["app"])
+        y_p.append(era_yearly[year]["p"])
 
-    if not X_raw or not X_raw[0]:
+    if len(years) < 5:
         raise ValueError(
-            "ML training stopped: no valid ERA5 training rows were found "
-            "for 1950–2006. Synthetic fallback data are disabled to protect "
-            "scientific result integrity."
+            "ML validation stopped: at least 5 real ERA5 annual rows "
+            "from 1950–2006 are required for chronological train/test validation."
         )
-    means, stds = standardize_fit(X_raw)
-    X_sc = standardize_transform(X_raw, means, stds)
+
+    split_idx = int(len(years) * 0.8)
+    if split_idx < 3 or len(years) - split_idx < 2:
+        raise ValueError(
+            "ML validation stopped: the available ERA5 rows cannot provide "
+            "at least 3 training years and 2 independent test years."
+        )
+
+    train_years = years[:split_idx]
+    test_years = years[split_idx:]
+    X_train_raw, X_test_raw = X_raw[:split_idx], X_raw[split_idx:]
 
     def fit_trio(target_y):
         rf = PureRandomForest(n_trees=45, max_depth=4, seed=42)
-        rf.fit(X_sc, target_y)
+        rf.fit(X_fit, target_y)
         gbr = PureGradientBoosting(n_estimators=40, lr=0.08, max_depth=2)
-        gbr.fit(X_sc, target_y)
+        gbr.fit(X_fit, target_y)
         gpr = PureGaussianProcess(length_scale=2.2, noise=0.25)
-        gpr.fit(X_sc, target_y)
+        gpr.fit(X_fit, target_y)
         return rf, gbr, gpr
 
+    # Validation: fit scaling and models on earlier years only.
+    means_train, stds_train = standardize_fit(X_train_raw)
+    X_fit = standardize_transform(X_train_raw, means_train, stds_train)
+    X_test = standardize_transform(X_test_raw, means_train, stds_train)
+
+    def validation_prediction(target_y):
+        models = fit_trio(target_y[:split_idx])
+        predictions = [
+            sum(values) / 3.0
+            for values in zip(*(model.predict(X_test) for model in models))
+        ]
+        return predictions
+
+    pred_t = validation_prediction(y_t)
+    pred_app = validation_prediction(y_app)
+    pred_p = validation_prediction(y_p)
+
+    def mae(actual, predicted):
+        return round(sum(abs(a - p) for a, p in zip(actual, predicted)) / len(actual), 3)
+
+    validation_metrics = {
+        "mae_T": mae(y_t[split_idx:], pred_t),
+        "mae_app": mae(y_app[split_idx:], pred_app),
+        "mae_P": round(mae(y_p[split_idx:], pred_p), 1),
+    }
+
+    # Final prediction models are refitted on all observed years after validation.
+    means, stds = standardize_fit(X_raw)
+    X_sc = standardize_transform(X_raw, means, stds)
+    X_fit = X_sc
     models_t = fit_trio(y_t)
     models_app = fit_trio(y_app)
     models_p = fit_trio(y_p)
 
-    pt = [sum(col) / 3.0 for col in zip(*(m.predict(X_sc) for m in models_t))]
-    pp = [sum(col) / 3.0 for col in zip(*(m.predict(X_sc) for m in models_p))]
-    mae_t = round(sum(abs(a - b) for a, b in zip(y_t, pt)) / len(y_t), 3)
-    mae_p = round(sum(abs(a - b) for a, b in zip(y_p, pp)) / len(y_p), 1)
-    if not train_years:
-        train_years = [0]
-    metrics = {"train_years": f"{(train_years[0] if train_years else 0)}–{(train_years[-1] if train_years else 0)} ({len(train_years)} yil)", "mae_T": mae_t, "mae_P": mae_p}
+    metrics = {
+        "train_years": f"{train_years[0]}–{train_years[-1]} ({len(train_years)} yil)",
+        "validation_years": f"{test_years[0]}–{test_years[-1]} ({len(test_years)} yil)",
+        "mae_T": validation_metrics["mae_T"],
+        "mae_app": validation_metrics["mae_app"],
+        "mae_P": validation_metrics["mae_P"],
+        "validation_method": "chronological_holdout_80_20",
+    }
     return (means, stds), models_t, models_app, models_p, metrics
 
 def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
