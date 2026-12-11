@@ -13,6 +13,11 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from .base import AIProvider, load_provider_config
+from .limits import (
+    load_generation_limits,
+    validate_generation_input,
+    validate_output_token_limit,
+)
 
 
 class OpenAIProvider(AIProvider):
@@ -39,25 +44,39 @@ class OpenAIProvider(AIProvider):
         self.model = (model or env.get("OPENAI_MODEL", "gpt-4.1-mini")).strip()
         if not self.model:
             raise ValueError("OPENAI_MODEL must not be empty.")
+
+        self.limits = load_generation_limits(env)
         try:
             self.timeout = float(
-                timeout if timeout is not None else env.get("OPENAI_TIMEOUT", "45")
+                timeout if timeout is not None else self.limits.timeout_seconds
             )
         except (TypeError, ValueError):
-            raise ValueError("OPENAI_TIMEOUT must be a positive number.") from None
-        if self.timeout <= 0:
-            raise ValueError("OPENAI_TIMEOUT must be a positive number.")
+            raise ValueError("timeout must be a positive number.") from None
+        if not 1.0 <= self.timeout <= 180.0:
+            raise ValueError("timeout must be between 1 and 180 seconds.")
 
-    def generate(self, prompt: str, *, system_instruction: str = "") -> str:
-        """Send one prompt to the Responses API and return generated text."""
-        if not isinstance(prompt, str) or not prompt.strip():
-            raise ValueError("prompt must be a non-empty string.")
-        if not isinstance(system_instruction, str):
-            raise TypeError("system_instruction must be a string.")
+    def generate(
+        self,
+        prompt: str,
+        *,
+        system_instruction: str = "",
+        max_output_tokens: Optional[int] = None,
+    ) -> str:
+        """Send a bounded prompt to Responses API and return generated text."""
+        validate_generation_input(
+            prompt, system_instruction=system_instruction, limits=self.limits
+        )
+        output_limit = validate_output_token_limit(
+            self.limits.max_output_tokens
+            if max_output_tokens is None
+            else max_output_tokens,
+            limits=self.limits,
+        )
 
         payload = {
             "model": self.model,
             "input": prompt,
+            "max_output_tokens": output_limit,
         }
         if system_instruction.strip():
             payload["instructions"] = system_instruction.strip()
@@ -78,7 +97,6 @@ class OpenAIProvider(AIProvider):
             with urlopen(request, timeout=self.timeout) as response:
                 response_data = json.loads(response.read().decode("utf-8"))
         except HTTPError as exc:
-            # Do not include response bodies or credentials in surfaced errors.
             raise RuntimeError(
                 "OpenAI API request failed with HTTP status {}.".format(exc.code)
             ) from None
@@ -91,7 +109,6 @@ class OpenAIProvider(AIProvider):
         if isinstance(output_text, str) and output_text.strip():
             return output_text.strip()
 
-        # Compatibility fallback for Responses payloads without output_text.
         chunks = []
         for item in response_data.get("output", []):
             if not isinstance(item, dict):
