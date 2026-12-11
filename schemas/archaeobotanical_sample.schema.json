@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uzpac.example/schemas/archaeobotanical_sample.schema.json",
+  "title": "UzPaC Archaeobotanical Sample",
+  "type": "object",
+  "required": [
+    "sample_id", "site_id", "context_id", "sample_material",
+    "recovery_method", "sample_volume_l", "sample_mass_g",
+    "plant_remains", "provenance_class"
+  ],
+  "properties": {
+    "sample_id": {"type": "string", "minLength": 1},
+    "site_id": {"type": "string", "minLength": 1},
+    "context_id": {"type": "string", "minLength": 1},
+    "trench_id": {"type": ["string", "null"]},
+    "locus_id": {"type": ["string", "null"]},
+    "stratigraphic_unit": {"type": ["string", "null"]},
+    "period_label": {"type": ["string", "null"]},
+    "chronology_id": {"type": ["string", "null"]},
+    "excavation_project": {"type": ["string", "null"]},
+    "excavation_year": {"type": ["integer", "null"]},
+    "sample_material": {"enum": ["SEDIMENT", "TANDIR_ASH", "FLOOR_DEPOSIT", "STORAGE_CONTEXT", "OTHER"]},
+    "recovery_method": {"enum": ["FLOTATION", "WET_SIEVING", "DRY_SIEVING", "HAND_COLLECTION", "OTHER"]},
+    "mesh_size_mm": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "sample_volume_l": {"type": ["number", "null"], "minimum": 0},
+    "sample_mass_g": {"type": ["number", "null"], "minimum": 0},
+    "laboratory": {"type": ["string", "null"]},
+    "analyst": {"type": ["string", "null"]},
+    "analysis_date": {"type": ["string", "null"], "format": "date"},
+    "plant_remains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["taxon_name", "plant_part", "preservation", "count"],
+        "properties": {
+          "taxon_name": {"type": "string", "minLength": 1},
+          "taxonomic_level": {"enum": ["FAMILY", "GENUS", "SPECIES", "MORPHOTYPE", "INDETERMINATE"]},
+          "plant_part": {"enum": ["SEED", "FRUIT_STONE", "GRAIN", "CHARCOAL", "WOOD", "LEAF", "OTHER"]},
+          "preservation": {"enum": ["CHARRED", "WATERLOGGED", "MINERALISED", "DESICCATED", "UNCHARRED", "UNKNOWN"]},
+          "count": {"type": "integer", "minimum": 0},
+          "mass_g": {"type": ["number", "null"], "minimum": 0},
+          "identification_confidence": {"enum": ["HIGH", "MEDIUM", "LOW", "TENTATIVE"]},
+          "reference_collection": {"type": ["string", "null"]},
+          "notes": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "provenance_class": {"const": "OBSERVED"},
+    "source_file": {"type": "string"},
+    "processing_version": {"type": "string"},
+    "quality_flag": {"enum": ["PASS", "REVIEW", "FAIL"]},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false
+}
