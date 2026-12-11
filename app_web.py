@@ -2610,6 +2610,7 @@ document.addEventListener("click", (ev) => {
 </script>
 
 
+<script src="/uzp_sidebar.js" defer></script>
 </body>
 </html>
 """
@@ -2620,6 +2621,25 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         pass
 
     def do_GET(self):
+        # UZP_SIDEBAR_ROUTE_START
+        _uzp_path = self.path.split("?", 1)[0]
+        if _uzp_path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
+        if _uzp_path == "/uzp_sidebar.js":
+            from pathlib import Path as _UzpPath
+            _uzp_js = _UzpPath(__file__).resolve().parent / "frontend" / "uzp_sidebar.js"
+            if _uzp_js.exists():
+                _uzp_bytes = _uzp_js.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/javascript; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", str(len(_uzp_bytes)))
+                self.end_headers()
+                self.wfile.write(_uzp_bytes)
+                return
+        # UZP_SIDEBAR_ROUTE_END
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/":
             presets, options_html = load_presets_and_options()
