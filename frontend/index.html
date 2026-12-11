@@ -335,27 +335,50 @@
     if (!data) return;
     closeSidebar();
 
-    const itemsHtml = data.items.map(i => "<li>" + i + "</li>").join("");
     const closeLabel = (lang === "en") ? "Close Window" : "Oynani yopish";
     const subLabel = (lang === "en")
       ? "UzPaleoClim — Paleoclimate & Agroecology Platform (220 Archaeological Sites)"
       : "UzPaleoClim — Paleoiqlim va Agroekologiya Platformasi (220 ta Arxeologik Obyekt)";
+    const hintLabel = (lang === "en")
+      ? "Hover over or click any item to expand details"
+      : "Ma'lumotni kengaytirish uchun nom ustiga olib boring yoki bosing";
+
+    const cardsHtml = data.items.map(raw => {
+      const parts = raw.split(" — ");
+      const head = parts[0] || raw;
+      const detail = parts.slice(1).join(" — ") || raw;
+      return "<div class='acc-item' tabindex='0' onclick='this.classList.toggle(\"open\")'>" +
+        "<div class='acc-title'><span>" + head + "</span><span class='acc-chev'>▾</span></div>" +
+        "<div class='acc-body'><div class='acc-detail'>" + detail + "</div></div>" +
+      "</div>";
+    }).join("");
 
     const html = "<!doctype html><html lang='" + lang + "'><head><meta charset='utf-8'>" +
       "<meta name='viewport' content='width=device-width, initial-scale=1'>" +
       "<title>" + data.title.replace(/<[^>]+>/g, "") + " — UzPaleoClim</title>" +
       "<style>" +
       "body{margin:0;padding:36px 20px;background:#f8fafc;color:#0f172a;font-family:system-ui,-apple-system,sans-serif;}" +
-      ".wrap{max-width:840px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:30px 32px;box-shadow:0 12px 32px rgba(15,23,42,0.07);}" +
-      ".badge{display:inline-block;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;margin-bottom:14px;}" +
-      "h1{margin:0 0 18px 0;font-size:24px;line-height:1.3;color:#0f172a;}" +
-      "ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:15.5px;line-height:1.65;color:#334155;}" +
-      ".foot{margin-top:26px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#64748b;}" +
+      ".wrap{max-width:840px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:28px 30px;box-shadow:0 12px 32px rgba(15,23,42,0.07);}" +
+      ".badge{display:inline-block;background:#0f172a;color:#f8fafc;font-size:12px;font-weight:600;padding:5px 12px;border-radius:999px;margin-bottom:12px;}" +
+      "h1{margin:0 0 6px 0;font-size:23px;line-height:1.3;color:#0f172a;}" +
+      ".hint{margin:0 0 18px 0;font-size:13px;color:#64748b;}" +
+      ".acc-list{display:flex;flex-direction:column;gap:8px;}" +
+      ".acc-item{border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;overflow:hidden;transition:border-color 0.18s ease,box-shadow 0.18s ease,background 0.18s ease;cursor:pointer;}" +
+      ".acc-item:hover,.acc-item:focus-within,.acc-item.open{background:#ffffff;border-color:#94a3b8;box-shadow:0 6px 18px rgba(15,23,42,0.06);}" +
+      ".acc-title{padding:12px 15px;font-size:14.5px;font-weight:600;color:#0f172a;display:flex;justify-content:space-between;align-items:center;gap:12px;}" +
+      ".acc-chev{color:#64748b;font-size:13px;transition:transform 0.2s ease;}" +
+      ".acc-item:hover .acc-chev,.acc-item:focus-within .acc-chev,.acc-item.open .acc-chev{transform:rotate(180deg);color:#0f172a;}" +
+      ".acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows 0.22s ease;}" +
+      ".acc-item:hover .acc-body,.acc-item:focus-within .acc-body,.acc-item.open .acc-body{grid-template-rows:1fr;}" +
+      ".acc-detail{overflow:hidden;padding:0 15px;font-size:14px;line-height:1.6;color:#334155;transition:padding 0.22s ease;}" +
+      ".acc-item:hover .acc-detail,.acc-item:focus-within .acc-detail,.acc-item.open .acc-detail{padding:0 15px 14px 15px;border-top:1px dashed #e2e8f0;padding-top:10px;}" +
+      ".foot{margin-top:24px;padding-top:16px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#64748b;}" +
       "button{background:#0f172a;color:#fff;border:none;border-radius:9px;padding:9px 18px;font-size:13.5px;font-weight:600;cursor:pointer;}" +
       "</style></head><body><div class='wrap'>" +
       "<div class='badge'>" + subLabel + "</div>" +
       "<h1>" + data.title + "</h1>" +
-      "<ul>" + itemsHtml + "</ul>" +
+      "<p class='hint'>" + hintLabel + "</p>" +
+      "<div class='acc-list'>" + cardsHtml + "</div>" +
       "<div class='foot'><span>Jamshidjon Kholdorov • UzPaleoClim</span>" +
       "<button type='button' onclick='window.close()'>" + closeLabel + "</button></div>" +
       "</div></body></html>";
