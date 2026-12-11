@@ -1,3 +1,5 @@
+import json
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -5,6 +7,7 @@ import ml_paleo_ensemble as ml
 from paleo_master_cli import interp_val, load_cave_group
 
 from soil_self_healing import get_soilgrids_profile
+from integrate_all_external_sources import read_discharge_cache
 
 
 
@@ -63,6 +66,27 @@ class MLGuardTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(RuntimeError, "ML calibration blocked"):
             ml.validate_feature_coverage(proxies, empty, empty, empty, 1950, 2006)
+
+    def test_discharge_cache_requires_modelled_source_metadata(self):
+        legacy = {"daily": {"river_discharge": [3.0, 4.0]}}
+        verified = {
+            "daily": {"river_discharge": [3.0, None, 4.0]},
+            "_metadata": {
+                "source": "open-meteo-flood-api",
+                "provenance_class": "MODELLED",
+                "synthetic": False,
+                "variable": "river_discharge",
+            },
+        }
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8") as handle:
+            json.dump(legacy, handle)
+            handle.flush()
+            self.assertEqual(read_discharge_cache(handle.name), [])
+            handle.seek(0)
+            handle.truncate()
+            json.dump(verified, handle)
+            handle.flush()
+            self.assertEqual(read_discharge_cache(handle.name), [3.0, 4.0])
 
 
 if __name__ == "__main__":
