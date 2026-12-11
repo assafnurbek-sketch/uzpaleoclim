@@ -2865,6 +2865,20 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.wfile.write(_uzp_bytes)
                 return
         # UZP_SIDEBAR_ROUTE_END
+        if _uzp_path == "/i18n/terms.json":
+            from pathlib import Path as _UzpPath
+            _terms_path = _UzpPath(__file__).resolve().parent / "i18n" / "terms.json"
+            if _terms_path.exists():
+                _terms_bytes = _terms_path.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", str(len(_terms_bytes)))
+                self.end_headers()
+                self.wfile.write(_terms_bytes)
+            else:
+                self.send_error(404, "Terminology catalog not found")
+            return
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/":
             presets, options_html = load_presets_and_options()
