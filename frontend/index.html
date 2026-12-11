@@ -289,6 +289,8 @@
 </div>
 
 <script>
+function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?n.toFixed(1):String(v);}
+
 (function initUzpSidebarAndInfo() {
   const INFO_CONTENT = {
     uz: {
@@ -1822,7 +1824,7 @@ function exportAllResultsPdf() {
     siteBlock = `
       <h2>1. ${translateSiteName(lastAnalysisData.label)} (${lastAnalysisData.start}–${lastAnalysisData.end} CE)</h2>
       <p><b>${isEn ? "Coordinates:" : "Koordinatalar:"}</b> ${lastAnalysisData.lat}°N, ${lastAnalysisData.lon}°E |
-      <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${lastAnalysisData.soil_score}/100 |
+      <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
       <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
       <table>
         <thead><tr><th>CE</th><th>Ensemble T (±σ)</th><th>Feels-Like</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
@@ -1841,7 +1843,7 @@ function exportAllResultsPdf() {
     const cmpRows = lastCompareData.summary.map(r => `
       <tr>
         <td><b>${translateSiteName(r.name)}</b></td>
-        <td>${r.soil_score}/100</td>
+        <td>${uzpFmtScore(r.soil_score)}/100</td>
         <td>${r.avg_T_C}°C</td>
         <td>${r.qish_min_C}° / ${r.qish_mean_C}°</td>
         <td>${r.yoz_mean_C}° / ${r.yoz_max_C}°</td>
@@ -2281,7 +2283,7 @@ function runFreeAiBot() {
     </div>`;
   } else if (qRaw.includes("ekin") || qRaw.includes("tuproq") || qRaw.includes("agro")) {
     focusSection = `<div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Agroekologik natija tahlili:</b> Tuproq boniteti <b>${lastAnalysisData.soil_score}/100</b>. ${n} ta davr nuqtasining <b>${topCrop[1]}</b> tasida eng mos ekin <b>${topCrop[0]}</b> bo‘lib chiqdi.
+      <b>Agroekologik natija tahlili:</b> Tuproq boniteti <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>. ${n} ta davr nuqtasining <b>${topCrop[1]}</b> tasida eng mos ekin <b>${topCrop[0]}</b> bo‘lib chiqdi.
     </div>`;
   }
 
@@ -2295,7 +2297,7 @@ function runFreeAiBot() {
         <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${wetRow.year_CE} CE, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${dryRow.year_CE} CE, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
       </div>
       <div style="margin-top:6px;">
-        <b>3. Tuproq, ekin va ML aniqligi:</b> Tuproq boniteti <b>${lastAnalysisData.soil_score}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
+        <b>3. Tuproq, ekin va ML aniqligi:</b> Tuproq boniteti <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
       </div>
     </div>
     ${focusSection}
