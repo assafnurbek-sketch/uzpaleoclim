@@ -7,7 +7,7 @@ import sys
 import urllib.request
 from collections import defaultdict
 
-from paleo_master_cli import compute_weights, load_cave_group, interp_val, load_treerings, interp_forcing
+from paleo_master_cli import compute_weights, load_cave_group, interp_val, load_treerings, interp_forcing, NATURAL_FORCING
 from integrate_all_external_sources import load_guliya_ice, load_solar_tsi, interp_series
 
 SEASONS = {
