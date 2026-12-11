@@ -9,14 +9,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT_RE = re.compile(r"<script\\b[^>]*>([\\s\\S]*?)</script\\s*>", re.IGNORECASE)
+SCRIPT_RE = re.compile(r"<script\b[^>]*>([\s\S]*?)</script\s*>", re.IGNORECASE)
 
 
 def html_page_from_python(path: Path) -> str:
-    source = path.read_text(encoding="utf-8")
-    tree = ast.parse(source, filename=str(path))
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     for node in tree.body:
         if isinstance(node, ast.Assign):
             if any(isinstance(target, ast.Name) and target.id == "HTML_PAGE" for target in node.targets):
@@ -41,7 +39,7 @@ def check_script(label: str, source: str) -> list[str]:
         )
     if result.returncode == 0:
         return []
-    return [f"{label}:\\n{result.stderr.strip()}"]
+    return [f"{label}:\n{result.stderr.strip()}"]
 
 
 def check_html(label: str, html: str) -> list[str]:
@@ -70,7 +68,7 @@ def main() -> int:
     ))
 
     if errors:
-        print("\\n\\n".join(errors), file=sys.stderr)
+        print("\n\n".join(errors), file=sys.stderr)
         return 1
     print(
         f"JavaScript syntax OK: {len(SCRIPT_RE.findall(app_html))} served HTML scripts, "
