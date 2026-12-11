@@ -1,0 +1,221 @@
+site_id,name,geo_unit,era_ref,n_1900_2025,learned_bias_C,raw_mae_C,corr_mae_C,corr_rmse_C,corr_within_05C_pct,corr_within_10C_pct,test_gt1990_mae_C,test_gt1990_w05_pct,status
+1,Axsikent (Farg'ona vodiysi),,era5_master_40.88_71.45.csv,76,0.2866,0.1928,0.1292,0.1673,100.0,100.0,0.2271,100.0,calibrated_all_220
+2,Qanqa (Toshkent vohasi),,era5_master_40.87_69.00.csv,76,0.1707,0.1501,0.1463,0.1877,98.7,100.0,0.2397,97.1,calibrated_all_220
+3,Chilhujra (Ustrushona),,era5_master_39.75_68.78.csv,76,0.2412,0.3103,0.2616,0.4728,81.6,88.2,0.5207,60.0,calibrated_all_220
+4,Afrosiyob (Samarqand),,era5_master_39.67_66.99.csv,76,0.2391,0.2732,0.2667,0.4203,81.6,93.4,0.5176,60.0,calibrated_all_220
+5,Poykent (Buxoro vohasi),,era5_master_39.67_66.99.csv,76,0.7379,0.5639,0.2667,0.4203,81.6,93.4,0.5176,60.0,calibrated_all_220
+6,Dalvarzintepa (Surxondaryo),,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+7,Sopollitepa (Sherobod),,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+8,Mizdaxkon (Xorazm),,era5_master_42.40_59.38.csv,76,-0.613,0.8202,0.2323,0.3476,84.2,100.0,0.4499,65.7,calibrated_all_220
+9,Abdubimozor,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+10,Abdullabiytepa II,,era5_master_40.88_71.45.csv,76,-0.1679,0.2808,0.1338,0.1765,100.0,100.0,0.2452,100.0,calibrated_all_220
+11,Adamli qala,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+12,Ajdohotepa,,era5_master_39.40_67.36.csv,76,0.1987,0.2629,0.2561,0.4136,81.6,93.4,0.4974,60.0,calibrated_all_220
+13,Angilak,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+14,Antiochia in Scythia,,era5_master_40.87_69.00.csv,76,-0.06,0.1794,0.1411,0.1864,98.7,100.0,0.247,97.1,calibrated_all_220
+15,Aqchatepa,,era5_master_40.88_71.45.csv,76,-0.1679,0.2808,0.1338,0.1765,100.0,100.0,0.2452,100.0,calibrated_all_220
+16,Aqchaxon-Qal'a,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+17,Ashqoltepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+19,Ayoz qalʼa,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+21,Baraktom qal’asi,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+22,Beshqoʻrgʻontepa,,era5_master_40.88_71.45.csv,76,-0.1679,0.2808,0.1338,0.1765,100.0,100.0,0.2452,100.0,calibrated_all_220
+23,Bobo-tepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+24,Bolaliktepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+25,Boʻztepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+26,Burquttepa,,era5_master_39.67_66.99.csv,76,0.7379,0.5639,0.2667,0.4203,81.6,93.4,0.5176,60.0,calibrated_all_220
+27,Buston VI Necropolis,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+28,Changal mozortepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+29,Chayantepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+30,Chigʻatoy oqtepasi,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+31,Chilla mozortepa,,era5_master_40.88_71.45.csv,76,-0.1679,0.2808,0.1338,0.1765,100.0,100.0,0.2452,100.0,calibrated_all_220
+32,Chilonzor oqtepasi,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+33,Chor Bakr meʼmoriy majmuasi,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+34,Chordonatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+35,Choshtepa,,era5_master_40.87_69.00.csv,76,-0.0537,0.1746,0.1411,0.1864,98.7,100.0,0.247,97.1,calibrated_all_220
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,era5_master_39.40_67.36.csv,76,1.1881,0.9597,0.2561,0.4136,81.6,93.4,0.4974,60.0,calibrated_all_220
+37,Dalvarzin,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+38,Dalvarzintepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+39,Dardaqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+40,Daxmatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+41,Deggaron,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+42,Devatagitepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+43,Devatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+44,Devatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+45,Devatepa I,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+46,Eshontepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+47,Eski mozortepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+48,Eylaton shahristoni,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+49,Fayoztepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+50,Foziltepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+51,Goʻdakmozor,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+52,Guldursun qalʼasi,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+53,Gurovontepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+54,Gʻalabatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+55,Gʻalabatepa (Yovkesaktepa),,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+56,Gʻishtitepa,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+57,Gʻoztepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+58,Hakka dukka II,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+59,Hammom qoldiqlari (Ark majmuasi),,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+60,Hayrabodtepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+61,Hiyobon tepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+62,Ijtimoyattepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+63,Jalil-bobotepa-1,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+64,Jannatbuloqtepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+65,Jannatmakontepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+66,Janubiytepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+67,Jarqoʻton,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+68,Jazmontepa-2,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+69,Jiydamozor,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+70,Jiydamozor II,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+71,Jiydamozortepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+72,Jiydamozortepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+73,Jonbos IV,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+74,Jumalak-tepe,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+75,Juntepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+76,Juntepa II (Eshonbuva qabristoni),,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+77,Kamoltepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+78,Kampirtepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+79,Kardaran Khas,,era5_master_42.40_59.38.csv,76,-0.582,0.5662,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+81,Kichkina polvontepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+82,Kindiktepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+83,Kindyktepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+84,Kofir-qal’a Samarqand,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+85,Kojtepa,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+86,Koktepa,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+87,Koʻknoritepa-2,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+88,Koʻktepa (Payariq tumani),,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+89,Koʻktoʻnlik ota,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+90,Koʻlbuloq makoni,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+91,Ko‘ksaroy (saroy),,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+92,Kuchuktepa,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+93,Kugaittepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+94,Kuyovqoʻrgʻon,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+95,Lotkontepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+96,Loʻlitepa (Nomsiztepa),,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+97,Loʻlitepa I,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+98,Loʻmbitepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+99,Lugʻumbektepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+102,Maracanda,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+103,Mingoʻrik,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+104,Mirishkor,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+105,Mondaktepa (Choʻmbogʻishtepa),,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+106,Mozortepa,,era5_master_40.88_71.45.csv,76,-0.1679,0.2808,0.1338,0.1765,100.0,100.0,0.2452,100.0,calibrated_all_220
+107,Mozortepa,,era5_master_40.88_71.45.csv,76,-0.1679,0.2808,0.1338,0.1765,100.0,100.0,0.2452,100.0,calibrated_all_220
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+110,Mozortepa I,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+111,Moʻyi muborak,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+112,"Mugʻtepa, Koson shahristoni",,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+113,Munchoqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+114,Mushuktepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+115,Navjur shaharchasi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+116,Nomozliktepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+117,Nomsiztepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+118,Nomsiztepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+122,Noraztepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+123,Odamxoʻrtepa,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+124,Old Termez,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+125,Oltintepa qadimiy manzilgohi,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+126,Omonqoʻton gʻori,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+127,Oq Ota shahristoni (Oqil ota),,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+128,Oq boʻyratepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+129,Oq echkitepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+130,Oq toʻnli ota,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+131,Oq toʻnlik mozortepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+132,Oqboshtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+133,Oqtepa I,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+134,Oqtoshmomotepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+135,Oqtuyatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+136,Ovul-tepa,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+137,Ovushko ota,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+138,Rabottepa-1,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+139,Ravottepa-3,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+140,Rovathoʻjatepa,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+141,Sadoqat tepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+142,Said Vaqqos ota maqbarasi,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+143,Sanchiqultepa-1,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+144,Saratepa,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+145,Sariqoʻrgʻon,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+146,Sarmishsoy rasmlari,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+147,Shahrukhiya,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+148,Sharq yulduzi tepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+149,Sharq yulduzi tepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+150,Sherqoʻrgʻonmozor,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+151,Shimoliy tepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+152,Shimoliy uchtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+153,Shoshtepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+154,Shoxnishintepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+155,Shoʻrqishloq,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+156,Sigirtepa-1,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+157,Sigirtepa-2,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+158,Siypantosh,,era5_master_39.67_66.99.csv,76,0.8414,0.6186,0.4508,0.5927,69.7,82.9,0.6633,48.6,calibrated_all_220
+159,Softepa II,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+161,Sulaymontepa,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+162,Sultonobod,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+163,Sultonsupatepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+164,Sumalangan tepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+165,Sutkontepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+166,Tabirkon ota,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+167,Tagisken,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+168,Tayakitepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+169,Tegirmontepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+170,Tepa qoʻrgʻon,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+171,Teshik qal’a (Yerikli qala),,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+172,Teshik-Tosh,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+173,Toshadevatepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+174,Toshtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+175,Toshtepa-jingirtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+176,Toulditepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+177,Toʻngiztepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+178,Toʻrtkoʻltepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+179,Toʻrtkoʻltepa I,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+180,Toʻrtkoʻltepa II,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+181,Tugunbuloq (qadimiy shahar),,era5_master_39.75_68.78.csv,76,0.018,0.0338,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+182,Tuproqqalʼa,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+183,Tusqovultepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+184,Uchtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+185,Ugirtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+186,Ulugʻqozontepaligi,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+187,Urguttepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+188,Uzun-qishloqtepa,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+189,Uzunchoqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+190,Varaxsha,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+191,Vardonze,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+192,Xidirshatepa II,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+193,Xirmontepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+194,Xolchayon,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+195,Xonobodtepa,,era5_master_40.87_69.00.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+196,Xovoskon ota,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+197,Xoʻjatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+198,Yakka Porson,,era5_master_42.40_59.38.csv,76,-1.382,1.3663,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+199,Yakkatepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+200,Yangiobodtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+201,Yangizamontepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+202,Yapaloqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+203,Yigʻloqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+204,Yodgorliktepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+205,Yonchashmatepa,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+206,Yorbektepa,,era5_master_39.40_67.36.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+207,Yormattepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+208,Yortepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+209,Yoshliktepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+210,Yumaloqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+211,Zahakiraman kurgan,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+212,Zangi ota,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+213,Zarautsoy rasmlari,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+214,Zargʻaldaqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+215,Zargʻaldaqtepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+216,Zartepa,,era5_master_39.40_67.36.csv,76,1.8968,1.6684,0.2561,0.4136,81.6,93.4,0.4974,60.0,calibrated_all_220
+217,Zirktepa,,era5_master_40.88_71.45.csv,76,0.218,0.2337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+218,Крепость Мык,,era5_master_39.75_68.78.csv,76,0.018,0.0338,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+219,Кулял-тепе,,era5_master_39.40_67.36.csv,76,1.118,1.1337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220
+220,Сарык-тепе,,era5_master_39.67_66.99.csv,76,0.018,0.0337,0.0207,0.0253,100.0,100.0,0.0342,100.0,calibrated_all_220

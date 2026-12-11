@@ -1,0 +1,2641 @@
+site_id,name,geo_unit,scenario,year_CE,dF_Wm2,dT_GHG_vs_2025_C,projected_T_C,uncertainty_sigma_C
+1,Axsikent (Farg'ona vodiysi),,SSP1_26_Low,2030,7.9598,0.011,16.928,0.29
+1,Axsikent (Farg'ona vodiysi),,SSP1_26_Low,2050,8.0398,0.055,16.972,0.45
+1,Axsikent (Farg'ona vodiysi),,SSP1_26_Low,2075,8.1398,0.11,17.027,0.65
+1,Axsikent (Farg'ona vodiysi),,SSP1_26_Low,2100,8.2398,0.165,17.082,0.85
+1,Axsikent (Farg'ona vodiysi),,SSP2_45_Mid,2030,8.0498,0.06,16.977,0.31
+1,Axsikent (Farg'ona vodiysi),,SSP2_45_Mid,2050,8.4898,0.303,17.22,0.55
+1,Axsikent (Farg'ona vodiysi),,SSP2_45_Mid,2075,9.0398,0.605,17.522,0.85
+1,Axsikent (Farg'ona vodiysi),,SSP2_45_Mid,2100,9.5898,0.908,17.825,1.15
+1,Axsikent (Farg'ona vodiysi),,SSP5_85_High,2030,8.1998,0.143,17.06,0.34
+1,Axsikent (Farg'ona vodiysi),,SSP5_85_High,2050,9.2398,0.715,17.632,0.7
+1,Axsikent (Farg'ona vodiysi),,SSP5_85_High,2075,10.5398,1.43,18.347,1.15
+1,Axsikent (Farg'ona vodiysi),,SSP5_85_High,2100,11.8398,2.145,19.062,1.6
+2,Qanqa (Toshkent vohasi),,SSP1_26_Low,2030,7.9598,0.011,16.372,0.29
+2,Qanqa (Toshkent vohasi),,SSP1_26_Low,2050,8.0398,0.055,16.416,0.45
+2,Qanqa (Toshkent vohasi),,SSP1_26_Low,2075,8.1398,0.11,16.471,0.65
+2,Qanqa (Toshkent vohasi),,SSP1_26_Low,2100,8.2398,0.165,16.526,0.85
+2,Qanqa (Toshkent vohasi),,SSP2_45_Mid,2030,8.0498,0.06,16.421,0.31
+2,Qanqa (Toshkent vohasi),,SSP2_45_Mid,2050,8.4898,0.303,16.664,0.55
+2,Qanqa (Toshkent vohasi),,SSP2_45_Mid,2075,9.0398,0.605,16.966,0.85
+2,Qanqa (Toshkent vohasi),,SSP2_45_Mid,2100,9.5898,0.908,17.269,1.15
+2,Qanqa (Toshkent vohasi),,SSP5_85_High,2030,8.1998,0.143,16.504,0.34
+2,Qanqa (Toshkent vohasi),,SSP5_85_High,2050,9.2398,0.715,17.076,0.7
+2,Qanqa (Toshkent vohasi),,SSP5_85_High,2075,10.5398,1.43,17.791,1.15
+2,Qanqa (Toshkent vohasi),,SSP5_85_High,2100,11.8398,2.145,18.506,1.6
+3,Chilhujra (Ustrushona),,SSP1_26_Low,2030,7.9598,0.011,8.438,0.29
+3,Chilhujra (Ustrushona),,SSP1_26_Low,2050,8.0398,0.055,8.482,0.45
+3,Chilhujra (Ustrushona),,SSP1_26_Low,2075,8.1398,0.11,8.537,0.65
+3,Chilhujra (Ustrushona),,SSP1_26_Low,2100,8.2398,0.165,8.592,0.85
+3,Chilhujra (Ustrushona),,SSP2_45_Mid,2030,8.0498,0.06,8.487,0.31
+3,Chilhujra (Ustrushona),,SSP2_45_Mid,2050,8.4898,0.303,8.73,0.55
+3,Chilhujra (Ustrushona),,SSP2_45_Mid,2075,9.0398,0.605,9.032,0.85
+3,Chilhujra (Ustrushona),,SSP2_45_Mid,2100,9.5898,0.908,9.335,1.15
+3,Chilhujra (Ustrushona),,SSP5_85_High,2030,8.1998,0.143,8.57,0.34
+3,Chilhujra (Ustrushona),,SSP5_85_High,2050,9.2398,0.715,9.142,0.7
+3,Chilhujra (Ustrushona),,SSP5_85_High,2075,10.5398,1.43,9.857,1.15
+3,Chilhujra (Ustrushona),,SSP5_85_High,2100,11.8398,2.145,10.572,1.6
+4,Afrosiyob (Samarqand),,SSP1_26_Low,2030,7.9598,0.011,14.213,0.29
+4,Afrosiyob (Samarqand),,SSP1_26_Low,2050,8.0398,0.055,14.257,0.45
+4,Afrosiyob (Samarqand),,SSP1_26_Low,2075,8.1398,0.11,14.312,0.65
+4,Afrosiyob (Samarqand),,SSP1_26_Low,2100,8.2398,0.165,14.367,0.85
+4,Afrosiyob (Samarqand),,SSP2_45_Mid,2030,8.0498,0.06,14.262,0.31
+4,Afrosiyob (Samarqand),,SSP2_45_Mid,2050,8.4898,0.303,14.505,0.55
+4,Afrosiyob (Samarqand),,SSP2_45_Mid,2075,9.0398,0.605,14.807,0.85
+4,Afrosiyob (Samarqand),,SSP2_45_Mid,2100,9.5898,0.908,15.11,1.15
+4,Afrosiyob (Samarqand),,SSP5_85_High,2030,8.1998,0.143,14.345,0.34
+4,Afrosiyob (Samarqand),,SSP5_85_High,2050,9.2398,0.715,14.917,0.7
+4,Afrosiyob (Samarqand),,SSP5_85_High,2075,10.5398,1.43,15.632,1.15
+4,Afrosiyob (Samarqand),,SSP5_85_High,2100,11.8398,2.145,16.347,1.6
+5,Poykent (Buxoro vohasi),,SSP1_26_Low,2030,7.9598,0.011,15.14,0.29
+5,Poykent (Buxoro vohasi),,SSP1_26_Low,2050,8.0398,0.055,15.184,0.45
+5,Poykent (Buxoro vohasi),,SSP1_26_Low,2075,8.1398,0.11,15.239,0.65
+5,Poykent (Buxoro vohasi),,SSP1_26_Low,2100,8.2398,0.165,15.294,0.85
+5,Poykent (Buxoro vohasi),,SSP2_45_Mid,2030,8.0498,0.06,15.189,0.31
+5,Poykent (Buxoro vohasi),,SSP2_45_Mid,2050,8.4898,0.303,15.432,0.55
+5,Poykent (Buxoro vohasi),,SSP2_45_Mid,2075,9.0398,0.605,15.734,0.85
+5,Poykent (Buxoro vohasi),,SSP2_45_Mid,2100,9.5898,0.908,16.037,1.15
+5,Poykent (Buxoro vohasi),,SSP5_85_High,2030,8.1998,0.143,15.272,0.34
+5,Poykent (Buxoro vohasi),,SSP5_85_High,2050,9.2398,0.715,15.844,0.7
+5,Poykent (Buxoro vohasi),,SSP5_85_High,2075,10.5398,1.43,16.559,1.15
+5,Poykent (Buxoro vohasi),,SSP5_85_High,2100,11.8398,2.145,17.274,1.6
+6,Dalvarzintepa (Surxondaryo),,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+6,Dalvarzintepa (Surxondaryo),,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+6,Dalvarzintepa (Surxondaryo),,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+6,Dalvarzintepa (Surxondaryo),,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+6,Dalvarzintepa (Surxondaryo),,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+6,Dalvarzintepa (Surxondaryo),,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+6,Dalvarzintepa (Surxondaryo),,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+6,Dalvarzintepa (Surxondaryo),,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+6,Dalvarzintepa (Surxondaryo),,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+6,Dalvarzintepa (Surxondaryo),,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+6,Dalvarzintepa (Surxondaryo),,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+6,Dalvarzintepa (Surxondaryo),,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+7,Sopollitepa (Sherobod),,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+7,Sopollitepa (Sherobod),,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+7,Sopollitepa (Sherobod),,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+7,Sopollitepa (Sherobod),,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+7,Sopollitepa (Sherobod),,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+7,Sopollitepa (Sherobod),,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+7,Sopollitepa (Sherobod),,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+7,Sopollitepa (Sherobod),,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+7,Sopollitepa (Sherobod),,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+7,Sopollitepa (Sherobod),,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+7,Sopollitepa (Sherobod),,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+7,Sopollitepa (Sherobod),,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+8,Mizdaxkon (Xorazm),,SSP1_26_Low,2030,7.9598,0.011,15.194,0.29
+8,Mizdaxkon (Xorazm),,SSP1_26_Low,2050,8.0398,0.055,15.238,0.45
+8,Mizdaxkon (Xorazm),,SSP1_26_Low,2075,8.1398,0.11,15.293,0.65
+8,Mizdaxkon (Xorazm),,SSP1_26_Low,2100,8.2398,0.165,15.348,0.85
+8,Mizdaxkon (Xorazm),,SSP2_45_Mid,2030,8.0498,0.06,15.243,0.31
+8,Mizdaxkon (Xorazm),,SSP2_45_Mid,2050,8.4898,0.303,15.486,0.55
+8,Mizdaxkon (Xorazm),,SSP2_45_Mid,2075,9.0398,0.605,15.788,0.85
+8,Mizdaxkon (Xorazm),,SSP2_45_Mid,2100,9.5898,0.908,16.091,1.15
+8,Mizdaxkon (Xorazm),,SSP5_85_High,2030,8.1998,0.143,15.326,0.34
+8,Mizdaxkon (Xorazm),,SSP5_85_High,2050,9.2398,0.715,15.898,0.7
+8,Mizdaxkon (Xorazm),,SSP5_85_High,2075,10.5398,1.43,16.613,1.15
+8,Mizdaxkon (Xorazm),,SSP5_85_High,2100,11.8398,2.145,17.328,1.6
+9,Abdubimozor,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+9,Abdubimozor,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+9,Abdubimozor,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+9,Abdubimozor,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+9,Abdubimozor,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+9,Abdubimozor,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+9,Abdubimozor,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+9,Abdubimozor,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+9,Abdubimozor,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+9,Abdubimozor,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+9,Abdubimozor,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+9,Abdubimozor,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+10,Abdullabiytepa II,,SSP1_26_Low,2030,7.9598,0.011,16.045,0.29
+10,Abdullabiytepa II,,SSP1_26_Low,2050,8.0398,0.055,16.089,0.45
+10,Abdullabiytepa II,,SSP1_26_Low,2075,8.1398,0.11,16.144,0.65
+10,Abdullabiytepa II,,SSP1_26_Low,2100,8.2398,0.165,16.199,0.85
+10,Abdullabiytepa II,,SSP2_45_Mid,2030,8.0498,0.06,16.094,0.31
+10,Abdullabiytepa II,,SSP2_45_Mid,2050,8.4898,0.303,16.337,0.55
+10,Abdullabiytepa II,,SSP2_45_Mid,2075,9.0398,0.605,16.639,0.85
+10,Abdullabiytepa II,,SSP2_45_Mid,2100,9.5898,0.908,16.942,1.15
+10,Abdullabiytepa II,,SSP5_85_High,2030,8.1998,0.143,16.177,0.34
+10,Abdullabiytepa II,,SSP5_85_High,2050,9.2398,0.715,16.749,0.7
+10,Abdullabiytepa II,,SSP5_85_High,2075,10.5398,1.43,17.464,1.15
+10,Abdullabiytepa II,,SSP5_85_High,2100,11.8398,2.145,18.179,1.6
+11,Adamli qala,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+11,Adamli qala,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+11,Adamli qala,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+11,Adamli qala,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+11,Adamli qala,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+11,Adamli qala,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+11,Adamli qala,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+11,Adamli qala,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+11,Adamli qala,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+11,Adamli qala,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+11,Adamli qala,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+11,Adamli qala,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+12,Ajdohotepa,,SSP1_26_Low,2030,7.9598,0.011,12.87,0.29
+12,Ajdohotepa,,SSP1_26_Low,2050,8.0398,0.055,12.914,0.45
+12,Ajdohotepa,,SSP1_26_Low,2075,8.1398,0.11,12.969,0.65
+12,Ajdohotepa,,SSP1_26_Low,2100,8.2398,0.165,13.024,0.85
+12,Ajdohotepa,,SSP2_45_Mid,2030,8.0498,0.06,12.919,0.31
+12,Ajdohotepa,,SSP2_45_Mid,2050,8.4898,0.303,13.162,0.55
+12,Ajdohotepa,,SSP2_45_Mid,2075,9.0398,0.605,13.464,0.85
+12,Ajdohotepa,,SSP2_45_Mid,2100,9.5898,0.908,13.767,1.15
+12,Ajdohotepa,,SSP5_85_High,2030,8.1998,0.143,13.002,0.34
+12,Ajdohotepa,,SSP5_85_High,2050,9.2398,0.715,13.574,0.7
+12,Ajdohotepa,,SSP5_85_High,2075,10.5398,1.43,14.289,1.15
+12,Ajdohotepa,,SSP5_85_High,2100,11.8398,2.145,15.004,1.6
+13,Angilak,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+13,Angilak,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+13,Angilak,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+13,Angilak,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+13,Angilak,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+13,Angilak,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+13,Angilak,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+13,Angilak,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+13,Angilak,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+13,Angilak,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+13,Angilak,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+13,Angilak,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+14,Antiochia in Scythia,,SSP1_26_Low,2030,7.9598,0.011,15.937,0.29
+14,Antiochia in Scythia,,SSP1_26_Low,2050,8.0398,0.055,15.981,0.45
+14,Antiochia in Scythia,,SSP1_26_Low,2075,8.1398,0.11,16.036,0.65
+14,Antiochia in Scythia,,SSP1_26_Low,2100,8.2398,0.165,16.091,0.85
+14,Antiochia in Scythia,,SSP2_45_Mid,2030,8.0498,0.06,15.986,0.31
+14,Antiochia in Scythia,,SSP2_45_Mid,2050,8.4898,0.303,16.229,0.55
+14,Antiochia in Scythia,,SSP2_45_Mid,2075,9.0398,0.605,16.531,0.85
+14,Antiochia in Scythia,,SSP2_45_Mid,2100,9.5898,0.908,16.834,1.15
+14,Antiochia in Scythia,,SSP5_85_High,2030,8.1998,0.143,16.069,0.34
+14,Antiochia in Scythia,,SSP5_85_High,2050,9.2398,0.715,16.641,0.7
+14,Antiochia in Scythia,,SSP5_85_High,2075,10.5398,1.43,17.356,1.15
+14,Antiochia in Scythia,,SSP5_85_High,2100,11.8398,2.145,18.071,1.6
+15,Aqchatepa,,SSP1_26_Low,2030,7.9598,0.011,16.045,0.29
+15,Aqchatepa,,SSP1_26_Low,2050,8.0398,0.055,16.089,0.45
+15,Aqchatepa,,SSP1_26_Low,2075,8.1398,0.11,16.144,0.65
+15,Aqchatepa,,SSP1_26_Low,2100,8.2398,0.165,16.199,0.85
+15,Aqchatepa,,SSP2_45_Mid,2030,8.0498,0.06,16.094,0.31
+15,Aqchatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.337,0.55
+15,Aqchatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.639,0.85
+15,Aqchatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.942,1.15
+15,Aqchatepa,,SSP5_85_High,2030,8.1998,0.143,16.177,0.34
+15,Aqchatepa,,SSP5_85_High,2050,9.2398,0.715,16.749,0.7
+15,Aqchatepa,,SSP5_85_High,2075,10.5398,1.43,17.464,1.15
+15,Aqchatepa,,SSP5_85_High,2100,11.8398,2.145,18.179,1.6
+16,Aqchaxon-Qal'a,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+16,Aqchaxon-Qal'a,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+16,Aqchaxon-Qal'a,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+16,Aqchaxon-Qal'a,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+16,Aqchaxon-Qal'a,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+16,Aqchaxon-Qal'a,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+16,Aqchaxon-Qal'a,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+16,Aqchaxon-Qal'a,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+16,Aqchaxon-Qal'a,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+16,Aqchaxon-Qal'a,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+16,Aqchaxon-Qal'a,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+16,Aqchaxon-Qal'a,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+17,Ashqoltepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+17,Ashqoltepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+17,Ashqoltepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+17,Ashqoltepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+17,Ashqoltepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+17,Ashqoltepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+17,Ashqoltepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+17,Ashqoltepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+17,Ashqoltepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+17,Ashqoltepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+17,Ashqoltepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+17,Ashqoltepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+19,Ayoz qalʼa,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+19,Ayoz qalʼa,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+19,Ayoz qalʼa,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+19,Ayoz qalʼa,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+19,Ayoz qalʼa,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+19,Ayoz qalʼa,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+19,Ayoz qalʼa,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+19,Ayoz qalʼa,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+19,Ayoz qalʼa,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+19,Ayoz qalʼa,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+19,Ayoz qalʼa,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+19,Ayoz qalʼa,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+20,"Balandtepa (Namangan viloyati, Pop tumani)",,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+21,Baraktom qal’asi,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+21,Baraktom qal’asi,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+21,Baraktom qal’asi,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+21,Baraktom qal’asi,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+21,Baraktom qal’asi,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+21,Baraktom qal’asi,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+21,Baraktom qal’asi,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+21,Baraktom qal’asi,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+21,Baraktom qal’asi,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+21,Baraktom qal’asi,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+21,Baraktom qal’asi,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+21,Baraktom qal’asi,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+22,Beshqoʻrgʻontepa,,SSP1_26_Low,2030,7.9598,0.011,16.045,0.29
+22,Beshqoʻrgʻontepa,,SSP1_26_Low,2050,8.0398,0.055,16.089,0.45
+22,Beshqoʻrgʻontepa,,SSP1_26_Low,2075,8.1398,0.11,16.144,0.65
+22,Beshqoʻrgʻontepa,,SSP1_26_Low,2100,8.2398,0.165,16.199,0.85
+22,Beshqoʻrgʻontepa,,SSP2_45_Mid,2030,8.0498,0.06,16.094,0.31
+22,Beshqoʻrgʻontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.337,0.55
+22,Beshqoʻrgʻontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.639,0.85
+22,Beshqoʻrgʻontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.942,1.15
+22,Beshqoʻrgʻontepa,,SSP5_85_High,2030,8.1998,0.143,16.177,0.34
+22,Beshqoʻrgʻontepa,,SSP5_85_High,2050,9.2398,0.715,16.749,0.7
+22,Beshqoʻrgʻontepa,,SSP5_85_High,2075,10.5398,1.43,17.464,1.15
+22,Beshqoʻrgʻontepa,,SSP5_85_High,2100,11.8398,2.145,18.179,1.6
+23,Bobo-tepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+23,Bobo-tepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+23,Bobo-tepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+23,Bobo-tepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+23,Bobo-tepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+23,Bobo-tepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+23,Bobo-tepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+23,Bobo-tepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+23,Bobo-tepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+23,Bobo-tepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+23,Bobo-tepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+23,Bobo-tepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+24,Bolaliktepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+24,Bolaliktepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+24,Bolaliktepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+24,Bolaliktepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+24,Bolaliktepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+24,Bolaliktepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+24,Bolaliktepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+24,Bolaliktepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+24,Bolaliktepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+24,Bolaliktepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+24,Bolaliktepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+24,Bolaliktepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+25,Boʻztepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+25,Boʻztepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+25,Boʻztepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+25,Boʻztepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+25,Boʻztepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+25,Boʻztepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+25,Boʻztepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+25,Boʻztepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+25,Boʻztepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+25,Boʻztepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+25,Boʻztepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+25,Boʻztepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+26,Burquttepa,,SSP1_26_Low,2030,7.9598,0.011,15.14,0.29
+26,Burquttepa,,SSP1_26_Low,2050,8.0398,0.055,15.184,0.45
+26,Burquttepa,,SSP1_26_Low,2075,8.1398,0.11,15.239,0.65
+26,Burquttepa,,SSP1_26_Low,2100,8.2398,0.165,15.294,0.85
+26,Burquttepa,,SSP2_45_Mid,2030,8.0498,0.06,15.189,0.31
+26,Burquttepa,,SSP2_45_Mid,2050,8.4898,0.303,15.432,0.55
+26,Burquttepa,,SSP2_45_Mid,2075,9.0398,0.605,15.734,0.85
+26,Burquttepa,,SSP2_45_Mid,2100,9.5898,0.908,16.037,1.15
+26,Burquttepa,,SSP5_85_High,2030,8.1998,0.143,15.272,0.34
+26,Burquttepa,,SSP5_85_High,2050,9.2398,0.715,15.844,0.7
+26,Burquttepa,,SSP5_85_High,2075,10.5398,1.43,16.559,1.15
+26,Burquttepa,,SSP5_85_High,2100,11.8398,2.145,17.274,1.6
+27,Buston VI Necropolis,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+27,Buston VI Necropolis,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+27,Buston VI Necropolis,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+27,Buston VI Necropolis,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+27,Buston VI Necropolis,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+27,Buston VI Necropolis,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+27,Buston VI Necropolis,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+27,Buston VI Necropolis,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+27,Buston VI Necropolis,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+27,Buston VI Necropolis,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+27,Buston VI Necropolis,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+27,Buston VI Necropolis,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+28,Changal mozortepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+28,Changal mozortepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+28,Changal mozortepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+28,Changal mozortepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+28,Changal mozortepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+28,Changal mozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+28,Changal mozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+28,Changal mozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+28,Changal mozortepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+28,Changal mozortepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+28,Changal mozortepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+28,Changal mozortepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+29,Chayantepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+29,Chayantepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+29,Chayantepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+29,Chayantepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+29,Chayantepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+29,Chayantepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+29,Chayantepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+29,Chayantepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+29,Chayantepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+29,Chayantepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+29,Chayantepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+29,Chayantepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+30,Chigʻatoy oqtepasi,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+30,Chigʻatoy oqtepasi,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+30,Chigʻatoy oqtepasi,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+30,Chigʻatoy oqtepasi,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+30,Chigʻatoy oqtepasi,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+30,Chigʻatoy oqtepasi,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+30,Chigʻatoy oqtepasi,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+30,Chigʻatoy oqtepasi,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+30,Chigʻatoy oqtepasi,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+30,Chigʻatoy oqtepasi,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+30,Chigʻatoy oqtepasi,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+30,Chigʻatoy oqtepasi,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+31,Chilla mozortepa,,SSP1_26_Low,2030,7.9598,0.011,16.045,0.29
+31,Chilla mozortepa,,SSP1_26_Low,2050,8.0398,0.055,16.089,0.45
+31,Chilla mozortepa,,SSP1_26_Low,2075,8.1398,0.11,16.144,0.65
+31,Chilla mozortepa,,SSP1_26_Low,2100,8.2398,0.165,16.199,0.85
+31,Chilla mozortepa,,SSP2_45_Mid,2030,8.0498,0.06,16.094,0.31
+31,Chilla mozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.337,0.55
+31,Chilla mozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.639,0.85
+31,Chilla mozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.942,1.15
+31,Chilla mozortepa,,SSP5_85_High,2030,8.1998,0.143,16.177,0.34
+31,Chilla mozortepa,,SSP5_85_High,2050,9.2398,0.715,16.749,0.7
+31,Chilla mozortepa,,SSP5_85_High,2075,10.5398,1.43,17.464,1.15
+31,Chilla mozortepa,,SSP5_85_High,2100,11.8398,2.145,18.179,1.6
+32,Chilonzor oqtepasi,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+32,Chilonzor oqtepasi,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+32,Chilonzor oqtepasi,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+32,Chilonzor oqtepasi,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+32,Chilonzor oqtepasi,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+32,Chilonzor oqtepasi,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+32,Chilonzor oqtepasi,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+32,Chilonzor oqtepasi,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+32,Chilonzor oqtepasi,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+32,Chilonzor oqtepasi,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+32,Chilonzor oqtepasi,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+32,Chilonzor oqtepasi,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+33,Chor Bakr meʼmoriy majmuasi,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+33,Chor Bakr meʼmoriy majmuasi,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+33,Chor Bakr meʼmoriy majmuasi,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+33,Chor Bakr meʼmoriy majmuasi,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+33,Chor Bakr meʼmoriy majmuasi,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+33,Chor Bakr meʼmoriy majmuasi,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+33,Chor Bakr meʼmoriy majmuasi,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+33,Chor Bakr meʼmoriy majmuasi,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+33,Chor Bakr meʼmoriy majmuasi,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+33,Chor Bakr meʼmoriy majmuasi,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+33,Chor Bakr meʼmoriy majmuasi,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+33,Chor Bakr meʼmoriy majmuasi,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+34,Chordonatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+34,Chordonatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+34,Chordonatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+34,Chordonatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+34,Chordonatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+34,Chordonatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+34,Chordonatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+34,Chordonatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+34,Chordonatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+34,Chordonatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+34,Chordonatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+34,Chordonatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+35,Choshtepa,,SSP1_26_Low,2030,7.9598,0.011,15.949,0.29
+35,Choshtepa,,SSP1_26_Low,2050,8.0398,0.055,15.993,0.45
+35,Choshtepa,,SSP1_26_Low,2075,8.1398,0.11,16.048,0.65
+35,Choshtepa,,SSP1_26_Low,2100,8.2398,0.165,16.103,0.85
+35,Choshtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.998,0.31
+35,Choshtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.241,0.55
+35,Choshtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.543,0.85
+35,Choshtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.846,1.15
+35,Choshtepa,,SSP5_85_High,2030,8.1998,0.143,16.081,0.34
+35,Choshtepa,,SSP5_85_High,2050,9.2398,0.715,16.653,0.7
+35,Choshtepa,,SSP5_85_High,2075,10.5398,1.43,17.368,1.15
+35,Choshtepa,,SSP5_85_High,2100,11.8398,2.145,18.083,1.6
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2030,7.9598,0.011,14.707,0.29
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2050,8.0398,0.055,14.751,0.45
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2075,8.1398,0.11,14.806,0.65
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2100,8.2398,0.165,14.861,0.85
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2030,8.0498,0.06,14.756,0.31
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2050,8.4898,0.303,14.999,0.55
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2075,9.0398,0.605,15.301,0.85
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2100,9.5898,0.908,15.604,1.15
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2030,8.1998,0.143,14.839,0.34
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2050,9.2398,0.715,15.411,0.7
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2075,10.5398,1.43,16.126,1.15
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2100,11.8398,2.145,16.841,1.6
+37,Dalvarzin,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+37,Dalvarzin,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+37,Dalvarzin,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+37,Dalvarzin,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+37,Dalvarzin,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+37,Dalvarzin,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+37,Dalvarzin,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+37,Dalvarzin,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+37,Dalvarzin,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+37,Dalvarzin,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+37,Dalvarzin,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+37,Dalvarzin,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+38,Dalvarzintepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+38,Dalvarzintepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+38,Dalvarzintepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+38,Dalvarzintepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+38,Dalvarzintepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+38,Dalvarzintepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+38,Dalvarzintepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+38,Dalvarzintepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+38,Dalvarzintepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+38,Dalvarzintepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+38,Dalvarzintepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+38,Dalvarzintepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+39,Dardaqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+39,Dardaqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+39,Dardaqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+39,Dardaqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+39,Dardaqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+39,Dardaqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+39,Dardaqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+39,Dardaqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+39,Dardaqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+39,Dardaqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+39,Dardaqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+39,Dardaqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+40,Daxmatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+40,Daxmatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+40,Daxmatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+40,Daxmatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+40,Daxmatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+40,Daxmatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+40,Daxmatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+40,Daxmatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+40,Daxmatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+40,Daxmatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+40,Daxmatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+40,Daxmatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+41,Deggaron,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+41,Deggaron,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+41,Deggaron,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+41,Deggaron,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+41,Deggaron,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+41,Deggaron,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+41,Deggaron,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+41,Deggaron,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+41,Deggaron,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+41,Deggaron,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+41,Deggaron,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+41,Deggaron,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+42,Devatagitepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+42,Devatagitepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+42,Devatagitepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+42,Devatagitepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+42,Devatagitepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+42,Devatagitepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+42,Devatagitepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+42,Devatagitepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+42,Devatagitepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+42,Devatagitepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+42,Devatagitepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+42,Devatagitepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+43,Devatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+43,Devatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+43,Devatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+43,Devatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+43,Devatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+43,Devatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+43,Devatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+43,Devatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+43,Devatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+43,Devatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+43,Devatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+43,Devatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+44,Devatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+44,Devatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+44,Devatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+44,Devatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+44,Devatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+44,Devatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+44,Devatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+44,Devatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+44,Devatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+44,Devatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+44,Devatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+44,Devatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+45,Devatepa I,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+45,Devatepa I,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+45,Devatepa I,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+45,Devatepa I,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+45,Devatepa I,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+45,Devatepa I,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+45,Devatepa I,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+45,Devatepa I,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+45,Devatepa I,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+45,Devatepa I,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+45,Devatepa I,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+45,Devatepa I,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+46,Eshontepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+46,Eshontepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+46,Eshontepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+46,Eshontepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+46,Eshontepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+46,Eshontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+46,Eshontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+46,Eshontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+46,Eshontepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+46,Eshontepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+46,Eshontepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+46,Eshontepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+47,Eski mozortepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+47,Eski mozortepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+47,Eski mozortepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+47,Eski mozortepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+47,Eski mozortepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+47,Eski mozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+47,Eski mozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+47,Eski mozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+47,Eski mozortepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+47,Eski mozortepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+47,Eski mozortepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+47,Eski mozortepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+48,Eylaton shahristoni,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+48,Eylaton shahristoni,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+48,Eylaton shahristoni,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+48,Eylaton shahristoni,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+48,Eylaton shahristoni,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+48,Eylaton shahristoni,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+48,Eylaton shahristoni,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+48,Eylaton shahristoni,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+48,Eylaton shahristoni,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+48,Eylaton shahristoni,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+48,Eylaton shahristoni,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+48,Eylaton shahristoni,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+49,Fayoztepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+49,Fayoztepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+49,Fayoztepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+49,Fayoztepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+49,Fayoztepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+49,Fayoztepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+49,Fayoztepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+49,Fayoztepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+49,Fayoztepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+49,Fayoztepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+49,Fayoztepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+49,Fayoztepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+50,Foziltepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+50,Foziltepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+50,Foziltepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+50,Foziltepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+50,Foziltepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+50,Foziltepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+50,Foziltepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+50,Foziltepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+50,Foziltepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+50,Foziltepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+50,Foziltepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+50,Foziltepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+51,Goʻdakmozor,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+51,Goʻdakmozor,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+51,Goʻdakmozor,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+51,Goʻdakmozor,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+51,Goʻdakmozor,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+51,Goʻdakmozor,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+51,Goʻdakmozor,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+51,Goʻdakmozor,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+51,Goʻdakmozor,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+51,Goʻdakmozor,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+51,Goʻdakmozor,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+51,Goʻdakmozor,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+52,Guldursun qalʼasi,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+52,Guldursun qalʼasi,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+52,Guldursun qalʼasi,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+52,Guldursun qalʼasi,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+52,Guldursun qalʼasi,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+52,Guldursun qalʼasi,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+52,Guldursun qalʼasi,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+52,Guldursun qalʼasi,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+52,Guldursun qalʼasi,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+52,Guldursun qalʼasi,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+52,Guldursun qalʼasi,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+52,Guldursun qalʼasi,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+53,Gurovontepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+53,Gurovontepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+53,Gurovontepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+53,Gurovontepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+53,Gurovontepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+53,Gurovontepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+53,Gurovontepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+53,Gurovontepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+53,Gurovontepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+53,Gurovontepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+53,Gurovontepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+53,Gurovontepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+54,Gʻalabatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+54,Gʻalabatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+54,Gʻalabatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+54,Gʻalabatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+54,Gʻalabatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+54,Gʻalabatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+54,Gʻalabatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+54,Gʻalabatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+54,Gʻalabatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+54,Gʻalabatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+54,Gʻalabatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+54,Gʻalabatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+55,Gʻalabatepa (Yovkesaktepa),,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+55,Gʻalabatepa (Yovkesaktepa),,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+55,Gʻalabatepa (Yovkesaktepa),,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+55,Gʻalabatepa (Yovkesaktepa),,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+55,Gʻalabatepa (Yovkesaktepa),,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+55,Gʻalabatepa (Yovkesaktepa),,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+55,Gʻalabatepa (Yovkesaktepa),,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+55,Gʻalabatepa (Yovkesaktepa),,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+55,Gʻalabatepa (Yovkesaktepa),,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+55,Gʻalabatepa (Yovkesaktepa),,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+55,Gʻalabatepa (Yovkesaktepa),,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+55,Gʻalabatepa (Yovkesaktepa),,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+56,Gʻishtitepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+56,Gʻishtitepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+56,Gʻishtitepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+56,Gʻishtitepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+56,Gʻishtitepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+56,Gʻishtitepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+56,Gʻishtitepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+56,Gʻishtitepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+56,Gʻishtitepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+56,Gʻishtitepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+56,Gʻishtitepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+56,Gʻishtitepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+57,Gʻoztepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+57,Gʻoztepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+57,Gʻoztepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+57,Gʻoztepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+57,Gʻoztepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+57,Gʻoztepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+57,Gʻoztepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+57,Gʻoztepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+57,Gʻoztepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+57,Gʻoztepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+57,Gʻoztepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+57,Gʻoztepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+58,Hakka dukka II,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+58,Hakka dukka II,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+58,Hakka dukka II,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+58,Hakka dukka II,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+58,Hakka dukka II,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+58,Hakka dukka II,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+58,Hakka dukka II,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+58,Hakka dukka II,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+58,Hakka dukka II,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+58,Hakka dukka II,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+58,Hakka dukka II,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+58,Hakka dukka II,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+59,Hammom qoldiqlari (Ark majmuasi),,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+59,Hammom qoldiqlari (Ark majmuasi),,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+59,Hammom qoldiqlari (Ark majmuasi),,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+59,Hammom qoldiqlari (Ark majmuasi),,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+59,Hammom qoldiqlari (Ark majmuasi),,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+59,Hammom qoldiqlari (Ark majmuasi),,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+59,Hammom qoldiqlari (Ark majmuasi),,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+59,Hammom qoldiqlari (Ark majmuasi),,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+59,Hammom qoldiqlari (Ark majmuasi),,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+59,Hammom qoldiqlari (Ark majmuasi),,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+59,Hammom qoldiqlari (Ark majmuasi),,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+59,Hammom qoldiqlari (Ark majmuasi),,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+60,Hayrabodtepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+60,Hayrabodtepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+60,Hayrabodtepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+60,Hayrabodtepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+60,Hayrabodtepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+60,Hayrabodtepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+60,Hayrabodtepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+60,Hayrabodtepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+60,Hayrabodtepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+60,Hayrabodtepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+60,Hayrabodtepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+60,Hayrabodtepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+61,Hiyobon tepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+61,Hiyobon tepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+61,Hiyobon tepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+61,Hiyobon tepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+61,Hiyobon tepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+61,Hiyobon tepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+61,Hiyobon tepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+61,Hiyobon tepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+61,Hiyobon tepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+61,Hiyobon tepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+61,Hiyobon tepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+61,Hiyobon tepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+62,Ijtimoyattepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+62,Ijtimoyattepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+62,Ijtimoyattepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+62,Ijtimoyattepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+62,Ijtimoyattepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+62,Ijtimoyattepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+62,Ijtimoyattepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+62,Ijtimoyattepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+62,Ijtimoyattepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+62,Ijtimoyattepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+62,Ijtimoyattepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+62,Ijtimoyattepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+63,Jalil-bobotepa-1,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+63,Jalil-bobotepa-1,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+63,Jalil-bobotepa-1,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+63,Jalil-bobotepa-1,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+63,Jalil-bobotepa-1,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+63,Jalil-bobotepa-1,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+63,Jalil-bobotepa-1,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+63,Jalil-bobotepa-1,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+63,Jalil-bobotepa-1,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+63,Jalil-bobotepa-1,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+63,Jalil-bobotepa-1,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+63,Jalil-bobotepa-1,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+64,Jannatbuloqtepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+64,Jannatbuloqtepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+64,Jannatbuloqtepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+64,Jannatbuloqtepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+64,Jannatbuloqtepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+64,Jannatbuloqtepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+64,Jannatbuloqtepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+64,Jannatbuloqtepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+64,Jannatbuloqtepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+64,Jannatbuloqtepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+64,Jannatbuloqtepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+64,Jannatbuloqtepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+65,Jannatmakontepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+65,Jannatmakontepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+65,Jannatmakontepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+65,Jannatmakontepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+65,Jannatmakontepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+65,Jannatmakontepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+65,Jannatmakontepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+65,Jannatmakontepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+65,Jannatmakontepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+65,Jannatmakontepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+65,Jannatmakontepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+65,Jannatmakontepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+66,Janubiytepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+66,Janubiytepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+66,Janubiytepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+66,Janubiytepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+66,Janubiytepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+66,Janubiytepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+66,Janubiytepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+66,Janubiytepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+66,Janubiytepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+66,Janubiytepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+66,Janubiytepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+66,Janubiytepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+67,Jarqoʻton,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+67,Jarqoʻton,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+67,Jarqoʻton,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+67,Jarqoʻton,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+67,Jarqoʻton,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+67,Jarqoʻton,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+67,Jarqoʻton,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+67,Jarqoʻton,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+67,Jarqoʻton,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+67,Jarqoʻton,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+67,Jarqoʻton,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+67,Jarqoʻton,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+68,Jazmontepa-2,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+68,Jazmontepa-2,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+68,Jazmontepa-2,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+68,Jazmontepa-2,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+68,Jazmontepa-2,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+68,Jazmontepa-2,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+68,Jazmontepa-2,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+68,Jazmontepa-2,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+68,Jazmontepa-2,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+68,Jazmontepa-2,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+68,Jazmontepa-2,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+68,Jazmontepa-2,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+69,Jiydamozor,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+69,Jiydamozor,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+69,Jiydamozor,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+69,Jiydamozor,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+69,Jiydamozor,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+69,Jiydamozor,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+69,Jiydamozor,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+69,Jiydamozor,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+69,Jiydamozor,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+69,Jiydamozor,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+69,Jiydamozor,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+69,Jiydamozor,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+70,Jiydamozor II,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+70,Jiydamozor II,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+70,Jiydamozor II,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+70,Jiydamozor II,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+70,Jiydamozor II,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+70,Jiydamozor II,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+70,Jiydamozor II,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+70,Jiydamozor II,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+70,Jiydamozor II,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+70,Jiydamozor II,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+70,Jiydamozor II,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+70,Jiydamozor II,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+71,Jiydamozortepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+71,Jiydamozortepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+71,Jiydamozortepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+71,Jiydamozortepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+71,Jiydamozortepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+71,Jiydamozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+71,Jiydamozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+71,Jiydamozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+71,Jiydamozortepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+71,Jiydamozortepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+71,Jiydamozortepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+71,Jiydamozortepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+72,Jiydamozortepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+72,Jiydamozortepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+72,Jiydamozortepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+72,Jiydamozortepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+72,Jiydamozortepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+72,Jiydamozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+72,Jiydamozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+72,Jiydamozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+72,Jiydamozortepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+72,Jiydamozortepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+72,Jiydamozortepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+72,Jiydamozortepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+73,Jonbos IV,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+73,Jonbos IV,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+73,Jonbos IV,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+73,Jonbos IV,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+73,Jonbos IV,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+73,Jonbos IV,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+73,Jonbos IV,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+73,Jonbos IV,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+73,Jonbos IV,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+73,Jonbos IV,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+73,Jonbos IV,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+73,Jonbos IV,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+74,Jumalak-tepe,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+74,Jumalak-tepe,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+74,Jumalak-tepe,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+74,Jumalak-tepe,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+74,Jumalak-tepe,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+74,Jumalak-tepe,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+74,Jumalak-tepe,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+74,Jumalak-tepe,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+74,Jumalak-tepe,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+74,Jumalak-tepe,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+74,Jumalak-tepe,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+74,Jumalak-tepe,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+75,Juntepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+75,Juntepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+75,Juntepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+75,Juntepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+75,Juntepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+75,Juntepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+75,Juntepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+75,Juntepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+75,Juntepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+75,Juntepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+75,Juntepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+75,Juntepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+76,Juntepa II (Eshonbuva qabristoni),,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+76,Juntepa II (Eshonbuva qabristoni),,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+76,Juntepa II (Eshonbuva qabristoni),,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+76,Juntepa II (Eshonbuva qabristoni),,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+76,Juntepa II (Eshonbuva qabristoni),,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+76,Juntepa II (Eshonbuva qabristoni),,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+76,Juntepa II (Eshonbuva qabristoni),,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+76,Juntepa II (Eshonbuva qabristoni),,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+76,Juntepa II (Eshonbuva qabristoni),,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+76,Juntepa II (Eshonbuva qabristoni),,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+76,Juntepa II (Eshonbuva qabristoni),,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+76,Juntepa II (Eshonbuva qabristoni),,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+77,Kamoltepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+77,Kamoltepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+77,Kamoltepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+77,Kamoltepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+77,Kamoltepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+77,Kamoltepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+77,Kamoltepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+77,Kamoltepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+77,Kamoltepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+77,Kamoltepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+77,Kamoltepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+77,Kamoltepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+78,Kampirtepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+78,Kampirtepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+78,Kampirtepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+78,Kampirtepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+78,Kampirtepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+78,Kampirtepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+78,Kampirtepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+78,Kampirtepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+78,Kampirtepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+78,Kampirtepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+78,Kampirtepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+78,Kampirtepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+79,Kardaran Khas,,SSP1_26_Low,2030,7.9598,0.011,16.621,0.29
+79,Kardaran Khas,,SSP1_26_Low,2050,8.0398,0.055,16.665,0.45
+79,Kardaran Khas,,SSP1_26_Low,2075,8.1398,0.11,16.72,0.65
+79,Kardaran Khas,,SSP1_26_Low,2100,8.2398,0.165,16.775,0.85
+79,Kardaran Khas,,SSP2_45_Mid,2030,8.0498,0.06,16.67,0.31
+79,Kardaran Khas,,SSP2_45_Mid,2050,8.4898,0.303,16.913,0.55
+79,Kardaran Khas,,SSP2_45_Mid,2075,9.0398,0.605,17.215,0.85
+79,Kardaran Khas,,SSP2_45_Mid,2100,9.5898,0.908,17.518,1.15
+79,Kardaran Khas,,SSP5_85_High,2030,8.1998,0.143,16.753,0.34
+79,Kardaran Khas,,SSP5_85_High,2050,9.2398,0.715,17.325,0.7
+79,Kardaran Khas,,SSP5_85_High,2075,10.5398,1.43,18.04,1.15
+79,Kardaran Khas,,SSP5_85_High,2100,11.8398,2.145,18.755,1.6
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+81,Kichkina polvontepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+81,Kichkina polvontepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+81,Kichkina polvontepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+81,Kichkina polvontepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+81,Kichkina polvontepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+81,Kichkina polvontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+81,Kichkina polvontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+81,Kichkina polvontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+81,Kichkina polvontepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+81,Kichkina polvontepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+81,Kichkina polvontepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+81,Kichkina polvontepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+82,Kindiktepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+82,Kindiktepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+82,Kindiktepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+82,Kindiktepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+82,Kindiktepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+82,Kindiktepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+82,Kindiktepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+82,Kindiktepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+82,Kindiktepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+82,Kindiktepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+82,Kindiktepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+82,Kindiktepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+83,Kindyktepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+83,Kindyktepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+83,Kindyktepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+83,Kindyktepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+83,Kindyktepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+83,Kindyktepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+83,Kindyktepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+83,Kindyktepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+83,Kindyktepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+83,Kindyktepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+83,Kindyktepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+83,Kindyktepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+84,Kofir-qal’a Samarqand,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+84,Kofir-qal’a Samarqand,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+84,Kofir-qal’a Samarqand,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+84,Kofir-qal’a Samarqand,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+84,Kofir-qal’a Samarqand,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+84,Kofir-qal’a Samarqand,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+84,Kofir-qal’a Samarqand,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+84,Kofir-qal’a Samarqand,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+84,Kofir-qal’a Samarqand,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+84,Kofir-qal’a Samarqand,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+84,Kofir-qal’a Samarqand,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+84,Kofir-qal’a Samarqand,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+85,Kojtepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+85,Kojtepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+85,Kojtepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+85,Kojtepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+85,Kojtepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+85,Kojtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+85,Kojtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+85,Kojtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+85,Kojtepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+85,Kojtepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+85,Kojtepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+85,Kojtepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+86,Koktepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+86,Koktepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+86,Koktepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+86,Koktepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+86,Koktepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+86,Koktepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+86,Koktepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+86,Koktepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+86,Koktepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+86,Koktepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+86,Koktepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+86,Koktepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+87,Koʻknoritepa-2,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+87,Koʻknoritepa-2,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+87,Koʻknoritepa-2,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+87,Koʻknoritepa-2,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+87,Koʻknoritepa-2,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+87,Koʻknoritepa-2,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+87,Koʻknoritepa-2,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+87,Koʻknoritepa-2,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+87,Koʻknoritepa-2,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+87,Koʻknoritepa-2,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+87,Koʻknoritepa-2,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+87,Koʻknoritepa-2,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+88,Koʻktepa (Payariq tumani),,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+88,Koʻktepa (Payariq tumani),,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+88,Koʻktepa (Payariq tumani),,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+88,Koʻktepa (Payariq tumani),,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+88,Koʻktepa (Payariq tumani),,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+88,Koʻktepa (Payariq tumani),,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+88,Koʻktepa (Payariq tumani),,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+88,Koʻktepa (Payariq tumani),,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+88,Koʻktepa (Payariq tumani),,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+88,Koʻktepa (Payariq tumani),,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+88,Koʻktepa (Payariq tumani),,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+88,Koʻktepa (Payariq tumani),,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+89,Koʻktoʻnlik ota,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+89,Koʻktoʻnlik ota,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+89,Koʻktoʻnlik ota,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+89,Koʻktoʻnlik ota,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+89,Koʻktoʻnlik ota,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+89,Koʻktoʻnlik ota,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+89,Koʻktoʻnlik ota,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+89,Koʻktoʻnlik ota,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+89,Koʻktoʻnlik ota,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+89,Koʻktoʻnlik ota,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+89,Koʻktoʻnlik ota,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+89,Koʻktoʻnlik ota,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+90,Koʻlbuloq makoni,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+90,Koʻlbuloq makoni,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+90,Koʻlbuloq makoni,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+90,Koʻlbuloq makoni,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+90,Koʻlbuloq makoni,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+90,Koʻlbuloq makoni,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+90,Koʻlbuloq makoni,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+90,Koʻlbuloq makoni,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+90,Koʻlbuloq makoni,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+90,Koʻlbuloq makoni,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+90,Koʻlbuloq makoni,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+90,Koʻlbuloq makoni,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+91,Ko‘ksaroy (saroy),,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+91,Ko‘ksaroy (saroy),,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+91,Ko‘ksaroy (saroy),,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+91,Ko‘ksaroy (saroy),,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+91,Ko‘ksaroy (saroy),,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+91,Ko‘ksaroy (saroy),,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+91,Ko‘ksaroy (saroy),,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+91,Ko‘ksaroy (saroy),,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+91,Ko‘ksaroy (saroy),,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+91,Ko‘ksaroy (saroy),,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+91,Ko‘ksaroy (saroy),,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+91,Ko‘ksaroy (saroy),,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+92,Kuchuktepa,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+92,Kuchuktepa,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+92,Kuchuktepa,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+92,Kuchuktepa,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+92,Kuchuktepa,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+92,Kuchuktepa,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+92,Kuchuktepa,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+92,Kuchuktepa,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+92,Kuchuktepa,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+92,Kuchuktepa,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+92,Kuchuktepa,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+92,Kuchuktepa,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+93,Kugaittepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+93,Kugaittepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+93,Kugaittepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+93,Kugaittepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+93,Kugaittepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+93,Kugaittepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+93,Kugaittepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+93,Kugaittepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+93,Kugaittepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+93,Kugaittepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+93,Kugaittepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+93,Kugaittepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+94,Kuyovqoʻrgʻon,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+94,Kuyovqoʻrgʻon,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+94,Kuyovqoʻrgʻon,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+94,Kuyovqoʻrgʻon,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+94,Kuyovqoʻrgʻon,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+94,Kuyovqoʻrgʻon,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+94,Kuyovqoʻrgʻon,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+94,Kuyovqoʻrgʻon,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+94,Kuyovqoʻrgʻon,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+94,Kuyovqoʻrgʻon,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+94,Kuyovqoʻrgʻon,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+94,Kuyovqoʻrgʻon,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+95,Lotkontepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+95,Lotkontepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+95,Lotkontepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+95,Lotkontepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+95,Lotkontepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+95,Lotkontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+95,Lotkontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+95,Lotkontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+95,Lotkontepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+95,Lotkontepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+95,Lotkontepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+95,Lotkontepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+96,Loʻlitepa (Nomsiztepa),,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+96,Loʻlitepa (Nomsiztepa),,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+96,Loʻlitepa (Nomsiztepa),,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+96,Loʻlitepa (Nomsiztepa),,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+96,Loʻlitepa (Nomsiztepa),,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+96,Loʻlitepa (Nomsiztepa),,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+96,Loʻlitepa (Nomsiztepa),,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+96,Loʻlitepa (Nomsiztepa),,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+96,Loʻlitepa (Nomsiztepa),,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+96,Loʻlitepa (Nomsiztepa),,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+96,Loʻlitepa (Nomsiztepa),,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+96,Loʻlitepa (Nomsiztepa),,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+97,Loʻlitepa I,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+97,Loʻlitepa I,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+97,Loʻlitepa I,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+97,Loʻlitepa I,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+97,Loʻlitepa I,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+97,Loʻlitepa I,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+97,Loʻlitepa I,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+97,Loʻlitepa I,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+97,Loʻlitepa I,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+97,Loʻlitepa I,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+97,Loʻlitepa I,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+97,Loʻlitepa I,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+98,Loʻmbitepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+98,Loʻmbitepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+98,Loʻmbitepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+98,Loʻmbitepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+98,Loʻmbitepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+98,Loʻmbitepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+98,Loʻmbitepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+98,Loʻmbitepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+98,Loʻmbitepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+98,Loʻmbitepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+98,Loʻmbitepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+98,Loʻmbitepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+99,Lugʻumbektepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+99,Lugʻumbektepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+99,Lugʻumbektepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+99,Lugʻumbektepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+99,Lugʻumbektepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+99,Lugʻumbektepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+99,Lugʻumbektepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+99,Lugʻumbektepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+99,Lugʻumbektepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+99,Lugʻumbektepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+99,Lugʻumbektepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+99,Lugʻumbektepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+102,Maracanda,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+102,Maracanda,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+102,Maracanda,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+102,Maracanda,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+102,Maracanda,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+102,Maracanda,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+102,Maracanda,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+102,Maracanda,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+102,Maracanda,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+102,Maracanda,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+102,Maracanda,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+102,Maracanda,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+103,Mingoʻrik,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+103,Mingoʻrik,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+103,Mingoʻrik,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+103,Mingoʻrik,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+103,Mingoʻrik,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+103,Mingoʻrik,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+103,Mingoʻrik,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+103,Mingoʻrik,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+103,Mingoʻrik,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+103,Mingoʻrik,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+103,Mingoʻrik,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+103,Mingoʻrik,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+104,Mirishkor,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+104,Mirishkor,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+104,Mirishkor,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+104,Mirishkor,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+104,Mirishkor,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+104,Mirishkor,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+104,Mirishkor,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+104,Mirishkor,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+104,Mirishkor,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+104,Mirishkor,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+104,Mirishkor,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+104,Mirishkor,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+105,Mondaktepa (Choʻmbogʻishtepa),,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+106,Mozortepa,,SSP1_26_Low,2030,7.9598,0.011,16.045,0.29
+106,Mozortepa,,SSP1_26_Low,2050,8.0398,0.055,16.089,0.45
+106,Mozortepa,,SSP1_26_Low,2075,8.1398,0.11,16.144,0.65
+106,Mozortepa,,SSP1_26_Low,2100,8.2398,0.165,16.199,0.85
+106,Mozortepa,,SSP2_45_Mid,2030,8.0498,0.06,16.094,0.31
+106,Mozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.337,0.55
+106,Mozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.639,0.85
+106,Mozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.942,1.15
+106,Mozortepa,,SSP5_85_High,2030,8.1998,0.143,16.177,0.34
+106,Mozortepa,,SSP5_85_High,2050,9.2398,0.715,16.749,0.7
+106,Mozortepa,,SSP5_85_High,2075,10.5398,1.43,17.464,1.15
+106,Mozortepa,,SSP5_85_High,2100,11.8398,2.145,18.179,1.6
+107,Mozortepa,,SSP1_26_Low,2030,7.9598,0.011,16.045,0.29
+107,Mozortepa,,SSP1_26_Low,2050,8.0398,0.055,16.089,0.45
+107,Mozortepa,,SSP1_26_Low,2075,8.1398,0.11,16.144,0.65
+107,Mozortepa,,SSP1_26_Low,2100,8.2398,0.165,16.199,0.85
+107,Mozortepa,,SSP2_45_Mid,2030,8.0498,0.06,16.094,0.31
+107,Mozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.337,0.55
+107,Mozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.639,0.85
+107,Mozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.942,1.15
+107,Mozortepa,,SSP5_85_High,2030,8.1998,0.143,16.177,0.34
+107,Mozortepa,,SSP5_85_High,2050,9.2398,0.715,16.749,0.7
+107,Mozortepa,,SSP5_85_High,2075,10.5398,1.43,17.464,1.15
+107,Mozortepa,,SSP5_85_High,2100,11.8398,2.145,18.179,1.6
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+110,Mozortepa I,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+110,Mozortepa I,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+110,Mozortepa I,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+110,Mozortepa I,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+110,Mozortepa I,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+110,Mozortepa I,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+110,Mozortepa I,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+110,Mozortepa I,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+110,Mozortepa I,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+110,Mozortepa I,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+110,Mozortepa I,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+110,Mozortepa I,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+111,Moʻyi muborak,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+111,Moʻyi muborak,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+111,Moʻyi muborak,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+111,Moʻyi muborak,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+111,Moʻyi muborak,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+111,Moʻyi muborak,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+111,Moʻyi muborak,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+111,Moʻyi muborak,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+111,Moʻyi muborak,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+111,Moʻyi muborak,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+111,Moʻyi muborak,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+111,Moʻyi muborak,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+112,"Mugʻtepa, Koson shahristoni",,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+112,"Mugʻtepa, Koson shahristoni",,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+112,"Mugʻtepa, Koson shahristoni",,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+112,"Mugʻtepa, Koson shahristoni",,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+112,"Mugʻtepa, Koson shahristoni",,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+112,"Mugʻtepa, Koson shahristoni",,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+112,"Mugʻtepa, Koson shahristoni",,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+112,"Mugʻtepa, Koson shahristoni",,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+112,"Mugʻtepa, Koson shahristoni",,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+112,"Mugʻtepa, Koson shahristoni",,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+112,"Mugʻtepa, Koson shahristoni",,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+112,"Mugʻtepa, Koson shahristoni",,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+113,Munchoqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+113,Munchoqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+113,Munchoqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+113,Munchoqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+113,Munchoqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+113,Munchoqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+113,Munchoqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+113,Munchoqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+113,Munchoqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+113,Munchoqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+113,Munchoqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+113,Munchoqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+114,Mushuktepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+114,Mushuktepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+114,Mushuktepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+114,Mushuktepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+114,Mushuktepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+114,Mushuktepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+114,Mushuktepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+114,Mushuktepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+114,Mushuktepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+114,Mushuktepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+114,Mushuktepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+114,Mushuktepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+115,Navjur shaharchasi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+115,Navjur shaharchasi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+115,Navjur shaharchasi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+115,Navjur shaharchasi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+115,Navjur shaharchasi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+115,Navjur shaharchasi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+115,Navjur shaharchasi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+115,Navjur shaharchasi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+115,Navjur shaharchasi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+115,Navjur shaharchasi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+115,Navjur shaharchasi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+115,Navjur shaharchasi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+116,Nomozliktepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+116,Nomozliktepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+116,Nomozliktepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+116,Nomozliktepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+116,Nomozliktepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+116,Nomozliktepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+116,Nomozliktepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+116,Nomozliktepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+116,Nomozliktepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+116,Nomozliktepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+116,Nomozliktepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+116,Nomozliktepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+117,Nomsiztepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+117,Nomsiztepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+117,Nomsiztepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+117,Nomsiztepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+117,Nomsiztepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+117,Nomsiztepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+117,Nomsiztepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+117,Nomsiztepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+117,Nomsiztepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+117,Nomsiztepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+117,Nomsiztepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+117,Nomsiztepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+118,Nomsiztepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+118,Nomsiztepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+118,Nomsiztepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+118,Nomsiztepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+118,Nomsiztepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+118,Nomsiztepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+118,Nomsiztepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+118,Nomsiztepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+118,Nomsiztepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+118,Nomsiztepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+118,Nomsiztepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+118,Nomsiztepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+122,Noraztepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+122,Noraztepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+122,Noraztepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+122,Noraztepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+122,Noraztepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+122,Noraztepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+122,Noraztepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+122,Noraztepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+122,Noraztepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+122,Noraztepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+122,Noraztepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+122,Noraztepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+123,Odamxoʻrtepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+123,Odamxoʻrtepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+123,Odamxoʻrtepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+123,Odamxoʻrtepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+123,Odamxoʻrtepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+123,Odamxoʻrtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+123,Odamxoʻrtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+123,Odamxoʻrtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+123,Odamxoʻrtepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+123,Odamxoʻrtepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+123,Odamxoʻrtepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+123,Odamxoʻrtepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+124,Old Termez,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+124,Old Termez,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+124,Old Termez,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+124,Old Termez,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+124,Old Termez,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+124,Old Termez,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+124,Old Termez,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+124,Old Termez,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+124,Old Termez,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+124,Old Termez,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+124,Old Termez,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+124,Old Termez,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+125,Oltintepa qadimiy manzilgohi,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+125,Oltintepa qadimiy manzilgohi,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+125,Oltintepa qadimiy manzilgohi,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+125,Oltintepa qadimiy manzilgohi,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+125,Oltintepa qadimiy manzilgohi,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+125,Oltintepa qadimiy manzilgohi,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+125,Oltintepa qadimiy manzilgohi,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+125,Oltintepa qadimiy manzilgohi,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+125,Oltintepa qadimiy manzilgohi,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+125,Oltintepa qadimiy manzilgohi,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+125,Oltintepa qadimiy manzilgohi,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+125,Oltintepa qadimiy manzilgohi,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+126,Omonqoʻton gʻori,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+126,Omonqoʻton gʻori,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+126,Omonqoʻton gʻori,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+126,Omonqoʻton gʻori,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+126,Omonqoʻton gʻori,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+126,Omonqoʻton gʻori,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+126,Omonqoʻton gʻori,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+126,Omonqoʻton gʻori,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+126,Omonqoʻton gʻori,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+126,Omonqoʻton gʻori,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+126,Omonqoʻton gʻori,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+126,Omonqoʻton gʻori,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+127,Oq Ota shahristoni (Oqil ota),,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+127,Oq Ota shahristoni (Oqil ota),,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+127,Oq Ota shahristoni (Oqil ota),,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+127,Oq Ota shahristoni (Oqil ota),,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+127,Oq Ota shahristoni (Oqil ota),,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+127,Oq Ota shahristoni (Oqil ota),,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+127,Oq Ota shahristoni (Oqil ota),,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+127,Oq Ota shahristoni (Oqil ota),,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+127,Oq Ota shahristoni (Oqil ota),,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+127,Oq Ota shahristoni (Oqil ota),,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+127,Oq Ota shahristoni (Oqil ota),,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+127,Oq Ota shahristoni (Oqil ota),,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+128,Oq boʻyratepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+128,Oq boʻyratepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+128,Oq boʻyratepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+128,Oq boʻyratepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+128,Oq boʻyratepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+128,Oq boʻyratepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+128,Oq boʻyratepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+128,Oq boʻyratepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+128,Oq boʻyratepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+128,Oq boʻyratepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+128,Oq boʻyratepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+128,Oq boʻyratepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+129,Oq echkitepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+129,Oq echkitepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+129,Oq echkitepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+129,Oq echkitepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+129,Oq echkitepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+129,Oq echkitepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+129,Oq echkitepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+129,Oq echkitepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+129,Oq echkitepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+129,Oq echkitepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+129,Oq echkitepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+129,Oq echkitepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+130,Oq toʻnli ota,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+130,Oq toʻnli ota,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+130,Oq toʻnli ota,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+130,Oq toʻnli ota,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+130,Oq toʻnli ota,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+130,Oq toʻnli ota,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+130,Oq toʻnli ota,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+130,Oq toʻnli ota,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+130,Oq toʻnli ota,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+130,Oq toʻnli ota,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+130,Oq toʻnli ota,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+130,Oq toʻnli ota,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+131,Oq toʻnlik mozortepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+131,Oq toʻnlik mozortepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+131,Oq toʻnlik mozortepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+131,Oq toʻnlik mozortepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+131,Oq toʻnlik mozortepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+131,Oq toʻnlik mozortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+131,Oq toʻnlik mozortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+131,Oq toʻnlik mozortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+131,Oq toʻnlik mozortepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+131,Oq toʻnlik mozortepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+131,Oq toʻnlik mozortepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+131,Oq toʻnlik mozortepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+132,Oqboshtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+132,Oqboshtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+132,Oqboshtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+132,Oqboshtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+132,Oqboshtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+132,Oqboshtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+132,Oqboshtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+132,Oqboshtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+132,Oqboshtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+132,Oqboshtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+132,Oqboshtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+132,Oqboshtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+133,Oqtepa I,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+133,Oqtepa I,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+133,Oqtepa I,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+133,Oqtepa I,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+133,Oqtepa I,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+133,Oqtepa I,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+133,Oqtepa I,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+133,Oqtepa I,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+133,Oqtepa I,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+133,Oqtepa I,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+133,Oqtepa I,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+133,Oqtepa I,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+134,Oqtoshmomotepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+134,Oqtoshmomotepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+134,Oqtoshmomotepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+134,Oqtoshmomotepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+134,Oqtoshmomotepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+134,Oqtoshmomotepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+134,Oqtoshmomotepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+134,Oqtoshmomotepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+134,Oqtoshmomotepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+134,Oqtoshmomotepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+134,Oqtoshmomotepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+134,Oqtoshmomotepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+135,Oqtuyatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+135,Oqtuyatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+135,Oqtuyatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+135,Oqtuyatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+135,Oqtuyatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+135,Oqtuyatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+135,Oqtuyatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+135,Oqtuyatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+135,Oqtuyatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+135,Oqtuyatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+135,Oqtuyatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+135,Oqtuyatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+136,Ovul-tepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+136,Ovul-tepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+136,Ovul-tepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+136,Ovul-tepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+136,Ovul-tepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+136,Ovul-tepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+136,Ovul-tepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+136,Ovul-tepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+136,Ovul-tepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+136,Ovul-tepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+136,Ovul-tepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+136,Ovul-tepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+137,Ovushko ota,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+137,Ovushko ota,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+137,Ovushko ota,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+137,Ovushko ota,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+137,Ovushko ota,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+137,Ovushko ota,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+137,Ovushko ota,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+137,Ovushko ota,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+137,Ovushko ota,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+137,Ovushko ota,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+137,Ovushko ota,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+137,Ovushko ota,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+138,Rabottepa-1,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+138,Rabottepa-1,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+138,Rabottepa-1,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+138,Rabottepa-1,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+138,Rabottepa-1,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+138,Rabottepa-1,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+138,Rabottepa-1,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+138,Rabottepa-1,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+138,Rabottepa-1,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+138,Rabottepa-1,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+138,Rabottepa-1,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+138,Rabottepa-1,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+139,Ravottepa-3,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+139,Ravottepa-3,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+139,Ravottepa-3,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+139,Ravottepa-3,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+139,Ravottepa-3,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+139,Ravottepa-3,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+139,Ravottepa-3,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+139,Ravottepa-3,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+139,Ravottepa-3,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+139,Ravottepa-3,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+139,Ravottepa-3,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+139,Ravottepa-3,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+140,Rovathoʻjatepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+140,Rovathoʻjatepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+140,Rovathoʻjatepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+140,Rovathoʻjatepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+140,Rovathoʻjatepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+140,Rovathoʻjatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+140,Rovathoʻjatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+140,Rovathoʻjatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+140,Rovathoʻjatepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+140,Rovathoʻjatepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+140,Rovathoʻjatepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+140,Rovathoʻjatepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+141,Sadoqat tepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+141,Sadoqat tepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+141,Sadoqat tepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+141,Sadoqat tepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+141,Sadoqat tepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+141,Sadoqat tepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+141,Sadoqat tepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+141,Sadoqat tepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+141,Sadoqat tepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+141,Sadoqat tepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+141,Sadoqat tepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+141,Sadoqat tepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+142,Said Vaqqos ota maqbarasi,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+142,Said Vaqqos ota maqbarasi,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+142,Said Vaqqos ota maqbarasi,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+142,Said Vaqqos ota maqbarasi,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+142,Said Vaqqos ota maqbarasi,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+142,Said Vaqqos ota maqbarasi,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+142,Said Vaqqos ota maqbarasi,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+142,Said Vaqqos ota maqbarasi,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+142,Said Vaqqos ota maqbarasi,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+142,Said Vaqqos ota maqbarasi,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+142,Said Vaqqos ota maqbarasi,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+142,Said Vaqqos ota maqbarasi,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+143,Sanchiqultepa-1,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+143,Sanchiqultepa-1,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+143,Sanchiqultepa-1,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+143,Sanchiqultepa-1,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+143,Sanchiqultepa-1,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+143,Sanchiqultepa-1,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+143,Sanchiqultepa-1,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+143,Sanchiqultepa-1,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+143,Sanchiqultepa-1,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+143,Sanchiqultepa-1,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+143,Sanchiqultepa-1,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+143,Sanchiqultepa-1,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+144,Saratepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+144,Saratepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+144,Saratepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+144,Saratepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+144,Saratepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+144,Saratepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+144,Saratepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+144,Saratepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+144,Saratepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+144,Saratepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+144,Saratepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+144,Saratepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+145,Sariqoʻrgʻon,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+145,Sariqoʻrgʻon,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+145,Sariqoʻrgʻon,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+145,Sariqoʻrgʻon,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+145,Sariqoʻrgʻon,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+145,Sariqoʻrgʻon,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+145,Sariqoʻrgʻon,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+145,Sariqoʻrgʻon,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+145,Sariqoʻrgʻon,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+145,Sariqoʻrgʻon,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+145,Sariqoʻrgʻon,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+145,Sariqoʻrgʻon,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+146,Sarmishsoy rasmlari,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+146,Sarmishsoy rasmlari,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+146,Sarmishsoy rasmlari,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+146,Sarmishsoy rasmlari,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+146,Sarmishsoy rasmlari,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+146,Sarmishsoy rasmlari,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+146,Sarmishsoy rasmlari,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+146,Sarmishsoy rasmlari,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+146,Sarmishsoy rasmlari,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+146,Sarmishsoy rasmlari,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+146,Sarmishsoy rasmlari,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+146,Sarmishsoy rasmlari,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+147,Shahrukhiya,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+147,Shahrukhiya,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+147,Shahrukhiya,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+147,Shahrukhiya,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+147,Shahrukhiya,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+147,Shahrukhiya,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+147,Shahrukhiya,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+147,Shahrukhiya,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+147,Shahrukhiya,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+147,Shahrukhiya,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+147,Shahrukhiya,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+147,Shahrukhiya,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+148,Sharq yulduzi tepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+148,Sharq yulduzi tepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+148,Sharq yulduzi tepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+148,Sharq yulduzi tepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+148,Sharq yulduzi tepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+148,Sharq yulduzi tepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+148,Sharq yulduzi tepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+148,Sharq yulduzi tepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+148,Sharq yulduzi tepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+148,Sharq yulduzi tepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+148,Sharq yulduzi tepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+148,Sharq yulduzi tepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+149,Sharq yulduzi tepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+149,Sharq yulduzi tepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+149,Sharq yulduzi tepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+149,Sharq yulduzi tepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+149,Sharq yulduzi tepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+149,Sharq yulduzi tepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+149,Sharq yulduzi tepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+149,Sharq yulduzi tepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+149,Sharq yulduzi tepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+149,Sharq yulduzi tepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+149,Sharq yulduzi tepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+149,Sharq yulduzi tepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+150,Sherqoʻrgʻonmozor,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+150,Sherqoʻrgʻonmozor,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+150,Sherqoʻrgʻonmozor,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+150,Sherqoʻrgʻonmozor,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+150,Sherqoʻrgʻonmozor,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+150,Sherqoʻrgʻonmozor,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+150,Sherqoʻrgʻonmozor,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+150,Sherqoʻrgʻonmozor,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+150,Sherqoʻrgʻonmozor,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+150,Sherqoʻrgʻonmozor,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+150,Sherqoʻrgʻonmozor,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+150,Sherqoʻrgʻonmozor,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+151,Shimoliy tepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+151,Shimoliy tepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+151,Shimoliy tepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+151,Shimoliy tepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+151,Shimoliy tepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+151,Shimoliy tepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+151,Shimoliy tepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+151,Shimoliy tepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+151,Shimoliy tepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+151,Shimoliy tepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+151,Shimoliy tepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+151,Shimoliy tepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+152,Shimoliy uchtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+152,Shimoliy uchtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+152,Shimoliy uchtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+152,Shimoliy uchtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+152,Shimoliy uchtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+152,Shimoliy uchtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+152,Shimoliy uchtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+152,Shimoliy uchtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+152,Shimoliy uchtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+152,Shimoliy uchtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+152,Shimoliy uchtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+152,Shimoliy uchtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+153,Shoshtepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+153,Shoshtepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+153,Shoshtepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+153,Shoshtepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+153,Shoshtepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+153,Shoshtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+153,Shoshtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+153,Shoshtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+153,Shoshtepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+153,Shoshtepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+153,Shoshtepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+153,Shoshtepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+154,Shoxnishintepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+154,Shoxnishintepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+154,Shoxnishintepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+154,Shoxnishintepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+154,Shoxnishintepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+154,Shoxnishintepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+154,Shoxnishintepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+154,Shoxnishintepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+154,Shoxnishintepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+154,Shoxnishintepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+154,Shoxnishintepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+154,Shoxnishintepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+155,Shoʻrqishloq,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+155,Shoʻrqishloq,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+155,Shoʻrqishloq,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+155,Shoʻrqishloq,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+155,Shoʻrqishloq,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+155,Shoʻrqishloq,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+155,Shoʻrqishloq,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+155,Shoʻrqishloq,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+155,Shoʻrqishloq,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+155,Shoʻrqishloq,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+155,Shoʻrqishloq,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+155,Shoʻrqishloq,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+156,Sigirtepa-1,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+156,Sigirtepa-1,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+156,Sigirtepa-1,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+156,Sigirtepa-1,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+156,Sigirtepa-1,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+156,Sigirtepa-1,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+156,Sigirtepa-1,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+156,Sigirtepa-1,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+156,Sigirtepa-1,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+156,Sigirtepa-1,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+156,Sigirtepa-1,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+156,Sigirtepa-1,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+157,Sigirtepa-2,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+157,Sigirtepa-2,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+157,Sigirtepa-2,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+157,Sigirtepa-2,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+157,Sigirtepa-2,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+157,Sigirtepa-2,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+157,Sigirtepa-2,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+157,Sigirtepa-2,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+157,Sigirtepa-2,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+157,Sigirtepa-2,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+157,Sigirtepa-2,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+157,Sigirtepa-2,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+158,Siypantosh,,SSP1_26_Low,2030,7.9598,0.011,14.889,0.29
+158,Siypantosh,,SSP1_26_Low,2050,8.0398,0.055,14.933,0.45
+158,Siypantosh,,SSP1_26_Low,2075,8.1398,0.11,14.988,0.65
+158,Siypantosh,,SSP1_26_Low,2100,8.2398,0.165,15.043,0.85
+158,Siypantosh,,SSP2_45_Mid,2030,8.0498,0.06,14.938,0.31
+158,Siypantosh,,SSP2_45_Mid,2050,8.4898,0.303,15.181,0.55
+158,Siypantosh,,SSP2_45_Mid,2075,9.0398,0.605,15.483,0.85
+158,Siypantosh,,SSP2_45_Mid,2100,9.5898,0.908,15.786,1.15
+158,Siypantosh,,SSP5_85_High,2030,8.1998,0.143,15.021,0.34
+158,Siypantosh,,SSP5_85_High,2050,9.2398,0.715,15.593,0.7
+158,Siypantosh,,SSP5_85_High,2075,10.5398,1.43,16.308,1.15
+158,Siypantosh,,SSP5_85_High,2100,11.8398,2.145,17.023,1.6
+159,Softepa II,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+159,Softepa II,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+159,Softepa II,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+159,Softepa II,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+159,Softepa II,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+159,Softepa II,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+159,Softepa II,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+159,Softepa II,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+159,Softepa II,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+159,Softepa II,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+159,Softepa II,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+159,Softepa II,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+161,Sulaymontepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+161,Sulaymontepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+161,Sulaymontepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+161,Sulaymontepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+161,Sulaymontepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+161,Sulaymontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+161,Sulaymontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+161,Sulaymontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+161,Sulaymontepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+161,Sulaymontepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+161,Sulaymontepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+161,Sulaymontepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+162,Sultonobod,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+162,Sultonobod,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+162,Sultonobod,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+162,Sultonobod,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+162,Sultonobod,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+162,Sultonobod,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+162,Sultonobod,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+162,Sultonobod,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+162,Sultonobod,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+162,Sultonobod,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+162,Sultonobod,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+162,Sultonobod,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+163,Sultonsupatepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+163,Sultonsupatepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+163,Sultonsupatepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+163,Sultonsupatepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+163,Sultonsupatepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+163,Sultonsupatepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+163,Sultonsupatepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+163,Sultonsupatepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+163,Sultonsupatepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+163,Sultonsupatepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+163,Sultonsupatepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+163,Sultonsupatepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+164,Sumalangan tepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+164,Sumalangan tepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+164,Sumalangan tepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+164,Sumalangan tepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+164,Sumalangan tepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+164,Sumalangan tepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+164,Sumalangan tepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+164,Sumalangan tepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+164,Sumalangan tepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+164,Sumalangan tepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+164,Sumalangan tepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+164,Sumalangan tepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+165,Sutkontepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+165,Sutkontepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+165,Sutkontepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+165,Sutkontepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+165,Sutkontepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+165,Sutkontepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+165,Sutkontepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+165,Sutkontepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+165,Sutkontepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+165,Sutkontepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+165,Sutkontepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+165,Sutkontepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+166,Tabirkon ota,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+166,Tabirkon ota,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+166,Tabirkon ota,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+166,Tabirkon ota,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+166,Tabirkon ota,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+166,Tabirkon ota,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+166,Tabirkon ota,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+166,Tabirkon ota,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+166,Tabirkon ota,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+166,Tabirkon ota,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+166,Tabirkon ota,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+166,Tabirkon ota,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+167,Tagisken,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+167,Tagisken,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+167,Tagisken,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+167,Tagisken,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+167,Tagisken,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+167,Tagisken,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+167,Tagisken,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+167,Tagisken,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+167,Tagisken,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+167,Tagisken,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+167,Tagisken,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+167,Tagisken,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+168,Tayakitepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+168,Tayakitepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+168,Tayakitepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+168,Tayakitepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+168,Tayakitepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+168,Tayakitepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+168,Tayakitepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+168,Tayakitepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+168,Tayakitepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+168,Tayakitepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+168,Tayakitepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+168,Tayakitepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+169,Tegirmontepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+169,Tegirmontepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+169,Tegirmontepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+169,Tegirmontepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+169,Tegirmontepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+169,Tegirmontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+169,Tegirmontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+169,Tegirmontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+169,Tegirmontepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+169,Tegirmontepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+169,Tegirmontepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+169,Tegirmontepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+170,Tepa qoʻrgʻon,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+170,Tepa qoʻrgʻon,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+170,Tepa qoʻrgʻon,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+170,Tepa qoʻrgʻon,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+170,Tepa qoʻrgʻon,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+170,Tepa qoʻrgʻon,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+170,Tepa qoʻrgʻon,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+170,Tepa qoʻrgʻon,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+170,Tepa qoʻrgʻon,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+170,Tepa qoʻrgʻon,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+170,Tepa qoʻrgʻon,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+170,Tepa qoʻrgʻon,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+171,Teshik qal’a (Yerikli qala),,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+171,Teshik qal’a (Yerikli qala),,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+171,Teshik qal’a (Yerikli qala),,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+171,Teshik qal’a (Yerikli qala),,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+171,Teshik qal’a (Yerikli qala),,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+171,Teshik qal’a (Yerikli qala),,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+171,Teshik qal’a (Yerikli qala),,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+171,Teshik qal’a (Yerikli qala),,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+171,Teshik qal’a (Yerikli qala),,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+171,Teshik qal’a (Yerikli qala),,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+171,Teshik qal’a (Yerikli qala),,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+171,Teshik qal’a (Yerikli qala),,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+172,Teshik-Tosh,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+172,Teshik-Tosh,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+172,Teshik-Tosh,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+172,Teshik-Tosh,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+172,Teshik-Tosh,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+172,Teshik-Tosh,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+172,Teshik-Tosh,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+172,Teshik-Tosh,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+172,Teshik-Tosh,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+172,Teshik-Tosh,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+172,Teshik-Tosh,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+172,Teshik-Tosh,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+173,Toshadevatepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+173,Toshadevatepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+173,Toshadevatepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+173,Toshadevatepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+173,Toshadevatepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+173,Toshadevatepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+173,Toshadevatepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+173,Toshadevatepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+173,Toshadevatepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+173,Toshadevatepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+173,Toshadevatepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+173,Toshadevatepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+174,Toshtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+174,Toshtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+174,Toshtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+174,Toshtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+174,Toshtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+174,Toshtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+174,Toshtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+174,Toshtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+174,Toshtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+174,Toshtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+174,Toshtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+174,Toshtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+175,Toshtepa-jingirtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+175,Toshtepa-jingirtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+175,Toshtepa-jingirtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+175,Toshtepa-jingirtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+175,Toshtepa-jingirtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+175,Toshtepa-jingirtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+175,Toshtepa-jingirtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+175,Toshtepa-jingirtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+175,Toshtepa-jingirtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+175,Toshtepa-jingirtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+175,Toshtepa-jingirtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+175,Toshtepa-jingirtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+176,Toulditepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+176,Toulditepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+176,Toulditepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+176,Toulditepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+176,Toulditepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+176,Toulditepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+176,Toulditepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+176,Toulditepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+176,Toulditepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+176,Toulditepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+176,Toulditepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+176,Toulditepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+177,Toʻngiztepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+177,Toʻngiztepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+177,Toʻngiztepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+177,Toʻngiztepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+177,Toʻngiztepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+177,Toʻngiztepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+177,Toʻngiztepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+177,Toʻngiztepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+177,Toʻngiztepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+177,Toʻngiztepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+177,Toʻngiztepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+177,Toʻngiztepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+178,Toʻrtkoʻltepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+178,Toʻrtkoʻltepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+178,Toʻrtkoʻltepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+178,Toʻrtkoʻltepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+178,Toʻrtkoʻltepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+178,Toʻrtkoʻltepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+178,Toʻrtkoʻltepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+178,Toʻrtkoʻltepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+178,Toʻrtkoʻltepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+178,Toʻrtkoʻltepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+178,Toʻrtkoʻltepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+178,Toʻrtkoʻltepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+179,Toʻrtkoʻltepa I,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+179,Toʻrtkoʻltepa I,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+179,Toʻrtkoʻltepa I,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+179,Toʻrtkoʻltepa I,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+179,Toʻrtkoʻltepa I,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+179,Toʻrtkoʻltepa I,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+179,Toʻrtkoʻltepa I,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+179,Toʻrtkoʻltepa I,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+179,Toʻrtkoʻltepa I,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+179,Toʻrtkoʻltepa I,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+179,Toʻrtkoʻltepa I,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+179,Toʻrtkoʻltepa I,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+180,Toʻrtkoʻltepa II,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+180,Toʻrtkoʻltepa II,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+180,Toʻrtkoʻltepa II,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+180,Toʻrtkoʻltepa II,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+180,Toʻrtkoʻltepa II,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+180,Toʻrtkoʻltepa II,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+180,Toʻrtkoʻltepa II,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+180,Toʻrtkoʻltepa II,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+180,Toʻrtkoʻltepa II,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+180,Toʻrtkoʻltepa II,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+180,Toʻrtkoʻltepa II,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+180,Toʻrtkoʻltepa II,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+181,Tugunbuloq (qadimiy shahar),,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+181,Tugunbuloq (qadimiy shahar),,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+181,Tugunbuloq (qadimiy shahar),,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+181,Tugunbuloq (qadimiy shahar),,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+181,Tugunbuloq (qadimiy shahar),,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+181,Tugunbuloq (qadimiy shahar),,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+181,Tugunbuloq (qadimiy shahar),,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+181,Tugunbuloq (qadimiy shahar),,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+181,Tugunbuloq (qadimiy shahar),,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+181,Tugunbuloq (qadimiy shahar),,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+181,Tugunbuloq (qadimiy shahar),,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+181,Tugunbuloq (qadimiy shahar),,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+182,Tuproqqalʼa,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+182,Tuproqqalʼa,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+182,Tuproqqalʼa,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+182,Tuproqqalʼa,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+182,Tuproqqalʼa,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+182,Tuproqqalʼa,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+182,Tuproqqalʼa,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+182,Tuproqqalʼa,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+182,Tuproqqalʼa,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+182,Tuproqqalʼa,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+182,Tuproqqalʼa,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+182,Tuproqqalʼa,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+183,Tusqovultepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+183,Tusqovultepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+183,Tusqovultepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+183,Tusqovultepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+183,Tusqovultepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+183,Tusqovultepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+183,Tusqovultepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+183,Tusqovultepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+183,Tusqovultepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+183,Tusqovultepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+183,Tusqovultepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+183,Tusqovultepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+184,Uchtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+184,Uchtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+184,Uchtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+184,Uchtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+184,Uchtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+184,Uchtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+184,Uchtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+184,Uchtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+184,Uchtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+184,Uchtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+184,Uchtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+184,Uchtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+185,Ugirtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+185,Ugirtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+185,Ugirtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+185,Ugirtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+185,Ugirtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+185,Ugirtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+185,Ugirtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+185,Ugirtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+185,Ugirtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+185,Ugirtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+185,Ugirtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+185,Ugirtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+186,Ulugʻqozontepaligi,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+186,Ulugʻqozontepaligi,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+186,Ulugʻqozontepaligi,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+186,Ulugʻqozontepaligi,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+186,Ulugʻqozontepaligi,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+186,Ulugʻqozontepaligi,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+186,Ulugʻqozontepaligi,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+186,Ulugʻqozontepaligi,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+186,Ulugʻqozontepaligi,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+186,Ulugʻqozontepaligi,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+186,Ulugʻqozontepaligi,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+186,Ulugʻqozontepaligi,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+187,Urguttepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+187,Urguttepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+187,Urguttepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+187,Urguttepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+187,Urguttepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+187,Urguttepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+187,Urguttepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+187,Urguttepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+187,Urguttepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+187,Urguttepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+187,Urguttepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+187,Urguttepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+188,Uzun-qishloqtepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+188,Uzun-qishloqtepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+188,Uzun-qishloqtepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+188,Uzun-qishloqtepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+188,Uzun-qishloqtepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+188,Uzun-qishloqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+188,Uzun-qishloqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+188,Uzun-qishloqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+188,Uzun-qishloqtepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+188,Uzun-qishloqtepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+188,Uzun-qishloqtepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+188,Uzun-qishloqtepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+189,Uzunchoqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+189,Uzunchoqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+189,Uzunchoqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+189,Uzunchoqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+189,Uzunchoqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+189,Uzunchoqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+189,Uzunchoqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+189,Uzunchoqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+189,Uzunchoqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+189,Uzunchoqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+189,Uzunchoqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+189,Uzunchoqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+190,Varaxsha,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+190,Varaxsha,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+190,Varaxsha,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+190,Varaxsha,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+190,Varaxsha,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+190,Varaxsha,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+190,Varaxsha,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+190,Varaxsha,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+190,Varaxsha,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+190,Varaxsha,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+190,Varaxsha,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+190,Varaxsha,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+191,Vardonze,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+191,Vardonze,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+191,Vardonze,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+191,Vardonze,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+191,Vardonze,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+191,Vardonze,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+191,Vardonze,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+191,Vardonze,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+191,Vardonze,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+191,Vardonze,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+191,Vardonze,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+191,Vardonze,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+192,Xidirshatepa II,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+192,Xidirshatepa II,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+192,Xidirshatepa II,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+192,Xidirshatepa II,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+192,Xidirshatepa II,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+192,Xidirshatepa II,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+192,Xidirshatepa II,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+192,Xidirshatepa II,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+192,Xidirshatepa II,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+192,Xidirshatepa II,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+192,Xidirshatepa II,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+192,Xidirshatepa II,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+193,Xirmontepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+193,Xirmontepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+193,Xirmontepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+193,Xirmontepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+193,Xirmontepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+193,Xirmontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+193,Xirmontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+193,Xirmontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+193,Xirmontepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+193,Xirmontepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+193,Xirmontepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+193,Xirmontepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+194,Xolchayon,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+194,Xolchayon,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+194,Xolchayon,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+194,Xolchayon,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+194,Xolchayon,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+194,Xolchayon,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+194,Xolchayon,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+194,Xolchayon,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+194,Xolchayon,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+194,Xolchayon,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+194,Xolchayon,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+194,Xolchayon,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+195,Xonobodtepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+195,Xonobodtepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+195,Xonobodtepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+195,Xonobodtepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+195,Xonobodtepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+195,Xonobodtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+195,Xonobodtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+195,Xonobodtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+195,Xonobodtepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+195,Xonobodtepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+195,Xonobodtepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+195,Xonobodtepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+196,Xovoskon ota,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+196,Xovoskon ota,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+196,Xovoskon ota,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+196,Xovoskon ota,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+196,Xovoskon ota,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+196,Xovoskon ota,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+196,Xovoskon ota,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+196,Xovoskon ota,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+196,Xovoskon ota,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+196,Xovoskon ota,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+196,Xovoskon ota,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+196,Xovoskon ota,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+197,Xoʻjatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+197,Xoʻjatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+197,Xoʻjatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+197,Xoʻjatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+197,Xoʻjatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+197,Xoʻjatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+197,Xoʻjatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+197,Xoʻjatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+197,Xoʻjatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+197,Xoʻjatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+197,Xoʻjatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+197,Xoʻjatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+198,Yakka Porson,,SSP1_26_Low,2030,7.9598,0.011,17.421,0.29
+198,Yakka Porson,,SSP1_26_Low,2050,8.0398,0.055,17.465,0.45
+198,Yakka Porson,,SSP1_26_Low,2075,8.1398,0.11,17.52,0.65
+198,Yakka Porson,,SSP1_26_Low,2100,8.2398,0.165,17.575,0.85
+198,Yakka Porson,,SSP2_45_Mid,2030,8.0498,0.06,17.47,0.31
+198,Yakka Porson,,SSP2_45_Mid,2050,8.4898,0.303,17.713,0.55
+198,Yakka Porson,,SSP2_45_Mid,2075,9.0398,0.605,18.015,0.85
+198,Yakka Porson,,SSP2_45_Mid,2100,9.5898,0.908,18.318,1.15
+198,Yakka Porson,,SSP5_85_High,2030,8.1998,0.143,17.553,0.34
+198,Yakka Porson,,SSP5_85_High,2050,9.2398,0.715,18.125,0.7
+198,Yakka Porson,,SSP5_85_High,2075,10.5398,1.43,18.84,1.15
+198,Yakka Porson,,SSP5_85_High,2100,11.8398,2.145,19.555,1.6
+199,Yakkatepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+199,Yakkatepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+199,Yakkatepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+199,Yakkatepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+199,Yakkatepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+199,Yakkatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+199,Yakkatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+199,Yakkatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+199,Yakkatepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+199,Yakkatepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+199,Yakkatepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+199,Yakkatepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+200,Yangiobodtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+200,Yangiobodtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+200,Yangiobodtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+200,Yangiobodtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+200,Yangiobodtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+200,Yangiobodtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+200,Yangiobodtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+200,Yangiobodtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+200,Yangiobodtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+200,Yangiobodtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+200,Yangiobodtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+200,Yangiobodtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+201,Yangizamontepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+201,Yangizamontepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+201,Yangizamontepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+201,Yangizamontepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+201,Yangizamontepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+201,Yangizamontepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+201,Yangizamontepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+201,Yangizamontepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+201,Yangizamontepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+201,Yangizamontepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+201,Yangizamontepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+201,Yangizamontepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+202,Yapaloqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+202,Yapaloqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+202,Yapaloqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+202,Yapaloqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+202,Yapaloqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+202,Yapaloqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+202,Yapaloqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+202,Yapaloqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+202,Yapaloqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+202,Yapaloqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+202,Yapaloqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+202,Yapaloqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+203,Yigʻloqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+203,Yigʻloqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+203,Yigʻloqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+203,Yigʻloqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+203,Yigʻloqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+203,Yigʻloqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+203,Yigʻloqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+203,Yigʻloqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+203,Yigʻloqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+203,Yigʻloqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+203,Yigʻloqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+203,Yigʻloqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+204,Yodgorliktepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+204,Yodgorliktepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+204,Yodgorliktepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+204,Yodgorliktepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+204,Yodgorliktepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+204,Yodgorliktepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+204,Yodgorliktepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+204,Yodgorliktepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+204,Yodgorliktepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+204,Yodgorliktepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+204,Yodgorliktepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+204,Yodgorliktepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+205,Yonchashmatepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+205,Yonchashmatepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+205,Yonchashmatepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+205,Yonchashmatepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+205,Yonchashmatepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+205,Yonchashmatepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+205,Yonchashmatepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+205,Yonchashmatepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+205,Yonchashmatepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+205,Yonchashmatepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+205,Yonchashmatepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+205,Yonchashmatepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+206,Yorbektepa,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+206,Yorbektepa,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+206,Yorbektepa,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+206,Yorbektepa,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+206,Yorbektepa,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+206,Yorbektepa,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+206,Yorbektepa,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+206,Yorbektepa,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+206,Yorbektepa,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+206,Yorbektepa,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+206,Yorbektepa,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+206,Yorbektepa,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+207,Yormattepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+207,Yormattepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+207,Yormattepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+207,Yormattepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+207,Yormattepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+207,Yormattepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+207,Yormattepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+207,Yormattepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+207,Yormattepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+207,Yormattepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+207,Yormattepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+207,Yormattepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+208,Yortepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+208,Yortepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+208,Yortepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+208,Yortepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+208,Yortepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+208,Yortepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+208,Yortepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+208,Yortepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+208,Yortepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+208,Yortepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+208,Yortepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+208,Yortepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+209,Yoshliktepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+209,Yoshliktepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+209,Yoshliktepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+209,Yoshliktepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+209,Yoshliktepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+209,Yoshliktepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+209,Yoshliktepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+209,Yoshliktepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+209,Yoshliktepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+209,Yoshliktepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+209,Yoshliktepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+209,Yoshliktepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+210,Yumaloqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+210,Yumaloqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+210,Yumaloqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+210,Yumaloqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+210,Yumaloqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+210,Yumaloqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+210,Yumaloqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+210,Yumaloqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+210,Yumaloqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+210,Yumaloqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+210,Yumaloqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+210,Yumaloqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+211,Zahakiraman kurgan,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+211,Zahakiraman kurgan,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+211,Zahakiraman kurgan,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+211,Zahakiraman kurgan,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+211,Zahakiraman kurgan,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+211,Zahakiraman kurgan,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+211,Zahakiraman kurgan,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+211,Zahakiraman kurgan,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+211,Zahakiraman kurgan,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+211,Zahakiraman kurgan,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+211,Zahakiraman kurgan,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+211,Zahakiraman kurgan,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+212,Zangi ota,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+212,Zangi ota,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+212,Zangi ota,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+212,Zangi ota,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+212,Zangi ota,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+212,Zangi ota,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+212,Zangi ota,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+212,Zangi ota,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+212,Zangi ota,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+212,Zangi ota,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+212,Zangi ota,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+212,Zangi ota,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+213,Zarautsoy rasmlari,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+213,Zarautsoy rasmlari,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+213,Zarautsoy rasmlari,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+213,Zarautsoy rasmlari,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+213,Zarautsoy rasmlari,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+213,Zarautsoy rasmlari,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+213,Zarautsoy rasmlari,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+213,Zarautsoy rasmlari,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+213,Zarautsoy rasmlari,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+213,Zarautsoy rasmlari,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+213,Zarautsoy rasmlari,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+213,Zarautsoy rasmlari,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+214,Zargʻaldaqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+214,Zargʻaldaqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+214,Zargʻaldaqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+214,Zargʻaldaqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+214,Zargʻaldaqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+214,Zargʻaldaqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+214,Zargʻaldaqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+214,Zargʻaldaqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+214,Zargʻaldaqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+214,Zargʻaldaqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+214,Zargʻaldaqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+214,Zargʻaldaqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+215,Zargʻaldaqtepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+215,Zargʻaldaqtepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+215,Zargʻaldaqtepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+215,Zargʻaldaqtepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+215,Zargʻaldaqtepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+215,Zargʻaldaqtepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+215,Zargʻaldaqtepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+215,Zargʻaldaqtepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+215,Zargʻaldaqtepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+215,Zargʻaldaqtepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+215,Zargʻaldaqtepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+215,Zargʻaldaqtepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+216,Zartepa,,SSP1_26_Low,2030,7.9598,0.011,13.981,0.29
+216,Zartepa,,SSP1_26_Low,2050,8.0398,0.055,14.025,0.45
+216,Zartepa,,SSP1_26_Low,2075,8.1398,0.11,14.08,0.65
+216,Zartepa,,SSP1_26_Low,2100,8.2398,0.165,14.135,0.85
+216,Zartepa,,SSP2_45_Mid,2030,8.0498,0.06,14.03,0.31
+216,Zartepa,,SSP2_45_Mid,2050,8.4898,0.303,14.273,0.55
+216,Zartepa,,SSP2_45_Mid,2075,9.0398,0.605,14.575,0.85
+216,Zartepa,,SSP2_45_Mid,2100,9.5898,0.908,14.878,1.15
+216,Zartepa,,SSP5_85_High,2030,8.1998,0.143,14.113,0.34
+216,Zartepa,,SSP5_85_High,2050,9.2398,0.715,14.685,0.7
+216,Zartepa,,SSP5_85_High,2075,10.5398,1.43,15.4,1.15
+216,Zartepa,,SSP5_85_High,2100,11.8398,2.145,16.115,1.6
+217,Zirktepa,,SSP1_26_Low,2030,7.9598,0.011,15.821,0.29
+217,Zirktepa,,SSP1_26_Low,2050,8.0398,0.055,15.865,0.45
+217,Zirktepa,,SSP1_26_Low,2075,8.1398,0.11,15.92,0.65
+217,Zirktepa,,SSP1_26_Low,2100,8.2398,0.165,15.975,0.85
+217,Zirktepa,,SSP2_45_Mid,2030,8.0498,0.06,15.87,0.31
+217,Zirktepa,,SSP2_45_Mid,2050,8.4898,0.303,16.113,0.55
+217,Zirktepa,,SSP2_45_Mid,2075,9.0398,0.605,16.415,0.85
+217,Zirktepa,,SSP2_45_Mid,2100,9.5898,0.908,16.718,1.15
+217,Zirktepa,,SSP5_85_High,2030,8.1998,0.143,15.953,0.34
+217,Zirktepa,,SSP5_85_High,2050,9.2398,0.715,16.525,0.7
+217,Zirktepa,,SSP5_85_High,2075,10.5398,1.43,17.24,1.15
+217,Zirktepa,,SSP5_85_High,2100,11.8398,2.145,17.955,1.6
+218,Крепость Мык,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+218,Крепость Мык,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+218,Крепость Мык,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+218,Крепость Мык,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+218,Крепость Мык,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+218,Крепость Мык,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+218,Крепость Мык,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+218,Крепость Мык,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+218,Крепость Мык,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+218,Крепость Мык,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+218,Крепость Мык,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+218,Крепость Мык,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
+219,Кулял-тепе,,SSP1_26_Low,2030,7.9598,0.011,14.921,0.29
+219,Кулял-тепе,,SSP1_26_Low,2050,8.0398,0.055,14.965,0.45
+219,Кулял-тепе,,SSP1_26_Low,2075,8.1398,0.11,15.02,0.65
+219,Кулял-тепе,,SSP1_26_Low,2100,8.2398,0.165,15.075,0.85
+219,Кулял-тепе,,SSP2_45_Mid,2030,8.0498,0.06,14.97,0.31
+219,Кулял-тепе,,SSP2_45_Mid,2050,8.4898,0.303,15.213,0.55
+219,Кулял-тепе,,SSP2_45_Mid,2075,9.0398,0.605,15.515,0.85
+219,Кулял-тепе,,SSP2_45_Mid,2100,9.5898,0.908,15.818,1.15
+219,Кулял-тепе,,SSP5_85_High,2030,8.1998,0.143,15.053,0.34
+219,Кулял-тепе,,SSP5_85_High,2050,9.2398,0.715,15.625,0.7
+219,Кулял-тепе,,SSP5_85_High,2075,10.5398,1.43,16.34,1.15
+219,Кулял-тепе,,SSP5_85_High,2100,11.8398,2.145,17.055,1.6
+220,Сарык-тепе,,SSP1_26_Low,2030,7.9598,0.011,16.021,0.29
+220,Сарык-тепе,,SSP1_26_Low,2050,8.0398,0.055,16.065,0.45
+220,Сарык-тепе,,SSP1_26_Low,2075,8.1398,0.11,16.12,0.65
+220,Сарык-тепе,,SSP1_26_Low,2100,8.2398,0.165,16.175,0.85
+220,Сарык-тепе,,SSP2_45_Mid,2030,8.0498,0.06,16.07,0.31
+220,Сарык-тепе,,SSP2_45_Mid,2050,8.4898,0.303,16.313,0.55
+220,Сарык-тепе,,SSP2_45_Mid,2075,9.0398,0.605,16.615,0.85
+220,Сарык-тепе,,SSP2_45_Mid,2100,9.5898,0.908,16.918,1.15
+220,Сарык-тепе,,SSP5_85_High,2030,8.1998,0.143,16.153,0.34
+220,Сарык-тепе,,SSP5_85_High,2050,9.2398,0.715,16.725,0.7
+220,Сарык-тепе,,SSP5_85_High,2075,10.5398,1.43,17.44,1.15
+220,Сарык-тепе,,SSP5_85_High,2100,11.8398,2.145,18.155,1.6
