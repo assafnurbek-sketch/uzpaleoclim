@@ -202,6 +202,24 @@ def load_yearly_era5(lat, lon):
     return era
 
 def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
+    # These four cave-isotope series are required inputs for the weighted
+    # d18O/d13C features. Never let missing coverage become a numeric zero.
+    required_proxy_pairs = (
+        ("ks_o", "ks_ok"),
+        ("ton_o", "ton_ok"),
+        ("ks_c", "ks_ck"),
+        ("ton_c", "ton_ck"),
+    )
+    missing_proxies = [
+        data_key for data_key, years_key in required_proxy_pairs
+        if not proxies.get(data_key) or not proxies.get(years_key)
+    ]
+    if missing_proxies:
+        raise ValueError(
+            "ML feature construction stopped: required cave proxy data are "
+            "missing or empty: " + ", ".join(missing_proxies)
+        )
+
     w_ks, w_ton, w_iss = proxies["weights"]
     vo_ks = interp_val(proxies["ks_o"], proxies["ks_ok"], y)
     vo_ton = interp_val(proxies["ton_o"], proxies["ton_ok"], y)
