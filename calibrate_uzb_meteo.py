@@ -130,7 +130,7 @@ with open("regional_holocene_d18o.csv", "r", encoding="utf-8") as f:
     d18o_now = [float(r["proxy_val"]) for r in csv.DictReader(f)][-1]
 
 cal_rows = []
-print(f"{'Ssenariy':18s} | {'Yil':4s} | {'d18O':7s} | {'dT vs 1951-80':13s} | {'Prognoz T (°C)':14s} | {'Yog\'in (mm)':11s} | {'Yog\'in (%)':10s}")
+print(f"{'Ssenariy':18s} | {'Yil':4s} | {'d18O':7s} | {'dT vs 1951-80':13s} | {'Prognoz T (°C)':14s} | {'Yog‘in (mm)':11s} | {'Yog‘in (%)':10s}")
 print("-" * 94)
 
 for r in proj_in:

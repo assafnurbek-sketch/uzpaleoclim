@@ -155,7 +155,7 @@ def run_query(lat, lon, start_ce, end_ce, bin_step, site_label):
     print(f"Davr o'rtachasi:            T = {avg_t:.2f} °C ({avg_t-base_t:+.2f} °C) | Yog'in = {avg_p:.1f} mm/yil ({avg_p-base_p:+.1f} mm)")
     print(f"Eng qurg'oqchil: {driest['year_CE']} CE ({driest['T_C']}°C, {driest['P_mm']} mm) | Eng nam: {wettest['year_CE']} CE ({wettest['T_C']}°C, {wettest['P_mm']} mm)")
     print("-" * 96)
-    print(f"{'Yil (CE)':8s} | {'BP':5s} | {'d18O':7s} | {'d13C':7s} | {'Harorat':9s} | {'dT':7s} | {'Yog\'in':9s} | {'Rejim'}")
+    print(f"{'Yil (CE)':8s} | {'BP':5s} | {'d18O':7s} | {'d13C':7s} | {'Harorat':9s} | {'dT':7s} | {'Yog‘in':9s} | {'Rejim'}")
     print("-" * 96)
     for r in records:
         print(f"{r['year_CE']:<8d} | {r['year_BP']:<5d} | {r['d18o']:+7.3f} | {r['d13c']:+7.3f} | {r['T_C']:6.2f} °C | {r['delta_T_C']:+6.2f} | {r['P_mm']:6.1f} mm | {r['regime']}")
@@ -188,7 +188,7 @@ def run_query(lat, lon, start_ce, end_ce, bin_step, site_label):
     svg = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" style="background:#fff;font-family:system-ui,sans-serif;">',
         f'<text x="{lx+lw/2}" y="22" text-anchor="middle" font-size="13" font-weight="600">{site_label}: Harorat (°C)</text>',
-        f'<text x="{rx+rw/2}" y="22" text-anchor="middle" font-size="13" font-weight="600">{site_label}: Yog\'ingarchilik (mm/yil)</text>',
+        f'<text x="{rx+rw/2}" y="22" text-anchor="middle" font-size="13" font-weight="600">{site_label}: Yog‘ingarchilik (mm/yil)</text>',
     ]
     for i in range(5):
         gy = ly + lh * i / 4

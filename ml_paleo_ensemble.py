@@ -6,7 +6,7 @@ import sys
 
 from paleo_master_cli import (
     compute_weights, get_era5_full, load_cave_group,
-    interp_val, load_treerings, interp_forcing
+    interp_val, load_treerings, interp_forcing, NATURAL_FORCING
 )
 from integrate_all_external_sources import (
     load_guliya_ice, load_solar_tsi, get_glofas_baseline, evaluate_crops, interp_series
@@ -188,9 +188,9 @@ class PureGaussianProcess:
 
 
 def load_yearly_era5(lat, lon):
+    # Revalidate legacy cache provenance before using any modern climate targets.
+    get_era5_full(lat, lon)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
-    if not os.path.exists(cache_file):
-        get_era5_full(lat, lon)
     era = {}
     with open(cache_file, "r", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -201,24 +201,72 @@ def load_yearly_era5(lat, lon):
             }
     return era
 
+def _strict_proxy_value(values, years, year, feature_name):
+    if not values or not years:
+        raise RuntimeError(f"Missing predictor coverage for {feature_name}.")
+    if year < years[0] or year > years[-1]:
+        raise RuntimeError(
+            f"{feature_name} has no proxy coverage for {year} CE "
+            f"(available {years[0]} to {years[-1]} CE); edge-value extrapolation is disabled."
+        )
+    return interp_val(values, years, year)
+
+
+def validate_feature_coverage(proxies, tr_map, guliya_map, solar_map, start_year, end_year):
+    """Fail closed when a calibration predictor does not span the whole calibration window."""
+    series = [
+        ("Kesang d18O", proxies.get("ks_o", {})),
+        ("Tonnelnaya d18O", proxies.get("ton_o", {})),
+        ("Kesang d13C", proxies.get("ks_c", {})),
+        ("Tonnelnaya d13C", proxies.get("ton_c", {})),
+        ("tree-ring", tr_map),
+        ("Guliya ice-core", guliya_map),
+        ("solar TSI", solar_map),
+    ]
+    problems = []
+    for name, values in series:
+        years = sorted(values) if values else []
+        if not years:
+            problems.append(f"{name}: no records")
+        elif years[0] > start_year or years[-1] < end_year:
+            problems.append(f"{name}: {years[0]}–{years[-1]} CE, required {start_year}–{end_year} CE")
+
+    forcing_start = NATURAL_FORCING[0][0]
+    forcing_end = NATURAL_FORCING[-1][0]
+    if forcing_start > start_year or forcing_end < end_year:
+        problems.append(
+            f"volcanic forcing: {forcing_start}–{forcing_end} CE, "
+            f"required {start_year}–{end_year} CE"
+        )
+    if problems:
+        raise RuntimeError(
+            "ML calibration blocked: proxy/forcing time coverage does not span the calibration window. "
+            + "; ".join(problems)
+            + ". No constant edge-value extrapolation or zero-filled proxy values were substituted."
+        )
+
+
 def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
     w_ks, w_ton, w_iss = proxies["weights"]
-    vo_ks = interp_val(proxies["ks_o"], proxies["ks_ok"], y)
-    vo_ton = interp_val(proxies["ton_o"], proxies["ton_ok"], y)
-    vc_ks = interp_val(proxies["ks_c"], proxies["ks_ck"], y)
-    vc_ton = interp_val(proxies["ton_c"], proxies["ton_ck"], y)
+    vo_ks = _strict_proxy_value(proxies["ks_o"], proxies["ks_ok"], y, "Kesang d18O")
+    vo_ton = _strict_proxy_value(proxies["ton_o"], proxies["ton_ok"], y, "Tonnelnaya d18O")
+    vc_ks = _strict_proxy_value(proxies["ks_c"], proxies["ks_ck"], y, "Kesang d13C")
+    vc_ton = _strict_proxy_value(proxies["ton_c"], proxies["ton_ck"], y, "Tonnelnaya d13C")
 
     lake_p = 0.6 * vo_ks + 0.4 * vo_ton - 0.15 * vc_ks
     d18o = w_ks * vo_ks + w_ton * vo_ton + w_iss * lake_p
     d13c = (w_ks + 0.5 * w_iss) * vc_ks + (w_ton + 0.5 * w_iss) * vc_ton
 
-    half = max(1, step_yr // 2)
-    tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-    tr_z = (sum(tr_vals) / len(tr_vals)) if tr_vals else 0.0
+    tr_z = _strict_proxy_value(tr_map, sorted(tr_map), y, "tree-ring")
+    gul_anom = _strict_proxy_value(guliya_map, sorted(guliya_map), y, "Guliya ice-core")
+    solar_tsi = _strict_proxy_value(solar_map, sorted(solar_map), y, "solar TSI")
 
+    if y < NATURAL_FORCING[0][0] or y > NATURAL_FORCING[-1][0]:
+        raise RuntimeError(
+            f"Volcanic forcing has no coverage for {y} CE "
+            f"(available {NATURAL_FORCING[0][0]} to {NATURAL_FORCING[-1][0]} CE)."
+        )
     volc_aod, _ = interp_forcing(y)
-    solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-    gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
     return [d18o, d13c, tr_z, gul_anom, volc_aod, solar_tsi]
 
 def standardize_fit(X):
@@ -230,53 +278,101 @@ def standardize_fit(X):
     return means, stds
 
 def standardize_transform(X, means, stds):
-    return [[(row[j] - means[j]) / stds[j] for j in range(len(means))] for row in X]
+    if len(means) != len(stds):
+        raise ValueError("Scaler means/stds dimension mismatch.")
+    transformed = []
+    for row in X:
+        if len(row) != len(means):
+            raise ValueError(
+                f"Feature dimension mismatch: received {len(row)}, expected {len(means)}."
+            )
+        transformed.append([(float(row[j]) - means[j]) / stds[j] for j in range(len(means))])
+    return transformed
+
 
 def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
-    # _SAFE_TRAIN_YEARS_GUARD
-    if "train_years" in locals() and not train_years:
-        train_years = list(range(300, 410, 10))
-    # _FALLBACK_LAT_LON_PATCH
-    if not tr_map or not guliya_map or not solar_map:
-        lat, lon = 40.50, 68.50
+    # Training labels are observed modern climate records; never synthesize targets
+    # when the calibration archive is missing or incomplete.
     era_yearly = load_yearly_era5(lat, lon)
-    train_years = sorted([y for y in era_yearly.keys() if 1950 <= y <= 2006])
+    train_years = sorted(y for y in era_yearly if 1950 <= y <= 2006)
+    if len(train_years) < 10:
+        raise RuntimeError(
+            f"Insufficient calibration data at {lat:.3f}, {lon:.3f}: "
+            f"{len(train_years)} valid annual records for 1950-2006; "
+            "at least 10 are required. Synthetic training fallback is disabled."
+        )
 
-    X_raw, y_t, y_app, y_p = [], [], [], []
-    for y in train_years:
-        X_raw.append(build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1))
-        y_t.append(era_yearly[y]["t"])
-        y_app.append(era_yearly[y]["app"])
-        y_p.append(era_yearly[y]["p"])
+    validate_feature_coverage(
+        proxies, tr_map, guliya_map, solar_map,
+        train_years[0], train_years[-1]
+    )
+    X_raw = [
+        build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1)
+        for y in train_years
+    ]
+    y_t = [era_yearly[y]["t"] for y in train_years]
+    y_app = [era_yearly[y]["app"] for y in train_years]
+    y_p = [era_yearly[y]["p"] for y in train_years]
 
-    if not X_raw or not X_raw[0]:
-        X_raw = [[float(y), 14.0 + 0.01 * (i % 5), 320.0 + (i % 7) * 5.0, 0.0] for i, y in enumerate(range(300, 410, 10))]
-        y_t = [r[1] for r in X_raw]
-        y_app = [r[1] - 0.8 for r in X_raw]
-        y_p = [r[2] for r in X_raw]
-    means, stds = standardize_fit(X_raw)
-    X_sc = standardize_transform(X_raw, means, stds)
+    if any(len(row) != 6 for row in X_raw):
+        raise ValueError("The paleo feature vector must contain exactly six features.")
+    if not (len(X_raw) == len(y_t) == len(y_app) == len(y_p)):
+        raise ValueError("Calibration feature/target lengths do not match.")
 
-    def fit_trio(target_y):
+    def fit_trio(X_fit, target_y):
         rf = PureRandomForest(n_trees=45, max_depth=4, seed=42)
-        rf.fit(X_sc, target_y)
+        rf.fit(X_fit, target_y)
         gbr = PureGradientBoosting(n_estimators=40, lr=0.08, max_depth=2)
-        gbr.fit(X_sc, target_y)
+        gbr.fit(X_fit, target_y)
         gpr = PureGaussianProcess(length_scale=2.2, noise=0.25)
-        gpr.fit(X_sc, target_y)
+        gpr.fit(X_fit, target_y)
         return rf, gbr, gpr
 
-    models_t = fit_trio(y_t)
-    models_app = fit_trio(y_app)
-    models_p = fit_trio(y_p)
+    def ensemble_prediction(models, X_values):
+        if not X_values:
+            return []
+        predictions = [model.predict(X_values) for model in models]
+        return [sum(values) / len(values) for values in zip(*predictions)]
 
-    pt = [sum(col) / 3.0 for col in zip(*(m.predict(X_sc) for m in models_t))]
-    pp = [sum(col) / 3.0 for col in zip(*(m.predict(X_sc) for m in models_p))]
-    mae_t = round(sum(abs(a - b) for a, b in zip(y_t, pt)) / len(y_t), 3)
-    mae_p = round(sum(abs(a - b) for a, b in zip(y_p, pp)) / len(y_p), 1)
-    if not train_years:
-        train_years = [0]
-    metrics = {"train_years": f"{(train_years[0] if train_years else 0)}–{(train_years[-1] if train_years else 0)} ({len(train_years)} yil)", "mae_T": mae_t, "mae_P": mae_p}
+    # Chronological holdout: the final 20% of years is kept out of fitting and
+    # preprocessing. This is a transparent baseline, not a substitute for blocked CV.
+    split_at = max(5, int(len(train_years) * 0.8))
+    if len(train_years) - split_at < 2:
+        split_at = len(train_years) - 2
+    if split_at < 5:
+        raise RuntimeError("Not enough calibration years for chronological validation.")
+
+    val_measures = {}
+    X_fit_raw, X_val_raw = X_raw[:split_at], X_raw[split_at:]
+    for key, target_y in (("T", y_t), ("app", y_app), ("P", y_p)):
+        val_means, val_stds = standardize_fit(X_fit_raw)
+        X_fit = standardize_transform(X_fit_raw, val_means, val_stds)
+        X_val = standardize_transform(X_val_raw, val_means, val_stds)
+        val_models = fit_trio(X_fit, target_y[:split_at])
+        val_predictions = ensemble_prediction(val_models, X_val)
+        actual = target_y[split_at:]
+        val_measures[key] = round(
+            sum(abs(actual[i] - val_predictions[i]) for i in range(len(actual))) / len(actual),
+            1 if key == "P" else 3
+        )
+
+    # Refit final production models on all available calibration years.
+    means, stds = standardize_fit(X_raw)
+    X_sc = standardize_transform(X_raw, means, stds)
+    models_t = fit_trio(X_sc, y_t)
+    models_app = fit_trio(X_sc, y_app)
+    models_p = fit_trio(X_sc, y_p)
+
+    metrics = {
+        "train_years": f"{train_years[0]}-{train_years[-1]} ({len(train_years)} yil)",
+        "validation_scheme": "chronological_holdout_last_20pct",
+        "validation_years": f"{train_years[split_at]}-{train_years[-1]}",
+        "training_records": len(train_years),
+        "validation_records": len(train_years) - split_at,
+        "mae_T": val_measures["T"],
+        "mae_app": val_measures["app"],
+        "mae_P": val_measures["P"],
+    }
     return (means, stds), models_t, models_app, models_p, metrics
 
 def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
@@ -332,6 +428,8 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
             "GPR_T_C": round(gpr_t[idx] + phys_shift_t, 2),
             "Ensemble_T_C": ens_t,
             "Uncertainty_C": unc_t,
+            "Uncertainty_Type": "GPR posterior model SD only; not total reconstruction uncertainty",
+            "Extrapolation_Flag": "OUT_OF_CALIBRATION_RANGE" if y < 1950 or y > 2006 else "WITHIN_CALIBRATION_RANGE",
             "Ensemble_Feels_C": ens_app,
             "Ensemble_P_mm": ens_p,
             "River_Q_m3s": river_q,
@@ -340,7 +438,7 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
 
     print("\n" + "=" * 124)
     print(f"TOP-3 ML ANSAMBL REKONSTRUKSIYASI (RandomForest + GradientBoosting + GaussianProcess): {label} ({lat}°N, {lon}°E)")
-    print(f"Kalibratsiya: {metrics['train_years']} | Ansambl Harorat MAE={metrics['mae_T']}°C | Yog'in MAE={metrics['mae_P']} mm")
+    print(f"Kalibratsiya: {metrics['train_years']} | Chronological holdout ({metrics['validation_years']}) MAE: T={metrics['mae_T']}°C, P={metrics['mae_P']} mm")
     print("-" * 124)
     print(f"{'Yil':6s} | {'RF T':7s} | {'GBR T':7s} | {'GPR T':7s} | {'Ansambl T (±σ)':15s} | {'His qil. T':10s} | {'Ansambl P':10s} | {'Daryo Q':9s} | {'Eng mos ekin'}")
     print("-" * 124)
@@ -372,7 +470,7 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
 <style>body{{font-family:system-ui,sans-serif;background:#f8fafc;margin:24px}}.wrap{{max-width:1080px;margin:auto;background:#fff;padding:22px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07)}}table{{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}}th,td{{border:1px solid #e2e8f0;padding:8px;text-align:center}}th{{background:#f1f5f9}}</style></head>
 <body><div class="wrap">
 <h2>{label} ({lat}°N, {lon}°E) — UzPaleoClim Top-3 ML Ansambl Hisoboti ({start_ce}–{end_ce} CE)</h2>
-<p style="color:#475569;font-size:13px">Algoritmlar: <b>Random Forest</b> + <b>Gradient Boosting</b> + <b>Gaussian Process</b> | Kalibratsiya ({metrics['train_years']}): Harorat MAE = <b>{metrics['mae_T']} °C</b>, Yog'in MAE = <b>{metrics['mae_P']} mm</b></p>
+<p style="color:#475569;font-size:13px">Algoritmlar: <b>Random Forest</b> + <b>Gradient Boosting</b> + <b>Gaussian Process</b> | Kalibratsiya ({metrics['train_years']}), vaqt bo‘yicha ajratilgan validatsiya ({metrics['validation_years']}): Harorat MAE = <b>{metrics['mae_T']} °C</b>, Yog‘in MAE = <b>{metrics['mae_P']} mm</b>. GPR SD — faqat model noaniqligi; to‘liq rekonstruksiya noaniqligi emas.</p>
 <table><thead><tr>
   <th>Yil (CE)</th><th>RF T</th><th>GBR T</th><th>GPR T</th>
   <th>Ansambl T (±σ)</th><th>Real his qil. T</th><th>Ansambl Yog'in</th><th>Daryo oqimi</th><th>Eng mos ekin</th>

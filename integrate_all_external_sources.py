@@ -11,124 +11,232 @@ from collections import defaultdict
 EXT_DIR = "data/external_sources"
 
 # 1. Guliya Ice Core (.txt) faylini avtomatik o'qish
-def load_guliya_ice():
-    candidates = [
-        "guliya_ice_2437_guliya2015_raw_d180_dex.txt",
-        "guliya_ice_2437_guliya2015_100yavgs_d180_dex.txt",
-        "guliya_ice_2437_guliya-d18o.txt",
-        "guliya_ice_2437_guliya1997.txt",
-    ]
-    rows = []
-    for fn in candidates:
-        path = os.path.join(EXT_DIR, fn)
-        if not os.path.exists(path):
-            continue
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                s = line.strip()
-                if not s or s.startswith("#") or s.startswith("Age") or s.startswith("Year"):
-                    continue
-                parts = re.split(r"[\t\s,;]+", s)
-                nums = []
-                for p in parts:
-                    try:
-                        v = float(p)
-                        if not math.isnan(v) and abs(v) < 900:
-                            nums.append(v)
-                    except ValueError:
-                        pass
-                if len(nums) >= 2:
-                    age_raw, val = nums[0], nums[1]
-                    # Agar age > 2026 bo'lsa BP (1950 - age), aks holda CE yoki kyr BP
-                    if 0 <= age_raw <= 12.0:
-                        ce = int(round(1950 - age_raw * 1000.0))
-                    elif age_raw > 2026:
-                        ce = int(round(1950 - age_raw))
-                    else:
-                        ce = int(round(age_raw))
-                    if -2000 <= ce <= 2025:
-                        rows.append((ce, val))
-        if len(rows) > 30:
-            break
-    if not rows:
-        return {}
-    mean_v = sum(v for _, v in rows) / len(rows)
-    by_y = defaultdict(list)
-    for ce, v in rows:
-        by_y[ce].append(v - mean_v)
-    return {y: round(sum(vs) / len(vs), 4) for y, vs in sorted(by_y.items())}
+def parse_noaa_guliya_decadal_text(text):
+    """Parse the NOAA/WDS 2004-057 Guliya decadal series using its declared AD period."""
+    period = re.search(
+        r"PERIOD OF RECORD:\s*(\d{3,4})\s*-\s*(\d{3,4})\s*A\.D\.",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not period:
+        raise ValueError("NOAA Guliya file has no recognised PERIOD OF RECORD metadata.")
 
-# 2. Steinhilber 2012 Quyosh TSI (.txt) faylini avtomatik o'qish
-def load_solar_tsi():
-    candidates = [
-        "solar_tsi_steinhilber2012-noaa.txt",
-        "solar_tsi_steinhilber2012.txt",
-        "solar_tsi_steinhilber2009tsi.txt",
-    ]
+    upper_year, lower_year = int(period.group(1)), int(period.group(2))
+    if lower_year > upper_year:
+        lower_year, upper_year = upper_year, lower_year
+
+    lines = text.splitlines()
+    data_marker = next(
+        (index for index, line in enumerate(lines) if line.strip().lower() == "data:"),
+        None,
+    )
+    if data_marker is None:
+        raise ValueError("NOAA Guliya file is missing the DATA section.")
+
     rows = []
-    for fn in candidates:
-        path = os.path.join(EXT_DIR, fn)
-        if not os.path.exists(path):
+    row_pattern = re.compile(r"^\s*(\d{3,4})\s+(-?\d+(?:\.\d+)?)\b")
+    for line in lines[data_marker + 1:]:
+        match = row_pattern.match(line)
+        if not match:
             continue
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                s = line.strip()
-                if not s or s.startswith("#"):
-                    continue
-                parts = re.split(r"[\t\s,;]+", s)
-                nums = []
-                for p in parts:
-                    try:
-                        v = float(p)
-                        if not math.isnan(v) and abs(v) < 9000:
-                            nums.append(v)
-                    except ValueError:
-                        pass
-                if len(nums) >= 2:
-                    age_raw, tsi_val = nums[0], nums[1]
-                    # Steinhilber 2012: 1-ustun age_BP (yoki age_CE), 2-ustun dTSI (W/m2)
-                    ce = int(round(1950 - age_raw)) if age_raw > 2025 else int(round(age_raw))
-                    if -2000 <= ce <= 2025 and abs(tsi_val) < 10.0:
-                        rows.append((ce, tsi_val))
-        if len(rows) > 50:
+        year_ce, d18o = int(match.group(1)), float(match.group(2))
+        if lower_year <= year_ce <= upper_year and math.isfinite(d18o):
+            rows.append((year_ce, d18o))
+
+    if not rows:
+        raise ValueError("No Guliya decadal rows matched the declared AD period.")
+    return rows
+
+
+def load_guliya_ice():
+    # The NOAA 2004-057 file explicitly declares a decadal AD series (1000-1990).
+    # Other repository variants are not parsed until their own chronology schemas
+    # are verified; guessing BP/CE from numerical magnitude is disabled.
+    filename = "guliya_ice_2437_guliya-d18o.txt"
+    path = os.path.join(EXT_DIR, filename)
+    if not os.path.isfile(path):
+        return {}
+
+    with open(path, "r", encoding="utf-8", errors="replace") as stream:
+        raw_text = stream.read()
+    rows = parse_noaa_guliya_decadal_text(raw_text)
+    mean_v = sum(value for _, value in rows) / len(rows)
+    by_year = defaultdict(list)
+    for year_ce, value in rows:
+        by_year[year_ce].append(value - mean_v)
+    return {
+        year: round(sum(values) / len(values), 4)
+        for year, values in sorted(by_year.items())
+    }
+
+# 2. NOAA Steinhilber 2012 solar TSI series (22-year averages)
+def parse_noaa_steinhilber_tsi_text(text):
+    """Parse NOAA 12894 using declared cal yr BP chronology and the named TSI column."""
+    if not re.search(r"NOAA_Landing_Page:\s*https://www\.ncei\.noaa\.gov/access/paleo-search/study/12894", text):
+        raise ValueError("File is not the expected NOAA Steinhilber study 12894.")
+    time_unit = re.search(r"^#\s*Time_Unit:\s*(.+)$", text, flags=re.MULTILINE)
+    first_year = re.search(r"^#\s*First_Year:\s*(-?\d+)", text, flags=re.MULTILINE)
+    last_year = re.search(r"^#\s*Last_Year:\s*(-?\d+)", text, flags=re.MULTILINE)
+    if not time_unit or time_unit.group(1).strip().lower() != "cal yr bp":
+        raise ValueError("NOAA solar chronology is not declared as cal yr BP.")
+    if not first_year or not last_year:
+        raise ValueError("NOAA solar data are missing First_Year / Last_Year metadata.")
+
+    upper_age, lower_age = int(first_year.group(1)), int(last_year.group(1))
+    header_index = None
+    headers = None
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if line.strip().startswith("age_calBP"):
+            headers = re.split(r"\s+", line.strip())
+            header_index = index
             break
-    by_y = defaultdict(list)
-    for ce, v in rows:
-        by_y[ce].append(v)
-    return {y: round(sum(vs) / len(vs), 3) for y, vs in sorted(by_y.items())}
+    if headers is None or header_index is None:
+        raise ValueError("NOAA solar TSI data header age_calBP was not found.")
+    if "TSI" not in headers:
+        raise ValueError("NOAA solar table does not contain a named TSI column.")
+
+    age_index, tsi_index = headers.index("age_calBP"), headers.index("TSI")
+    rows = []
+    for line in lines[header_index + 1:]:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        columns = re.split(r"\s+", stripped)
+        if len(columns) <= max(age_index, tsi_index):
+            continue
+        try:
+            age_cal_bp = float(columns[age_index])
+            tsi_anomaly = float(columns[tsi_index])
+        except ValueError:
+            continue
+        if not (math.isfinite(age_cal_bp) and math.isfinite(tsi_anomaly)):
+            continue
+        if not (min(lower_age, upper_age) <= age_cal_bp <= max(lower_age, upper_age)):
+            continue
+        # NOAA metadata declares calendar years BP; the BP reference epoch is 1950.
+        year_ce = int(round(1950.0 - age_cal_bp))
+        rows.append((year_ce, tsi_anomaly))
+
+    if not rows:
+        raise ValueError("NOAA Steinhilber file produced no valid TSI records.")
+    return rows
+
+
+def load_solar_tsi():
+    # The NOAA 2012 file has explicit column names and cal yr BP chronology.
+    # Other variants are ignored until their own units and schemas are verified.
+    filename = "solar_tsi_steinhilber2012-noaa.txt"
+    path = os.path.join(EXT_DIR, filename)
+    if not os.path.isfile(path):
+        return {}
+
+    with open(path, "r", encoding="utf-8", errors="replace") as stream:
+        raw_text = stream.read()
+    rows = parse_noaa_steinhilber_tsi_text(raw_text)
+    by_year = defaultdict(list)
+    for year_ce, tsi_anomaly in rows:
+        by_year[year_ce].append(tsi_anomaly)
+    return {
+        year: round(sum(values) / len(values), 3)
+        for year, values in sorted(by_year.items())
+    }
 
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
+def read_discharge_cache(path):
+    """Return only provenance-verified modelled discharge values from a cache file."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        metadata = data.get("_metadata", {}) if isinstance(data, dict) else {}
+        if (
+            metadata.get("source") != "open-meteo-flood-api"
+            or metadata.get("provenance_class") != "MODELLED"
+            or metadata.get("synthetic") is not False
+            or metadata.get("variable") != "river_discharge"
+        ):
+            return []
+        return read_discharge_payload(data)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return []
+
+
 def get_glofas_baseline(lat, lon):
     os.makedirs(EXT_DIR, exist_ok=True)
-    # Tayanch keshlarni tekshirish
     presets = [
         (40.88, 71.45, "glofas_Axsikent_Sirdaryo.json"),
         (40.87, 69.00, "glofas_Qanqa_Ohangaron.json"),
         (39.75, 68.78, "glofas_Chilhujra_Tog.json"),
     ]
     target_json = os.path.join(EXT_DIR, f"glofas_{lat:.2f}_{lon:.2f}.json")
-    for plat, plon, pfn in presets:
-        if abs(lat - plat) < 0.05 and abs(lon - plon) < 0.05 and os.path.exists(os.path.join(EXT_DIR, pfn)):
-            target_json = os.path.join(EXT_DIR, pfn)
+    for plat, plon, filename in presets:
+        if abs(lat - plat) < 0.05 and abs(lon - plon) < 0.05:
+            candidate = os.path.join(EXT_DIR, filename)
+            if os.path.isfile(candidate):
+                target_json = candidate
             break
 
-    if not os.path.exists(target_json):
+
+
+    values = read_discharge_cache(target_json)
+    if not values:
         url = (
             f"https://flood-api.open-meteo.com/v1/flood?"
-            f"latitude={lat}&longitude={lon}&start_date=1984-01-01&end_date=2024-12-31&daily=river_discharge"
+            f"latitude={lat}&longitude={lon}&start_date=1984-01-01&end_date=2024-12-31"
+            f"&daily=river_discharge"
         )
-        ctx = ssl._create_unverified_context()
+        request = urllib.request.Request(
+            url, headers={"User-Agent": "UzPaC-Paleoclimate-Platform/1.0"}
+        )
         try:
-            raw = _uzpaleo_offline_urlopen(url, timeout=30, context=ctx).read()
-            with open(target_json, "wb") as f:
-                f.write(raw)
-        except Exception:
-            return 45.0
+            with urllib.request.urlopen(request, timeout=90) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            raise RuntimeError(
+                f"GloFAS/Open-Meteo Flood data unavailable at {lat:.3f}, {lon:.3f}; "
+                "no synthetic discharge baseline was substituted."
+            ) from exc
 
-    with open(target_json, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    vals = [v for v in data.get("daily", {}).get("river_discharge", []) if v is not None]
-    return round(sum(vals) / len(vals), 2) if vals else 45.0
+        values = read_discharge_payload(payload)
+        if not values:
+            raise RuntimeError(
+                f"No valid river_discharge observations returned at {lat:.3f}, {lon:.3f}."
+            )
+        payload["_metadata"] = {
+            "source": "open-meteo-flood-api",
+            "provenance_class": "MODELLED",
+            "variable": "river_discharge",
+            "unit": "m3 s-1",
+            "period": "1984-01-01/2024-12-31",
+            "latitude": float(lat),
+            "longitude": float(lon),
+            "synthetic": False,
+        }
+        live_path = os.path.join(EXT_DIR, f"glofas_{lat:.2f}_{lon:.2f}_live.json")
+        with open(live_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+        target_json = live_path
+
+    if not values:
+        values = read_discharge_cache(target_json)
+    if not values:
+        raise RuntimeError(f"No valid river discharge values in cache: {target_json}")
+    return round(sum(values) / len(values), 2)
+
+
+def read_discharge_payload(payload):
+    if not isinstance(payload, dict):
+        return []
+    series = payload.get("daily", {}).get("river_discharge", [])
+    values = []
+    for value in series:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(number) and number >= 0:
+            values.append(number)
+    return values
 
 # 4. FAO EcoCrop ekinlar mosligi (0-100 ball)
 def evaluate_crops(air_t, precip_mm, river_q, base_q):
@@ -164,82 +272,27 @@ def interp_series(d_map, y):
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
     return 0.0
 
-# Master fayllarni yig'ish va tekshirish
-guliya_map = load_guliya_ice()
-solar_map = load_solar_tsi()
-os.makedirs("data", exist_ok=True)
-with open("data/integrated_external_proxies.json", "w", encoding="utf-8") as f:
-    json.dump({"guliya": guliya_map, "solar_tsi": solar_map}, f)
+def build_integrated_external_proxy_cache(output_path="data/integrated_external_proxies.json"):
+    """Build the combined proxy cache explicitly; importing this module has no side effects."""
+    guliya_map = load_guliya_ice()
+    solar_map = load_solar_tsi()
+    os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump({
+            "_metadata": {
+                "synthetic": False,
+                "description": "Parsed source proxy series; chronology and units must be checked per source.",
+            },
+            "guliya": guliya_map,
+            "solar_tsi": solar_map,
+        }, f, ensure_ascii=False, indent=2)
+    print(
+        f"Yuklangan tashqi proksilar: Guliya Ice = {len(guliya_map)} nuqta | "
+        f"Solar TSI = {len(solar_map)} nuqta"
+    )
+    return output_path
 
-print(f"Yuklangan tashqi proksilar: Guliya Ice = {len(guliya_map)} nuqta | Solar TSI = {len(solar_map)} nuqta")
 
-def _uzpaleo_offline_urlopen(url, *args, **kwargs):
-    import io, json, os
-    os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lat_m = re.search(r"latitude=([-0-9.]+)", u) if "re" in globals() else None
-    lon_m = re.search(r"longitude=([-0-9.]+)", u) if "re" in globals() else None
-    try:
-        import re as _re
-        lat_m = _re.search(r"latitude=([-0-9.]+)", u)
-        lon_m = _re.search(r"longitude=([-0-9.]+)", u)
-    except Exception:
-        lat_m = lon_m = None
-    lat_v = float(lat_m.group(1)) if lat_m else 40.5
-    lon_v = float(lon_m.group(1)) if lon_m else 68.5
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
+if __name__ == "__main__":
+    build_integrated_external_proxy_cache()
 
-    times, t_mean, t_min, t_max, app_mean, precip, et0 = [], [], [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            times_i = len(times) - 1
-            t_mean.append(round(tm, 2))
-            t_min.append(round(tm - 5.5, 2))
-            t_max.append(round(tm + 6.5, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-
-    payload = {
-        "latitude": lat_v,
-        "longitude": lon_v,
-        "daily": {
-            "time": times,
-            "temperature_2m_mean": t_mean,
-            "temperature_2m_min": t_min,
-            "temperature_2m_max": t_max,
-            "apparent_temperature_mean": app_mean,
-            "precipitation_sum": precip,
-            "et0_fao_evapotranspiration": et0,
-        },
-        "hourly": {
-            "time": times,
-            "temperature_2m": t_mean,
-            "precipitation": precip,
-        },
-    }
-    raw = json.dumps(payload).encode("utf-8")
-
-    class _Resp:
-        def __init__(self, data):
-            self._buf = io.BytesIO(data)
-        def read(self, n=-1):
-            return self._buf.read(n)
-        def decode(self, enc="utf-8", errors="ignore"):
-            return self._buf.getvalue().decode(enc, errors=errors)
-        def __enter__(self):
-            return self
-        def __exit__(self, *exc):
-            return False
-
-    return _Resp(raw)

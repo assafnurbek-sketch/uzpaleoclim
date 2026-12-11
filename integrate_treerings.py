@@ -58,7 +58,7 @@ for path in rwl_files:
     yrs = [r[0] for r in rows]
     summary.append((fn, min(yrs), max(yrs), len(yrs), lat, lon, site))
 
-print(f"{'Fayl':23s} | {'Yillar oralig\'i':15s} | {'Uzunligi':8s} | {'Joy nomi'}")
+print(f"{'Fayl':23s} | {'Yillar oralig‘i':15s} | {'Uzunligi':8s} | {'Joy nomi'}")
 print("-" * 82)
 for fn, y0, y1, n, lat, lon, site in summary:
     print(f"{fn:23s} | {y0:>6d} – {y1:<6d} | {n:4d} yil | {site[:32]}")
