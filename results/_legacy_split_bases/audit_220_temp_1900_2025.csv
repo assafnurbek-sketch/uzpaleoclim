@@ -1,0 +1,33 @@
+site,file,era_source,n_1900_2025,learned_bias_le1990,raw_bias,raw_mae,raw_rmse,raw_w05_pct,raw_w10_pct,corr_mae,corr_rmse,corr_w05_pct,corr_w10_pct,status
+Abdullabiytepa II,ML_TOP3_Abdullabiytepa_II_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Afrosiyob,ML_TOP3_Afrosiyob_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Afrosiyob (Samarqand),ML_TOP3_Afrosiyob__Samarqand_0_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Afrosiyob (Samarqand),ML_TOP3_Afrosiyob__Samarqand_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Ajdohotepa,ML_TOP3_Ajdohotepa_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Antiochia in Scythia,ML_TOP3_Antiochia_in_Scythia_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Aqchatepa,ML_TOP3_Aqchatepa_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Axsikent,ML_TOP3_Axsikent_-300_2026_CE.csv,global_era_mean,8,3.0809,2.9384,2.9384,2.9621,0.0,0.0,0.2092,0.3998,87.5,87.5,ok
+Axsikent,ML_TOP3_Axsikent_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Axsikent (Farg'ona vodiysi),ML_TOP3_Axsikent__Farg_ona_vodiysi_-300_2026_CE.csv,global_era_mean,8,3.0809,2.9384,2.9384,2.9621,0.0,0.0,0.2092,0.3998,87.5,87.5,ok
+Axsikent (Farg'ona vodiysi),ML_TOP3_Axsikent__Farg_ona_vodiysi_-300_2200_CE.csv,global_era_mean,8,3.0809,2.9384,2.9384,2.9621,0.0,0.0,0.2092,0.3998,87.5,87.5,ok
+Axsikent (Farg'ona vodiysi),ML_TOP3_Axsikent__Farg_ona_vodiysi_0_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Axsikent (Farg'ona vodiysi),ML_TOP3_Axsikent__Farg_ona_vodiysi_1_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Axsikent (Farg'ona vodiysi),ML_TOP3_Axsikent__Farg_ona_vodiysi_2000_2200_CE.csv,global_era_mean,3,2.701,2.701,2.701,2.7465,0.0,0.0,0.469,0.4977,66.7,100.0,ok
+Axsikent (Farg'ona vodiysi),ML_TOP3_Axsikent__Farg_ona_vodiysi_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Beshqoʻrgʻontepa,ML_TOP3_Beshqoʻrgʻontepa_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Burquttepa,ML_TOP3_Burquttepa_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Chilhujra (Ustrushona),ML_TOP3_Chilhujra__Ustrushona_0_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Chilhujra (Ustrushona),ML_TOP3_Chilhujra__Ustrushona_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Chilla mozortepa,ML_TOP3_Chilla_mozortepa_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Choshtepa,ML_TOP3_Choshtepa_0_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+"Choshtepa (Samarqand viloyati, Urgut tumani)",ML_TOP3_Choshtepa__Samarqand_viloyati__Urgut_tumani_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Mizdaxkon (Xorazm),ML_TOP3_Mizdaxkon__Xorazm_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Mizdaxkon (Xorazm / Nukus),ML_TOP3_Mizdaxkon__Xorazm___Nukus_-20_1200_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Poykent (Buxoro vohasi),ML_TOP3_Poykent__Buxoro_vohasi_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Qanqa (Toshkent vohasi),ML_TOP3_Qanqa__Toshkent_vohasi_-300_2026_CE.csv,qanqa_era5_1950_2025.csv,8,0.1627,0.2397,0.2618,0.2995,100.0,100.0,0.1859,0.1953,100.0,100.0,ok
+Qanqa (Toshkent vohasi),ML_TOP3_Qanqa__Toshkent_vohasi_0_400_CE.csv,data/qanqa_era5_1950_2025.csv,0,,,,,,,,,,,no_1900_2025_rows
+Qanqa (Toshkent vohasi),ML_TOP3_Qanqa__Toshkent_vohasi_1_400_CE.csv,data/qanqa_era5_1950_2025.csv,0,,,,,,,,,,,no_1900_2025_rows
+Qanqa (Toshkent vohasi),ML_TOP3_Qanqa__Toshkent_vohasi_300_400_CE.csv,data/qanqa_era5_1950_2025.csv,0,,,,,,,,,,,no_1900_2025_rows
+Siypantosh,ML_TOP3_Siypantosh_0_2000_CE.csv,global_era_mean,6,1.9109,1.7459,1.7459,1.7859,0.0,16.7,0.2264,0.4107,83.3,100.0,ok
+Siypantosh,ML_TOP3_Siypantosh_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows
+Zartepa,ML_TOP3_Zartepa_300_400_CE.csv,global_era_mean,0,,,,,,,,,,,no_1900_2025_rows

@@ -1,0 +1,221 @@
+site_id,name,lat,lon,region,period_start_ce,period_end_ce,has_ml_csv,ml_file,ml_rows,avg_T_C,avg_Feels_C,base_status
+1,Axsikent (Farg'ona vodiysi),40.88,71.45,,,,True,ML_TOP3_Axsikent_-300_2026_CE.csv,233,15.675,13.741,unified_with_ml
+2,Qanqa (Toshkent vohasi),40.87,69.0,,,,True,ML_TOP3_Qanqa__Toshkent_vohasi_-300_2026_CE.csv,233,15.003,13.151,unified_with_ml
+3,Chilhujra (Ustrushona),39.75,68.78,,,,True,ML_TOP3_Chilhujra__Ustrushona_0_400_CE.csv,41,7.14,4.762,unified_with_ml
+4,Afrosiyob (Samarqand),39.67,66.99,,,,True,ML_TOP3_Afrosiyob_300_400_CE.csv,11,12.913,10.8,unified_with_ml
+5,Poykent (Buxoro vohasi),39.58,64.01,,,,True,ML_TOP3_Poykent__Buxoro_vohasi_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+6,Dalvarzintepa (Surxondaryo),38.22,67.91,,,,False,,0,,,unified_ready
+7,Sopollitepa (Sherobod),37.65,66.95,,,,False,,0,,,unified_ready
+8,Mizdaxkon (Xorazm),42.4,59.38,,,,True,ML_TOP3_Mizdaxkon__Xorazm_300_400_CE.csv,11,13.042,10.087,unified_with_ml
+9,Abdubimozor,40.75692,71.97876,,,,False,,0,,,unified_ready
+10,Abdullabiytepa II,40.75331,72.7153,,,,True,ML_TOP3_Abdullabiytepa_II_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+11,Adamli qala,41.74052,61.12193,,,,False,,0,,,unified_ready
+12,Ajdohotepa,39.39736,67.36065,,,,True,ML_TOP3_Ajdohotepa_300_400_CE.csv,11,11.529,9.458,unified_with_ml
+13,Angilak,39.283,66.217,,,,False,,0,,,unified_ready
+14,Antiochia in Scythia,40.25,69.63333,,,,True,ML_TOP3_Antiochia_in_Scythia_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+15,Aqchatepa,40.73163,72.60808,,,,True,ML_TOP3_Aqchatepa_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+16,Aqchaxon-Qal'a,41.8281,60.71907,,,,False,,0,,,unified_ready
+17,Ashqoltepa,40.85201,72.83256,,,,False,,0,,,unified_ready
+18,"Avliyobobotepa (Samarqand viloyati, Urgut tumani)",39.46231,67.42979,,,,False,,0,,,unified_ready
+19,Ayoz qalʼa,42.00972,61.02722,,,,False,,0,,,unified_ready
+20,"Balandtepa (Namangan viloyati, Pop tumani)",40.83333,71.03333,,,,False,,0,,,unified_ready
+21,Baraktom qal’asi,43.24202,58.67069,,,,False,,0,,,unified_ready
+22,Beshqoʻrgʻontepa,40.71248,72.64325,,,,True,ML_TOP3_Beshqoʻrgʻontepa_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+23,Bobo-tepa,37.6925,67.01679,,,,False,,0,,,unified_ready
+24,Bolaliktepa,37.37615,67.25112,,,,False,,0,,,unified_ready
+25,Boʻztepa,40.88684,71.86252,,,,False,,0,,,unified_ready
+26,Burquttepa,40.13823,65.39405,,,,True,ML_TOP3_Burquttepa_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+27,Buston VI Necropolis,37.44857,67.10471,,,,False,,0,,,unified_ready
+28,Changal mozortepa,40.86739,71.69794,,,,False,,0,,,unified_ready
+29,Chayantepa,40.60021,72.17743,,,,False,,0,,,unified_ready
+30,Chigʻatoy oqtepasi,41.35025,69.18592,,,,False,,0,,,unified_ready
+31,Chilla mozortepa,40.84853,71.11185,,,,True,ML_TOP3_Chilla_mozortepa_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+32,Chilonzor oqtepasi,41.3082,69.20633,,,,False,,0,,,unified_ready
+33,Chor Bakr meʼmoriy majmuasi,39.77444,64.33444,,,,False,,0,,,unified_ready
+34,Chordonatepa,40.79026,72.3244,,,,False,,0,,,unified_ready
+35,Choshtepa,41.3736,69.31442,,,,True,ML_TOP3_Choshtepa_0_400_CE.csv,41,14.356,13.59,unified_with_ml
+36,"Choshtepa (Samarqand viloyati, Urgut tumani)",39.42447,67.23249,,,,True,ML_TOP3_Choshtepa_0_400_CE.csv,41,14.356,13.59,unified_with_ml
+37,Dalvarzin,40.82299,72.77765,,,,False,,0,,,unified_ready
+38,Dalvarzintepa,38.10111,67.86056,,,,False,,0,,,unified_ready
+39,Dardaqtepa,40.79992,72.66508,,,,False,,0,,,unified_ready
+40,Daxmatepa,40.88476,71.83778,,,,False,,0,,,unified_ready
+41,Deggaron,40.15547,65.01114,,,,False,,0,,,unified_ready
+42,Devatagitepaligi,40.68939,72.14237,,,,False,,0,,,unified_ready
+43,Devatepa,40.74184,72.96267,,,,False,,0,,,unified_ready
+44,Devatepa,40.76087,72.4674,,,,False,,0,,,unified_ready
+45,Devatepa I,40.74913,72.82727,,,,False,,0,,,unified_ready
+46,Eshontepa,40.70965,72.66504,,,,False,,0,,,unified_ready
+47,Eski mozortepa,40.86478,72.18915,,,,False,,0,,,unified_ready
+48,Eylaton shahristoni,40.92215,72.16552,,,,False,,0,,,unified_ready
+49,Fayoztepa,37.28627,67.18803,,,,False,,0,,,unified_ready
+50,Foziltepa,41.27786,69.16135,,,,False,,0,,,unified_ready
+51,Goʻdakmozor,40.82654,72.72679,,,,False,,0,,,unified_ready
+52,Guldursun qalʼasi,41.69308,60.9815,,,,False,,0,,,unified_ready
+53,Gurovontepaligi,40.74969,72.05991,,,,False,,0,,,unified_ready
+54,Gʻalabatepa,40.65785,72.97731,,,,False,,0,,,unified_ready
+55,Gʻalabatepa (Yovkesaktepa),40.64829,72.73405,,,,False,,0,,,unified_ready
+56,Gʻishtitepa,40.12956,64.79673,,,,False,,0,,,unified_ready
+57,Gʻoztepa,40.56644,72.66445,,,,False,,0,,,unified_ready
+58,Hakka dukka II,40.52229,72.3135,,,,False,,0,,,unified_ready
+59,Hammom qoldiqlari (Ark majmuasi),39.77846,64.41019,,,,False,,0,,,unified_ready
+60,Hayrabodtepa,37.2767,67.28562,,,,False,,0,,,unified_ready
+61,Hiyobon tepa,41.33986,69.22284,,,,False,,0,,,unified_ready
+62,Ijtimoyattepa,40.77,72.76747,,,,False,,0,,,unified_ready
+63,Jalil-bobotepa-1,39.48071,67.14088,,,,False,,0,,,unified_ready
+64,Jannatbuloqtepaligi,40.74909,72.80372,,,,False,,0,,,unified_ready
+65,Jannatmakontepaligi,40.76698,72.91448,,,,False,,0,,,unified_ready
+66,Janubiytepa,40.70632,72.97214,,,,False,,0,,,unified_ready
+67,Jarqoʻton,37.62806,66.95944,,,,False,,0,,,unified_ready
+68,Jazmontepa-2,39.41095,67.00529,,,,False,,0,,,unified_ready
+69,Jiydamozor,40.79796,72.74673,,,,False,,0,,,unified_ready
+70,Jiydamozor II,40.55131,72.34146,,,,False,,0,,,unified_ready
+71,Jiydamozortepa,40.7691,72.68506,,,,False,,0,,,unified_ready
+72,Jiydamozortepa,40.95357,72.29298,,,,False,,0,,,unified_ready
+73,Jonbos IV,41.98443,61.08545,,,,False,,0,,,unified_ready
+74,Jumalak-tepe,37.37204,67.20168,,,,False,,0,,,unified_ready
+75,Juntepa,40.47575,72.28661,,,,False,,0,,,unified_ready
+76,Juntepa II (Eshonbuva qabristoni),40.7814,71.99528,,,,False,,0,,,unified_ready
+77,Kamoltepa,40.69096,72.01472,,,,False,,0,,,unified_ready
+78,Kampirtepa,37.4105,67.02812,,,,False,,0,,,unified_ready
+79,Kardaran Khas,41.27663,60.72478,,,,False,,0,,,unified_ready
+80,"Kattatepa (Samarqand viloyati, Urgut tumani)",39.43946,67.09624,,,,False,,0,,,unified_ready
+81,Kichkina polvontepa,40.74298,72.63485,,,,False,,0,,,unified_ready
+82,Kindiktepa,40.91992,72.26651,,,,False,,0,,,unified_ready
+83,Kindyktepa,37.85333,67.36194,,,,False,,0,,,unified_ready
+84,Kofir-qal’a Samarqand,39.57203,67.02155,,,,False,,0,,,unified_ready
+85,Kojtepa,39.60556,66.67139,,,,False,,0,,,unified_ready
+86,Koktepa,40.41629,66.17124,,,,False,,0,,,unified_ready
+87,Koʻknoritepa-2,39.5257,67.11602,,,,False,,0,,,unified_ready
+88,Koʻktepa (Payariq tumani),39.89333,66.91806,,,,False,,0,,,unified_ready
+89,Koʻktoʻnlik ota,40.95792,72.49068,,,,False,,0,,,unified_ready
+90,Koʻlbuloq makoni,41.00868,70.00635,,,,False,,0,,,unified_ready
+91,Ko‘ksaroy (saroy),39.65472,66.96889,,,,False,,0,,,unified_ready
+92,Kuchuktepa,37.35816,67.16619,,,,False,,0,,,unified_ready
+93,Kugaittepa,41.25439,69.22133,,,,False,,0,,,unified_ready
+94,Kuyovqoʻrgʻon,37.42715,67.16465,,,,False,,0,,,unified_ready
+95,Lotkontepa,40.59516,72.68363,,,,False,,0,,,unified_ready
+96,Loʻlitepa (Nomsiztepa),40.56997,72.34349,,,,False,,0,,,unified_ready
+97,Loʻlitepa I,40.55035,72.27475,,,,False,,0,,,unified_ready
+98,Loʻmbitepa,40.50051,72.29947,,,,False,,0,,,unified_ready
+99,Lugʻumbektepa,40.96125,72.22701,,,,False,,0,,,unified_ready
+100,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, I—IV VI—VII, X asrlar)",39.31684,66.95015,,,,False,,0,,,unified_ready
+101,"Mangʻitobodtepa (Samarqand viloyati, Urgut tumani, Mangʻitobod, Soʻnggi antik va Ilk oʻrta asrlar)",39.50581,67.1592,,,,False,,0,,,unified_ready
+102,Maracanda,39.6564,66.9472,,,,False,,0,,,unified_ready
+103,Mingoʻrik,41.29833,69.28611,,,,False,,0,,,unified_ready
+104,Mirishkor,40.60659,72.30801,,,,False,,0,,,unified_ready
+105,Mondaktepa (Choʻmbogʻishtepa),40.90357,72.20866,,,,False,,0,,,unified_ready
+106,Mozortepa,40.55403,72.36527,,,,True,ML_TOP3_Chilla_mozortepa_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+107,Mozortepa,40.6723,72.22381,,,,True,ML_TOP3_Chilla_mozortepa_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+108,"Mozortepa (Samarqand viloyati, Urgut tumani, A’loxotin)",39.36393,67.40789,,,,False,,0,,,unified_ready
+109,"Mozortepa (Samarqand viloyati, Urgut tumani, Kenagas)",39.49555,67.11765,,,,False,,0,,,unified_ready
+110,Mozortepa I,40.56041,72.47617,,,,False,,0,,,unified_ready
+111,Moʻyi muborak,40.50389,70.94937,,,,False,,0,,,unified_ready
+112,"Mugʻtepa, Koson shahristoni",41.27608,71.54015,,,,False,,0,,,unified_ready
+113,Munchoqtepa,40.73801,72.50378,,,,False,,0,,,unified_ready
+114,Mushuktepa,40.74938,72.40889,,,,False,,0,,,unified_ready
+115,Navjur shaharchasi,40.97593,72.21341,,,,False,,0,,,unified_ready
+116,Nomozliktepa,40.73011,72.83422,,,,False,,0,,,unified_ready
+117,Nomsiztepa,40.66534,72.57358,,,,False,,0,,,unified_ready
+118,Nomsiztepa,40.73339,72.87823,,,,False,,0,,,unified_ready
+119,"Nomsiztepa-2 (Samarqand viloyati, Urgut tumani)",39.52531,67.09494,,,,False,,0,,,unified_ready
+120,"Nomsiztepa-3 (Samarqand viloyati, Urgut tumani)",39.53753,67.35728,,,,False,,0,,,unified_ready
+121,"Nomsiztepa-8 (Samarqand viloyati, Urgut tumani)",39.46459,67.12053,,,,False,,0,,,unified_ready
+122,Noraztepa,41.36734,69.24444,,,,False,,0,,,unified_ready
+123,Odamxoʻrtepa,39.52346,67.28297,,,,False,,0,,,unified_ready
+124,Old Termez,37.26398,67.19249,,,,False,,0,,,unified_ready
+125,Oltintepa qadimiy manzilgohi,41.31687,69.34148,,,,False,,0,,,unified_ready
+126,Omonqoʻton gʻori,39.47751,67.21318,,,,False,,0,,,unified_ready
+127,Oq Ota shahristoni (Oqil ota),41.35504,69.27976,,,,False,,0,,,unified_ready
+128,Oq boʻyratepa,40.67791,72.20742,,,,False,,0,,,unified_ready
+129,Oq echkitepa,40.73169,72.65884,,,,False,,0,,,unified_ready
+130,Oq toʻnli ota,40.53734,72.34542,,,,False,,0,,,unified_ready
+131,Oq toʻnlik mozortepa,40.69359,72.12149,,,,False,,0,,,unified_ready
+132,Oqboshtepa,40.55633,72.25752,,,,False,,0,,,unified_ready
+133,Oqtepa I,40.78787,72.72964,,,,False,,0,,,unified_ready
+134,Oqtoshmomotepaligi,40.58987,72.51411,,,,False,,0,,,unified_ready
+135,Oqtuyatepa,40.75141,72.36141,,,,False,,0,,,unified_ready
+136,Ovul-tepa,39.06586,67.02908,,,,False,,0,,,unified_ready
+137,Ovushko ota,40.94814,72.51017,,,,False,,0,,,unified_ready
+138,Rabottepa-1,39.48273,67.26842,,,,False,,0,,,unified_ready
+139,Ravottepa-3,39.49756,67.27794,,,,False,,0,,,unified_ready
+140,Rovathoʻjatepa,39.41025,67.34724,,,,False,,0,,,unified_ready
+141,Sadoqat tepa,41.34972,69.37589,,,,False,,0,,,unified_ready
+142,Said Vaqqos ota maqbarasi,41.3039,69.14994,,,,False,,0,,,unified_ready
+143,Sanchiqultepa-1,39.49788,67.25649,,,,False,,0,,,unified_ready
+144,Saratepa,39.62614,66.94844,,,,False,,0,,,unified_ready
+145,Sariqoʻrgʻon,40.3348,71.02155,,,,False,,0,,,unified_ready
+146,Sarmishsoy rasmlari,40.2833,65.5833,,,,False,,0,,,unified_ready
+147,Shahrukhiya,40.76611,68.90139,,,,False,,0,,,unified_ready
+148,Sharq yulduzi tepa,40.89249,72.1674,,,,False,,0,,,unified_ready
+149,Sharq yulduzi tepaligi,40.74464,72.48701,,,,False,,0,,,unified_ready
+150,Sherqoʻrgʻonmozor,40.78182,71.96083,,,,False,,0,,,unified_ready
+151,Shimoliy tepa,40.70765,72.68637,,,,False,,0,,,unified_ready
+152,Shimoliy uchtepa,40.62228,72.43217,,,,False,,0,,,unified_ready
+153,Shoshtepa,41.23194,69.18889,,,,False,,0,,,unified_ready
+154,Shoxnishintepa,41.32352,69.20335,,,,False,,0,,,unified_ready
+155,Shoʻrqishloq,40.53816,72.29487,,,,False,,0,,,unified_ready
+156,Sigirtepa-1,39.46117,67.26976,,,,False,,0,,,unified_ready
+157,Sigirtepa-2,39.44625,67.43236,,,,False,,0,,,unified_ready
+158,Siypantosh,39.25,66.6667,,,,True,ML_TOP3_Siypantosh_0_2000_CE.csv,201,14.191,13.41,unified_with_ml
+159,Softepa II,40.63151,72.55646,,,,False,,0,,,unified_ready
+160,"Sovgʻontepa (Samarqand viloyati, Urgut tumani, Quyiqishloq)",39.51313,67.29506,,,,False,,0,,,unified_ready
+161,Sulaymontepa,39.38081,67.24189,,,,False,,0,,,unified_ready
+162,Sultonobod,40.76634,72.98546,,,,False,,0,,,unified_ready
+163,Sultonsupatepaligi,40.76897,72.95913,,,,False,,0,,,unified_ready
+164,Sumalangan tepaligi,40.94026,72.24705,,,,False,,0,,,unified_ready
+165,Sutkontepaligi,40.78409,72.95684,,,,False,,0,,,unified_ready
+166,Tabirkon ota,40.60683,72.53624,,,,False,,0,,,unified_ready
+167,Tagisken,44.26806,63.65549,,,,False,,0,,,unified_ready
+168,Tayakitepa,40.61137,72.51513,,,,False,,0,,,unified_ready
+169,Tegirmontepa,40.58941,72.47606,,,,False,,0,,,unified_ready
+170,Tepa qoʻrgʻon,40.54619,70.93703,,,,False,,0,,,unified_ready
+171,Teshik qal’a (Yerikli qala),43.18778,58.64563,,,,False,,0,,,unified_ready
+172,Teshik-Tosh,37.96596,67.15651,,,,False,,0,,,unified_ready
+173,Toshadevatepaligi,40.77514,72.74485,,,,False,,0,,,unified_ready
+174,Toshtepa,40.66695,72.16842,,,,False,,0,,,unified_ready
+175,Toshtepa-jingirtepa,40.5865,72.45365,,,,False,,0,,,unified_ready
+176,Toulditepa,40.84852,72.16574,,,,False,,0,,,unified_ready
+177,Toʻngiztepa,40.76997,72.01252,,,,False,,0,,,unified_ready
+178,Toʻrtkoʻltepa,40.50015,72.27972,,,,False,,0,,,unified_ready
+179,Toʻrtkoʻltepa I,40.9272,72.41526,,,,False,,0,,,unified_ready
+180,Toʻrtkoʻltepa II,40.88682,72.18938,,,,False,,0,,,unified_ready
+181,Tugunbuloq (qadimiy shahar),39.70324,68.26573,,,,False,,0,,,unified_ready
+182,Tuproqqalʼa,41.92861,60.82083,,,,False,,0,,,unified_ready
+183,Tusqovultepa,40.66049,72.06022,,,,False,,0,,,unified_ready
+184,Uchtepa,40.83069,72.14837,,,,False,,0,,,unified_ready
+185,Ugirtepa,40.5907,72.66687,,,,False,,0,,,unified_ready
+186,Ulugʻqozontepaligi,40.77308,72.82861,,,,False,,0,,,unified_ready
+187,Urguttepa,40.70423,72.62713,,,,False,,0,,,unified_ready
+188,Uzun-qishloqtepa,39.48271,67.33433,,,,False,,0,,,unified_ready
+189,Uzunchoqtepa,40.62119,72.49526,,,,False,,0,,,unified_ready
+190,Varaxsha,39.86293,64.07318,,,,False,,0,,,unified_ready
+191,Vardonze,40.16028,64.43556,,,,False,,0,,,unified_ready
+192,Xidirshatepa II,40.73272,72.93684,,,,False,,0,,,unified_ready
+193,Xirmontepa,41.28758,69.20673,,,,False,,0,,,unified_ready
+194,Xolchayon,38.29361,67.97889,,,,False,,0,,,unified_ready
+195,Xonobodtepa,41.2222,69.27107,,,,False,,0,,,unified_ready
+196,Xovoskon ota,40.95631,72.42499,,,,False,,0,,,unified_ready
+197,Xoʻjatepa,40.52641,72.36054,,,,False,,0,,,unified_ready
+198,Yakka Porson,43.27614,58.61679,,,,False,,0,,,unified_ready
+199,Yakkatepa,40.7726,72.30939,,,,False,,0,,,unified_ready
+200,Yangiobodtepa,40.762,72.78357,,,,False,,0,,,unified_ready
+201,Yangizamontepa,40.92259,72.29657,,,,False,,0,,,unified_ready
+202,Yapaloqtepa,40.83887,72.41464,,,,False,,0,,,unified_ready
+203,Yigʻloqtepa,40.49934,72.35083,,,,False,,0,,,unified_ready
+204,Yodgorliktepa,40.75425,72.95454,,,,False,,0,,,unified_ready
+205,Yonchashmatepa,39.51049,67.35991,,,,False,,0,,,unified_ready
+206,Yorbektepa,39.40765,67.19981,,,,False,,0,,,unified_ready
+207,Yormattepa,40.51577,72.29705,,,,False,,0,,,unified_ready
+208,Yortepa,40.5902,72.7502,,,,False,,0,,,unified_ready
+209,Yoshliktepa,40.63441,72.36264,,,,False,,0,,,unified_ready
+210,Yumaloqtepa,40.80186,72.09055,,,,False,,0,,,unified_ready
+211,Zahakiraman kurgan,38.82079,65.78335,,,,False,,0,,,unified_ready
+212,Zangi ota,40.55854,72.6492,,,,False,,0,,,unified_ready
+213,Zarautsoy rasmlari,37.85807,66.73466,,,,False,,0,,,unified_ready
+214,Zargʻaldaqtepa,40.78444,72.10783,,,,False,,0,,,unified_ready
+215,Zargʻaldaqtepa,40.61569,72.46949,,,,False,,0,,,unified_ready
+216,Zartepa,37.4103,67.15352,,,,True,ML_TOP3_Zartepa_300_400_CE.csv,11,14.338,13.57,unified_with_ml
+217,Zirktepa,40.58354,72.19666,,,,False,,0,,,unified_ready
+218,Крепость Мык,39.64833,68.41389,,,,False,,0,,,unified_ready
+219,Кулял-тепе,37.31887,67.39405,,,,False,,0,,,unified_ready
+220,Сарык-тепе,39.28383,65.08952,,,,False,,0,,,unified_ready
