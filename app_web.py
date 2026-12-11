@@ -2815,7 +2815,18 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 lon = float(qs.get("lon", [71.45])[0])
                 s_ce = int(qs.get("start", [300])[0])
                 e_ce = int(qs.get("end", [400])[0])
-                step = max(1, int(qs.get("step", [10])[0]))
+                step = int(qs.get("step", [10])[0])
+
+                if not (math.isfinite(lat) and math.isfinite(lon)):
+                    raise ValueError("Coordinates must be finite numbers.")
+                if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+                    raise ValueError("Latitude/longitude is outside geographic bounds.")
+                if len(name) > 120:
+                    raise ValueError("Site label is too long.")
+                if s_ce > e_ce or step < 1:
+                    raise ValueError("Invalid reconstruction period or time step.")
+                if ((e_ce - s_ce) // step) > 5000:
+                    raise ValueError("Requested range exceeds the 5,001-row safety limit.")
 
                 ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
                 ml_csv = ml_html.replace(".html", ".csv")
