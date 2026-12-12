@@ -215,7 +215,7 @@ def inspect_file(path: Path, data_root: Path) -> dict[str, Any]:
         flags.append("long_numeric_arrays_with_at_most_four_values")
     if relative.startswith("data/era5_master_") and content.get("header_only"):
         flags.append("legacy_era5_master_header_only")
-    if relative.startswith(("data/era5_safe_daily_", "data/era5_local_seasonal_")) and suffix == ".json":
+    if relative.startswith(("data/era5_safe_daily_", "data/era5_local_seasonal_", "data/era5_local_master_")) and suffix == ".json":
         time_axes = content.get("time_axes", {})
         if time_axes:
             cadence = next(iter(time_axes.values())).get("median_step_days")
@@ -226,7 +226,11 @@ def inspect_file(path: Path, data_root: Path) -> dict[str, Any]:
     if relative.startswith("data/") and suffix in {".csv", ".json"} and sidecar is None:
         flags.append("no_matching_provenance_sidecar")
 
-    status = "NOT_VERIFIED" if "structural_data_issue" in flags or "zero_byte_file" in flags else "PARTIALLY_VERIFIED"
+    status = "NOT_VERIFIED" if (
+        "structural_data_issue" in flags
+        or "zero_byte_file" in flags
+        or "temporal_axis_not_daily" in flags
+    ) else "PARTIALLY_VERIFIED"
     return {
         "path": relative,
         "size_bytes": size,
