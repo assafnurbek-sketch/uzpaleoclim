@@ -125,9 +125,9 @@ def _read_noaa(path: Path, spec: CaveSource) -> tuple[list[dict[str, Any]], list
     for line in lines[data_header_index + 1:]:
         if line.strip() and not line.startswith("#"):
             data_lines.append(line)
-    observations = list(csv.DictReader(data_lines, delimiter="\\t"))
+    observations = list(csv.DictReader(data_lines, delimiter="\t"))
     age_definition = next(
-        (line.lower() for line in lines if line.startswith("## " + spec.age_column + "\\t")),
+        (line.lower() for line in lines if line.startswith("## " + spec.age_column + "\t")),
         "",
     )
     if spec.age_unit == "ka BP":
