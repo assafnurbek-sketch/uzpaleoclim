@@ -243,6 +243,13 @@ def main() -> int:
         "api_documentation": "https://open-meteo.com/en/docs/historical-weather-api",
         "source_model": "ERA5",
         "source_resolution": "0.25 degree (~25 km)",
+        "api_request_parameters": {
+            "models": "era5",
+            "daily": list(DAILY_VARS),
+            "timezone": "UTC",
+            "wind_speed_unit": "ms",
+            "chunk_years": CHUNK_YEARS,
+        },
         "time_coverage": {"start": args.start.isoformat(), "end": args.end.isoformat()},
         "temporal_resolution": "daily",
         "timezone": "UTC",
