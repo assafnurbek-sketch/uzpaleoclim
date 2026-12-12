@@ -19,7 +19,7 @@
     "unverified_formula_scientific_use": "blocked_or_exploratory_only",
     "do_not_claim_full_scientific_validation": true
   },
-  "formula_count": 29,
+  "formula_count": 36,
   "formulas": [
     {
       "id": "ISO-001",
@@ -310,6 +310,76 @@
       "status": "NONCAUSAL_FOR_FORECAST",
       "execution_policy": "RETROSPECTIVE_ONLY_IF_LABELLED",
       "finding": "Future observations are included around target year; acceptable only for explicitly retrospective smoothing, not causal forecast validation."
+    },
+    {
+      "id": "ISO-007",
+      "file": "paleo_query.py; paleo_feels_like_system.py",
+      "symbol": "Legacy proxy interpolation",
+      "expression": "Linear interpolation inside range; edge values clamped at endpoints; some paths return 0.0 when no interval is found",
+      "units": "Proxy units",
+      "status": "INVALID_MISSINGNESS_HANDLING",
+      "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
+      "finding": "Endpoint clamping and zero fallback silently invent proxy values outside coverage or for missing data. Use strict range checks and explicit missingness."
+    },
+    {
+      "id": "HOL-001",
+      "file": "build_holocene_composite.py; build_dual_ssp_dashboard.py",
+      "symbol": "Holocene proxy composite",
+      "expression": "Per-file centering; age bin = round(age_year/100)×100; arithmetic average within bin and across records",
+      "units": "Proxy-specific units",
+      "status": "UNVERIFIED_COMPOSITE",
+      "execution_policy": "EXPLORATORY_ONLY",
+      "finding": "Per-record centering removes absolute offsets; binning discards chronology uncertainty and sample count. Composite lacks archive-specific forward models and uncertainty propagation."
+    },
+    {
+      "id": "GHG-005",
+      "file": "train_co2_ssp_model.py; build_dual_ssp_dashboard.py; calibrate_and_export.py",
+      "symbol": "Lagged isotope plus CO2 ridge model",
+      "expression": "y_t = w0 + w1×proxy_(t−1) + w2×ln(CO2/280); ridge λ=0.001; forecasts iterate this relation",
+      "units": "Response depends on proxy units; CO2 ratio dimensionless",
+      "status": "UNVERIFIED_AND_VALIDATION_LEAKAGE_RISK",
+      "execution_policy": "BLOCK_AS_SCIENTIFIC_FORECAST",
+      "finding": "Some scripts fit on all samples and report in-sample R²/RMSE; other paths use a split but do not establish chronological proxy-system calibration, physical causality or uncertainty. λ depends on feature scaling."
+    },
+    {
+      "id": "GHG-006",
+      "file": "ghg_primap_module.py; build_final_dashboard.py",
+      "symbol": "Emissions/scenario scaling",
+      "expression": "Scenario multipliers interpolate linearly from fixed SSP scale factors; PRIMAP emissions ratio mapped to Ceq by fixed affine relation",
+      "units": "Emissions mass/time, concentration ppm and forcing W m−2 must not be interchanged",
+      "status": "INVALID_PHYSICAL_CHAIN_WITHOUT_CARBON_CYCLE",
+      "execution_policy": "BLOCK_AS_PHYSICAL_PROJECTION",
+      "finding": "Emissions inventories cannot be converted to atmospheric concentration by a fixed ratio without carbon-cycle uptake/airborne fraction; scenario scaling factors are not a climate response model."
+    },
+    {
+      "id": "AGRO-003",
+      "file": "agro_ghg_220.py",
+      "symbol": "GDD10 and potential ET approximations",
+      "expression": "GDD10=Σ max(T_day−10°C,0); T_day=T_annual−A cos(2π(day−15)/365); PET=1120+(41−lat)×38 then ×exp(0.043×(T−14.5))",
+      "units": "GDD °C·day; PET mm/year",
+      "status": "UNVERIFIED_CLIMATOLOGICAL_HEURISTIC",
+      "execution_policy": "EXPLORATORY_ONLY",
+      "finding": "GDD summation is dimensionally valid given daily temperatures, but synthetic daily seasonal cycle and latitude-only PET baseline are not locally validated. Exponential temperature response is uncalibrated."
+    },
+    {
+      "id": "HYD-003",
+      "file": "integrate_all_external_sources.py",
+      "symbol": "Crop effective water score",
+      "expression": "effective_water = P_mm + Q_m3s×1.4 (heavy-water crops) or P_mm + irrigation_bonus×6",
+      "units": "mm mixed with m³/s or arbitrary score",
+      "status": "INVALID_DIMENSIONAL_COMBINATION",
+      "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
+      "finding": "Discharge and precipitation depth are incompatible; irrigation bonus has no defined water-volume conversion."
+    },
+    {
+      "id": "SYN-001",
+      "file": "holocene_bins.py; holocene_windows.py; run_hist.py",
+      "symbol": "Synthetic Holocene demonstration series",
+      "expression": "x_i=sin(0.05i)+Normal(0,0.3)",
+      "units": "Synthetic arbitrary units",
+      "status": "SYNTHETIC_TEST_ONLY",
+      "execution_policy": "NEVER_SCIENTIFIC_INPUT",
+      "finding": "Random sine/noise series is demonstration data, not a measured proxy or reconstruction. Must remain clearly labelled test/demo."
     }
   ]
 }
