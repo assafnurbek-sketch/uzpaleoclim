@@ -423,7 +423,7 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "non_daily_time_axis_files": len(safe_daily_non_daily),
             "examples": low_cardinality[:20],
             "non_daily_examples": safe_daily_non_daily[:10],
-            "status": "NOT_VERIFIED" if low_cardinality or non_daily else "PARTIALLY_VERIFIED",
+            "status": "NOT_VERIFIED" if low_cardinality or safe_daily_non_daily else "PARTIALLY_VERIFIED",
             "interpretation": "A filename is not evidence of daily cadence. Inspect actual time axis and data resolution before use.",
         })
     if local_seasonal:
