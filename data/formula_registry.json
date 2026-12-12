@@ -17,7 +17,9 @@
     "no_coefficients_replaced": true,
     "no_source_data_modified": true,
     "unverified_formula_scientific_use": "blocked_or_exploratory_only",
-    "do_not_claim_full_scientific_validation": true
+    "do_not_claim_full_scientific_validation": true,
+    "runtime_enforcement": "AUDIT_CLASSIFICATION_ONLY_NOT_ENFORCED_BY_THIS_PR",
+    "execution_policy_semantics": "Governance recommendation; does not itself block function execution."
   },
   "formula_count": 36,
   "formulas": [
