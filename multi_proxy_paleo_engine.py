@@ -7,6 +7,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from provenance_runtime import ProvenanceRun
+
 from uzpac.science.shared_proxy_methods import (
     PROXY_SITES as PROXIES,
     LEGACY_FORCING_PROFILE as NATURAL_FORCING_EVENTS,
@@ -125,6 +127,40 @@ def get_treering_bin(tr_map, y, step_yr):
     return round(sum(vals) / len(vals), 3) if vals else None
 
 def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
+    provenance = ProvenanceRun(
+        site_name=label, latitude=lat, longitude=lon,
+        start_year=start_ce, end_year=end_ce,
+    )
+    proxy_files = [
+        "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
+        "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",
+        "clean_d13c_ton1.csv", "clean_d13c_ton2.csv",
+    ]
+    for path in proxy_files:
+        if os.path.isfile(path):
+            provenance.record_source(
+                path, provenance_class="PROXY", source_kind="local_proxy_csv",
+                file_path=path, units="proxy_val (source-specific)",
+                note="Raw units and chronology require source-specific verification.",
+            )
+        else:
+            provenance.record_missing(path, reason="Required local proxy file is absent.")
+    tree_path = "data/kyrg_treering_master.csv"
+    if os.path.isfile(tree_path):
+        provenance.record_source(
+            "KYRGYZ_TREE_RINGS", provenance_class="PROXY",
+            source_kind="local_proxy_csv", file_path=tree_path,
+            units="treering_z",
+        )
+    else:
+        provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
+    provenance.record_source(
+        "LEGACY_NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
+        source_kind="hard_coded_parameter_table",
+        method="linear interpolation within embedded table",
+        temporal_coverage=f"{NATURAL_FORCING_EVENTS[0][0]}..{NATURAL_FORCING_EVENTS[-1][0]} CE",
+        note="Primary source, calibration and uncertainty are not established; not verified proxy evidence.",
+    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     base_t, base_app, base_p = get_era5_base(lat, lon)
 
@@ -155,6 +191,13 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         composite_d13c = round((w_ks + 0.5 * w_iss) * vc_ks + (w_ton + 0.5 * w_iss) * vc_ton, 4)
 
         volc_aod, solar_tsi = interp_natural_forcing(y)
+        provenance.record_interpolation(
+            "LEGACY_NATURAL_FORCING_TABLE",
+            method="linear interpolation of embedded unverified table",
+            target_year=y, bounds=None,
+            provenance_class="UNKNOWN",
+            note="Interpolation bounds are not yet represented by the legacy engine.",
+        )
 
         # Fizik tuzatish: kuchli vulqon (AOD) haroratni pasaytiradi, quyosh TSI esa isitadi
         dv = composite_d18o - ref_o
@@ -206,7 +249,16 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         w = csv.DictWriter(f, fieldnames=records[0].keys())
         w.writeheader()
         w.writerows(records)
-    print(f"Saqlandi: {out_csv}")
+    provenance.record(
+        "output", dataset_id="MULTIPROXY_RESULT_CSV",
+        provenance_class="DERIVED", source_kind="local_file",
+        file_path=out_csv, status="written",
+        method="legacy multi-proxy reconstruction engine",
+        units="mixed; see CSV column definitions",
+    )
+    audit_path = f"results/PROVENANCE_MULTIPROXY_{safe}_{start_ce}_{end_ce}_CE.json"
+    provenance.write_json(audit_path)
+    print(f"Saqlandi: {out_csv} va provenance: {audit_path}")
 
 if __name__ == "__main__":
     if len(sys.argv) >= 5:
