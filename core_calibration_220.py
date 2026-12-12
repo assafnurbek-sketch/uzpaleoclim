@@ -52,6 +52,8 @@ def _metrics(pairs):
 
 
 def run_220_calibration():
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("core_calibration_220.py.run_220_calibration", ["CAL-001","CAL-002"])
     master_path = "data/master_220_sites.json"
     if not os.path.exists(master_path):
         raise FileNotFoundError("data/master_220_sites.json topilmadi")
