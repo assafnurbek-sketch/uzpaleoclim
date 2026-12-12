@@ -157,6 +157,10 @@ if __name__ == "__main__":
         print(f"  ✓ {name:12s}: Bonitet = {sc} / 100 | Manba: {c.get('source')} | Gumus(SOC)={c.get('soc')} g/kg, Loy={c.get('clay')}%, pH={c.get('ph')}")
 
 def _uzpaleo_offline_urlopen(url, *args, **kwargs):
+    # Real API is the default. Synthetic responses are allowed only by explicit opt-in.
+    if os.environ.get("UZPALEO_ENABLE_SYNTHETIC_OFFLINE") != "1":
+        return urllib.request.urlopen(url, *args, **kwargs)
+
     import io, json, os
     os.makedirs("data", exist_ok=True)
     u = str(url or "")
