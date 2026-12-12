@@ -95,3 +95,13 @@ def compute_proxy_weights(lat: float, lon: float) -> tuple[float, float, float]:
     raw = [1.0 / distances[0] ** 1.5, 1.0 / distances[1] ** 1.5, 0.65 / distances[2] ** 1.5]
     total = sum(raw)
     return tuple(round(value / total, 3) for value in raw)
+
+
+def require_proxy_value(value: float | None, dataset_id: str, year: int) -> float:
+    """Require an observed proxy value; never convert missing data to neutral zero."""
+    if value is None or not math.isfinite(float(value)):
+        raise ValueError(
+            f"Required proxy {dataset_id} has no valid value for year {year}; "
+            "the scientific calculation is blocked rather than substituting zero."
+        )
+    return float(value)
