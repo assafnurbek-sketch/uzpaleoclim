@@ -101,11 +101,12 @@ CI.
 The M01–M15 registry currently documents required evidence, methods, validation
 criteria, and known blockers. New module contracts are marked
 `specification_only` until implementation and validation are independently
-demonstrated. The platform is not yet release-ready.
+demonstrated. The platform is not yet ready for a scientific or production release.
 
 ## Development and release safety
 
 Work on a feature branch, keep changes small, and add regression tests before
-changing scientific calculations. Do not merge to `main` or deploy to a
-production service until CI, security review, data provenance checks, and
-scientific validation have passed.
+changing scientific calculations. Merge engineering changes only after CI and
+code/security review pass. Do not deploy to production or describe results as
+scientifically validated until data provenance checks, independent validation,
+and production smoke tests have passed.
