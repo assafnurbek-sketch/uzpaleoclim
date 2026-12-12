@@ -78,9 +78,11 @@ def _number(value):
     return result if result == result and abs(result) != float("inf") else None
 
 
-def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
+def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, float, float]:
     rows: list[dict] = []
     api_elevation_m = None
+    grid_latitude = None
+    grid_longitude = None
     for left, right in _chunks(start, end):
         params = {
             "latitude": site["latitude"],
@@ -97,6 +99,16 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
         payload = _fetch_json(url)
         if payload.get("error"):
             raise RuntimeError(f"{site['site_id']} API error: {payload.get('reason')}")
+        response_latitude = payload.get("latitude")
+        response_longitude = payload.get("longitude")
+        if response_latitude is None or response_longitude is None:
+            raise RuntimeError(f"ERA5 response omitted grid-cell coordinates for {site['site_id']}")
+        if grid_latitude is None:
+            grid_latitude = float(response_latitude)
+            grid_longitude = float(response_longitude)
+        elif (abs(grid_latitude - float(response_latitude)) > 1e-6
+              or abs(grid_longitude - float(response_longitude)) > 1e-6):
+            raise RuntimeError(f"ERA5 grid-cell coordinates changed between chunks for {site['site_id']}")
         elevation_value = payload.get("elevation")
         if isinstance(elevation_value, list):
             elevation_value = elevation_value[0] if elevation_value else None
@@ -156,6 +168,8 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
                 "site_id": site["site_id"],
                 "latitude": site["latitude"],
                 "longitude": site["longitude"],
+                "era5_grid_latitude": grid_latitude,
+                "era5_grid_longitude": grid_longitude,
                 "site_elevation_m_api_dem": api_elevation_m,
                 "model": "ERA5",
                 "tmin_c": tmin,
@@ -170,9 +184,9 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
                 "hourly_wind_valid_count": wind_valid_count,
             })
         time.sleep(0.25)
-    if api_elevation_m is None:
-        raise RuntimeError(f"No elevation returned for {site['site_id']}")
-    return rows, api_elevation_m
+    if api_elevation_m is None or grid_latitude is None or grid_longitude is None:
+        raise RuntimeError(f"Missing ERA5 elevation or grid coordinates for {site['site_id']}")
+    return rows, api_elevation_m, grid_latitude, grid_longitude
 
 
 def main() -> int:
@@ -188,11 +202,15 @@ def main() -> int:
     all_rows = []
     site_meta = []
     for site in SITES:
-        rows, api_elevation_m = fetch_site(site, args.start, args.end)
+        rows, api_elevation_m, grid_latitude, grid_longitude = fetch_site(
+            site, args.start, args.end
+        )
         all_rows.extend(rows)
         site_meta.append({
             **site,
             "api_dem_elevation_m": api_elevation_m,
+            "era5_grid_latitude": grid_latitude,
+            "era5_grid_longitude": grid_longitude,
             "published_to_api_dem_elevation_difference_m": (
                 api_elevation_m - site["published_elevation_m"]
                 if site["published_elevation_m"] is not None else None
