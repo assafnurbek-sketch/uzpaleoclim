@@ -95,7 +95,7 @@ def _finite_number(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def _read_noaa(path: Path, spec: CaveSource) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+def _read_noaa(path: Path, spec: CaveSource) -> tuple[list[dict[str, Any]], list[dict[str, Any]], bool]:
     lines = path.read_text(encoding="utf-8-sig").splitlines()
     data_header_index = next(
         (i for i, line in enumerate(lines)
@@ -154,7 +154,7 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
         missing = [str(p) for p in (noaa_path, clean_path) if not p.is_file()]
         return [], [Check("source_files", "FAIL", "Missing: " + ", ".join(missing))]
 
-    raw_rows, chronology = _read_noaa(noaa_path, spec)
+    raw_rows, chronology, age_units_verified = _read_noaa(noaa_path, spec)
     uncertainty_by_depth, uncertainty_column_found = _uncertainty_by_depth(chronology, spec)
 
     raw_index: dict[tuple[float, float], list[dict[str, Any]]] = {}
@@ -231,6 +231,10 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
 
     checks = [
         Check("noaa_schema", "PASS", f"Found {spec.age_column} and {spec.isotope_column}; {valid_raw} usable rows."),
+        Check("age_units",
+              "PASS" if age_units_verified else "NOT VERIFIED",
+              f"Configured unit={spec.age_unit}; checked NOAA variable definition for {spec.age_column}."),
+
         Check("clean_csv_schema", "PASS", f"Found age_bp,proxy_val; {len(clean_rows)} rows."),
         Check("clean_to_noaa_match",
               "PASS" if matched == len(clean_rows) and not unmatched and not invalid_clean
