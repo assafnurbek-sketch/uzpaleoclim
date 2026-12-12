@@ -576,7 +576,7 @@
         "temperature_2m_min",
         "precipitation_sum",
         "shortwave_radiation_sum",
-        "dew_point_2m_hourly_mean",
+        "relative_humidity_2m_hourly_mean",
         "wind_speed_10m_hourly_mean",
         "local_fao56_eto"
       ],
