@@ -132,7 +132,7 @@ def _read_verified_era5_master(cache_file, sidecar, expected_url, lat, lon):
                 digest.update(chunk)
         if (
             metadata.get("provider") != "Open-Meteo Archive API"
-            or metadata.get("model") != "ERA5"
+            or metadata.get("model") != "ERA5-Seamless"
             or metadata.get("url") != expected_url
             or metadata.get("latitude") != float(lat)
             or metadata.get("longitude") != float(lon)
@@ -155,7 +155,7 @@ def get_era5_full(lat, lon):
         f"https://archive-api.open-meteo.com/v1/archive?"
         f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
         f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration"
-        f"&timezone=auto&models=era5"
+        f"&timezone=auto&models=era5_seamless"
     )
 
     cache_is_verified = _read_verified_era5_master(
@@ -163,7 +163,7 @@ def get_era5_full(lat, lon):
     ) is not None
 
     if not cache_is_verified:
-        print(f"Open-Meteo Archive API (ERA5 model) yuklanmoqda ({lat}°N, {lon}°E)...")
+        print(f"Open-Meteo Archive API (ERA5-Seamless model) yuklanmoqda ({lat}°N, {lon}°E)...")
         d = _pm_safe_era5_daily(url, lat, lon)
         by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "et0": 0.0, "c": 0})
         for dt_s, t, app, p, et in zip(d["time"], d["temperature_2m_mean"], d["apparent_temperature_mean"], d["precipitation_sum"], d["et0_fao_evapotranspiration"]):
@@ -196,7 +196,7 @@ def get_era5_full(lat, lon):
         with open(master_sidecar, "w", encoding="utf-8") as fp:
             json.dump({
                 "provider": "Open-Meteo Archive API",
-                "model": "ERA5",
+                "model": "ERA5-Seamless",
                 "url": url,
                 "latitude": float(lat),
                 "longitude": float(lon),
@@ -281,12 +281,12 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
     provenance.record_source(
         "ERA5_1951_1980_BASELINE",
         provenance_class="RECONSTRUCTED",
-        source_kind="open_meteo_archive_era5_model_annual_cache",
+        source_kind="open_meteo_archive_era5_seamless_annual_cache",
         source_ref=era5_metadata["provider"],
         file_path=era5_cache,
         method="1951-1980 baseline calculated from daily archive variables; annual cache hash verified",
         temporal_coverage=era5_metadata.get("temporal_coverage"),
-        version="ERA5 model via Open-Meteo Archive API",
+        version="ERA5-Seamless model via Open-Meteo Archive API",
         units="temperature: °C; precipitation and ET0: mm/year",
         parameters={
             "model": era5_metadata.get("model"),
@@ -547,7 +547,7 @@ def _pm_safe_era5_daily(url, lat, lon):
             metadata = json.load(fp)
         if (
             metadata.get("source") != "Open-Meteo Archive API"
-            or metadata.get("model") != "ERA5"
+            or metadata.get("model") != "ERA5-Seamless"
             or metadata.get("url") != url
             or metadata.get("latitude") != float(lat)
             or metadata.get("longitude") != float(lon)
@@ -576,7 +576,7 @@ def _pm_safe_era5_daily(url, lat, lon):
     with open(sidecar, "w", encoding="utf-8") as fp:
         json.dump({
             "source": "Open-Meteo Archive API",
-            "model": "ERA5",
+            "model": "ERA5-Seamless",
             "url": url,
             "latitude": float(lat),
             "longitude": float(lon),
