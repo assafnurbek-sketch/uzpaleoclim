@@ -182,6 +182,74 @@ def run_raw_rwl_loso(
     return output
 
 
+def run_pages2k_loso(rows: list[dict[str, str]], models: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    proxies: dict[str, dict[int, dict[str, str]]] = defaultdict(dict)
+    for row in rows:
+        proxies[row["proxy_id"]][int(row["year_CE"])] = row
+    groups: dict[tuple[str, str], list[str]] = defaultdict(list)
+    for model in models:
+        selected = model.get("selected_target")
+        variable = model.get("climate_variable")
+        if selected and variable:
+            groups[(variable, selected)].append(model["site_id"])
+
+    results = []
+    for (variable, selected), proxy_ids in sorted(groups.items()):
+        unique_ids = sorted(set(proxy_ids))
+        for held_proxy in unique_ids:
+            training_ids = [proxy_id for proxy_id in unique_ids if proxy_id != held_proxy]
+            target_key = f"era5_{selected}"
+            training_pairs = []
+            for train_proxy in training_ids:
+                for year, row in proxies.get(train_proxy, {}).items():
+                    if CALIBRATION[0] <= year <= CALIBRATION[1]:
+                        x_value = number(row.get("proxy_value"))
+                        y_value = number(row.get(target_key))
+                        if x_value is not None and y_value is not None:
+                            training_pairs.append((x_value, y_value))
+            fit = fit_ols(training_pairs) if len(training_ids) >= 2 else None
+            test_rows = [
+                row for year, row in proxies.get(held_proxy, {}).items()
+                if HOLDOUT[0] <= year <= HOLDOUT[1]
+                and number(row.get("proxy_value")) is not None
+                and number(row.get(target_key)) is not None
+            ]
+            if fit is None or len(test_rows) < 10:
+                results.append({
+                    "held_out_site": held_proxy,
+                    "climate_variable": variable,
+                    "target": selected,
+                    "status": "INSUFFICIENT_OVERLAP",
+                    "training_sites": training_ids,
+                    "n_training_site_years": len(training_pairs),
+                    "n_test_years": len(test_rows),
+                })
+                continue
+            intercept, slope = fit
+            observed = [float(row[target_key]) for row in test_rows]
+            predicted = [intercept + slope * float(row["proxy_value"]) for row in test_rows]
+            results.append({
+                "held_out_site": held_proxy,
+                "training_sites": training_ids,
+                "climate_variable": variable,
+                "target": selected,
+                "status": "ASSESSED",
+                "protocol": "Leave one complete PAGES2k proxy site out; fit on other sites' calibration pairs only.",
+                "calibration_period": list(CALIBRATION),
+                "holdout_period": [
+                    min(int(row["year_CE"]) for row in test_rows),
+                    max(int(row["year_CE"]) for row in test_rows),
+                ],
+                "n_training_site_years": len(training_pairs),
+                "n_test_years": len(test_rows),
+                "coefficients": {"intercept": intercept, "slope": slope},
+                "holdout_metrics": score(
+                    observed, predicted, statistics.mean(pair[1] for pair in training_pairs)
+                ),
+            })
+    return results
+
+
 def run_pages2k_lopo(rows: list[dict[str, str]], models: list[dict[str, Any]]) -> dict[str, Any]:
     model_lookup = {
         (model.get("site_id"), model.get("climate_variable")): model for model in models
@@ -387,7 +455,14 @@ def main() -> int:
         })
 
     benjamini_hochberg(reports)
-    loso = run_raw_rwl_loso(proxy_rows, target_rows, sorted(loso_target_columns))
+    loso_raw = run_raw_rwl_loso(proxy_rows, target_rows, sorted(loso_target_columns))
+    loso_pages2k = run_pages2k_loso(pages_rows, pages_models)
+    loso = {
+        "status": "ASSESSED" if any(item["status"] == "ASSESSED" for item in loso_raw + loso_pages2k) else "NOT_ESTIMABLE",
+        "method": "Leave one complete proxy site out; fit on other sites only.",
+        "raw_rwl_results": loso_raw,
+        "pages2k_results": loso_pages2k,
+    }
     lopo = run_pages2k_lopo(pages_rows, pages_models)
     summary = {
         "schema_version": "1.0.0",
@@ -415,11 +490,7 @@ def main() -> int:
             ],
         },
         "model_reports": reports,
-        "leave_one_site_out": {
-            "status": "ASSESSED" if any(item["status"] == "ASSESSED" for item in loso) else "NOT_ESTIMABLE",
-            "method": "Leave one entire raw-RWL site out; train on other sites only.",
-            "results": loso,
-        },
+        "leave_one_site_out": loso,
         "leave_one_proxy_out": lopo,
         "source_manifest": {
             path.name: {"sha256": sha256_file(path), "bytes": path.stat().st_size}
