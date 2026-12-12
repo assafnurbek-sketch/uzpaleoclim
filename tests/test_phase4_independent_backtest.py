@@ -37,7 +37,7 @@ class Phase4RunnerTests(unittest.TestCase):
     def test_pages2k_leave_one_proxy_out_requires_exact_shared_grid(self):
         rows = []
         models = []
-        for proxy_id, offset in (("P1", 0.0), ("P2", 0.2)):
+        for proxy_id, offset in (("P1", 0.0), ("P2", 0.0)):
             models.append({
                 "site_id": proxy_id,
                 "climate_variable": "temperature",
