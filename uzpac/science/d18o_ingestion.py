@@ -125,8 +125,16 @@ def _read_noaa(path: Path, spec: CaveSource) -> tuple[list[dict[str, Any]], list
     for line in lines[data_header_index + 1:]:
         if line.strip() and not line.startswith("#"):
             data_lines.append(line)
-    observations = list(csv.DictReader(data_lines, delimiter="\t"))
-    return observations, chronology
+    observations = list(csv.DictReader(data_lines, delimiter="\\t"))
+    age_definition = next(
+        (line.lower() for line in lines if line.startswith("## " + spec.age_column + "\\t")),
+        "",
+    )
+    if spec.age_unit == "ka BP":
+        age_units_verified = "kiloyear before present" in age_definition
+    else:
+        age_units_verified = "calendar year before present" in age_definition
+    return observations, chronology, age_units_verified
 
 
 def _uncertainty_by_depth(
