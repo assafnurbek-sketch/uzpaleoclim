@@ -251,7 +251,7 @@ def main() -> int:
             "ERA5 is gridded model reanalysis, not a station observation.",
             "A grid cell is not a cave microclimate or archaeological-site weather station.",
             "This dataset does not calibrate speleothem delta18O or delta13C because precipitation isotope and cave drip-water monitoring are absent.",
-            "The local FAO-56 calculation uses daily aggregates; differences from provider ET0 may arise from temporal aggregation and implementation details.",
+            "The local FAO-56 calculation uses daily aggregates; independent validation against station data and a separately implemented reference is still required.",
             "Site elevations are explicit metadata inputs and must be checked against a high-resolution DEM before final scientific use.",
         ],
         "retrieved_at_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
