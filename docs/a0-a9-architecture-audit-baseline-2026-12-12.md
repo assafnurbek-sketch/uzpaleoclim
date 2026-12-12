@@ -230,3 +230,13 @@ Site information is represented in several places, including `UZB_PRESETS` in `u
 **Impact:** a published ML result cannot currently be reconstructed from a complete, unified record of every input and transformation.
 
 **Required action:** introduce a run context/manifest at the application-service boundary and pass it through every source loader and transformation. The manifest must include input hashes, source/version, coverage, units, evidence class, method/parameter version, code SHA, output hashes, and explicit unavailable/fallback events.
+
+
+### A0-17 — PR #10 maps all ValueError exceptions to invalid user requests
+**Severity: High API contract risk (PR #10 review)**
+
+PR #10's `_send_api_error()` maps every `ValueError` to HTTP 400 `invalid_request`. In this codebase, `ValueError` is also used for scientific conditions such as empty proxy series and requests outside proxy coverage. Those are data/coverage blockers, not necessarily invalid user parameters.
+
+**Impact:** the frontend and monitoring can misreport scientific input unavailability as a client request error, making diagnosis and operational reporting misleading.
+
+**Required action:** use explicit exception types for request validation, missing/unverified scientific inputs, out-of-coverage data, and unexpected internal failures. Map those types to stable API codes (for example 400, 422/503, and 500) and test each category. Avoid relying on broad built-in exception classes as domain error codes.
