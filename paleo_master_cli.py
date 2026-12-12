@@ -26,9 +26,14 @@ NATURAL_FORCING = [
 ]
 
 def interp_forcing(yr):
-    if yr <= NATURAL_FORCING[0][0]:
+    if yr < NATURAL_FORCING[0][0] or yr > NATURAL_FORCING[-1][0]:
+        raise ValueError(
+            f"Natural-forcing table covers {NATURAL_FORCING[0][0]}..{NATURAL_FORCING[-1][0]} CE; "
+            f"requested {yr} is outside coverage."
+        )
+    if yr == NATURAL_FORCING[0][0]:
         return NATURAL_FORCING[0][1:]
-    if yr >= NATURAL_FORCING[-1][0]:
+    if yr == NATURAL_FORCING[-1][0]:
         return NATURAL_FORCING[-1][1:]
     for i in range(len(NATURAL_FORCING) - 1):
         y1, v1, s1 = NATURAL_FORCING[i]
