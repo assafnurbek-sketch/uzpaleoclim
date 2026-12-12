@@ -1,124 +1,143 @@
-# UzPaC — 3-bosqich instrumental kalibrlashga tayyorgarlik auditi
+# UzPaC — 3-bosqich: instrumental kalibrlash tajribalari va ilmiy chegaralar
 
 **Audit sanasi:** 2026-12-12  
 **Repository:** `assafnurbek-sketch/uzpaleoclim`  
 **Audit bazasi:** `main` @ `d1e9bb1762bb7eddaf894c20acfffb10b969f49f`  
-**Audit turi:** instrumental/proksi ustma-ust davri, provenance, kalibrlashga yaroqlilik va mavjud kalibrlash kodining metodologik auditi  
-**Ilmiy maqom:** kalibrlashga tayyorgarlik auditi; transfer funksiyasi fit qilinmagan va mustaqil validatsiya bajarilmagan.
+**Bosqich:** reproducible exploratory calibration + evidence-gap closure  
+**Ilmiy maqom:** daraxt halqalari uchun eksperimental fit va xronologik holdout baholash bajarilmoqda/bajarildi; bu hech bir proksi oilasini avtomatik ravishda ilmiy tasdiqlamaydi. Ishlab chiqarish rekonstruksiyasiga tasdiqlangan kalibrlangan model soni — **0**.
 
-## 1. Qisqa xulosa
+## 1. Qaror va asosiy natija
 
-3-bosqichning maqsadi — har bir proksini zamonaviy instrumental iqlim bilan arxiv, hudud va mavsumga xos tarzda kalibrlash hamda alohida davrda tekshirish. Ushbu auditda repository ichidagi nomzod ma’lumotlar, registry va kalibrlash skriptlari tekshirildi.
+3-bosqichni ikki qatlamga ajratamiz:
 
-**Natija: hozircha hech bir proksi–instrumental juftlik ilmiy kalibrlashga tayyor deb tasdiqlanmadi.** Bu kalibrlashning muvaffaqiyatsizligi emas; zarur manba va moslik dalillari yetarli emasligini bildiradi. Machine-readable tafsilotlar `data/calibration_registry.json` da berilgan.
+1. **Eksperimental qatlam:** mavjud daraxt halqasi ma’lumotlari bilan takrorlanadigan, vaqt bo‘yicha ajratilgan kalibrlash tajribalari.
+2. **Ilmiy tasdiqlash qatlami:** provenance, sayt mosligi, arxiv jarayoni, noaniqlik va mustaqil ilmiy ko‘rib chiqish to‘liq bo‘lmaguncha modelni production rekonstruksiyasiga kiritmaslik.
 
-- ERA5 nomli legacy daily/local fayllar amalda oylik sanalardan iborat va/yoki past qiymat xilma-xilligiga ega.
-- 1950–2025 Axsikent va Qanqa yillik CSV fayllari 76 yillik qator ko‘rinishida, lekin audit qilingan snapshotda ularga mos provenance sidecar yoki qayta tiklanadigan so‘rov metama’lumoti yo‘q.
-- Stansiya identifikatori va QC metama’lumotlari bilan tasdiqlangan instrumental kuzatuv qatori registryda aniqlanmadi.
-- Speleotema δ18O/δ13C source-value match natijalari mavjud, ammo bu iqlim kalibrlash emas; xronologik noaniqlikning faqat 85/6,443 (δ18O) va 84/6,443 (δ13C) kuzatuvga noyob bog‘lanishi qayd etilgan.
-- Daraxt halqalari uchun 1950–2006 nominal overlap (57 yil) bor, ammo sayt koordinatalari/elevation va mustaqil instrumental moslik tekshirilmagani sababli bu faqat nomzod davr.
-- Mavjud kalibrlash skriptlarida synthetic fallback, kelajak oynasi, butun qator bilan fit qilib keyin test qilish va sintez qilingan 1900–2025 qatorlarni reference sifatida ishlatish kabi muammolar aniqlandi.
+Bu PR birinchi qatlam uchun kod va CI artefaktlarini beradi; ikkinchi qatlam uchun ochiq talablar va bloklovchi holatlarni saqlaydi. Eksperiment koeffitsiyentlari faqat yangi CI artefaktida yoziladi. Eski manba qatorlari, mavjud natijalar va legacy koeffitsiyentlar almashtirilmaydi.
 
-## 2. Instrumental ma’lumotlar auditi
+## 2. Daraxt halqalari: bajarilgan tajriba doirasi
 
-### 2.1 ERA5 legacy keshlar
+### 2.1 Raw-RWL tajribasi
 
-Phase 1 inventarizatsiyasi quyidagilarni aniqlagan:
+- NOAA ITRDB raw ring-width fayllaridan KYRG012–KYRG015 to‘rtta Picea saytining yillik xronologiyasi quriladi.
+- Har bir raw core detrending modeli faqat 1959–1980 kalibrlash yillarida fit qilinadi; keyin shu fit validation yillariga qo‘llanadi.
+- Xronologiya mediani va yakuniy scaling ham kalibrlash davridan olinadi. 1981–2005 proxy qiymatlari detrending/scaling parametrlariga ta’sir qilmaydi.
+- ERA5 va ERA5-Land harorat, ERA5 yog‘ingarchilik mavsumiy targetlari alohida tekshiriladi.
+- NOAA GHCN-Daily WMO 36982 mavjud bo‘lsa, u faqat regional Tien-Shan taqqoslash manbasi sifatida ishlatiladi; 1997-yildagi stansiya ko‘chishi sababli stansiya tekshiruvi 1996-yilda tugatiladi.
+- Mavsum tanlash 1959–1980 ichidagi expanding-window blocked cross-validation bilan bajariladi. 1981–2005 holdout fit, feature/season selection va normalization uchun ishlatilmaydi.
 
-| Guruh | Inventar | Kalibrlash holati |
-|---|---|---|
-| `era5_safe_daily_*.json` | 215 fayl; 912 ta oylik 15-sana; har bir o‘zgaruvchida 4 noyob son | BLOCKED |
-| `era5_local_master_*.json` | 3 fayl; 912 ta oylik sana; 4 noyob son | BLOCKED |
-| `era5_local_seasonal_*.json` | 12 fayl; 360 ta oylik sana (1951–1980); 4 noyob son | BLOCKED |
-| `era5_master_*.csv` | 225 fayl; 219 tasi header-only; qolgan 6 tasida provenance sidecar yo‘q | BLOCKED |
+### 2.2 PAGES2k v2.0.0 tajribasi
 
-Bu fayllar o‘chirilmaydi va asl holida saqlanadi. Ularni daily yoki ishonchli yillik instrumental qator sifatida kalibrlashga qo‘shish mumkin emas.
+- NOAA/PAGES2k v2.0.0 dagi 13 ta Kyrgyz tree-ring `trsgi` seriyasi alohida yuklanadi va kalibrlashga alohida kiritiladi.
+- `trsgi` — nashr qilingan standartlashtirilgan o‘sish indeksi; u raw RWL yoki raw RWI bilan bir xil ma’lumot emas.
+- PAGES2k qatorlari bir xil KYRG kodli raw-RWL fayllariga qo‘shib yuborilmaydi.
+- Har bir qator uchun harorat va yog‘ingarchilik target oilalari, PAGES2k seasonality metama’lumotiga muvofiq, alohida tekshiriladi.
+- Kalibrlash davri 1959–1980, mustaqil reanalysis holdout 1981–2005.
+- PAGES2k va raw-RWL metadata balandliklari ayrim saytlarda keskin farq qiladi. Manbalar mustaqil yarashtirilmaguncha balandlik bo‘yicha downscaling o‘chirib qo‘yilgan; nomuvofiq joylar uchun ERA5 native-grid query ishlatiladi.
 
-### 2.2 Axsikent va Qanqa yillik qatorlari
+### 2.3 Natijalarni talqin qilish
 
-`data/axsikent_era5_1950_2025.csv` va `data/qanqa_era5_1950_2025.csv` fayllari har biri 1950–2025 oralig‘idagi 76 yillik qatorni, `temp_mean_C` va `precip_mm` ustunlarini saqlaydi.
+CI artefaktida raw climate inputs, source manifest/checksum, yillik proxy qatorlari, target qatorlari, fit koeffitsiyentlari va holdout metrikalari saqlanadi. Metrika yoki ijobiy holdout natijasi faqat tekshirilgan interval va target uchun eksperimental dalildir.
 
-Lekin fayl ichida mahsulot versiyasi, aniq grid cell, so‘rov URL/parametrlari, retrieval sanasi, agregatsiya usuli yoki checksum sidecar mavjud emas. Shu sababli:
-- ularni hozircha provenance-verified ERA5 target deb bo‘lmaydi;
-- ERA5 reanalysis qiymatlarini mahalliy meteorologik stansiya kuzatuvi deb atash mumkin emas;
-- harorat va yog‘ingarchilik birliklari hamda yillik yig‘ish/o‘rtachalash usuli qayta ishlab chiqariladigan bo‘lishi kerak.
+**Quyidagilar avtomatik ravishda ilmiy tasdiq hisoblanmaydi:**
+- yuqori korrelyatsiya yoki past RMSE;
+- blocked CV yoki holdout’da ijobiy skill;
+- bir sayt uchun yaxshi natija;
+- ERA5 bilan moslik;
+- CI testlarining muvaffaqiyatli o‘tishi.
 
-### 2.3 Stansiya kuzatuvlari
+Hech bir model ming yillik transfer funksiyasi yoki barcha daraxt halqalari uchun umumiy kalibrlash deb e’lon qilinmaydi. Registryda `scientifically_calibrated_models = 0` saqlanadi.
 
-Audit qilingan dataset registry va repository tree ichida stansiya ID, koordinata/balandlik, o‘lchov birligi, QC flag, homogenizatsiya tarixi va provenance bilan hujjatlashtirilgan instrumental stansiya qatori aniqlanmadi. Bu boshqa joyda mavjud emas degani emas; faqat ushbu repository snapshotida dalil topilmagan.
+## 3. Speleotema δ¹⁸O / δ¹³C: mavjud dalil va yechim yo‘li
 
-## 3. Proksi–instrumental overlap
+Repositorydagi Kesang KS06A/KS08 va Ton TON1/TON2 qatorlari NOAA manba qiymatlari bilan solishtirilgan. Biroq δ¹⁸O uchun 6,443 kuzatuvdan faqat 85 tasiga, δ¹³C uchun 6,443 kuzatuvdan 84 tasiga noyob chronology-uncertainty bog‘lanishi qayd etilgan. Source-value match iqlimiy sezgirlik yoki zamonaviy kalibrlashni isbotlamaydi.
 
-### δ18O speleotemalari
+### 3.1 Topilgan tashqi ma’lumot manbalari
 
-NOAA bilan tozalangan qiymatlar mosligi 6,443/6,443. Biroq 85/6,443 kuzatuvga xronologik 2σ noaniqlik noyob bog‘langan. Source match iqlimiy sezgirlikni ko‘rsatmaydi. Zamonaviy g‘or monitoringi (tomchi suv, g‘or suvi, kaltsit, yog‘in izotopi) va mavsumiy instrumental targetlar repository registryda ko‘rsatilmagan. Shu bois zamonaviy overlap tasdiqlanmagan.
+- **SISAL_monv1** (Treble et al., 2026; DOI: [10.5158/ARP/29W5J3](https://doi.org/10.5158/ARP/29W5J3), maqola DOI: [10.5194/essd-18-8667-2026](https://doi.org/10.5194/essd-18-8667-2026)) — 75 g‘or bo‘yicha monitoring ma’lumotlari va metama’lumotlarni jamlaydi. Ma’lumot turlari orasida yog‘in miqdori va izotoplari, tomchi suv δ¹⁸O/δ²H, drip rate hamda zamonaviy/farmed karbonat δ¹⁸O/δ¹³C bor.
+- **GFZ Focus Site Central Asia — Speleothems and Monitoring**: [loyiha sahifasi](https://www.gfz.de/en/section/geomorphology/projects/focus-site-central-asia-palaeoclimate-environment-and-climate-change/speleothems-and-monitoring). GFZ Qirg‘izistonda yog‘in yig‘ish tarmog‘i va ayrim g‘orlarda harorat/namlik loggerlarini o‘rnatganini, loyiha 2011-yildan davom etayotganini bildiradi.
 
-### δ13C speleotemalari
+### 3.2 Nima hali hal bo‘lmadi
 
-NOAA bilan qiymatlar mosligi 6,443/6,443, noyob chronology-uncertainty bog‘lanishi 84/6,443. δ13C o‘simlik qoplami, tuproq CO₂, gidrologiya, suv stressi va g‘or jarayonlariga javob berishi mumkin. Zamonaviy monitoring va archive-specific model bo‘lmasdan uni bevosita harorat yoki yog‘ingarchilikka aylantirish mumkin emas.
+Ochiq manbalarda monitoring tarmog‘i mavjudligi tasdiqlanadi, lekin hozircha aynan KS06A/KS08 va TON1/TON2 namunalari olingan g‘orlar bilan site-ID/alias/koordinata bo‘yicha aniq moslik tasdiqlanmadi. SISAL_monv1 yoki GFZ sahifasidagi umumiy monitoring faktini shu namunalar uchun o‘lchovlar mavjud degan da’voga aylantirish mumkin emas.
 
-### Daraxt halqalari
+### 3.3 Keyingi yechim bosqichlari
 
-Master qator 1,313 yillik yozuvni 694–2006 CE oralig‘ida qamrab oladi. 1950–2006 nominal kesishma 57 yil. Biroq:
-- 326 yilda faqat bitta sayt qatori mavjud;
-- Kyrg001–Kyrg005 va Kyrg007 nomli olti manbada bir xil koordinata qayd etilgan;
-- to‘rtta sayt metama’lumotida elevation yo‘q;
-- raw chronology QC, crossdating, detrending va saytga mos mavsumiy target bilan kalibrlash dalili yetarli emas.
+1. Original maqola va NOAA metadata’dan har bir namunaning aniq cave nomi, alias, koordinata, balandlik, namuna ID va stratigrafik kontekstini chiqarish.
+2. SISAL_monv1 ma’lumotlar bazasida nom bilan emas, koordinata va alias bilan qidirish; mos kelgan har bir site/drip entity va original reference’ni qayd etish.
+3. GFZ Focus Site Central Asia va original tadqiqotchilardan raw precipitation isotope, drip-water isotope, drip rate, modern carbonate va logger ma’lumotlarini so‘rash.
+4. Agar faqat harorat/namlik loggerlari topilsa, ularni cave-process konteksti sifatida ishlatish; ular δ¹⁸O/δ¹³C kalibrlash o‘rnini bosmaydi.
+5. δ¹³C uchun qo‘shimcha ravishda tuproq CO₂, o‘simlik qoplami, gidrologiya, prior calcite precipitation (PCP), cave pCO₂ va drip rate omillarini talab qilish.
+6. Har bir monitoring qatorining vaqt oralig‘i, sampling cadence, analytical precision, standartlar va speleotema namunasiga bog‘lanishini hujjatlashtirish.
 
-Shu sababli bu overlap faqat `POTENTIAL_OVERLAP_UNVERIFIED`.
+Shu dalillar kelmaguncha ikkala izotop proksi oilasi `BLOCKED` qoladi. Universal δ¹⁸O→temperature yoki δ¹³C→precipitation koeffitsiyenti kiritilmaydi.
 
-## 4. Mavjud kalibrlash kodidagi muhim kamchiliklar
+## 4. Axsikent va Qanqa: provenance masalasi
 
-### `calibrate_uzb_meteo.py`
+Arxeologik sayt reyestrida quyidagi koordinatalar mavjud:
 
-Fallback helper synthetic oylik 1950–2025 iqlim payloadini mavsumiy takroriy konstantalar bilan yaratadi. Skript instrumental/CO₂e va paleoproksi qiyaliklarini alohida xronologik mustaqil holdout’siz hisoblaydi. Bunday natijani instrumental kalibrlash deb bo‘lmaydi.
+| Sayt | Reyestr koordinatasi |
+|---|---:|
+| Axsikent | 40.88° N, 71.45° E |
+| Qanqa | 40.87° N, 69.00° E |
 
-### `core_calibration_220.py`
+Lekin `data/axsikent_era5_1950_2025.csv` va `data/qanqa_era5_1950_2025.csv` fayllarida yil, `temp_mean_C`, `precip_mm` qiymatlaridan tashqari koordinata, ERA5 mahsulot versiyasi, CDS request parametrlari, grid cell, retrieval vaqti, agregatsiya kodi yoki checksum sidecar yo‘q. Shuning uchun ushbu fayllarni yuqoridagi sayt koordinatalariga bog‘lash hozircha isbotlanmagan.
 
-- ERA5 CSV fayllarini o‘qishdan oldin provenance gate chaqirilmaydi.
-- Har bir target yil `y` uchun reference `y..y+9` yillarining o‘rtachasidan tuziladi; bu target yilga kelajak ma’lumotini kiritadi.
-- Bias `y <= 1990` davrida o‘rganilgan bo‘lsa-da, ko‘rsatilgan asosiy corrected metrikalar barcha qator bo‘yicha hisoblanadi.
-- Natijadagi `calibrated` status mustaqil validatsiya dalili emas.
+### 4.1 Xavfsiz yechim
 
-### `build_and_calibrate_220.py`
+- Eski CSV fayllar o‘z holida saqlanadi va `NOT_ELIGIBLE` bo‘lib qoladi.
+- Keyingi bosqichda arxeologik reyestrdagi koordinatalardan **yangi** ERA5 qatorlari olinadi.
+- Har bir yangi qator uchun CDS so‘rovi, ERA5 versiyasi, koordinata va eng yaqin grid cell, o‘zgaruvchilar, birliklar, vaqt qamrovi, aggregation script, retrieval timestamp va SHA-256 sidecar birga saqlanadi.
+- Yangi qatorlar eski CSV’larni tasdiqlovchi dalil deb olinmaydi; ular alohida qayta ishlab chiqarilgan instrumental reference bo‘ladi.
 
-- ML qatori bo‘lmagan holatda `synthesized_1900_2025` rejimida reference ma’lumotdan sun’iy prognoz qatori tuziladi.
-- Decadal reference yana `y..y+9` kelajak yillarini ishlatadi.
-- Sintez qilingan qatorni instrumental kuzatuvga qarshi kalibrlash deb talqin qilib bo‘lmaydi.
+### 4.2 Arxeologik proksilarni kalibrlash chegarasi
 
-### `calibrate_and_export.py`
+Axsikent/Qanqa arxeobotanik topilmalari (urug‘, meva danagi, fitolit, kraxmal, ko‘mir va boshqalar) odatda stratigrafik/arkeologik kontekstga bog‘liq dalillardir; ular o‘z-o‘zidan yillik instrumental iqlim qatori emas. Kelajakda climate-proxy model qurishdan oldin har bir namuna uchun excavation project, trench/context/locus, stratigrafik birlik, sample ID, absolute dating va noaniqlik, taksonomik identifikatsiya, hisoblash birligi, namuna hajmi, recovery method va laboratoriya protokoli talab qilinadi. Turli proxy turlari bir qatorga qo‘shib yuborilmaydi.
 
-- Koeffitsiyentlar barcha mavjud qatorlardan fit qilinadi, keyin qatorning oxirgi qismi test sifatida baholanadi. Demak, test qismi fit vaqtida allaqachon ishlatilgan.
-- δ18O→temperatura/namlik va δ13C→vegetatsiya koeffitsiyentlari mustaqil arxiv/site/mavsum kalibrlash dalilisiz qo‘llanadi.
-- Bu kod mustaqil holdout natijasi bermaydi.
+## 5. Legacy kalibrlash kodidagi bloklovchi muammolar
 
-Bu audit skriptlarni o‘zgartirmaydi yoki o‘chirib tashlamaydi; faqat ularning hozirgi natijalarini ilmiy kalibrlash sifatida ishlatmaslik kerakligini qayd etadi.
+Oldingi auditda quyidagi muammolar qayd etilgan va ular ushbu PR doirasida eski kodni avtomatik qayta yozish orqali “tuzatildi” deb hisoblanmaydi:
 
-## 5. Kalibrlashga ruxsat berishdan oldingi talablar
+- `calibrate_uzb_meteo.py`: synthetic monthly fallback va mustaqil holdout yo‘qligi.
+- `core_calibration_220.py`: yildan keyingi 10 yillik oynadan foydalanish, provenance gate yo‘qligi va fit qilingan qatorning o‘zida metrika chiqarish.
+- `build_and_calibrate_220.py`: `synthesized_1900_2025` reference qatori va kelajak oynasi.
+- `calibrate_and_export.py`: butun qator bilan fit qilib keyin tail’ni test deb baholash hamda mustaqil asoslanmagan isotope transfer koeffitsiyentlari.
 
-Har bir proksi uchun quyidagi shartlarning barchasi bajarilishi kerak:
+Ushbu eski yo‘llarning natijalari ilmiy kalibrlash deb qabul qilinmaydi. Ularni keyinchalik alohida runtime gating va migratsiya bosqichida ko‘rib chiqish kerak.
 
-1. Instrumental manba va mahsulot versiyasi, retrieval so‘rovi, koordinata/grid, vaqt qamrovi, birliklar va SHA-256 provenance sidecar.
-2. Stansiya ma’lumoti bo‘lsa: station ID, balandlik, asbob/QC, missingness va homogenizatsiya tarixi.
-3. Proksi uchun archive/site ID, o‘lchangan parametr, birlik, chronology va uning noaniqligi, namuna vaqt aniqligi va arxiv jarayoni.
-4. Bir xil vaqt va mavsumga moslangan overlap sanalari va sample count; yashirin interpolatsiya yoki ekstrapolatsiyasiz.
-5. Oldindan belgilangan chronological train/validation split. Validation ma’lumoti fit, feature selection, normalization yoki model tanlashda ishlatilmasligi kerak.
-6. Harorat, yog‘ingarchilik va mavsumiy targetlar alohida aniqlanishi; δ18O universal termometr deb olinmasligi.
-7. Climatology/persistence baseline, residual diagnostikasi, noaniqlik propagatsiyasi va qayta ishlab chiqariladigan mustaqil test hisoboti.
+## 6. Keyingi ma’lumotlarni qabul qilish uchun tayyor shartnoma
 
-## 6. O‘zgarishlar va xavfsizlik
+### G‘or monitoringi
+- cave name/aliases, coordinates, elevation, cave depth, lithology;
+- precipitation amount and δ¹⁸O/δ²H with sampling dates;
+- drip-water δ¹⁸O/δ²H, drip rate;
+- modern/farmed carbonate δ¹⁸O/δ¹³C;
+- cave temperature, relative humidity, pCO₂;
+- analytical precision, standards, instrument/lab methods, DOI and original reference;
+- speleotema sample ID va monitoring entity orasidagi tasdiqlangan bog‘lanish.
 
-Ushbu PR faqat quyidagilarni qo‘shadi:
-- `data/calibration_registry.json` — mashina o‘qiydigan dataset/proksi overlap va kod muammolari inventari;
-- `docs/phase3_instrumental_calibration_audit_2026-12-12.md` — batafsil audit hisoboti;
-- `scripts/validate_calibration_audit.py` — registry integrity validator;
-- `tests/test_calibration_audit.py` — audit qoidalari va noto‘g‘ri “calibrated” da’volariga qarshi testlar;
-- CI’da Phase 3 registry validator bosqichi.
+### Axsikent/Qanqa instrumental qatori
+- verified coordinates and coordinate source;
+- ERA5 product/version, exact CDS request and retrieval timestamp;
+- grid-cell coordinates, variables and native units;
+- annual aggregation rule and code;
+- missingness policy, source checksum and provenance sidecar.
 
-**Saqlash kafolati:** source CSV/JSON, proxy qiymatlari, ERA5 keshlar, natija fayllari va mavjud formulalar o‘zgartirilmaydi. Hech qanday yangi koeffitsiyent fit qilinmaydi. Render deploy bajarilmaydi.
+### Axsikent/Qanqa archaeological proxy
+- excavation/context/locus/sample identifiers;
+- stratigraphic position, absolute dating and uncertainty;
+- taxonomic determination, count/weight, sample volume and recovery protocol;
+- separate records for macro-botanical remains, phytoliths, starch and charcoal;
+- explicit proxy formation process and validation evidence before climate interpretation.
 
-## 7. Yakuniy hukm
+## 7. Saqlash va merge mezonlari
 
-3-bosqichning **audit va test artefaktlari** tayyorlanishi mumkin, ammo ilmiy kalibrlashning o‘zi hali boshlashga tayyor emas. Hozirgi repository holatida barcha nomzod datasetlar `BLOCKED`. Keyingi haqiqiy kalibrlash ishlari uchun avval provenance-verified instrumental ma’lumotlar, archive-specific modern monitoring/overlap va chronology metadata taqdim etilishi kerak.
+- Source proxy measurements, legacy ERA5 caches, existing result files and legacy coefficients are not overwritten.
+- New experimental coefficients and scores exist only in the CI artifact until reviewed.
+- No synthetic observations are created.
+- No model is marked scientifically calibrated; registry count remains zero.
+- All datasets lacking prerequisites remain blocked.
+- CI tests validate code, data contracts and reproducibility—not the scientific truth of a proxy transfer function.
+- Render deployment is outside this PR.
 
-Audit validatorining muvaffaqiyatli ishlashi faqat hujjat va registry yaxlitligini tasdiqlaydi; u iqlimiy koeffitsiyentlar yoki rekonstruksiya aniqligini tasdiqlamaydi.
+**Yakuniy hukm:** 3-bosqichni eksperimental daraxt-halqa ishlari va ilmiy chegaralari aniq qayd etilgan holda yopish mumkin. Speleotema monitoringi va Axsikent/Qanqa provenance bo‘shliqlari yashirilmaydi; ular aniq ma’lumot shartnomalari va keyingi import yo‘li bilan saqlanadi. Production ilmiy kalibrlangan modellar soni hozircha **0**.
