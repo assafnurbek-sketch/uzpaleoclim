@@ -22,7 +22,7 @@ def load_presets_and_options():
             sites = json.load(f)
         for idx, s in enumerate(sites):
             k = f"site_{idx}"
-            presets[k] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"]}
+            presets[k] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": s.get("site_id"), "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
             opts.append(f'<option value="{k}">{s["name"]} ({s["lat"]}°N, {s["lon"]}°E)</option>')
     else:
         for k, v in UZB_PRESETS.items():
@@ -969,6 +969,7 @@ initUzpSidebarAndInfo();
     <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
+        <select id="cmpRegionFilter" aria-label="Filter sites by region" onchange="renderCompareSiteOptions()"></select>
         <select id="cmpSiteSelect">__OPTIONS_HTML__</select>
       </div>
       <div><button type="button" onclick="addSiteToCompare()" style="background:#334155;" data-t="btn_add">+ Ro'yxatga qo'shish</button></div>
@@ -1069,6 +1070,7 @@ initUzpSidebarAndInfo();
 
 <script>
 const PRESETS = __PRESETS_JSON__;
+const REGION_CATALOG = __REGIONS_JSON__;
 let currentLang = localStorage.getItem("uzpaleoclim_lang") || "uz";
 
 const I18N = {
@@ -1605,6 +1607,38 @@ function applyLangToDom() {
   }
 }
 
+function regionLabel(regionId) {
+  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId);
+  return region ? ((region.name && region.name[currentLang]) || region.id) : regionId;
+}
+
+function renderRegionFilter() {
+  const select = document.getElementById("cmpRegionFilter");
+  if (!select) return;
+  const previous = select.value || "all";
+  const allLabel = currentLang === "en" ? "All regions / unassigned" : "Barcha hududlar / tasniflanmagan";
+  select.innerHTML = `<option value="all">${allLabel}</option>` +
+    (REGION_CATALOG.regions || []).map(r => `<option value="${r.id}">${regionLabel(r.id)}</option>`).join("");
+  select.value = [...select.options].some(o => o.value === previous) ? previous : "all";
+}
+
+function renderCompareSiteOptions() {
+  const select = document.getElementById("cmpSiteSelect");
+  const regionSelect = document.getElementById("cmpRegionFilter");
+  if (!select) return;
+  const filter = regionSelect ? regionSelect.value : "all";
+  const previous = select.value;
+  const entries = Object.entries(PRESETS).filter(([key, site]) => {
+    if (filter === "all") return true;
+    return site.region_id === filter || (site.candidate_region_ids || []).includes(filter);
+  });
+  select.innerHTML = entries.map(([key, site]) => {
+    const status = site.classification_status === "verified" ? (currentLang === "en" ? "verified" : "tasdiqlangan") : (currentLang === "en" ? "needs review" : "tekshiruv kerak");
+    return `<option value="${key}">${site.name} — ${status}</option>`;
+  }).join("");
+  if (entries.some(([key]) => key === previous)) select.value = previous;
+}
+
 function setLang(lang) {
   currentLang = lang;
   localStorage.setItem("uzpaleoclim_lang", lang);
@@ -1613,6 +1647,8 @@ function setLang(lang) {
   document.getElementById("btnLangEn").style.background = lang === "en" ? "#f59e0b" : "transparent";
   document.getElementById("btnLangEn").style.color = lang === "en" ? "#0f172a" : "#e2e8f0";
   applyLangToDom();
+  renderRegionFilter();
+  renderCompareSiteOptions();
 }
 
 let activeSourceIdx = null;
@@ -3060,6 +3096,10 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             presets, options_html = load_presets_and_options()
             page = HTML_PAGE.replace("__PRESETS_JSON__", json.dumps(presets, ensure_ascii=False))
             page = page.replace("__OPTIONS_HTML__", options_html)
+            regions_path = os.path.join(os.path.dirname(__file__), "data", "archaeological_regions.json")
+            with open(regions_path, "r", encoding="utf-8") as rf:
+                regions_catalog = json.load(rf)
+            page = page.replace("__REGIONS_JSON__", json.dumps(regions_catalog, ensure_ascii=False))
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
