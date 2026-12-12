@@ -1,4 +1,9 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+
+from provenance_runtime import ProvenanceRun
 
 from uzpac.science.shared_proxy_methods import (
     LEGACY_FORCING_PROFILE,
@@ -62,29 +67,29 @@ class SharedProxyMethodsTests(unittest.TestCase):
 
 
     def test_unverified_forcing_is_recorded_and_blocks_calculation(self):
-        class FakeProvenance:
-            def __init__(self):
-                self.events = []
-                self.audit_path = None
-
-            def record(self, event_type, **metadata):
-                self.events.append((event_type, metadata))
-
-            def write_json(self, path):
-                self.audit_path = path
-
-        provenance = FakeProvenance()
-        with self.assertRaisesRegex(RuntimeError, "UNKNOWN"):
-            block_unverified_forcing(
-                provenance,
-                "LEGACY_NATURAL_FORCING_TABLE",
-                "results/blocked.json",
-                note="No source or calibration.",
+        with tempfile.TemporaryDirectory() as temp_dir:
+            audit_path = Path(temp_dir) / "blocked_forcing.json"
+            provenance = ProvenanceRun(
+                site_name="forcing-block-test",
+                start_year=500,
+                end_year=900,
             )
-        self.assertEqual(provenance.audit_path, "results/blocked.json")
-        self.assertEqual(provenance.events[0][0], "calculation_blocked")
-        self.assertEqual(provenance.events[0][1]["provenance_class"], "UNKNOWN")
-        self.assertEqual(provenance.events[0][1]["status"], "blocked_unverified")
+            with self.assertRaisesRegex(RuntimeError, "UNKNOWN"):
+                block_unverified_forcing(
+                    provenance,
+                    "LEGACY_NATURAL_FORCING_TABLE",
+                    str(audit_path),
+                    note="No source or calibration.",
+                )
+
+            self.assertTrue(audit_path.is_file())
+            audit = json.loads(audit_path.read_text(encoding="utf-8"))
+            self.assertEqual(audit["summary"]["event_count"], 1)
+            event = audit["events"][0]
+            self.assertEqual(event["event_type"], "calculation_blocked")
+            self.assertEqual(event["dataset_id"], "LEGACY_NATURAL_FORCING_TABLE")
+            self.assertEqual(event["provenance_class"], "UNKNOWN")
+            self.assertEqual(event["status"], "blocked_unverified")
 
     def test_proxy_weights_are_normalized(self):
         weights = compute_proxy_weights(40.88, 71.45)
