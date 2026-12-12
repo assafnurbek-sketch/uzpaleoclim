@@ -6,6 +6,7 @@ from pathlib import Path
 from scripts.run_phase3_tree_ring_calibration import (
     build_chronology,
     fit_and_validate,
+    monthly_climate_from_daily,
     parse_ghcn_dly,
     parse_rwl,
     score_predictions,
@@ -55,12 +56,22 @@ age_CE\tcore_a_raw\tcore_b_raw
         text = "\n".join([
             record(1980, 6, "TMAX", {1: 200, 2: 250}),
             record(1980, 6, "TMIN", {1: 100, 2: 150}),
+            record(1980, 6, "TAVG", {1: 150, 2: 175}),
             record(1980, 6, "PRCP", {1: 30, 2: 40}),
         ])
         parsed = parse_ghcn_dly(text)
         self.assertEqual(parsed[(1980, 6, 1)]["TMAX"], 20.0)
+        self.assertEqual(parsed[(1980, 6, 1)]["TAVG"], 15.0)
         self.assertNotIn((1980, 6, 2), parsed)
         self.assertEqual(parsed[(1980, 6, 1)]["PRCP"], 3.0)
+
+    def test_monthly_station_temperature_prefers_tavg(self):
+        daily = {
+            (1980, 6, day): {"TAVG": 12.5, "TMAX": 20.0, "TMIN": 5.0, "PRCP": 0.0}
+            for day in range(1, 31)
+        }
+        monthly = monthly_climate_from_daily(daily)
+        self.assertAlmostEqual(monthly["1980-06"]["temperature_mean_c"], 12.5)
 
     def test_seasonal_aggregation_uses_previous_july_for_july_june_window(self):
         daily = {}
@@ -88,6 +99,7 @@ age_CE\tcore_a_raw\tcore_b_raw
         self.assertEqual(result["validation_period"], [1981, 1996])
         self.assertAlmostEqual(result["coefficients"]["slope"], 0.4)
         self.assertGreater(result["validation_metrics"]["skill_vs_climatology"], 0.9)
+        self.assertEqual(result["status"], "PROVISIONAL_HOLDOUT_SKILL")
 
     def test_prediction_metrics_include_re_ce_and_baseline_skill(self):
         observed = [1.0, 2.0, 3.0, 4.0]

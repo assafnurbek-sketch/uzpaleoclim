@@ -265,7 +265,7 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
         "license": "CC BY 4.0",
         "timezone": "UTC",
         "cell_selection": "land",
-        "elevation": "nan (disable statistical elevation downscaling; preserve selected grid-cell value)",
+        "elevation": "site/station elevation passed to Open-Meteo statistical downscaling; nan only when elevation is unknown",
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "models": {},
         "locations": {},
@@ -273,7 +273,10 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
     output_dir.mkdir(parents=True, exist_ok=True)
     lats = ",".join(str(loc["lat"]) for loc in locations)
     lons = ",".join(str(loc["lon"]) for loc in locations)
-    elevations = ",".join("nan" for _ in locations)
+    elevations = ",".join(
+        str(loc["elevation_m"]) if loc.get("elevation_m") is not None else "nan"
+        for loc in locations
+    )
 
     for model, daily_vars in (
         ("era5", "temperature_2m_mean,precipitation_sum"),
@@ -328,6 +331,13 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
                         "grid_latitude": response.get("latitude"),
                         "grid_longitude": response.get("longitude"),
                         "grid_elevation_m": response.get("elevation"),
+                        "elevation_adjustment_m": (
+                            loc["elevation_m"] - response["elevation"]
+                            if loc.get("elevation_m") is not None
+                            and isinstance(response.get("elevation"), (int, float))
+                            else None
+                        ),
+                        "daily_units": response.get("daily_units"),
                         "timezone": response.get("timezone"),
                     }
                 for index, date in enumerate(times):
@@ -421,7 +431,7 @@ def parse_ghcn_dly(text: str) -> dict[tuple[int, int, int], dict[str, float]]:
         except ValueError:
             continue
         element = line[17:21]
-        if element not in {"TMAX", "TMIN", "PRCP"}:
+        if element not in {"TMAX", "TMIN", "TAVG", "PRCP"}:
             continue
         for day in range(1, 32):
             offset = 21 + (day - 1) * 8
@@ -451,8 +461,10 @@ def monthly_climate_from_daily(
             days_in_month = 29 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 28
         minimum_days = 0.8 * days_in_month
         temps = [
-            (record["TMAX"] + record["TMIN"]) / 2
-            for record in records if "TMAX" in record and "TMIN" in record
+            record["TAVG"] if "TAVG" in record
+            else (record["TMAX"] + record["TMIN"]) / 2
+            for record in records
+            if "TAVG" in record or ("TMAX" in record and "TMIN" in record)
         ]
         precip = [record["PRCP"] for record in records if "PRCP" in record]
         result[f"{year:04d}-{month:02d}"] = {
@@ -747,10 +759,27 @@ def fit_and_validate(
     cv_skill = selected.get("blocked_cv_skill_vs_climatology")
     holdout_skill = metrics.get("skill_vs_climatology")
     ce = metrics.get("ce")
+    slope_low = fit.get("slope_ci95_low")
+    slope_high = fit.get("slope_ci95_high")
+    slope_ci_excludes_zero = (
+        slope_low is not None and slope_high is not None
+        and (slope_low > 0 or slope_high < 0)
+    )
+    robust_skill = (
+        cv_skill is not None and cv_skill >= 0.05
+        and holdout_skill is not None and holdout_skill >= 0.05
+        and ce is not None and ce > 0
+        and metrics.get("re") is not None and metrics["re"] > 0
+        and slope_ci_excludes_zero
+        and len(validation_years) >= 15
+    )
+    weak_skill = (
+        holdout_skill is not None and holdout_skill > 0
+        and ce is not None and ce > 0
+    )
     status = (
-        "HOLDOUT_SKILL"
-        if cv_skill is not None and cv_skill > 0 and holdout_skill is not None
-        and holdout_skill > 0 and ce is not None and ce > 0
+        "PROVISIONAL_HOLDOUT_SKILL" if robust_skill
+        else "WEAK_HOLDOUT_SIGNAL_NOT_ROBUST" if weak_skill
         else "NO_HOLDOUT_SKILL"
     )
     return {
@@ -918,7 +947,7 @@ def main() -> int:
             model_targets = seasonal[model][station_id]
             for variable in ("temperature_jja_c", "temperature_may_sep_c"):
                 years = [
-                    year for year in range(START_YEAR, STATION_VALIDATION_END + 1)
+                    year for year in range(CALIBRATION_END + 1, STATION_VALIDATION_END + 1)
                     if station_targets.get(year, {}).get(variable) is not None
                     and model_targets.get(year, {}).get(variable) is not None
                 ]
