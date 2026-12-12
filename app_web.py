@@ -5,6 +5,7 @@ import os
 import threading
 import urllib.parse
 import webbrowser
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from uzpaleoclim import UZB_PRESETS
@@ -2688,23 +2689,42 @@ async function runCompare() {
 
 let lastFeedbackItems = null;
 function renderFeedbackItems(items) {
-  lastFeedbackItems = items;
+  lastFeedbackItems = Array.isArray(items) ? items : [];
   const boxes = [document.getElementById("fbList"), document.getElementById("wFbList")].filter(Boolean);
   if (!boxes.length) return;
-  if (!items.length) {
-    boxes.forEach(b => b.innerHTML = `<div style="font-size:12.5px; color:#64748b; font-style:italic;">${tStr("empty_fb")}</div>`);
-    return;
-  }
-  const htmlStr = items.map(it => `
-    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0f766e; border-radius:8px; padding:11px 14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
-        <div><b style="font-size:13px; color:#0f172a;">${it.author}</b> <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; margin-left:6px;">${it.category}</span></div>
-        <span style="font-size:11.5px; color:#64748b;">${it.created_at}</span>
-      </div>
-      <div style="font-size:13px; color:#334155; line-height:1.5; white-space:pre-wrap;">${it.text}</div>
-    </div>
-  `).join("");
-  boxes.forEach(b => b.innerHTML = htmlStr);
+  boxes.forEach(box => {
+    box.replaceChildren();
+    if (!lastFeedbackItems.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "font-size:12.5px;color:#64748b;font-style:italic;";
+      empty.textContent = tStr("empty_fb");
+      box.appendChild(empty);
+      return;
+    }
+    lastFeedbackItems.forEach(it => {
+      const card = document.createElement("div");
+      card.style.cssText = "background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0f766e;border-radius:8px;padding:11px 14px;";
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:6px;";
+      const identity = document.createElement("div");
+      const author = document.createElement("b");
+      author.style.cssText = "font-size:13px;color:#0f172a;";
+      author.textContent = String(it.author ?? "");
+      const category = document.createElement("span");
+      category.style.cssText = "font-size:11px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;margin-left:6px;";
+      category.textContent = String(it.category ?? "");
+      identity.append(author, category);
+      const created = document.createElement("span");
+      created.style.cssText = "font-size:11.5px;color:#64748b;";
+      created.textContent = String(it.created_at ?? "");
+      header.append(identity, created);
+      const body = document.createElement("div");
+      body.style.cssText = "font-size:13px;color:#334155;line-height:1.5;white-space:pre-wrap;";
+      body.textContent = String(it.text ?? "");
+      card.append(header, body);
+      box.appendChild(card);
+    });
+  });
 }
 
 async function loadFeedback() {
@@ -3252,38 +3272,67 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(items, ensure_ascii=False).encode("utf-8"))
         elif parsed.path == "/download":
             qs = urllib.parse.parse_qs(parsed.query)
-            fpath = qs.get("file", [""])[0]
-            if fpath.startswith("results/") and os.path.exists(fpath):
-                self.send_response(200)
-                ctype = "text/csv; charset=utf-8" if fpath.endswith(".csv") else "text/html; charset=utf-8"
-                self.send_header("Content-Type", ctype)
-                self.end_headers()
-                with open(fpath, "rb") as f:
-                    self.wfile.write(f.read())
-            else:
+            requested = qs.get("file", [""])[0]
+            results_root = Path("results").resolve()
+            candidate = (Path.cwd() / requested).resolve()
+            try:
+                candidate.relative_to(results_root)
+                allowed_extension = candidate.suffix.lower() in {".csv", ".html"}
+                if not allowed_extension or not candidate.is_file():
+                    raise ValueError("download target is not an allowed result file")
+            except (ValueError, OSError):
                 self.send_response(404)
                 self.end_headers()
+                return
+            self.send_response(200)
+            ctype = "text/csv; charset=utf-8" if candidate.suffix.lower() == ".csv" else "text/html; charset=utf-8"
+            self.send_header("Content-Type", ctype)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            with candidate.open("rb") as stream:
+                self.wfile.write(stream.read())
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/feedback":
-            length = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if length <= 0 or length > 16_384:
+                    raise ValueError("feedback request size is invalid")
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                if not isinstance(body, dict):
+                    raise ValueError("feedback payload must be a JSON object")
+                text_value = str(body.get("text", "")).strip()
+                if not text_value:
+                    raise ValueError("feedback text is required")
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "error": "invalid_feedback"}).encode("utf-8"))
+                return
             os.makedirs("data", exist_ok=True)
-            fb_path = "data/suggestions.json"
+            fb_path = Path("data/suggestions.json")
             items = []
-            if os.path.exists(fb_path):
-                with open(fb_path, "r", encoding="utf-8") as f:
-                    items = json.load(f)
+            if fb_path.exists():
+                try:
+                    loaded = json.loads(fb_path.read_text(encoding="utf-8"))
+                    if isinstance(loaded, list):
+                        items = loaded
+                except (OSError, json.JSONDecodeError):
+                    self.send_response(503)
+                    self.end_headers()
+                    return
             entry = {
                 "author": str(body.get("author", "Anonim"))[:80],
                 "category": str(body.get("category", "Umumiy"))[:80],
-                "text": str(body.get("text", ""))[:1500],
+                "text": text_value[:1500],
                 "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
             }
             items.insert(0, entry)
-            with open(fb_path, "w", encoding="utf-8") as f:
-                json.dump(items, f, ensure_ascii=False, indent=2)
+            temp_path = fb_path.with_suffix(".json.tmp")
+            temp_path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+            os.replace(temp_path, fb_path)
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
