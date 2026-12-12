@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://uzpac.example/schemas/scientific_evidence_registry.schema.json",
+  "$id": "urn:uzpac:schema:scientific-evidence-registry:1.0.0",
   "title": "UzPaC Scientific Evidence Registry",
   "type": "object",
   "required": [
