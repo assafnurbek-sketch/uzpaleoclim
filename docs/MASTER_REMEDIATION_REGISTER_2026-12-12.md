@@ -95,3 +95,59 @@ Each item receives PASS / FAIL / NOT VERIFIED based on evidence. This status is 
 - Historical Terminal reports/outputs for every one of the approximately 20 prior checks have not all been recovered in the current session. Therefore this is a working register, not a claim that the historical inventory is complete.
 - No application code, source data, or cache files are modified by this register.
 - No PR has been merged and no Render deployment has been triggered as part of this register creation.
+
+
+## G. Reconciliation against current main — 2026-12-12
+
+**Current main commit checked:** `47e5abd56948cc9c65a6506f6532159627a4a094`.  
+The following file contents were fetched directly from `main`; statuses below refer to that snapshot, not to an unverified local checkout.
+
+### G1. Finding-by-finding status
+
+| ID | Current-main evidence | Reconciliation status | Remaining action |
+|---|---|---|---|
+| A-01 | `soil_self_healing.py::get_soilgrids_profile` accepts a recent `ISRIC_SoilGrids_v2` cache only when `is_fallback=False`; it fetches live data otherwise and returns `None` on unavailable data. Current inspected implementation contains no active IDW computation; the term appears only in an explanatory rejection note. | **PARTIAL** — verified SoilGrids/cache handling exists; the historical IDW-specific path is not reproduced in the inspected current-main function. | Trace all current SoilGrids callers and determine whether any IDW output is still generated elsewhere. Do not invent IDW provenance for a path that is not active. |
+| A-02 | `soil_self_healing.py::_load_cache`, `_save_cache`, and `_background_heal` instrument cache read/write and healing outcomes; `tests/test_cache_provenance.py` covers cache success, corrupt JSON and write failure. | **IMPLEMENTED IN MAIN (bounded scope)** | Add/retain runtime tests for the background worker and API-triggered path; current evidence does not establish a successful live SoilGrids request. |
+| A-03 | `provenance_runtime.py::ProvenanceRun` records source, fallback, interpolation, missing-source and cache events, including SHA-256 for recorded file paths; SoilGrids loaders reject unverified legacy cache entries. | **PARTIAL** — core recorder and cache guards are present; coverage is not universal across all callers. | Close the provenance gaps listed under A-13. |
+| A-04 | `paleo_master_cli.py::get_era5_full` validates ERA5 master sidecars and CSV SHA-256; `seasonal_paleo.py::_local_seasonal_era5_bytes` validates source/model/URL/coordinates/hash. GloFAS reader also requires a provenance sidecar. The 663 PR #13 candidate files have not been reversibly quarantined on main. | **PARTIAL** — invalid-cache rejection exists; preservation/deactivation is not implemented. | Keep original files; finish full consumer scan, manifest and one-category-at-a-time reversible deactivation on a separate branch. |
+| A-05 | `integrate_all_external_sources.py::get_glofas_baseline` rejects absent/incomplete sidecars, wrong source/product/units/coordinates/coverage/hash and invalid discharge. However `paleo_master_cli.py` and `ml_paleo_ensemble.py` still compute River Q with `max(1.0, ...)`. | **PARTIAL** — GloFAS source validation is present; the 1.0 m³/s model-output floor remains. | Review the River Q equation and zero/low-flow semantics; change only after a domain-justified test is specified. |
+| A-06 | Synthetic offline response generators remain in current-main legacy modules: `soil_self_healing.py::_uzpaleo_offline_urlopen` (enabled by `UZPALEO_ENABLE_SYNTHETIC_OFFLINE=1`), and corresponding generators in `multi_proxy_paleo_engine.py`, `paleo_feels_like_system.py`, and `site_paleo_analyzer.py`. | **OPEN** — the cleanup code is not on main; PR #13 remains unmerged. Some generators are still callable by legacy module paths. | Remove/disable synthetic runtime responses without deleting the original cache/data files; ensure test fixtures remain explicitly isolated. |
+| A-07 | `paleo_master_cli.py::interp_val` now interpolates only within coverage and raises outside it; `ml_paleo_ensemble.py::build_feature_vector` rejects missing/empty cave proxy series. But the master reconstruction still substitutes `0.0` for missing Guliya and falls back to the embedded forcing value when solar data are absent. | **PARTIAL** — strict cave interpolation is present; other missing-proxy fallbacks remain. | Integrate the fail-closed guards safely; PR #14 is open and based on PR #13's deletion branch, so it cannot be merged wholesale. |
+| A-08 | Current `ml_paleo_ensemble.py` uses a chronological 80/20 holdout and reports MAE/RMSE; `uzpac/science/validation_baselines.py` and `tests/test_validation_baselines.py` are absent from current main (404 on fetch). | **OPEN** — no climatology/persistence benchmark implementation is on main. | Review PR #15 after rebuilding its dependency chain on a safe base; require identical folds for model and baseline comparisons. |
+| A-09 | Current `ml_paleo_ensemble.py::build_feature_vector` calculates tree-ring values from `range(y-half, y+half+1)`, which includes years after target year `y`. | **OPEN / CONFIRMED** — centred window still permits future observations. | Review and test a trailing-only/as-of window; PR #16 is not merged and is downstream of PR #15. |
+| A-10 | Current `data/master_220_sites.json` contains 220 records. Direct count: 220 empty `region`, 220 empty `period_start_ce`, 220 empty `period_end_ce`, 220 empty `geo_unit`; `avg_T_C=0` count is **0**, so the historical claim of 201 zero values is no longer true for this main snapshot. `audit_site_registry.py` explicitly reports missing metadata without filling it. | **PARTIAL** — the earlier zero-value finding is not reproduced; region/period/geo-unit gaps remain. | Preserve unknown metadata; link authoritative site/period evidence and fill only values with sources. Re-run the audit in strict mode after sourced curation. |
+| A-11 | `integrate_all_ghg_sources.py` explicitly declines inventory consensus and SSP extrapolation because harmonization inputs are insufficient. Separately, `build_dual_ssp_dashboard.py` contains a linear proxy/CO₂-forcing projection using `ln(CO₂/280)`; `ML_METHODS.md` still describes crop suitability as a heuristic. | **OPEN / NOT SCIENTIFICALLY VALIDATED** — the repository has both a fail-closed GHG comparison path and a separate simple SSP projection path; their scientific scope and validation are not reconciled. | Review units, baselines, scenario downscaling, target variable, calibration and out-of-sample skill before presenting the dashboard as a forecast. |
+| A-12 | `ml_paleo_ensemble.py` sets `Uncertainty_C = gpr_t_std`; `ML_METHODS.md` correctly states this is GPR model SD only, not total reconstruction uncertainty. The UI anomaly text describes it as RF/GBR/GPR “ensemble spread”, which does not match the stored GPR SD. The inspected ML output record has no `Extrapolation_Flag` field. | **PARTIAL / LABEL MISMATCH CONFIRMED** | Correct the uncertainty label and expose limitations consistently in API, tables, charts and exports; add extrapolation flags only when their definition is explicit. |
+| A-13 | `ProvenanceRun` is used by ML, seasonal and master reconstruction code and writes per-run JSON files with source events and hashes for recorded files. But `run_ml_reconstruction` calls `get_glofas_baseline(lat, lon)` and `get_era5_full(lat, lon)` without passing the run recorder; `/api/run_all` response includes `soil_provenance` but not the ML/seasonal manifests. The static report in `app_web.py` still says per-run hashes are not retained, which conflicts with the code that writes manifests. | **PARTIAL / COVERAGE AND DOCUMENTATION GAPS CONFIRMED** | Pass the run recorder to all relevant loaders, link manifest paths/IDs to API output, and update stale report text after behavior is tested. |
+| A-14 | `app_web.py::renderAnalysisData` immediately reduces `ml_records`, accesses `ml[0].Best_Crop`, and maps both result arrays without empty-array guards. The `/api/run_all` handler serializes CSV rows but has no explicit empty-result state. | **OPEN / CONFIRMED** — an empty result can cause NaN/undefined UI behavior or a JavaScript exception; there is no dedicated table-level `No data` state. | Add a structured empty response and table rendering for `No data`; test that numeric `0` remains rendered as zero. |
+| A-15 | PR #17 is open and unmerged, based directly on current main, with three changed files: `scripts/audit_d18o_sources.py`, `tests/test_d18o_ingestion.py`, and `uzpac/science/d18o_ingestion.py`. | **OPEN** — its proposed source-preserving ingestion is not on main. | Review the branch and complete the seven agreed δ18O checks before considering integration. |
+
+### G2. Pull-request reconciliation
+
+| PR | Current state | Current-main interpretation |
+|---|---|---|
+| #1 | Closed, merged 2026-12-11 | Script-tag / `openAnalysis` fix is integrated; PR changed `.gitignore` and `app_web.py`. |
+| #2 | Open, 91 commits, 31 files, `mergeable=false`, old base | Do not merge wholesale; mine only unique, still-needed changes after file-level comparison. |
+| #3–#9 | Closed, merged | Their fixes are part of main's history; verify current behavior rather than reapply. |
+| #10 | Closed, not merged | Some related cache/API hardening appears in the later merged #11/#12 code and tests; do not treat #10 itself as merged. |
+| #11 | Closed, merged 2026-12-12 | Broad engineering/data-provenance hardening is integrated. |
+| #12 | Closed, merged 2026-12-12 | Render routing/API diagnostics are integrated; regression tests exist. |
+| #13 | Open, unmerged; 669 changed paths including 663 deletion candidates | Do not merge: deletion plan conflicts with the preservation requirement. |
+| #14 | Open; base is PR #13 branch | Review only after recreating/rebasing on a safe base that preserves files. |
+| #15 | Open; base is PR #14 branch | Dependent baseline-validation change; not on main. |
+| #16 | Open; base is PR #15 branch | Dependent tree-ring leakage change; not on main. |
+| #17 | Open; base is main | Independent δ18O ingestion branch; not on main. |
+
+### G3. Main-branch CI evidence and limits
+
+- Main commit checked: `47e5abd56948cc9c65a6506f6532159627a4a094`.
+- GitHub Actions run `48965405817`, workflow `scientific-validation`: **completed / success**.
+- Its steps passed: Python compile, unit/regression tests, JavaScript syntax, scientific JSON contract validation and Ruff lint.
+- The combined commit-status endpoint returned no separate status entries; the workflow run above is the positive CI evidence.
+- Passing CI establishes that the configured checks passed. It does **not** establish scientific validity of formulas, completeness of provenance, real upstream availability, successful live Render behavior, or completeness of the historical Terminal audit archive.
+
+### G4. Reconciliation conclusion
+
+The current main is materially more hardened than the earlier baseline: provenance recording, source/hash-checked cache readers, API request validation, route diagnostics, and strict cave-proxy interpolation are present. However, the comparison confirms several real remaining defects: synthetic legacy response generators remain; missing Guliya/solar values can still be substituted; tree-ring windows still include future years; River Q is floored at 1.0 m³/s; site metadata remains empty; the uncertainty field is mislabeled in the UI; some ML inputs are absent from the run provenance; and empty result arrays are not safely rendered.
+
+**No runtime code, source data, cache file, branch merge, or Render deployment was changed during this reconciliation.** This section is a code/metadata review of the GitHub `main` snapshot; live application behavior remains unverified.
