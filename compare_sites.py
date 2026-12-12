@@ -88,7 +88,7 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
             "name": label,
             "lat": lat,
             "lon": lon,
-            "soil_score": soil,
+            "soil_score": soil if soil is not None else "",
             "avg_T_C": avg_t,
             "avg_Feels_C": avg_feels,
             "qish_min_C": qish_min,
@@ -125,7 +125,7 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
     out_html = f"results/COMPARE_{len(summary_rows)}sites_{start_ce}_{end_ce}_CE.html"
     tr_html = "".join(
         f"<tr><td><b>{r['name']}</b><br><small>{r['lat']}°N, {r['lon']}°E</small></td>"
-        f"<td><b>{r['soil_score']}</b>/100</td>"
+        f"<td><b>{r['soil_score'] or '—'}</b>{'/100' if r['soil_score'] != '' else ''}</td>"
         f"<td><b>{r['avg_T_C']}°C</b></td><td>{r['avg_Feels_C']}°C</td>"
         f"<td>{r['qish_min_C']}° / {r['qish_mean_C']}°</td>"
         f"<td>{r['bahor_mean_C']}°C</td>"
