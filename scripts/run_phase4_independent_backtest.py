@@ -27,7 +27,7 @@ except ImportError:
 
 CALIBRATION = (1959, 1980)
 HOLDOUT = (1981, 2005)
-SURROGATE_ITERATIONS = 199
+SURROGATE_ITERATIONS = 999
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
