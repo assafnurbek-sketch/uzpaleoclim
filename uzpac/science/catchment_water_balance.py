@@ -61,8 +61,15 @@ def calculate_catchment_water_balance(
         "interbasin_export_mm_day",
     )
     fluxes = {
-        name: locals()[name]
-        for name in flux_names
+        "precipitation_mm_day": precipitation_mm_day,
+        "snowmelt_mm_day": snowmelt_mm_day,
+        "glacier_melt_mm_day": glacier_melt_mm_day,
+        "groundwater_inflow_mm_day": groundwater_inflow_mm_day,
+        "return_flow_mm_day": return_flow_mm_day,
+        "interbasin_import_mm_day": interbasin_import_mm_day,
+        "actual_et_mm_day": actual_et_mm_day,
+        "abstraction_mm_day": abstraction_mm_day,
+        "interbasin_export_mm_day": interbasin_export_mm_day,
     }
     for name, value in fluxes.items():
         if not math.isfinite(value) or value < 0:
