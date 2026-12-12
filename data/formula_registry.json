@@ -518,7 +518,7 @@
       "id": "HYD-005",
       "file": "uzpac/science/catchment_water_balance.py",
       "symbol": "Catchment mass balance and runoff-depth-to-discharge conversion",
-      "expression": "Qdepth=P+snowmelt+glaciermelt+GWin+return+import−AET−ΔS−abstraction−export; Qm3/s=Qdepth(mm/day)·Area(km2)·1000/86400",
+      "expression": "Qdepth=P+snowmelt+glaciermelt+GWin+return+interbasin_import−AET−groundwater_outflow−ΔS−abstraction−interbasin_export; Qm3/s=Qdepth(mm/day)·Area(km2)·1000/86400",
       "units": "All fluxes mm/day catchment-equivalent; area km2; discharge m3/s",
       "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
