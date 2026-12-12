@@ -44,7 +44,7 @@ The implementation includes:
 
 **Required units:** temperature °C; wind m s⁻¹; solar radiation MJ m⁻² day⁻¹; elevation m; latitude decimal degrees; output mm day⁻¹.
 
-Missing radiation, dewpoint/humidity, wind, date, location or elevation are not estimated. Invalid physical inputs raise an error. This is reference-crop ET0 only: it is not actual evapotranspiration (AET), crop evapotranspiration (ETc), a soil-water balance, or river discharge.
+Missing radiation, relative humidity, wind, date, location or elevation are not estimated. Invalid physical inputs raise an error. This is reference-crop ET0 only: it is not actual evapotranspiration (AET), crop evapotranspiration (ETc), a soil-water balance, or river discharge.
 
 The equation and conventions follow FAO Irrigation and Drainage Paper 56, Chapter 2:
 https://www.fao.org/4/X0490E/x0490e06.htm
@@ -118,10 +118,10 @@ Implemented in `scripts/fetch_era5_daily_sites.py`.
 ### Variables and transformations
 
 - Daily: temperature maximum/minimum, precipitation sum, shortwave-radiation sum and provider FAO-56 ET0.
-- Hourly then daily-aggregated: dewpoint temperature and 10 m wind speed.
+- Hourly then daily-aggregated: 2 m relative humidity and 10 m wind speed.
 - Wind units are requested in m s⁻¹; FAO-56 wind-height conversion transforms 10 m wind to 2 m.
 - Daily ET0 is calculated locally from the downloaded inputs.
-- Days with fewer than 20 valid hourly dewpoint or wind observations do not receive a local ET0 estimate; no imputation is performed.
+- Days with fewer than 20 valid hourly relative humidity or wind observations do not receive a local ET0 estimate; no imputation is performed.
 - Data are requested explicitly from the ERA5 model, in UTC, in ten-year chunks from 1950 through 2025.
 
 The script writes a CSV and a JSON manifest with request details, site coordinates, model/resolution, variables, units, retrieval timestamp, row count and SHA-256 checksum. The workflow uploads both as the `uzpac-era5-daily-sites` artifact. Existing `axsikent_era5_1950_2025.csv`, `qanqa_era5_1950_2025.csv` and legacy ERA5 files are not overwritten or re-labelled.
