@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.0.0",
+  "language_pair": [
+    "uz",
+    "en"
+  ],
+  "classification_policy": "A non-null region_id is used only when supported by a curated explicit attribution or a cited source. Coordinate bounding boxes generate candidates only and never establish confirmation.",
+  "regions": [
+    {
+      "id": "fergana_valley",
+      "level": "valley",
+      "name": {
+        "uz": "Farg‘ona vodiysi",
+        "en": "Fergana Valley"
+      },
+      "description": {
+        "uz": "Farg‘ona vodiysining tarixiy-geografik hududi.",
+        "en": "Historical-geographical region of the Fergana Valley."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "tashkent_oasis",
+      "level": "oasis",
+      "name": {
+        "uz": "Toshkent vohasi (Choch–Iloq)",
+        "en": "Tashkent Oasis (Chach–Ilak)"
+      },
+      "description": {
+        "uz": "Chirchiq, Ohangaron va Sirdaryo bilan bog‘liq Choch–Iloq tarixiy-geografik hududi.",
+        "en": "Chach–Ilak historical-geographical region associated with the Chirchiq, Akhangaran and Syr Darya."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "ustrushana",
+      "level": "historical_region",
+      "name": {
+        "uz": "Ustrushona",
+        "en": "Ustrushana"
+      },
+      "description": {
+        "uz": "Sirdaryoning o‘rta oqimi va Turkiston tizmasi oralig‘idagi tarixiy hudud.",
+        "en": "Historical region between the middle Syr Darya and the Turkestan Range."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "samarkand_zarafshan",
+      "level": "oasis",
+      "name": {
+        "uz": "Samarqand vohasi — Zarafshon vodiysi",
+        "en": "Samarkand Oasis — Zarafshan Valley"
+      },
+      "description": {
+        "uz": "O‘rta Zarafshon vodiysidagi tarixiy dehqonchilik va shahar madaniyati hududi.",
+        "en": "Historical agrarian and urban region of the middle Zarafshan Valley."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "bukhara_lower_zarafshan",
+      "level": "oasis",
+      "name": {
+        "uz": "Buxoro vohasi — quyi Zarafshon",
+        "en": "Bukhara Oasis — Lower Zarafshan"
+      },
+      "description": {
+        "uz": "Zarafshonning quyi oqimidagi tarixiy voha.",
+        "en": "Historical oasis in the lower Zarafshan basin."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "qashqadaryo",
+      "level": "historical_region",
+      "name": {
+        "uz": "Qashqadaryo — Kesh va Naxshab",
+        "en": "Qashqadarya — Kesh and Nakhshab"
+      },
+      "description": {
+        "uz": "Qashqadaryo havzasidagi Kesh va Naxshab tarixiy hududlari.",
+        "en": "Historical Kesh and Nakhshab regions in the Kashkadarya basin."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "surkhandarya_north_bactria",
+      "level": "historical_region",
+      "name": {
+        "uz": "Surxondaryo — Shimoliy Baqtriya",
+        "en": "Surkhandarya — Northern Bactria"
+      },
+      "description": {
+        "uz": "Surxon vohasi va Shimoliy Baqtriya tarixiy-geografik hududi.",
+        "en": "The Surkhan oasis and the historical-geographical region of Northern Bactria."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "khorezm_lower_amudarya",
+      "level": "oasis",
+      "name": {
+        "uz": "Xorazm — quyi Amudaryo",
+        "en": "Khorezm — Lower Amu Darya"
+      },
+      "description": {
+        "uz": "Quyi Amudaryo deltasidagi tarixiy voha; qadimgi o‘zanlar alohida tekshirilishi lozim.",
+        "en": "Historical oasis in the lower Amu Darya delta; ancient channels require site-level review."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "navoi_nurota_karmana",
+      "level": "geographic_zone",
+      "name": {
+        "uz": "Navoiy — Nurota va Karmana geografik zonasi",
+        "en": "Navoi — Nurata and Karmana Geographic Zone"
+      },
+      "description": {
+        "uz": "Alohida voha deb qabul qilinmaydigan, Nurota etaklari va Karmana atrofidagi geografik zona.",
+        "en": "A geographic zone around the Nurata foothills and Karmana, not treated as a distinct oasis."
+      },
+      "geometry_status": "candidate_screening_only"
+    },
+    {
+      "id": "lower_syrdarya_tagisken",
+      "level": "archaeological_region",
+      "name": {
+        "uz": "Quyi Sirdaryo — Tagisken (Qozog‘iston)",
+        "en": "Lower Syr Darya — Tagisken (Kazakhstan)"
+      },
+      "description": {
+        "uz": "O‘zbekiston tashqarisidagi, Qozog‘iston hududidagi arxeologik hudud.",
+        "en": "Archaeological region outside Uzbekistan, in Kazakhstan."
+      },
+      "geometry_status": "candidate_screening_only"
+    }
+  ]
+}
