@@ -1,4 +1,3 @@
-import json
 import math
 import tempfile
 import unittest
@@ -7,7 +6,6 @@ from pathlib import Path
 from scripts.run_phase3_tree_ring_calibration import (
     build_chronology,
     fit_and_validate,
-    linear_fit,
     parse_ghcn_dly,
     parse_rwl,
     score_predictions,
@@ -61,7 +59,7 @@ age_CE\tcore_a_raw\tcore_b_raw
         ])
         parsed = parse_ghcn_dly(text)
         self.assertEqual(parsed[(1980, 6, 1)]["TMAX"], 20.0)
-        self.assertNotIn("TMAX", parsed[(1980, 6, 2)])
+        self.assertNotIn((1980, 6, 2), parsed)
         self.assertEqual(parsed[(1980, 6, 1)]["PRCP"], 3.0)
 
     def test_seasonal_aggregation_uses_previous_july_for_july_june_window(self):
