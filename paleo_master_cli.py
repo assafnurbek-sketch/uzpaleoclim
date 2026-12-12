@@ -18,6 +18,7 @@ from uzpac.science.shared_proxy_methods import (
     interpolate_forcing,
     interpolate_proxy as interp_val,
     require_proxy_value,
+    block_unverified_forcing,
 )
 
 
@@ -224,6 +225,17 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
     )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The embedded volcanic/solar forcing table has UNKNOWN provenance, "
+            "no verified primary citation, calibration or uncertainty. It is "
+            "disabled until its source and calibration are established."
+        ),
+    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
 
     soil = get_soil_profile(lat, lon, provenance=provenance)
@@ -327,14 +339,6 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
 
     # GloFAS loader records the actual cache/synthetic/default path in this run.
     base_q = get_glofas_baseline(lat, lon, provenance=provenance)
-    provenance.record_source(
-        "NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
-        source_kind="hard_coded_parameter_table",
-        method="piecewise linear interpolation",
-        temporal_coverage=f"{NATURAL_FORCING[0][0]} to {NATURAL_FORCING[-1][0]} CE",
-        note="Values are embedded in source code; no dataset citation or version metadata is attached.",
-    )
-
     ks_ok, ton_ok = sorted(ks_o.keys()), sorted(ton_o.keys())
     ks_ck, ton_ck = sorted(ks_c.keys()), sorted(ton_c.keys())
     ref_o = (w_ks + 0.5 * w_iss) * interp_val(ks_o, ks_ok, 1950) + (w_ton + 0.5 * w_iss) * interp_val(ton_o, ton_ok, 1950)
