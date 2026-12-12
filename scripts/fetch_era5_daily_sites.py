@@ -108,6 +108,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
     grid_longitude = None
 
     for left, right in _chunks(start, end):
+        print(f"Fetching {site['site_id']} {left.isoformat()}..{right.isoformat()}", flush=True)
         params = {
             "latitude": site["latitude"],
             "longitude": site["longitude"],
@@ -189,6 +190,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
                 "shortwave_radiation_mj_m2_day": radiation,
                 "local_fao56_eto_mm_day": local_eto,
             })
+        print(f"Fetched {site['site_id']} {left.isoformat()}..{right.isoformat()}: {len(dates)} daily rows", flush=True)
         time.sleep(0.25)
 
     if api_elevation_m is None or grid_latitude is None or grid_longitude is None:
