@@ -1,0 +1,553 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "uzpac_scientific_evidence_registry",
+  "status": "initial_specification",
+  "policy": {
+    "gap_filling_enabled": false,
+    "synthetic_data_allowed_in_scientific_calibration": false,
+    "extrapolation_default": "BLOCK",
+    "unknown_provenance_default": "UNKNOWN",
+    "confidence_rule": "No universal accuracy percentage; report domain-specific independent validation and uncertainty."
+  },
+  "evidence_classes": [
+    "OBSERVED",
+    "PROXY",
+    "EXTERNAL_DATA",
+    "DERIVED",
+    "RECONSTRUCTED",
+    "MODELLED",
+    "SCENARIO",
+    "IMPUTED",
+    "SYNTHETIC_TEST",
+    "UNAVAILABLE",
+    "UNKNOWN"
+  ],
+  "required_dataset_fields": [
+    "dataset_id",
+    "title",
+    "provider",
+    "source_url",
+    "doi_or_identifier",
+    "dataset_version",
+    "retrieval_date_utc",
+    "license",
+    "sha256",
+    "variable",
+    "units",
+    "calendar",
+    "age_convention",
+    "temporal_coverage",
+    "spatial_coverage",
+    "native_resolution",
+    "crs",
+    "method",
+    "quality_flags",
+    "limitations",
+    "evidence_class",
+    "citation",
+    "review_status"
+  ],
+  "required_method_fields": [
+    "method_id",
+    "module_id",
+    "version",
+    "rationale",
+    "references",
+    "required_inputs",
+    "equations_and_parameters",
+    "calibration_period",
+    "validation_design",
+    "outputs_and_units",
+    "uncertainty_method",
+    "failure_modes",
+    "acceptance_tests",
+    "implementation_status"
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Archaeological site and regional registry",
+      "required_evidence": [
+        "stable_site_id",
+        "canonical_and_alternative_names",
+        "coordinates_and_uncertainty",
+        "coordinate_source",
+        "region_or_oasis",
+        "period_bounds_and_dating_source"
+      ],
+      "methods": [
+        "identity_resolution",
+        "coordinate_validation",
+        "region_evidence_review"
+      ],
+      "validation": [
+        "unique_ids",
+        "coordinate_range",
+        "region_reference_integrity",
+        "duplicate_name_review",
+        "chronology_validity"
+      ],
+      "known_blockers": [
+        "master_220_sites region and period fields remain incomplete"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M02",
+      "name": "Instrumental climate baseline (ERA5/ERA5-Land)",
+      "required_evidence": [
+        "versioned_ERA5_or_ERA5_Land",
+        "station_observations_where_available",
+        "grid_cell_and_elevation",
+        "daily_monthly_annual_resolution",
+        "missing_day_counts"
+      ],
+      "methods": [
+        "reanalysis_extraction",
+        "temporal_aggregation",
+        "station_comparison"
+      ],
+      "validation": [
+        "bias",
+        "MAE",
+        "RMSE",
+        "correlation",
+        "seasonal_bias"
+      ],
+      "known_blockers": [
+        "header-only ERA5 files and monthly-midpoint series must not be labelled daily"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M03",
+      "name": "Proxy data and chronology",
+      "required_evidence": [
+        "archive_specific_proxy_metadata",
+        "raw_and_processed_series",
+        "units",
+        "age_convention",
+        "chronology_model",
+        "analytical_uncertainty"
+      ],
+      "methods": [
+        "chronology_harmonization",
+        "age_uncertainty_propagation"
+      ],
+      "validation": [
+        "source_verification",
+        "age_monotonicity",
+        "overlap_checks",
+        "leave_one_record_out"
+      ],
+      "known_blockers": [
+        "mixed proxy age conventions and incomplete source metadata"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M04",
+      "name": "Proxy System Models and multi-proxy reconstruction",
+      "required_evidence": [
+        "archive_specific_sensor_process",
+        "seasonality",
+        "spatial_context",
+        "calibration_evidence"
+      ],
+      "methods": [
+        "archive_specific_PSM",
+        "multi_archive_reconstruction"
+      ],
+      "validation": [
+        "pseudoproxy_experiments",
+        "leave_one_proxy_out",
+        "withheld_site_tests",
+        "independent_reconstruction_comparison"
+      ],
+      "known_blockers": [
+        "universal isotope coefficients and distance-only weighting are not yet justified"
+      ],
+      "status": "design_required"
+    },
+    {
+      "id": "M05",
+      "name": "ML reconstruction",
+      "required_evidence": [
+        "fixed_feature_schema",
+        "non_synthetic_targets",
+        "documented_calibration_period",
+        "independent_holdout"
+      ],
+      "methods": [
+        "regularized_linear_baseline",
+        "random_forest",
+        "gradient_boosting",
+        "gaussian_process",
+        "bayesian_hierarchical"
+      ],
+      "validation": [
+        "blocked_temporal_holdout",
+        "rolling_origin",
+        "leave_one_site_out",
+        "leave_one_proxy_out",
+        "MAE",
+        "RMSE",
+        "bias",
+        "R2",
+        "interval_coverage"
+      ],
+      "known_blockers": [
+        "calibration overlap, leakage, model dependence and uncertainty calibration"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M06",
+      "name": "Seasonal reconstruction",
+      "required_evidence": [
+        "seasonally_resolved_baseline",
+        "season_sensitive_proxy",
+        "daily_or_monthly_resolution_metadata"
+      ],
+      "methods": [
+        "season_specific_reconstruction"
+      ],
+      "validation": [
+        "seasonal_station_comparison",
+        "seasonal_bias",
+        "blocked_temporal_tests"
+      ],
+      "known_blockers": [
+        "synthetic monthly-midpoint data and hand-set seasonal sensitivities"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M07",
+      "name": "Solar and volcanic forcing",
+      "required_evidence": [
+        "named_column_source",
+        "source_version",
+        "units",
+        "age_convention",
+        "temporal_coverage"
+      ],
+      "methods": [
+        "source_specific_parser",
+        "unit_and_calendar_conversion"
+      ],
+      "validation": [
+        "parser_fixtures",
+        "chronology_checks",
+        "overlap_checks",
+        "sensitivity_tests"
+      ],
+      "known_blockers": [
+        "numeric-column heuristics and edge-value extension"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M08",
+      "name": "Hydrology and river discharge",
+      "required_evidence": [
+        "GloFAS_or_gauge_source",
+        "river_network_match",
+        "upstream_catchment_area",
+        "flow_units",
+        "station_match_metadata"
+      ],
+      "methods": [
+        "grid_to_river_matching",
+        "basin_water_balance"
+      ],
+      "validation": [
+        "KGE_or_KGESS",
+        "NSE",
+        "bias",
+        "correlation",
+        "low_flow_skill"
+      ],
+      "known_blockers": [
+        "synthetic fallback, fixed default discharge and grid-cell/catchment mismatch"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M09",
+      "name": "Soil properties",
+      "required_evidence": [
+        "SoilGrids_version_or_local_profile",
+        "depth",
+        "property_units",
+        "prediction_quantiles",
+        "spatial_resolution"
+      ],
+      "methods": [
+        "soil_property_extraction",
+        "local_profile_comparison"
+      ],
+      "validation": [
+        "property_specific_bias",
+        "RMSE",
+        "prediction_interval_coverage"
+      ],
+      "known_blockers": [
+        "fallback soil profiles must not be labelled SoilGrids or observed"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M10",
+      "name": "Agroecology",
+      "required_evidence": [
+        "climate_inputs",
+        "soil_inputs",
+        "water_balance",
+        "crop_calendar",
+        "archaeobotanical_context"
+      ],
+      "methods": [
+        "FAO56_ET0",
+        "crop_coefficient_model",
+        "crop_suitability_index",
+        "potential_yield_model"
+      ],
+      "validation": [
+        "independent_modern_yield_data",
+        "water_balance_checks",
+        "sensitivity_analysis"
+      ],
+      "known_blockers": [
+        "suitability score is not yield; archaeological evidence must remain distinct"
+      ],
+      "status": "design_required"
+    },
+    {
+      "id": "M11",
+      "name": "GHG, concentration, forcing and SSP",
+      "required_evidence": [
+        "versioned_emissions_inventory",
+        "gas_and_sector_categories",
+        "scenario_pathway",
+        "model_version"
+      ],
+      "methods": [
+        "FaIR_emissions_to_concentration_forcing",
+        "MAGICC_comparison"
+      ],
+      "validation": [
+        "published_benchmark_reproduction",
+        "CMIP6_range_comparison",
+        "scenario_uncertainty"
+      ],
+      "known_blockers": [
+        "emissions, concentration, forcing and temperature are currently conflated"
+      ],
+      "status": "audit_required"
+    },
+    {
+      "id": "M12",
+      "name": "Spatial/environmental context",
+      "required_evidence": [
+        "elevation",
+        "slope_aspect",
+        "river_network",
+        "basin_boundaries",
+        "land_cover",
+        "crs_and_resolution"
+      ],
+      "methods": [
+        "spatial_matching",
+        "terrain_and_basin_analysis"
+      ],
+      "validation": [
+        "geometry_checks",
+        "crs_checks",
+        "spatial_cross_validation",
+        "coordinate_sensitivity"
+      ],
+      "known_blockers": [
+        "straight-line distance cannot establish hydrological connectivity"
+      ],
+      "status": "design_required"
+    },
+    {
+      "id": "M13",
+      "name": "Uncertainty and reliability",
+      "required_evidence": [
+        "data_quality_metrics",
+        "independent_model_metrics",
+        "traceability_metrics",
+        "uncertainty_components"
+      ],
+      "methods": [
+        "uncertainty_propagation",
+        "reliability_gate"
+      ],
+      "validation": [
+        "calibration_coverage",
+        "sensitivity_analysis",
+        "independent_skill"
+      ],
+      "known_blockers": [
+        "uncalibrated uncertainty multipliers and single composite percentages"
+      ],
+      "status": "design_required"
+    },
+    {
+      "id": "M14",
+      "name": "Provenance and reproducibility",
+      "required_evidence": [
+        "run_id",
+        "dataset_versions_and_hashes",
+        "method_and_code_versions",
+        "parameters",
+        "calibration_validation_periods",
+        "fallback_events"
+      ],
+      "methods": [
+        "append_only_run_manifest",
+        "source_cache_fallback_audit"
+      ],
+      "validation": [
+        "manifest_schema",
+        "hash_reproducibility",
+        "event_coverage_tests"
+      ],
+      "known_blockers": [
+        "runtime event recorder exists but instrumentation completeness is not proven"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "M15",
+      "name": "API, security, integration and release",
+      "required_evidence": [
+        "input_contracts",
+        "output_contracts",
+        "dependency_lock",
+        "ci_results",
+        "release_manifest"
+      ],
+      "methods": [
+        "api_validation",
+        "path_safety",
+        "production_server",
+        "end_to_end_pipeline"
+      ],
+      "validation": [
+        "unit_tests",
+        "integration_tests",
+        "security_tests",
+        "scientific_contract_tests",
+        "deployment_smoke_tests"
+      ],
+      "known_blockers": [
+        "runtime/deployment verification remains separate from static source checks"
+      ],
+      "status": "audit_required"
+    }
+  ],
+  "references": [
+    {
+      "id": "REF-ERA5-LAND",
+      "title": "ERA5-Land hourly data from 1950 to present",
+      "doi": "10.24381/cds.e2161bac",
+      "url": "https://doi.org/10.24381/cds.e2161bac",
+      "use_for": [
+        "M02",
+        "M06",
+        "M08",
+        "M10"
+      ]
+    },
+    {
+      "id": "REF-MUNOZ-2021",
+      "title": "ERA5-Land: a state-of-the-art global reanalysis dataset for land applications",
+      "doi": "10.5194/essd-13-4349-2021",
+      "url": "https://doi.org/10.5194/essd-13-4349-2021",
+      "use_for": [
+        "M02",
+        "M08"
+      ]
+    },
+    {
+      "id": "REF-EVANS-2013",
+      "title": "Applications of proxy system modeling in high resolution paleoclimatology",
+      "doi": null,
+      "url": "https://www.sciencedirect.com/science/article/pii/S0277379113002011",
+      "use_for": [
+        "M03",
+        "M04",
+        "M05"
+      ]
+    },
+    {
+      "id": "REF-LIPD",
+      "title": "Linked Paleo Data format",
+      "doi": null,
+      "url": "https://www.linkedpaleodata.org/format",
+      "use_for": [
+        "M03",
+        "M14"
+      ]
+    },
+    {
+      "id": "REF-GLOFAS-2020",
+      "title": "GloFAS-ERA5 operational global river discharge reanalysis 1979-present",
+      "doi": "10.5194/essd-12-2043-2020",
+      "url": "https://doi.org/10.5194/essd-12-2043-2020",
+      "use_for": [
+        "M08"
+      ]
+    },
+    {
+      "id": "REF-SOILGRIDS-2021",
+      "title": "SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty",
+      "doi": "10.5194/soil-7-217-2021",
+      "url": "https://doi.org/10.5194/soil-7-217-2021",
+      "use_for": [
+        "M09",
+        "M10"
+      ]
+    },
+    {
+      "id": "REF-PRIMAP-2016",
+      "title": "The PRIMAP-hist national historical emissions time series",
+      "doi": "10.5194/essd-8-571-2016",
+      "url": "https://doi.org/10.5194/essd-8-571-2016",
+      "use_for": [
+        "M11"
+      ]
+    },
+    {
+      "id": "REF-FAIR-2021",
+      "title": "FaIR v2.0.0: a generalized impulse response model for climate uncertainty and future scenario exploration",
+      "doi": "10.5194/gmd-14-3007-2021",
+      "url": "https://doi.org/10.5194/gmd-14-3007-2021",
+      "use_for": [
+        "M11"
+      ]
+    },
+    {
+      "id": "REF-FAO56",
+      "title": "Crop evapotranspiration: Guidelines for computing crop water requirements",
+      "doi": null,
+      "url": "https://www.fao.org/4/X0490E/X0490E00.htm",
+      "use_for": [
+        "M10"
+      ]
+    },
+    {
+      "id": "REF-FAIR4RS",
+      "title": "FAIR Principles for Research Software",
+      "doi": "10.15497/RDA00068",
+      "url": "https://doi.org/10.15497/RDA00068",
+      "use_for": [
+        "M14",
+        "M15"
+      ]
+    }
+  ]
+}
