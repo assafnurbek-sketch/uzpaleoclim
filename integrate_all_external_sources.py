@@ -9,6 +9,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
 EXT_DIR = "data/external_sources"
 
 # 1. Guliya Ice Core (.txt) faylini avtomatik o'qish
@@ -187,6 +189,7 @@ def get_glofas_baseline(lat, lon, provenance=None):
 
 # 4. FAO EcoCrop ekinlar mosligi (0-100 ball)
 def evaluate_crops(air_t, precip_mm, river_q, base_q):
+    require_scientific_formula_use(["HYD-002", "HYD-003", "AGRO-002"])
     # Sug'orish koeffitsienti (daryo oqimi yuqori bo'lsa sun'iy sug'orish yog'in yetishmovchiligini qoplaydi)
     irrig_bonus = min(35.0, (river_q / max(base_q, 1.0)) * 22.0)
 
@@ -221,14 +224,17 @@ def interp_series(d_map, y):
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
     raise ValueError(f"No interpolation interval found for year {y}.")
 
-# Master fayllarni yig'ish va tekshirish
-guliya_map = load_guliya_ice()
-solar_map = load_solar_tsi()
-os.makedirs("data", exist_ok=True)
-with open("data/integrated_external_proxies.json", "w", encoding="utf-8") as f:
-    json.dump({"guliya": guliya_map, "solar_tsi": solar_map}, f)
-
-print(f"Yuklangan tashqi proksilar: Guliya Ice = {len(guliya_map)} nuqta | Solar TSI = {len(solar_map)} nuqta")
+# Explicit CLI-only cache builder. Importing this module must remain read-only.
+if __name__ == "__main__":
+    guliya_map = load_guliya_ice()
+    solar_map = load_solar_tsi()
+    os.makedirs("data", exist_ok=True)
+    with open("data/integrated_external_proxies.json", "w", encoding="utf-8") as f:
+        json.dump({"guliya": guliya_map, "solar_tsi": solar_map}, f)
+    print(
+        f"Yuklangan tashqi proksilar: Guliya Ice = {len(guliya_map)} nuqta | "
+        f"Solar TSI = {len(solar_map)} nuqta"
+    )
 
 def _uzpaleo_offline_urlopen(url, *args, **kwargs):
     """Compatibility wrapper for real HTTP requests; no local synthetic payloads."""

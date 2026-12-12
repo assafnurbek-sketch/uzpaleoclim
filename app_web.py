@@ -25,6 +25,7 @@ from uzpac.api.errors import (
     UpstreamDataUnavailable,
     error_payload,
 )
+from uzpac.science.formula_policy import ScientificFormulaBlocked
 from uzpac import __version__
 from uzpac.site_registry import (
     load_site_registry,
@@ -42,6 +43,10 @@ ANALYSIS_LOCK = threading.Lock()
 
 def classify_analysis_exception(exc):
     """Map known data/coverage/upstream failures to stable API responses."""
+    if isinstance(exc, ScientificFormulaBlocked):
+        return ScientificInputUnavailable(
+            "This calculation is unavailable as a scientific reconstruction because one or more registered formulas have not passed scientific verification."
+        )
     if isinstance(exc, APIError):
         return exc
     if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):

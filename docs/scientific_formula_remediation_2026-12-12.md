@@ -8,7 +8,7 @@
 
 ## 1. Executive result
 
-The existing Phase-2 audit registered 36 formula/method families. The registry does not contain a formula with status SCIENTIFICALLY_VERIFIED. The key deficiencies are not algebra mistakes that can be repaired by substituting constants: they are missing proxy-specific calibration, incompatible proxy construction, chronology uncertainty, dimensional mismatches, unverified forcing provenance, and non-independent evaluation.
+The Phase-2 audit registered 36 formula/method families. This integrated pass adds 8 Phase-3/Phase-4 method records (calibration-only tree-ring detrending, EPS chronology, OLS calibration, blocked validation, Ebisuzaki/BH significance, RE/CE, CRPS and PAGES2k-to-grid mapping), bringing the registry to 44. The registry does not contain a formula with status SCIENTIFICALLY_VERIFIED. The key deficiencies are not algebra mistakes that can be repaired by substituting constants: they are missing proxy-specific calibration, incompatible proxy construction, chronology uncertainty, dimensional mismatches, unverified forcing provenance, and non-independent evaluation.
 
 This remediation therefore does two things:
 
@@ -47,7 +47,12 @@ The exact guarded entrypoints are recorded in data/formula_registry.json. The po
 
 In integrate_all_external_sources.py, importing the module previously loaded external proxy files and wrote data/integrated_external_proxies.json. This write is now under the explicit CLI entry point. Importing the module is read-only.
 
-### 2.4 Regression tests
+### 2.4 API behavior and syntax corrections
+
+- ScientificFormulaBlocked is mapped to the stable API error scientific_input_unavailable (HTTP 422), rather than being reported as an unexpected server failure.
+- Expanding the CI compile scope exposed pre-existing Python 3.11 f-string syntax errors in paleo_query.py, paleo_feels_like_system.py, reconstruct_historical_era.py, calibrate_uzb_meteo.py, integrate_treerings.py and multi_proxy_paleo_engine.py. Their output-header formatting was changed to str.format; no scientific calculation was changed by these syntax fixes.
+
+### 2.5 Regression tests
 
 New tests cover:
 - blocking unverified isotope-to-temperature transfer;
@@ -79,7 +84,7 @@ The following cannot be responsibly solved by editing constants:
 
 1. **Speleothem calibration:** matched cave dripwater, precipitation-isotope and carbonate monitoring; cave temperature/humidity; seasonal recharge; archive-specific response functions; analytical measurement error.
 2. **Chronology:** original age-depth model method, posterior age-depth draws or cross-depth covariance, and explicit uncertainty interpretation for each archive.
-3. **Tree rings:** source publication and chronology identity, species, raw measurement/crossdating QC, detrending method, replication depth, chronology statistics and climate-growth season.
+3. **Tree rings:** the repository already has separate Phase-3 exploratory calibration pipelines for four raw-RWL Picea sites and 13 Kyrgyz PAGES2k v2.0.0 trsgi series, with 1959–1980 calibration and 1981–2005 holdout, plus Phase-4 blocked back-test protocols. These are reproducible experiments, not production-approved transfer functions. Remaining needs include source/site reconciliation, chronology statistics and archive-specific independent scientific review.
 4. **Hydrology:** catchment boundary/area, runoff and routing parameters, snow/glacier melt, storage, abstractions and observed gauge series.
 5. **Agroecology:** site/period soil profiles, crop-specific parameters, water-delivery assumptions and a validated distinction between suitability and yield.
 6. **GHG scenarios:** versioned concentration and emissions data, carbon-cycle uptake/airborne fraction, and a documented climate-response model.
@@ -89,12 +94,12 @@ Until these evidence requirements are met, the correct remediation is to block q
 
 ## 5. Validation status
 
-- Static formula registry: 36 formula/method groups already recorded in main.
+- Static formula registry: 44 formula/method groups in this branch (36 Phase-2 families plus 8 Phase-3/Phase-4 extensions).
 - Runtime gate: implemented on the entrypoints listed above.
 - Import-time write: removed from module import path.
 - Source data changes: none.
 - Coefficient changes: none.
-- Independent paleoclimate validation: not established.
+- Independent paleoclimate validation: not established. Existing Phase-3/4 tree-ring experiments are limited to their documented modern overlap and do not approve a millennial transfer function.
 - Scientific reconstruction status: blocked where required formula families remain unverified.
 - CI: pending for this remediation branch at the time this report was written.
 - Merge to main / Render deployment: not performed.

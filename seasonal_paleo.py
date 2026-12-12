@@ -11,6 +11,7 @@ from paleo_master_cli import compute_weights, load_cave_group, interp_val, load_
 from integrate_all_external_sources import load_guliya_ice, load_solar_tsi, interp_series
 from provenance_runtime import ProvenanceRun
 from uzpac.science.shared_proxy_methods import require_proxy_value, block_unverified_forcing
+from uzpac.science.formula_policy import require_scientific_formula_use
 from uzpac.science.temporal_validation import is_daily_time_axis
 
 SEASONS = {
@@ -103,6 +104,7 @@ def get_era5_seasonal_baseline(lat, lon, provenance=None):
     return baseline
 
 def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
+    require_scientific_formula_use(["ISO-001", "ISO-003", "ISO-004", "ISO-005", "ISO-006", "TR-001", "TR-002", "TR-003", "FOR-001", "TREE-004"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,

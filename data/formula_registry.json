@@ -3,7 +3,7 @@
   "audit_date": "2026-12-12",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
-  "base_commit": "51dac4d87eb55a5063a7881504ced8da5e834c30",
+  "base_commit": "234179a5de340323de2306d806f2af47b493cc68",
   "purpose": "Static mathematical, dimensional, physical and methodological inventory. Status is not a scientific validation certificate.",
   "status_definitions": {
     "MATHEMATICALLY_VALID_WITH_REQUIREMENTS": "Algebra/dimensions correct under explicit assumptions; does not validate scientific interpretation.",
@@ -18,10 +18,41 @@
     "no_source_data_modified": true,
     "unverified_formula_scientific_use": "blocked_or_exploratory_only",
     "do_not_claim_full_scientific_validation": true,
-    "runtime_enforcement": "AUDIT_CLASSIFICATION_ONLY_NOT_ENFORCED_BY_THIS_PR",
-    "execution_policy_semantics": "Governance recommendation; does not itself block function execution."
+    "runtime_enforcement": "FAIL_CLOSED_ON_REGISTERED_LEGACY_ENTRYPOINTS",
+    "execution_policy_semantics": "The runtime gate blocks every registered formula unless its status is explicitly SCIENTIFICALLY_VERIFIED. It is installed on the guarded entrypoints listed here; it is not proof that every possible legacy script or external caller is guarded. Synthetic demonstration scripts remain test-only and are not scientific evidence.",
+    "guarded_entrypoints": [
+      "ml_paleo_ensemble.run_ml_reconstruction",
+      "paleo_master_cli.run_master_analysis",
+      "multi_proxy_paleo_engine.run_multiproxy",
+      "seasonal_paleo.run_seasonal_paleo",
+      "paleo_query.run_query",
+      "paleo_agro_system.run_agro_paleo",
+      "paleo_feels_like_system.run_feels_like_query",
+      "site_paleo_analyzer module execution",
+      "reconstruct_historical_era module execution",
+      "integrate_all_external_sources.evaluate_crops",
+      "core_calibration_220.run_220_calibration",
+      "build_and_calibrate_220.run_full_220",
+      "calibrate_and_export.load_and_fit",
+      "calibrate_uzb_meteo module execution",
+      "integrate_treerings module execution",
+      "ghg_multi_gas_model.calc_forcing_and_co2e",
+      "ghg_multi_gas_model.fit_multigas_model",
+      "ghg_primap_module.build_forcing_and_scenarios",
+      "ghg_primap_module.apply_ghg_to_220_sites",
+      "build_dual_ssp_dashboard module execution",
+      "train_co2_ssp_model module execution",
+      "build_final_dashboard module execution",
+      "agro_ghg_220.run_agro_ghg_220",
+      "uz_paleo_forecast module execution",
+      "multi_step_forecast module execution",
+      "predict_baseline module execution",
+      "build_holocene_composite module execution"
+    ],
+    "phase3_phase4_method_extensions": 8,
+    "formula_inventory_note": "36 Phase-2 formula/method families plus 8 Phase-3/Phase-4 calibration, chronology, validation, metric and location-mapping methods; total 44."
   },
-  "formula_count": 36,
+  "formula_count": 44,
   "formulas": [
     {
       "id": "ISO-001",
@@ -31,7 +62,7 @@
       "units": "Δδ18O: ‰; k_T: °C/‰; output: °C",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No archive/site/season-specific calibration fit, uncertainty or independent validation supports the constants. δ18O also reflects precipitation isotope composition, moisture source, amount effect, seasonality, recharge and cave processes."
+      "finding": "No site- and season-specific transfer calibration supports the listed coefficients. Cheng et al. (2016, Scientific Reports 6:36975, doi:10.1038/srep36975) interpret Ton and Kesang δ18O primarily as precipitation-isotope / supra-regional circulation signals; the caves have different dominant precipitation seasons (Ton winter, Kesang summer). It is not a direct local thermometer."
     },
     {
       "id": "ISO-002",
@@ -41,7 +72,7 @@
       "units": "mm yr−1 per ‰",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Fixed regional multipliers have no demonstrated calibration or uncertainty. Sign and sensitivity cannot be assumed universal; amount effect, source, seasonality and temperature covary."
+      "finding": "No archive-specific quantitative precipitation transfer function supports the listed coefficients. Cheng et al. (2016) find coherent supra-regional δ18O variability but distinguish it from local hydroclimatic behavior expressed by δ13C and trace elements; precipitation amount, source and seasonality cannot be collapsed into a universal mm/‰ coefficient."
     },
     {
       "id": "ISO-003",
@@ -51,7 +82,7 @@
       "units": "Mixed proxy ‰ values; coefficients dimensionless",
       "status": "INVALID_PROXY_CONSTRUCTION",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Not a lake archive or an observed lake proxy. It mixes different isotope systems and archives without a forward model or calibration; it must not be used as Issyk-Kul evidence."
+      "finding": "Invalid proxy construction: the expression mixes Kesang δ18O, Ton δ18O and Kesang δ13C into a synthetic lake_p. These are cave archives, not a lake record. Published work finds the δ18O series broadly coherent at supra-regional scales while δ13C/trace-element records encode distinct local hydroclimatic behavior; the caves also represent different seasonal precipitation regimes (Cheng et al., 2016, doi:10.1038/srep36975)."
     },
     {
       "id": "ISO-004",
@@ -61,7 +92,7 @@
       "units": "Dimensionless",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Normalization is mathematically correct, but distance is not proxy skill, representativeness, archive sensitivity or chronology quality. Exponent and lake multiplier are unsupported."
+      "finding": "Geographic distance alone is not a proxy-skill or physical transfer weight. It ignores the documented winter-precipitation regime at Ton versus spring/summer regime at Kesang, cave elevation, moisture source, circulation and local cave processes. The exponent 1.5 and 0.65 multiplier have no archive-specific validation."
     },
     {
       "id": "ISO-005",
@@ -382,6 +413,86 @@
       "status": "SYNTHETIC_TEST_ONLY",
       "execution_policy": "NEVER_SCIENTIFIC_INPUT",
       "finding": "Random sine/noise series is demonstration data, not a measured proxy or reconstruction. Must remain clearly labelled test/demo."
+    },
+    {
+      "id": "TR-004",
+      "file": "scripts/run_phase3_tree_ring_calibration.py",
+      "symbol": "Calibration-only log-linear detrending",
+      "expression": "log(W_y)=a+b·y fitted only on 1959–1980; RWI_y=W_y/exp(a+b·y); divide by the mean fitted-period index",
+      "units": "dimensionless ring-width index",
+      "status": "EXPERIMENTAL_METHOD_REQUIRES_SITE_VALIDATION",
+      "execution_policy": "EXPLORATORY_ONLY",
+      "finding": "Prevents validation-period data from influencing the fitted detrending curve. The log-linear age-trend assumption, minimum core length, and short calibration interval still require species/site-specific validation."
+    },
+    {
+      "id": "TR-005",
+      "file": "scripts/run_phase3_tree_ring_calibration.py",
+      "symbol": "Calibration-period chronology and EPS",
+      "expression": "Chronology_y=median_i(RWI_i,y); z_y=(Chronology_y−mean_cal)/sd_cal; EPS_y=(n_y·rbar)/(n_y·rbar+1−rbar)",
+      "units": "dimensionless chronology z-score; EPS dimensionless",
+      "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Median composite, calibration-only centering/scaling, and the EPS expression are explicit. EPS assumptions, inter-series dependence, minimum replication, missing-core behavior and site representativeness must be reviewed before scientific use."
+    },
+    {
+      "id": "CAL-005",
+      "file": "scripts/run_phase3_tree_ring_calibration.py; scripts/run_phase3_pages2k_calibration.py",
+      "symbol": "Proxy-to-climate OLS calibration",
+      "expression": "β1=Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²; β0=ȳ−β1·x̄; fit only on 1959–1980, evaluate on 1981–2005",
+      "units": "β1 target-units per proxy-unit; β0 target units",
+      "status": "EXPERIMENTAL_CALIBRATION_ONLY",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "The temporal separation is appropriate for a modern exploratory calibration. Reanalysis is not a station observation; short overlap, target season selection and site/proxy dependence prevent automatic transfer to millennial reconstructions."
+    },
+    {
+      "id": "VAL-001",
+      "file": "scripts/run_phase3_tree_ring_calibration.py; uzpac/science/independent_backtest.py",
+      "symbol": "Expanding-window blocked validation",
+      "expression": "Chronological train prefix; contiguous test blocks (5 years in Phase 4); 1-year embargo; minimum 15 training and 5 test years",
+      "units": "years and sample counts",
+      "status": "METHODOLOGICALLY_APPROPRIATE_WITH_LIMITS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Avoids random splitting and direct temporal leakage. Results remain limited by short instrumental overlap, selected block width and the reanalysis target."
+    },
+    {
+      "id": "VAL-002",
+      "file": "uzpac/science/independent_backtest.py",
+      "symbol": "Ebisuzaki phase-randomized significance and BH-FDR",
+      "expression": "Fourier transform each paired series; randomize phases while preserving amplitudes; empirical two-sided p=(1+exceedances)/(1+iterations); apply Benjamini–Hochberg FDR across eligible tests",
+      "units": "p-value and adjusted p-value dimensionless",
+      "status": "METHODOLOGICALLY_APPROPRIATE_WITH_LIMITS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "A useful autocorrelation-aware significance diagnostic when the paired series are evenly sampled and sufficiently complete. It tests association under a surrogate null, not causation or proxy calibration."
+    },
+    {
+      "id": "MET-003",
+      "file": "scripts/run_phase3_tree_ring_calibration.py; uzpac/science/independent_backtest.py",
+      "symbol": "Reduction of Error and Coefficient of Efficiency",
+      "expression": "RE=1−SSE_model/SSE_training_climatology; CE=1−SSE_model/SSE_validation_mean",
+      "units": "dimensionless",
+      "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "The baselines differ by definition; RE and CE must be reported with their exact reference means and the verification interval. Neither alone establishes proxy-system validity."
+    },
+    {
+      "id": "MET-004",
+      "file": "uzpac/science/independent_backtest.py",
+      "symbol": "Empirical ensemble CRPS",
+      "expression": "CRPS=mean_j|x_j−y|−(1/2)·mean_{j,k}|x_j−x_k|",
+      "units": "same units as the predictand",
+      "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Correct empirical ensemble score when each ensemble represents a predictive distribution. It does not validate interval coverage unless intervals are independently calibrated and tested."
+    },
+    {
+      "id": "GEO-001",
+      "file": "scripts/run_phase3_pages2k_calibration.py",
+      "symbol": "PAGES2k proxy-to-ERA5 location matching",
+      "expression": "Reuse raw-RWL climate target only when proxy IDs match, |Δelevation|≤300 m and coordinate-to-grid distance≤20 km; otherwise query a new native ERA5 grid without elevation downscaling",
+      "units": "km and m",
+      "status": "EXPLORATORY_MAPPING_HEURISTIC",
+      "execution_policy": "RESTRICTED",
+      "finding": "Explicitly prevents unsupported elevation downscaling and separates conflicting site metadata. The 20 km and 300 m cutoffs are project safeguards, not universal physical tolerances."
     }
   ]
 }

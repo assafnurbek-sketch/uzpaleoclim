@@ -11,6 +11,7 @@ from collections import defaultdict
 from uzpac.science.temporal_validation import is_daily_time_axis
 
 from provenance_runtime import ProvenanceRun
+from uzpac.science.formula_policy import require_scientific_formula_use
 
 from uzpac.science.shared_proxy_methods import (
     PROXY_SITES as PROXIES,
@@ -223,6 +224,7 @@ def load_treerings():
     return tr
 
 def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "ISO-005", "ISO-006", "TR-001", "TR-002", "FOR-001", "HYD-001", "HYD-002", "AGRO-001", "AGRO-002", "SOIL-001", "ML-001", "ML-002", "TREE-004"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,

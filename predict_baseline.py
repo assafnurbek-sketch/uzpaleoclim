@@ -1,3 +1,7 @@
+"""Legacy output disabled until registered formulas pass scientific validation."""
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+
 import csv
 
 with open("climate_with_ghg.csv", "r", newline="") as f:
@@ -20,3 +24,6 @@ predicted_next_avg = round(last_avg + scaled_delta, 4)
 print("Oxirgi davr avg:", last_avg, "| Oxirgi CO2 ratio:", last_ratio)
 print("O'rtacha o'zgarish (delta):", round(mean_delta, 4))
 print(f"Ssenariy (ratio={future_ratio}) uchun bazaviy avg bashorati: {predicted_next_avg}")
+
+
+require_scientific_formula_use(["SCEN-001"])

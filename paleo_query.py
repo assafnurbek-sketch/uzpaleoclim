@@ -7,6 +7,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
 # Tayanch paleoiqlim g'orlari koordinatalari
 CAVES = {
     "ks":  {"name": "Kesang Cave",      "lat": 42.87, "lon": 81.75},
@@ -101,6 +103,7 @@ def interp_val(d_map, sorted_k, y):
     return 0.0
 
 def run_query(lat, lon, start_ce, end_ce, bin_step, site_label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-004", "ISO-005", "ISO-006", "ISO-007"])
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
     base_t, base_p = get_local_era5_baseline(lat, lon)
 
@@ -155,7 +158,7 @@ def run_query(lat, lon, start_ce, end_ce, bin_step, site_label):
     print(f"Davr o'rtachasi:            T = {avg_t:.2f} °C ({avg_t-base_t:+.2f} °C) | Yog'in = {avg_p:.1f} mm/yil ({avg_p-base_p:+.1f} mm)")
     print(f"Eng qurg'oqchil: {driest['year_CE']} CE ({driest['T_C']}°C, {driest['P_mm']} mm) | Eng nam: {wettest['year_CE']} CE ({wettest['T_C']}°C, {wettest['P_mm']} mm)")
     print("-" * 96)
-    print(f"{'Yil (CE)':8s} | {'BP':5s} | {'d18O':7s} | {'d13C':7s} | {'Harorat':9s} | {'dT':7s} | {'Yog\'in':9s} | {'Rejim'}")
+    print("{:<8s} | {:<5s} | {:<7s} | {:<7s} | {:<9s} | {:<7s} | {:<9s} | {}".format("Yil (CE)", "BP", "d18O", "d13C", "Harorat", "dT", "Yog'in", "Rejim"))
     print("-" * 96)
     for r in records:
         print(f"{r['year_CE']:<8d} | {r['year_BP']:<5d} | {r['d18o']:+7.3f} | {r['d13c']:+7.3f} | {r['T_C']:6.2f} °C | {r['delta_T_C']:+6.2f} | {r['P_mm']:6.1f} mm | {r['regime']}")

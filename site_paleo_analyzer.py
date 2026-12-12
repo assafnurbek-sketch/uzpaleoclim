@@ -6,6 +6,10 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-004", "ISO-005", "ISO-006", "ISO-007"])
+
 from uzpac.science.shared_proxy_methods import interpolate_proxy as interp_val
 
 def _uzpaleo_offline_urlopen(url, *args, **kwargs):

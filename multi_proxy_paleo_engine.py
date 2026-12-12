@@ -7,6 +7,7 @@ import urllib.request
 from collections import defaultdict
 
 from provenance_runtime import ProvenanceRun
+from uzpac.science.formula_policy import require_scientific_formula_use
 
 from uzpac.science.shared_proxy_methods import (
     PROXY_SITES as PROXIES,
@@ -116,6 +117,7 @@ def get_treering_bin(tr_map, y, step_yr):
     return round(sum(vals) / len(vals), 3) if vals else None
 
 def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "ISO-005", "ISO-006", "TR-001", "TR-002", "FOR-001", "TREE-004"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
@@ -227,7 +229,7 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
     print(f"KO'P PROKSILI PALEOIQLIM TAHLILI: {label} ({lat}°N, {lon}°E) | {start_ce}–{end_ce} CE")
     print(f"Vaznlar: Kesang={w_ks} | Tonnel'naya={w_ton} | Ko'l proksi={w_iss} | Bazaviy T={base_t}°C, His={base_app}°C")
     print("-" * 110)
-    print(f"{'Yil':6s} | {'d18O':7s} | {'d13C':7s} | {'Vulqon AOD':10s} | {'Quyosh TSI':10s} | {'Havo T':8s} | {'His qil. T':10s} | {'Yog\'in':8s} | {'Hodisa'}")
+    print("{:<6s} | {:<7s} | {:<7s} | {:<10s} | {:<10s} | {:<8s} | {:<10s} | {:<8s} | {}".format("Yil", "d18O", "d13C", "Vulqon AOD", "Quyosh TSI", "Havo T", "His qil. T", "Yog'in", "Hodisa"))
     print("-" * 110)
     for r in records:
         print(

@@ -6,6 +6,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
 CAVES = {
     "ks":  {"name": "Kesang Cave",      "lat": 42.87, "lon": 81.75},
     "ton": {"name": "Tonnel'naya Cave", "lat": 38.40, "lon": 67.23},
@@ -124,6 +126,7 @@ def interp_val(d_map, sorted_k, y):
     return 0.0
 
 def run_feels_like_query(lat, lon, start_ce, end_ce, bin_step, site_label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-004", "ISO-005", "ISO-006", "ISO-007", "FOR-001", "TR-002", "TREE-004"])
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
     base = get_feels_like_baseline(lat, lon)
 
@@ -172,7 +175,7 @@ def run_feels_like_query(lat, lon, start_ce, end_ce, bin_step, site_label):
     print(f"REAL HIS QILINADIGAN TEMPERATURA JADVALI (°C): {site_label} ({lat}°N, {lon}°E) | {start_ce}–{end_ce} CE")
     print(f"1951–1980 Bazaviy norma: Havo T = {base['base_t']}°C | His qilinadigan T = {base['base_app']}°C (Yoz pik: {base['base_amax']}°C, Qish min: {base['base_amin']}°C)")
     print("-" * 112)
-    print(f"{'Yil (CE)':8s} | {'Havo T (°C)':11s} | {'His qil. T (°C)':15s} | {'Farq (His-Havo)':15s} | {'Yoz/Qish his (°C)':18s} | {'Yog\'in':9s} | {'Bioklimatik holat'}")
+    print("{:<8s} | {:<11s} | {:<15s} | {:<15s} | {:<18s} | {:<9s} | {}".format("Yil (CE)", "Havo T (°C)", "His qil. T (°C)", "Farq (His-Havo)", "Yoz/Qish his (°C)", "Yog'in", "Bioklimatik holat"))
     print("-" * 112)
     for r in records:
         yz_qsh = f"+{r['summer_peak_feels_C']}° / {r['winter_min_feels_C']}°"

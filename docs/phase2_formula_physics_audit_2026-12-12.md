@@ -232,11 +232,24 @@ These references support process interpretation and methodological standards; th
 
 ## 7. Runtime enforcement boundary
 
-The `execution_policy` field in the registry is an audit/governance classification; **it is not a runtime switch and this PR does not disable every callable legacy entry point**.
+The original Phase-2 audit and registry were static classifications; their execution_policy values did not themselves prevent execution. The remediation branch remediation/scientific-formula-runtime-gates-2026-12-12 adds a central fail-closed gate in uzpac/science/formula_policy.py.
 
-Three central paths currently call `block_unverified_forcing` before their formula loops: `run_master_analysis` in `paleo_master_cli.py`, `run_multiproxy` in `multi_proxy_paleo_engine.py`, and the seasonal reconstruction path in `seasonal_paleo.py`. These paths therefore stop on the unverified embedded forcing profile.
+The gate permits a formula in a scientific reconstruction only when its registry status is explicitly SCIENTIFICALLY_VERIFIED. Missing registry entries, malformed registries, UNVERIFIED, RESTRICTED, EXPLORATORY_ONLY, validation-only, baseline-only, synthetic, and blocked formula classes all fail closed.
 
-However, other legacy utilities remain callable and contain uncalibrated formula paths, including `reconstruct_historical_era.py`, `paleo_query.py`, `site_paleo_analyzer.py`, `paleo_feels_like_system.py`, `paleo_agro_system.py`, and calibration/scenario utilities. This audit records them; it does not yet add runtime gates to them. Until a separate, reviewed deactivation/gating change is merged, do not use their outputs as validated scientific reconstructions or forecasts.
+The gate is wired into the principal legacy output paths, including:
+- ML, master, multi-proxy and seasonal reconstruction;
+- legacy query, agro-paleo and feels-like reconstruction;
+- site and historical-era standalone scripts;
+- crop suitability/water scoring;
+- 220-site calibration and leakage-prone calibration/export paths;
+- tree-ring full-record integration;
+- multi-gas and PRIMAP emissions scenario calculations;
+- synthetic CO2/proxy forecast and Holocene composite dashboards;
+- GDD/PET agroclimate heuristic.
+
+This is a runtime safety control, not a substitute for recalibration. It intentionally blocks outputs rather than changing unsupported coefficients. The registry records the exact guarded entrypoints. The audit does not claim that every external caller or every unreviewed one-off script is impossible to execute; any newly discovered output path must be added to the gate and its tests.
+
+The remediation also moves the integrated_external_proxies.json write in integrate_all_external_sources.py behind its explicit CLI entry point. Importing the module is now read-only and cannot silently create or overwrite that cache.
 
 ## 8. Execution and change status
 
