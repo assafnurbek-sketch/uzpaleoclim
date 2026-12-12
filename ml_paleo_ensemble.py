@@ -9,6 +9,7 @@ from paleo_master_cli import (
     interp_val, load_treerings, interp_forcing
 )
 from provenance_runtime import ProvenanceRun
+from uzpac.science.tree_ring_features import trailing_proxy_mean
 from integrate_all_external_sources import (
     load_guliya_ice, load_solar_tsi, get_glofas_baseline, evaluate_crops, interp_series
 )
@@ -232,10 +233,9 @@ def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
     d13c = (w_ks + 0.5 * w_iss) * vc_ks + (w_ton + 0.5 * w_iss) * vc_ton
 
     half = max(1, step_yr // 2)
-    tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-    if not tr_vals:
-        raise ValueError(f"Tree-ring proxy has no coverage near target year {y}.")
-    tr_z = sum(tr_vals) / len(tr_vals)
+    # Chronological validation must not use tree-ring observations after y.
+    # This trailing window includes y and earlier years only.
+    tr_z = trailing_proxy_mean(tr_map, y, radius=half)
 
     volc_aod, _ = interp_forcing(y)
     solar_tsi = interp_series(solar_map, y)
