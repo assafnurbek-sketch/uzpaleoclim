@@ -39,8 +39,16 @@ has been implemented or scientifically validated.
   retaining old `site_N` aliases for saved selections.
 - No empirical coefficient, proxy chronology, or reconstruction formula was
   changed without source/calibration evidence.
-- Fallbacks and unverified caches remain blockers; no synthetic provenance was
-  fabricated for existing source files.
+- SoilGrids now uses the platform's default certificate-verifying TLS context,
+  requires all four requested properties (SOC, clay, sand, pH), rejects
+  out-of-range/incomplete profiles, and no longer returns cached fallback,
+  IDW, elevation-model, or offline-default values as a soil score. If a valid
+  SoilGrids profile is unavailable, the result is null and provenance records
+  the missing source. Legacy empirical bonitet scoring remains unvalidated.
+- The comparison export represents unavailable soil scores as blank/— rather
+  than a numeric fallback.
+- GHG inventory harmonization and other unverified caches remain blockers; no
+  synthetic provenance was fabricated for existing source files.
 
 ## A5 — M01–M15 module contracts
 - Added a 15-module contract registry derived from the existing evidence registry.
@@ -75,9 +83,10 @@ has been implemented or scientifically validated.
 ## A9 — End-to-end scientific validation and release readiness
 - Added automated contract tests, regression tests, schema validation, compile
   checks for the supported runtime set, and Ruff checks for the new package.
-- GitHub Actions passed on the work branch: 45 unit/regression tests, 2 JSON
-  registry/schema validations, and Ruff checks. These are software checks, not
-  independent scientific validation.
+- GitHub Actions passed on the work branch after the SoilGrids fail-closed
+  regression tests: 49 unit/regression tests, 2 JSON registry/schema
+  validations, and Ruff checks. These are software checks, not independent
+  scientific validation.
 - Full end-to-end report generation, independent proxy/chronology validation,
   pseudoproxy experiments, leave-one-site-out validation, uncertainty coverage,
   and deployment smoke tests remain release blockers.
@@ -110,7 +119,7 @@ script `fix_river_snap.py` and does not claim all 100 Python files are executabl
 | A1 | Foundation complete | Dependency lock and full legacy-artifact hygiene after usage/lineage review. |
 | A2 | Foundation complete | Migrate every existing data adapter to typed dataset contracts. |
 | A3 | Partial | Move legacy engines behind services/adapters and remove duplicated implementations after characterization tests. |
-| A4 | Partial | Resolve remaining scientific fallback, TLS, GHG harmonization, and proxy-method issues with source-backed calibration. |
+| A4 | Partial | SoilGrids fallback/TLS path hardened; empirical bonitet score remains unvalidated. GHG harmonization and proxy-method issues still require source-backed resolution. |
 | A5 | Specification complete, implementation not complete | Implement and validate M01–M15; contracts deliberately remain `specification_only`. |
 | A6 | Foundation complete | Expand compile/lint/type/security gates to the complete supported source inventory; fix or formally quarantine legacy syntax failures. |
 | A7 | Partial | Replace synchronous request execution with bounded jobs, add deployment security controls, and finish frontend/API integration tests. |
