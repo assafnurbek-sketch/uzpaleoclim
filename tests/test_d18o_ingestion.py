@@ -74,6 +74,19 @@ class D18OIngestionTests(unittest.TestCase):
                 self.assertEqual(statuses['clean_to_noaa_match'], 'PASS')
                 self.assertGreater(dataset['observation_count'], 0)
 
+    def test_audit_command_renders_a_report_from_real_repository_data(self):
+        import importlib.util
+        repository_root = Path(__file__).resolve().parents[1]
+        report = audit_all(repository_root)
+        script_path = repository_root / 'scripts' / 'audit_d18o_sources.py'
+        spec = importlib.util.spec_from_file_location('audit_d18o_sources', script_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        markdown = module.render_markdown(report)
+        self.assertIn('UzPaC δ18O source-ingestion audit', markdown)
+        self.assertIn('ambiguous_noaa_matches', markdown)
+        self.assertNotEqual(report['overall_status'], 'FAIL')
+
     def test_missing_isotope_is_not_replaced_with_zero(self):
         observations, checks = ingest_source(self.root, self.spec)
         self.assertEqual(len(observations), 2)
