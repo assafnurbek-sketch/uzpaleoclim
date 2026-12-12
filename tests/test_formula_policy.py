@@ -34,6 +34,28 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
             with self.assertRaisesRegex(ScientificFormulaBlocked, "registry unavailable"):
                 require_scientific_formula_use(["ISO-001"], registry_path=missing)
 
+    def test_invalid_registry_schema_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = Path(tmp) / "registry.json"
+            registry.write_text(
+                '{"schema_version":"0.0.0","formula_count":1,"formulas":[{"id":"ISO-001","status":"SCIENTIFICALLY_VERIFIED"}]}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ScientificFormulaBlocked, "schema or formula count is invalid"):
+                require_scientific_formula_use(["ISO-001"], registry_path=registry)
+
+    def test_duplicate_registry_ids_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = Path(tmp) / "registry.json"
+            registry.write_text(
+                '{"schema_version":"1.0.0","formula_count":2,"formulas":['
+                '{"id":"ISO-001","status":"UNVERIFIED"},'
+                '{"id":"ISO-001","status":"SCIENTIFICALLY_VERIFIED"}]}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ScientificFormulaBlocked, "duplicate formula ID"):
+                require_scientific_formula_use(["ISO-001"], registry_path=registry)
+
     def test_empty_formula_list_fails_closed(self):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "IDs must be explicitly supplied"):
             require_scientific_formula_use([])
