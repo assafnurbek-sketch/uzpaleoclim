@@ -410,9 +410,9 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "path": item["path"],
                 "arrays": item["low_cardinality_numeric_arrays"],
             })
-    non_daily = [
+    safe_daily_non_daily = [
         {"path": item["path"], "time_axes": item.get("time_axes", {})}
-        for item in safe_daily + local_seasonal
+        for item in safe_daily
         if "temporal_axis_not_daily" in item.get("flags", [])
     ]
     if safe_daily:
@@ -420,9 +420,9 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "dataset_group": "era5_safe_daily_json",
             "file_count": len(safe_daily),
             "low_cardinality_files": len([item for item in safe_daily if item.get("low_cardinality_numeric_arrays")]),
-            "non_daily_time_axis_files": len(non_daily),
+            "non_daily_time_axis_files": len(safe_daily_non_daily),
             "examples": low_cardinality[:20],
-            "non_daily_examples": non_daily[:10],
+            "non_daily_examples": safe_daily_non_daily[:10],
             "status": "NOT_VERIFIED" if low_cardinality or non_daily else "PARTIALLY_VERIFIED",
             "interpretation": "A filename is not evidence of daily cadence. Inspect actual time axis and data resolution before use.",
         })
@@ -440,13 +440,17 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "interpretation": "These files carry a daily-named nested axis but monthly date steps and low-cardinality values; do not treat them as daily instrumental observations.",
         })
     if local_master:
+        local_master_low = [item for item in local_master if item.get("low_cardinality_numeric_arrays")]
+        local_master_non_daily = [item for item in local_master if "temporal_axis_not_daily" in item.get("flags", [])]
         findings.append({
             "dataset_group": "era5_local_master_json",
             "file_count": len(local_master),
-            "low_cardinality_files": len([item for item in local_master if item.get("low_cardinality_numeric_arrays")]),
-            "examples": [item for item in low_cardinality if item["path"].startswith("data/era5_local_master_")][:20],
-            "status": "NOT_VERIFIED" if any(item["path"].startswith("data/era5_local_master_") for item in low_cardinality) else "PARTIALLY_VERIFIED",
-            "interpretation": "Long numeric series with at most four unique values require source and temporal-resolution review.",
+            "low_cardinality_files": len(local_master_low),
+            "non_daily_time_axis_files": len(local_master_non_daily),
+            "examples": [{"path": item["path"], "arrays": item["low_cardinality_numeric_arrays"]} for item in local_master_low[:20]],
+            "non_daily_examples": [{"path": item["path"], "time_axes": item.get("time_axes", {})} for item in local_master_non_daily[:10]],
+            "status": "NOT_VERIFIED" if local_master_low or local_master_non_daily else "PARTIALLY_VERIFIED",
+            "interpretation": "These legacy values are monthly, low-cardinality cache data and are not eligible for annual calibration or ML training.",
         })
     return findings
 
