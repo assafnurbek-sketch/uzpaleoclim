@@ -10,6 +10,7 @@ from uzpac.science.independent_backtest import (
     lag1_autocorrelation,
     multi_cross_validation,
     phase_randomized_surrogate,
+    probabilistic_metrics,
 )
 
 
@@ -69,6 +70,43 @@ class IndependentBacktestTests(unittest.TestCase):
         self.assertGreaterEqual(first["p_value"], 0)
         self.assertLessEqual(first["p_value"], 1)
         self.assertEqual(first["iterations"], 199)
+
+    def test_re_ce_and_cvre_are_reported_with_distinct_definitions(self):
+        from uzpac.science.independent_backtest import _metrics
+
+        metrics = _metrics([1.0, 2.0, 4.0], [1.0, 3.0, 3.0], 0.0)
+        self.assertAlmostEqual(metrics["re"], 19 / 21)
+        self.assertAlmostEqual(metrics["ce"], 4 / 7)
+        self.assertAlmostEqual(metrics["skill_score_vs_training_climatology"], 19 / 21)
+        proxy = {year: math.sin(year / 3) for year in range(1900, 2001)}
+        target = {year: 2 * proxy[year] + 0.3 for year in proxy}
+        result = chronological_backtest(proxy, target)
+        self.assertIsNotNone(result["cvre"])
+        self.assertAlmostEqual(result["cvre"], 1.0, places=8)
+        self.assertIn("cvre_definition", result)
+
+    def test_empirical_crps_and_interval_diagnostics(self):
+        result = probabilistic_metrics(
+            [0.0, 1.0],
+            [[-1.0, 1.0], [0.0, 2.0]],
+            interval_lower=[-0.5, 0.5],
+            interval_upper=[0.5, 1.5],
+        )
+        self.assertEqual(result["status"], "ASSESSED")
+        self.assertAlmostEqual(result["crps"], 0.5)
+        self.assertAlmostEqual(result["coverage"], 1.0)
+        self.assertAlmostEqual(result["mean_interval_width"], 1.0)
+
+    def test_probabilistic_metrics_fail_closed_without_fabricating_intervals(self):
+        result = probabilistic_metrics([1.0], [[0.0, 2.0]])
+        self.assertIsNotNone(result["crps"])
+        self.assertIsNone(result["coverage"])
+        self.assertIsNone(result["mean_interval_width"])
+        self.assertIn("interval_unavailable_reason", result)
+        with self.assertRaisesRegex(ValueError, "at least two"):
+            probabilistic_metrics([1.0], [[1.0]])
+        with self.assertRaisesRegex(ValueError, "finite"):
+            probabilistic_metrics([1.0], [[float("nan"), 2.0]])
 
     def test_effective_sample_size_accounts_for_persistence(self):
         persistent = [math.sin(i / 10) for i in range(80)]
