@@ -70,6 +70,20 @@ class PhaseOneDataAuditTests(unittest.TestCase):
         )
         result = inspect_file(path, self.data)
         self.assertIn("temporal_axis_not_daily", result["flags"])
+        self.assertEqual(result["audit_status"], "NOT_VERIFIED")
+
+    def test_local_master_monthly_axis_is_not_verified(self):
+        path = self.data / "era5_local_master_test.json"
+        path.write_text(
+            json.dumps({
+                "time": ["1950-01-15", "1950-02-15", "1950-03-15"],
+                "temperature_2m_mean": [1.0, 1.0, 1.0],
+            }),
+            encoding="utf-8",
+        )
+        result = inspect_file(path, self.data)
+        self.assertIn("temporal_axis_not_daily", result["flags"])
+        self.assertEqual(result["audit_status"], "NOT_VERIFIED")
 
     def test_malformed_json_is_not_verified(self):
         path = self.data / "broken.json"
