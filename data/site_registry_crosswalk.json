@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "expected_count": 220,
+  "canonical_registry": "uzb_archaeological_sites.json",
+  "legacy_registry": "master_220_sites.json",
+  "canonical_id_pattern": "uzpac_site_NNN",
+  "mapping_rule": "The immutable three-digit serial in canonical site_id maps to the unchanged integer legacy site_id. The mapping is never based on array order or site name.",
+  "coordinate_tolerance_degrees": 0.00005,
+  "preservation_policy": "The canonical registry is authoritative for public identity and classification. Legacy records retain their original integer IDs, names, source/ML fields, and order; this crosswalk is read-only."
+}

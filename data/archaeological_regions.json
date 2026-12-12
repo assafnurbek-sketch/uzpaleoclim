@@ -5,6 +5,14 @@
     "en"
   ],
   "classification_policy": "A non-null region_id is used only when supported by a curated explicit attribution or a cited source. Coordinate bounding boxes generate candidates only and never establish confirmation.",
+  "classification_levels": [
+    "oasis",
+    "valley",
+    "historical_region",
+    "geographic_zone",
+    "archaeological_region"
+  ],
+  "hierarchy_policy": "Each region's level describes its geographic class; no parent-child relationship is inferred between overlapping or neighboring regions. Candidate levels remain candidate-only until site-specific evidence and citation are reviewed.",
   "regions": [
     {
       "id": "fergana_valley",

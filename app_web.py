@@ -1,5 +1,6 @@
 import csv
 import datetime
+import html
 import json
 import logging
 import os
@@ -25,6 +26,10 @@ from uzpac.api.errors import (
     error_payload,
 )
 from uzpac import __version__
+from uzpac.site_registry import (
+    load_site_registry,
+    site_matches_occupation_filter,
+)
 
 
 logging.basicConfig(
@@ -91,20 +96,38 @@ def classify_analysis_exception(exc):
 def load_presets_and_options():
     presets = {}
     opts = []
-    if os.path.exists("data/uzb_archaeological_sites.json"):
-        with open("data/uzb_archaeological_sites.json", "r", encoding="utf-8") as f:
-            sites = json.load(f)
-        for idx, s in enumerate(sites):
-            k = str(s.get("site_id") or f"legacy_site_{idx}")
-            record = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": k, "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
+    if os.path.exists(
+        os.path.join(os.path.dirname(__file__), "data", "uzb_archaeological_sites.json")
+    ):
+        sites, _ = load_site_registry()
+        for s in sites:
+            k = s["site_id"]
+            record = {
+                "site_id": k,
+                "legacy_master_site_id": s["legacy_master_site_id"],
+                "name": s["name"],
+                "lat": s["lat"],
+                "lon": s["lon"],
+                "region_id": s["region_id"],
+                "candidate_region_ids": s["candidate_region_ids"],
+                "classification_status": s["classification_status"],
+                "classification_source": s["geography"]["source"],
+                "geography": s["geography"],
+                "occupation_chronology": s["occupation_chronology"],
+                "country_code": s.get("country_code", "UZ"),
+            }
             presets[k] = record
-            # Keep legacy keys available to old links, but expose stable IDs in the UI.
-            presets[f"site_{idx}"] = record
-            opts.append(f'<option value="{k}">{s["name"]} ({s["lat"]}°N, {s["lon"]}°E)</option>')
+            opts.append(
+                f'<option value="{html.escape(k, quote=True)}">{html.escape(s["name"])} '
+                f'({s["lat"]}°N, {s["lon"]}°E)</option>'
+            )
     else:
         for k, v in UZB_PRESETS.items():
             presets[k] = v
-            opts.append(f'<option value="{k}">{v["name"]} ({v["lat"]}°N, {v["lon"]}°E)</option>')
+            opts.append(
+                f'<option value="{html.escape(k, quote=True)}">{html.escape(v["name"])} '
+                f'({v["lat"]}°N, {v["lon"]}°E)</option>'
+            )
     opts.append('<option value="custom">-- Ixtiyoriy koordinata --</option>')
     return presets, "\n          ".join(opts)
 
@@ -846,8 +869,11 @@ initUzpSidebarAndInfo();
 
       const group = L.featureGroup().addTo(mapInstance);
       const markerMap = {};
+      const popupSafe = value => String(value ?? "").replace(/[&<>"]/g, c =>
+        ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]
+      );
 
-      fetch("/api/sites_map")
+      fetch("/api/site_registry")
         .then(r => r.json())
         .then(data => {
           const validSites = (data.sites || []).filter(s => {
@@ -878,16 +904,30 @@ initUzpSidebarAndInfo();
             const anomHtml = (s.s1 || s.s2 || s.s3)
               ? "<div style='margin-top:4px;font-size:11px;color:#334155;'>Anomaliya: <b>S1=" + (s.s1 || "-") + "</b> | <b>S2=" + (s.s2 || "-") + "</b> | <b>S3=" + (s.s3 || "-") + "</b></div>"
               : "";
+            const geographyStatus = popupSafe(s.geography?.status || "unassigned");
+            const candidateLabels = (s.geography?.candidate_regions || [])
+              .map(r => regionLabel(r.region_id) + " (" + r.level + "; " +
+                (currentLang === "en" ? "candidate only" : "faqat nomzod") + ")")
+              .join(", ");
+            const citation = popupSafe(s.geography?.source?.reference || "No verifiable citation");
             marker.bindPopup(
               "<div style='min-width:180px;font-family:system-ui,sans-serif;'>" +
-              "<div style='font-weight:700;font-size:13px;color:#0f172a;'>" + s.name + "</div>" +
+              "<div style='font-weight:700;font-size:13px;color:#0f172a;'>" + popupSafe(s.name) + "</div>" +
+              "<div style='font-size:11px;color:#64748b;'>ID: " + popupSafe(s.site_id) + " (legacy " +
+                popupSafe(s.legacy_master_site_id) + ")</div>" +
               "<div style='font-size:12px;color:#475569;margin-top:2px;'>Lat: <b>" + s.lat + "</b>, Lon: <b>" + s.lon + "</b></div>" +
+              "<div style='font-size:11px;color:#475569;margin-top:3px;'>Region status: " + geographyStatus + "</div>" +
+              "<div style='font-size:11px;color:#475569;margin-top:3px;'>Candidates: " + popupSafe(candidateLabels || "none") + "</div>" +
+              "<div style='font-size:11px;color:#64748b;margin-top:3px;'>Source: " + citation + "</div>" +
+              "<div style='font-size:11px;color:#64748b;margin-top:3px;'>Occupation chronology: " +
+                (s.occupation_chronology?.status || "unresolved") + "</div>" +
               anomHtml +
               "</div>"
             );
             marker.on("click", () => fillFormFromSite(s));
             marker.addTo(group);
-            markerMap[s.name] = marker;
+            markerMap[s.site_id] = marker;
+            if (!markerMap[s.name]) markerMap[s.name] = marker;
           });
 
           if (validSites.length > 0) {
@@ -908,7 +948,7 @@ initUzpSidebarAndInfo();
           if (presetEl) {
             presetEl.addEventListener("change", () => {
               const chosen = (presetEl.options[presetEl.selectedIndex]?.text || "").split("(")[0].trim();
-              const m = markerMap[chosen] || markerMap[presetEl.value];
+              const m = markerMap[presetEl.value] || markerMap[chosen];
               if (m) {
                 syncMapSize();
                 mapInstance.setView(m.getLatLng(), 10);
@@ -1044,18 +1084,46 @@ initUzpSidebarAndInfo();
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
-    <div style="display:grid; grid-template-columns: 1.2fr 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
         <select id="cmpRegionFilter" aria-label="Filter sites by region" onchange="renderCompareSiteOptions()"></select>
       </div>
       <div>
+        <label data-t="lbl_regionmode">Hudud dalili</label>
+        <select id="cmpRegionMode" onchange="renderCompareSiteOptions()">
+          <option value="candidate" data-t="region_candidate">Nomzod (tasdiq emas)</option>
+          <option value="confirmed" data-t="region_confirmed">Faqat tasdiqlangan</option>
+        </select>
+      </div>
+      <div>
         <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
-        <select id="cmpSiteSelect">__OPTIONS_HTML__</select>
+        <select id="cmpSiteSelect" onchange="renderSiteClassificationDetails()">__OPTIONS_HTML__</select>
       </div>
       <div><button type="button" onclick="addSiteToCompare()" style="background:#334155;" data-t="btn_add">+ Ro'yxatga qo'shish</button></div>
       <div><button type="button" onclick="runCompare()" id="cmpBtn" style="background:#0f766e;" data-t="btn_cmp">Tanlanganlarni Solishtirish</button></div>
     </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin:10px 0;">
+      <div>
+        <label for="cmpOccupationConvention" data-t="lbl_occ_convention">Occupation date convention (separate from climate CE range)</label>
+        <select id="cmpOccupationConvention" onchange="renderCompareSiteOptions()">
+          <option value="">—</option>
+          <option value="BCE">BCE</option>
+          <option value="CE">CE</option>
+          <option value="cal_yr_BP">cal yr BP (1950 reference)</option>
+        </select>
+      </div>
+      <div>
+        <label for="cmpOccupationStart" data-t="lbl_occ_start">Occupation interval start (older)</label>
+        <input id="cmpOccupationStart" type="number" step="any" oninput="renderCompareSiteOptions()">
+      </div>
+      <div>
+        <label for="cmpOccupationEnd" data-t="lbl_occ_end">Occupation interval end (younger)</label>
+        <input id="cmpOccupationEnd" type="number" step="any" oninput="renderCompareSiteOptions()">
+      </div>
+    </div>
+    <p id="cmpFilterStatus" role="status" style="margin:0 0 8px;color:#92400e;font-size:12px;"></p>
+    <p id="siteClassificationDetails" style="margin:0 0 12px;color:#475569;font-size:12px;"></p>
     <div id="selectedChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
     <div id="compareResultArea" style="display:none; margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -1222,8 +1290,14 @@ const I18N = {
     th_yr: "Yil (CE)", th_ens: "Ansambl T (±σ)", th_feels: "Real his qil. T", th_p: "Yog'in (mm)", th_q: "Daryo Q", th_crop: "Eng mos ekin",
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
-    cmp_d: "Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):",
+    cmp_d: "Iqlim tahlilining CE oralig‘i yuqoridagi paneldan olinadi. Arxeologik mashg‘ulot oralig‘i alohida filtrlanadi va faqat hujjatlashtirilgan bosqichlar bilan ishlaydi.",
     lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
+    lbl_regionmode: "Hudud dalili",
+    region_candidate: "Nomzod (tasdiq emas)",
+    region_confirmed: "Faqat tasdiqlangan",
+    lbl_occ_convention: "Mashg‘ulot sanasi (iqlim CE oralig‘idan alohida)",
+    lbl_occ_start: "Mashg‘ulot oralig‘i boshlanishi (qadimgi)",
+    lbl_occ_end: "Mashg‘ulot oralig‘i tugashi (so‘nggi)",
     lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
     btn_add: "+ Ro'yxatga qo'shish",
     btn_cmp: "Tanlanganlarni Solishtirish",
@@ -1321,8 +1395,14 @@ const I18N = {
     th_yr: "Year (CE)", th_ens: "Ensemble T (±σ)", th_feels: "Feels-Like T", th_p: "Precip (mm)", th_q: "River Q", th_crop: "Best Crop",
     th_w: "Winter (Min / Mean / Max)", th_sp: "Spring (Min / Mean / Max)", th_su: "Summer (Min / Mean / Max)", th_au: "Autumn (Min / Mean / Max)",
     cmp_t: "Cross-Oasis Comparative Analysis (All Sites & All Climate/Agro Aspects)",
-    cmp_d: "Select and add any archaeological site from the full list below (Start, End, and Step years are taken from the top panel):",
+    cmp_d: "The climate analysis CE range comes from the top panel. Archaeological occupation is filtered separately and only documented phases are eligible.",
     lbl_cmpregion: "Select oasis or historical region",
+    lbl_regionmode: "Geographic evidence",
+    region_candidate: "Candidate screening (not confirmed)",
+    region_confirmed: "Confirmed membership only",
+    lbl_occ_convention: "Occupation date convention (separate from climate CE range)",
+    lbl_occ_start: "Occupation interval start (older)",
+    lbl_occ_end: "Occupation interval end (younger)",
     lbl_cmpsel: "Select Archaeological Site (Full List)",
     btn_add: "+ Add to List",
     btn_cmp: "Compare Selected Sites",
@@ -1528,7 +1608,7 @@ function translateSiteName(nameStr) {
     .replace("Toshkent vohasi", "Tashkent Oasis")
     .replace("Samarqand / So'g'd", "Samarkand / Sogd")
     .replace("Buxoro vohasi", "Bukhara Oasis")
-    .replace(/Surxondaryo \/ Baqtriya/g, "Surkhandarya / Bactria")
+    .replace(/Surxondaryo \\/ Baqtriya/g, "Surkhandarya / Bactria")
     .replace("Xorazm vohasi", "Khorezm Oasis");
 }
 
@@ -1705,25 +1785,153 @@ function renderRegionFilter() {
   select.value = [...select.options].some(o => o.value === previous) ? previous : "all";
 }
 
+function occupationFilterFromControls() {
+  const convention = document.getElementById("cmpOccupationConvention")?.value || "";
+  const startText = document.getElementById("cmpOccupationStart")?.value || "";
+  const endText = document.getElementById("cmpOccupationEnd")?.value || "";
+  const status = document.getElementById("cmpFilterStatus");
+  if (!convention && !startText && !endText) {
+    if (status) status.textContent = "";
+    return null;
+  }
+  if (!convention || !startText || !endText) {
+    if (status) status.textContent = currentLang === "en"
+      ? "Enter the date convention and both occupation interval bounds."
+      : "Sana usuli va mashg‘ulot oralig‘ining ikkala chegarasini kiriting.";
+    return undefined;
+  }
+  const start = Number(startText), end = Number(endText);
+  const toAxis = (year) => {
+    if (!Number.isFinite(year)) return null;
+    if (convention === "BCE" && Number.isInteger(year) && year >= 1) return 1 - year;
+    if (convention === "CE" && Number.isInteger(year) && year >= 1) return year;
+    if (convention === "cal_yr_BP") return 1950 - year;
+    return null;
+  };
+  const startAxis = toAxis(start), endAxis = toAxis(end);
+  if (startAxis === null || endAxis === null || startAxis > endAxis) {
+    if (status) status.textContent = currentLang === "en"
+      ? "Invalid occupation interval. BCE/CE uses whole years from 1 (no year 0); start must be older than end."
+      : "Mashg‘ulot oralig‘i noto‘g‘ri. BCE/CE 1-yildan boshlanadi (0-yil yo‘q); boshlanish tugashdan qadimiy bo‘lishi kerak.";
+    return undefined;
+  }
+  if (status) status.textContent = "";
+  return {
+    convention,
+    start,
+    end,
+    bp_reference_year: 1950,
+    startAxis,
+    endAxis
+  };
+}
+
+function siteMatchesOccupationFilter(site, filter) {
+  const chronology = site.occupation_chronology || {};
+  return (chronology.phases || []).some(phase => {
+    if (phase.status !== "documented" || !phase.date_range) return false;
+    const interval = phase.date_range;
+    const phaseConvention = interval.convention;
+    const convert = year => {
+      if (!Number.isFinite(Number(year))) return null;
+      const value = Number(year);
+      if (phaseConvention === "BCE" && Number.isInteger(value) && value >= 1) return 1 - value;
+      if (phaseConvention === "CE" && Number.isInteger(value) && value >= 1) return value;
+      if (phaseConvention === "cal_yr_BP") return Number(interval.bp_reference_year || 1950) - value;
+      return null;
+    };
+    const older = convert(interval.start), younger = convert(interval.end);
+    const olderUncertainty = Number(interval.start_uncertainty || 0);
+    const youngerUncertainty = Number(interval.end_uncertainty || 0);
+    if (older === null || younger === null || older > younger ||
+        !Number.isFinite(olderUncertainty) || !Number.isFinite(youngerUncertainty) ||
+        olderUncertainty < 0 || youngerUncertainty < 0) return false;
+    return older - olderUncertainty <= filter.endAxis &&
+      younger + youngerUncertainty >= filter.startAxis;
+  });
+}
+
 function renderCompareSiteOptions() {
   const select = document.getElementById("cmpSiteSelect");
   const regionSelect = document.getElementById("cmpRegionFilter");
   if (!select) return;
   const filter = regionSelect ? regionSelect.value : "all";
+  const regionMode = document.getElementById("cmpRegionMode")?.value || "candidate";
+  const occupationFilter = occupationFilterFromControls();
   const previous = select.value;
   const entries = Object.entries(PRESETS).filter(([key, site]) => {
-    if (filter === "all") return true;
-    return site.region_id === filter || (site.candidate_region_ids || []).includes(filter);
+    if (key !== site.site_id) return false;
+    if (filter !== "all") {
+      const geography = site.geography || {};
+      if (regionMode === "confirmed") {
+        if (!(geography.confirmed_region_ids || []).includes(filter)) return false;
+      } else if (!(site.candidate_region_ids || []).includes(filter)) return false;
+    }
+    if (occupationFilter === undefined) return false;
+    if (occupationFilter && !siteMatchesOccupationFilter(site, occupationFilter)) return false;
+    return true;
   });
   select.innerHTML = "";
   entries.forEach(([key, site]) => {
-    const status = site.classification_status === "verified" ? (currentLang === "en" ? "verified" : "tasdiqlangan") : (currentLang === "en" ? "needs review" : "tekshiruv kerak");
+    const geography = site.geography || {};
+    const status = geography.status === "confirmed"
+      ? (currentLang === "en" ? "confirmed" : "tasdiqlangan")
+      : geography.status === "candidate"
+        ? (currentLang === "en" ? "candidate only" : "faqat nomzod")
+        : (currentLang === "en" ? "unassigned / review" : "tasniflanmagan / tekshiruv");
     const option = document.createElement("option");
     option.value = key;
     option.textContent = site.name + " — " + status;
     select.appendChild(option);
   });
   if (entries.some(([key]) => key === previous)) select.value = previous;
+  if (occupationFilter && entries.length === 0) {
+    const status = document.getElementById("cmpFilterStatus");
+    if (status) status.textContent = currentLang === "en"
+      ? "No selected-registry sites have documented occupation phases overlapping this interval. Unresolved chronology is not inferred."
+      : "Ushbu oralig‘iga mos hujjatlashtirilgan mashg‘ulot bosqichi yo‘q. Noma’lum xronologiya taxmin qilinmaydi.";
+  } else if (filter !== "all" && entries.length === 0) {
+    const status = document.getElementById("cmpFilterStatus");
+    if (status) status.textContent = regionMode === "confirmed"
+      ? (currentLang === "en"
+        ? "No site has verified membership for this region; candidate screening is not treated as confirmation."
+        : "Bu hudud uchun tasdiqlangan mansublik yo‘q; nomzod tekshiruvi tasdiq hisoblanmaydi.")
+      : (currentLang === "en"
+        ? "No site falls in the catalog's coarse candidate screen for this region."
+        : "Bu hudud uchun katalogdagi qo‘pol nomzod chegarasiga tushadigan sayt yo‘q.");
+  }
+  renderSiteClassificationDetails();
+}
+
+function renderSiteClassificationDetails() {
+  const box = document.getElementById("siteClassificationDetails");
+  const select = document.getElementById("cmpSiteSelect");
+  if (!box || !select) return;
+  const site = PRESETS[select.value];
+  if (!site) {
+    box.textContent = currentLang === "en"
+      ? "Site identity, geographic review status, source citation, and occupation chronology are shown here."
+      : "Yodgorlik identifikatori, hududiy tekshiruv holati, manba va mashg‘ulot xronologiyasi shu yerda ko‘rsatiladi.";
+    return;
+  }
+  const geography = site.geography || {};
+  const confirmed = (geography.confirmed_region_ids || [])
+    .map(regionId => regionLabel(regionId)).join(", ") || (currentLang === "en" ? "none" : "yo‘q");
+  const candidates = (geography.candidate_regions || [])
+    .map(region => `${regionLabel(region.region_id)} (${region.level}; ${currentLang === "en" ? "candidate only" : "faqat nomzod"})`)
+    .join(", ") || (currentLang === "en" ? "none" : "yo‘q");
+  const source = geography.source || {};
+  const reference = source.reference || (currentLang === "en" ? "No citation supplied" : "Havola berilmagan");
+  const chronology = site.occupation_chronology || {};
+  const phaseCount = (chronology.phases || []).length;
+  box.textContent = [
+    `ID: ${site.site_id} (legacy ${site.legacy_master_site_id})`,
+    `${currentLang === "en" ? "Confirmed regions" : "Tasdiqlangan hududlar"}: ${confirmed}`,
+    `${currentLang === "en" ? "Candidate regions" : "Nomzod hududlar"}: ${candidates}`,
+    `${currentLang === "en" ? "Geographic status" : "Hudud holati"}: ${geography.status || "unassigned"}; citation ${geography.citation_status || "unverified"}`,
+    `${currentLang === "en" ? "Source reference" : "Manba"}: ${reference}`,
+    `${currentLang === "en" ? "Occupation chronology" : "Mashg‘ulot xronologiyasi"}: ${chronology.status || "unresolved"} (${phaseCount} ${currentLang === "en" ? "documented phases" : "bosqich"})`
+  ].join(" · ");
 }
 
 function setLang(lang) {
@@ -1855,7 +2063,7 @@ window.uzpToggleNextTable = function(btn) {
   tbl.style.display = isHidden ? "" : "none";
   btn.textContent = isHidden ? "Yig'ish" : "Ochish";
 };
-<\/script>
+<\\/script>
 </body></html>`);
     newWin.document.close();
   }
@@ -1958,9 +2166,17 @@ window.uzpToggleNextTable = function(btn) {
         var lon = Number(s.lon != null ? s.lon : s.longitude);
         if (Number.isFinite(lat) && Number.isFinite(lon)) {
           bounds.push([lat, lon]);
-          var title = String(s.name || s.site || "Site").replace(/</g, "&lt;");
+          var title = String(s.name || s.site || "Site").replace(/[&<>"]/g, function (c) {
+            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+          });
+          var status = String((s.geography && s.geography.status) || "unassigned");
+          var reference = String((s.geography && s.geography.source && s.geography.source.reference) || "No verifiable citation")
+            .replace(/[&<>"]/g, function (c) {
+              return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+            });
           L.circleMarker([lat, lon], { radius: 4.5, weight: 1.4, fillOpacity: 0.85 })
-            .bindPopup("<strong>" + title + "</strong><br/>" + lat.toFixed(4) + ", " + lon.toFixed(4))
+            .bindPopup("<strong>" + title + "</strong><br/>" + lat.toFixed(4) + ", " + lon.toFixed(4) +
+              "<br/>" + status + "<br/>" + reference)
             .addTo(group);
         }
       });
@@ -1970,10 +2186,10 @@ window.uzpToggleNextTable = function(btn) {
     }
   }
 
-  fetch("/data/master_220_sites.json?v=" + Date.now())
+  fetch("/api/site_registry?v=" + Date.now())
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      var list = Array.isArray(d) ? d : (d && Array.isArray(d.sites) ? d.sites : []);
+      var list = d && Array.isArray(d.sites) ? d.sites : [];
       var tries = 0;
       var iv = setInterval(function () {
         tries++;
@@ -2370,10 +2586,10 @@ function exportAllResultsPdf() {
       </tr>
     `).join("");
 
-    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteName, series]) =>
+    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteId, series]) =>
       (series.years || []).map((year, i) => `
         <tr>
-          <td>${translateSiteName(siteName)}</td><td>${year} CE</td>
+          <td>${translateSiteName(series.name || siteId)}</td><td>${year} CE</td>
           <td>${series.T?.[i] ?? "—"}°C</td>
           <td>${series.Feels?.[i] ?? "—"}°C</td>
           <td>${series.P?.[i] ?? "—"} mm</td>
@@ -2686,15 +2902,16 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   names.forEach((n, idx) => {
     const c = colors[idx % colors.length];
     const arr = seriesObj[n][metricKey];
+    const siteName = seriesObj[n].name || n;
     let d = "";
     arr.forEach((val, i) => {
       const x = padL + i * xStep, y = yScale(val);
       d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1) + " ";
-      paths += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="${c}"><title>${translateSiteName(n)} (${years[i]} CE): ${val}</title></circle>`;
+      paths += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="${c}"><title>${translateSiteName(siteName)} (${years[i]} CE): ${val}</title></circle>`;
     });
     paths += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`;
     const lx = padL + (idx % 3) * 138, ly = idx < 3 ? 10 : 21;
-    legends += `<rect x="${lx}" y="${ly-5}" width="8" height="4" fill="${c}"/><text x="${lx+11}" y="${ly}" font-size="9.5" fill="#1e293b">${translateSiteName(n).split(" ")[0]}</text>`;
+    legends += `<rect x="${lx}" y="${ly-5}" width="8" height="4" fill="${c}"/><text x="${lx+11}" y="${ly}" font-size="9.5" fill="#1e293b">${translateSiteName(siteName).split(" ")[0]}</text>`;
   });
   const labelEvery = Math.max(1, Math.ceil(years.length / 7));
   years.forEach((yr, i) => {
@@ -2706,7 +2923,9 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   svg.innerHTML = `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#cbd5e1"/><text x="5" y="${padT+6}" font-size="10" fill="#64748b">${maxV.toFixed(1)}</text><text x="5" y="${h-padB}" font-size="10" fill="#64748b">${minV.toFixed(1)}</text>${paths}${legends}${xLabels}`;
 }
 
-let selectedCompareKeys = ["site_0", "site_1", "site_2", "site_3", "site_4"];
+let selectedCompareKeys = [
+  "uzpac_site_001", "uzpac_site_002", "uzpac_site_003", "uzpac_site_004", "uzpac_site_005"
+];
 let lastCompareData = null;
 
 function renderCompareChips() {
@@ -2754,7 +2973,11 @@ function renderCompareData(data) {
   `;
   document.getElementById("cmpTableBody").innerHTML = data.summary.map(r => `
     <tr>
-      <td><b>${translateSiteName(r.name)}</b><br><small style="color:#64748b">${r.lat}°N, ${r.lon}°E</small></td>
+      <td><b>${translateSiteName(r.name)}</b><br><small style="color:#64748b">${r.site_id} · ${r.lat}°N, ${r.lon}°E</small>
+        <br><small style="color:#64748b">${r.geography_status}: ${r.candidate_region_ids || r.region_id || "unassigned"}</small>
+        <br><small style="color:#64748b">${r.classification_reference || (currentLang === "en" ? "No citation supplied" : "Havola berilmagan")} (${r.classification_citation_status})</small>
+        <br><small style="color:#64748b">${currentLang === "en" ? "Occupation chronology" : "Mashg‘ulot xronologiyasi"}: ${r.occupation_chronology_status}</small>
+      </td>
       <td><b>${uzpFmtScore(r.soil_score)}</b>/100</td>
       <td style="background:#fef2f2;"><b>${r.avg_T_C}°C</b></td>
       <td>${r.avg_Feels_C}°C</td>
@@ -2772,6 +2995,8 @@ function renderCompareData(data) {
 
 async function runCompare() {
   if (selectedCompareKeys.length < 2) { alert(currentLang === "en" ? "Select at least 2 sites." : "Kamida 2 ta yodgorlikni tanlang."); return; }
+  const occupationFilter = occupationFilterFromControls();
+  if (occupationFilter === undefined) return;
   const btn = document.getElementById("cmpBtn");
   btn.disabled = true; btn.innerText = currentLang === "en" ? "Comparing..." : "Solishtirilmoqda...";
   const q = new URLSearchParams({
@@ -2780,12 +3005,21 @@ async function runCompare() {
     end: document.getElementById("end").value,
     step: document.getElementById("step").value
   });
+  if (occupationFilter) {
+    q.set("occupation_convention", occupationFilter.convention);
+    q.set("occupation_start", String(occupationFilter.start));
+    q.set("occupation_end", String(occupationFilter.end));
+    q.set("occupation_bp_reference_year", String(occupationFilter.bp_reference_year));
+  }
   try {
     const resp = await fetch("/api/compare?" + q.toString());
     const data = await readApiJson(resp);
     renderCompareData(data);
   } catch (e) {
-    alert("Error: " + (e && e.message ? e.message : e));
+    const status = document.getElementById("cmpFilterStatus");
+    const error = "Error: " + (e && e.message ? e.message : e);
+    if (status) status.textContent = error;
+    else alert(error);
   } finally {
     btn.disabled = false; btn.innerText = tStr("btn_cmp");
   }
@@ -3283,17 +3517,36 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/":
             presets, options_html = load_presets_and_options()
-            page = HTML_PAGE.replace("__PRESETS_JSON__", json.dumps(presets, ensure_ascii=False))
+            presets_json = json.dumps(presets, ensure_ascii=False).replace("<", "\\u003c")
+            page = HTML_PAGE.replace("__PRESETS_JSON__", presets_json)
             page = page.replace("__OPTIONS_HTML__", options_html)
             regions_path = os.path.join(os.path.dirname(__file__), "data", "archaeological_regions.json")
             with open(regions_path, "r", encoding="utf-8") as rf:
                 regions_catalog = json.load(rf)
-            page = page.replace("__REGIONS_JSON__", json.dumps(regions_catalog, ensure_ascii=False))
+            regions_json = json.dumps(regions_catalog, ensure_ascii=False).replace("<", "\\u003c")
+            page = page.replace("__REGIONS_JSON__", regions_json)
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             self.wfile.write(page.encode("utf-8"))
 
+
+        elif parsed.path == "/api/site_registry":
+            try:
+                sites, regions = load_site_registry()
+                payload = json.dumps(
+                    {"sites": sites, "regions": regions}, ensure_ascii=False
+                ).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/site_registry", exc)
+            return
 
         elif parsed.path == "/api/sites_map":
 
@@ -3426,6 +3679,41 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             try:
                 try:
                     keys = request["sites"]
+                    occupation_filter = request["occupation_filter"]
+                    if occupation_filter:
+                        canonical_sites, _ = load_site_registry()
+                        sites_by_id = {site["site_id"]: site for site in canonical_sites}
+                        unknown = [site_id for site_id in keys if site_id not in sites_by_id]
+                        if unknown:
+                            raise RequestValidationError(
+                                "Occupation filter requires canonical site IDs: "
+                                + ", ".join(unknown[:10])
+                            )
+                        unresolved = [
+                            site_id for site_id in keys
+                            if not any(
+                                phase.get("status") == "documented"
+                                for phase in sites_by_id[site_id]["occupation_chronology"].get(
+                                    "phases", []
+                                )
+                            )
+                        ]
+                        if unresolved:
+                            raise ScientificInputUnavailable(
+                                "Occupation chronology is unresolved for selected site IDs: "
+                                + ", ".join(unresolved[:10])
+                            )
+                        nonmatching = [
+                            site_id for site_id in keys
+                            if not site_matches_occupation_filter(
+                                sites_by_id[site_id], occupation_filter
+                            )
+                        ]
+                        if nonmatching:
+                            raise ScientificInputUnavailable(
+                                "Selected sites have no documented occupation phase overlapping "
+                                "the requested occupation range: " + ", ".join(nonmatching[:10])
+                            )
                     s_ce, e_ce, step = request["start"], request["end"], request["step"]
                     out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
                     payload = json.dumps({

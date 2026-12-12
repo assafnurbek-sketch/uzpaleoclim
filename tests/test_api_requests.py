@@ -35,6 +35,44 @@ class AnalysisRequestTests(unittest.TestCase):
         result = parse_compare_query({"sites": ["uzpac_site_001,uzpac_site_001"]})
         self.assertEqual(result["sites"], ["uzpac_site_001"])
 
+    def test_occupation_filter_is_separate_from_climate_ce_range(self):
+        result = parse_compare_query({
+            "sites": ["uzpac_site_001"],
+            "start": ["300"],
+            "end": ["400"],
+            "occupation_convention": ["BCE"],
+            "occupation_start": ["100"],
+            "occupation_end": ["50"],
+        })
+        self.assertEqual((result["start"], result["end"]), (300, 400))
+        self.assertEqual(
+            result["occupation_filter"],
+            {
+                "convention": "BCE",
+                "start": 100,
+                "end": 50,
+                "bp_reference_year": 1950,
+            },
+        )
+
+    def test_occupation_filter_rejects_missing_bounds_zero_year_and_reversed_range(self):
+        invalid_queries = (
+            {"occupation_convention": ["CE"], "occupation_start": ["1"]},
+            {
+                "occupation_convention": ["BCE"],
+                "occupation_start": ["0"],
+                "occupation_end": ["1"],
+            },
+            {
+                "occupation_convention": ["BCE"],
+                "occupation_start": ["50"],
+                "occupation_end": ["100"],
+            },
+        )
+        for query in invalid_queries:
+            with self.subTest(query=query), self.assertRaises(RequestValidationError):
+                parse_compare_query(query)
+
 
 if __name__ == "__main__":
     unittest.main()

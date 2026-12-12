@@ -1,26 +1,34 @@
 import csv
-import json
+import html
 import os
-import sys
 
 from uzpaleoclim import UZB_PRESETS
 from ml_paleo_ensemble import run_ml_reconstruction
 from seasonal_paleo import run_seasonal_paleo
 from soil_self_healing import get_soilgrids_profile
+from uzpac.site_registry import load_site_registry
 
 def load_all_presets():
     presets = {}
-    if os.path.exists("data/uzb_archaeological_sites.json"):
-        with open("data/uzb_archaeological_sites.json", "r", encoding="utf-8") as f:
-            sites = json.load(f)
+    if os.path.exists(
+        os.path.join(os.path.dirname(__file__), "data", "uzb_archaeological_sites.json")
+    ):
+        sites, _ = load_site_registry()
         for idx, site in enumerate(sites):
-            site_id = str(site.get("site_id") or f"legacy_site_{idx}")
+            site_id = site["site_id"]
             record = {
                 "site_id": site_id,
+                "legacy_master_site_id": site["legacy_master_site_id"],
                 "name": site["name"],
                 "lat": site["lat"],
                 "lon": site["lon"],
-                "region_id": site.get("region_id"),
+                "region_id": site["region_id"],
+                "candidate_region_ids": site["candidate_region_ids"],
+                "classification_status": site["classification_status"],
+                "classification_source": site["geography"]["source"],
+                "geography": site["geography"],
+                "occupation_chronology": site["occupation_chronology"],
+                "country_code": site.get("country_code", "UZ"),
             }
             presets[site_id] = record
             # Backwards compatibility for older saved selections; the UI now
@@ -28,7 +36,12 @@ def load_all_presets():
             presets[f"site_{idx}"] = record
     else:
         for key, value in UZB_PRESETS.items():
-            presets[key] = value
+            record = dict(value)
+            record.setdefault("site_id", key)
+            record.setdefault("candidate_region_ids", [])
+            record.setdefault("classification_status", "needs_review")
+            record.setdefault("occupation_chronology", {"status": "unresolved", "phases": []})
+            presets[key] = record
     return presets
 
 def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
@@ -82,12 +95,25 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
         yoz_max = round(max(float(r["Yoz_max"]) for r in sn_rows), 1)
         kuz_mean = round(sum(float(r["Kuz_mean"]) for r in sn_rows) / n_seasonal, 1)
         best_crop = ml_rows[0]["Best_Crop"]
+        geography = p.get("geography") or {}
+        classification_source = p.get("classification_source") or {}
 
         summary_rows.append({
             "site_key": k,
+            "site_id": p.get("site_id", k),
+            "legacy_master_site_id": p.get("legacy_master_site_id", ""),
             "name": label,
             "lat": lat,
             "lon": lon,
+            "region_id": p.get("region_id") or "",
+            "candidate_region_ids": ",".join(p.get("candidate_region_ids") or []),
+            "classification_status": p.get("classification_status", "needs_review"),
+            "geography_status": geography.get("status", "unassigned"),
+            "classification_reference": classification_source.get("reference", ""),
+            "classification_citation_status": geography.get("citation_status", "unverified"),
+            "occupation_chronology_status": (
+                p.get("occupation_chronology") or {}
+            ).get("status", "unresolved"),
             "soil_score": soil if soil is not None else "",
             "avg_T_C": avg_t,
             "avg_Feels_C": avg_feels,
@@ -101,7 +127,10 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
             "avg_River_Q": avg_q,
             "best_crop": best_crop,
         })
-        series_data[label] = {
+        series_site_id = p.get("site_id", k)
+        series_data[series_site_id] = {
+            "site_id": series_site_id,
+            "name": label,
             "years": [int(r["year_CE"]) for r in ml_rows],
             "T": [float(r["Ensemble_T_C"]) for r in ml_rows],
             "Feels": [float(r["Ensemble_Feels_C"]) for r in ml_rows],
@@ -124,7 +153,12 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
 
     out_html = f"results/COMPARE_{len(summary_rows)}sites_{start_ce}_{end_ce}_CE.html"
     tr_html = "".join(
-        f"<tr><td><b>{r['name']}</b><br><small>{r['lat']}°N, {r['lon']}°E</small></td>"
+        f"<tr><td><b>{html.escape(str(r['name']))}</b><br><small>{r['site_id']} · "
+        f"{r['lat']}°N, {r['lon']}°E</small>"
+        f"<br><small>Region: {r['region_id'] or 'unconfirmed'}"
+        f" ({r['geography_status']}); chronology: {r['occupation_chronology_status']}</small>"
+        f"<br><small>Source ({r['classification_citation_status']}): "
+        f"{html.escape(str(r['classification_reference'] or 'No citation supplied'))}</small></td>"
         f"<td><b>{r['soil_score'] or '—'}</b>{'/100' if r['soil_score'] != '' else ''}</td>"
         f"<td><b>{r['avg_T_C']}°C</b></td><td>{r['avg_Feels_C']}°C</td>"
         f"<td>{r['qish_min_C']}° / {r['qish_mean_C']}°</td>"

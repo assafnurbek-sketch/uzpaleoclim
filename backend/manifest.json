@@ -1,8 +1,16 @@
 {
   "service": "UzPaleoClim",
-  "bind": "127.0.0.1:8080",
-  "frontend_entry": "frontend/index.html",
-  "api_endpoints": ["/api/run_all", "/api/compare", "/api/feedback"],
+  "bind": "0.0.0.0:8080",
+  "port_environment_variable": "PORT",
+  "frontend_entry": "app_web.py::HTML_PAGE",
+  "api_endpoints": [
+    "/api/run_all",
+    "/api/compare",
+    "/api/site_registry",
+    "/api/sites_map",
+    "/api/feedback",
+    "/data/master_220_sites.json"
+  ],
   "compute_modules": [
     "paleo_master_cli.py",
     "seasonal_paleo.py",

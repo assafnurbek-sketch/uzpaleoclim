@@ -7,6 +7,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
+from uzpac.site_registry import validate_crosswalk
+
 
 REGISTRY = Path("data/master_220_sites.json")
 
@@ -50,6 +52,11 @@ def audit_registry(path: Path = REGISTRY) -> dict:
     }
     expected_count = document.get("count")
     structural_errors = []
+    crosswalk_errors = []
+    if path.resolve() == REGISTRY.resolve():
+        crosswalk_errors = validate_crosswalk()
+        if crosswalk_errors:
+            structural_errors.append("canonical-to-legacy site crosswalk is invalid")
     if expected_count != len(sites):
         structural_errors.append("declared count does not match site list length")
     if duplicate_ids:
@@ -67,6 +74,8 @@ def audit_registry(path: Path = REGISTRY) -> dict:
         "missing_region_site_ids": missing_region,
         "missing_period_site_ids": missing_period,
         "duplicate_name_groups": duplicate_names,
+        "crosswalk_errors": crosswalk_errors,
+        "crosswalk_pairs_validated": 220 if not crosswalk_errors and path.resolve() == REGISTRY.resolve() else 0,
         "policy": "Missing region, geo-unit, chronology and duplicate-name values are not inferred or auto-filled.",
     }
 
