@@ -564,6 +564,36 @@
       "source_value_match_rows": 2467,
       "source_value_match_status": "EXACT_NOAA_MATCH",
       "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement."
+    },
+    {
+      "dataset_id": "UZPAC-ERA5-DAILY-SITES-1950-2025",
+      "path": "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_1950_2025.csv",
+      "provenance_class": "MODELLED",
+      "domain": "gridded_reanalysis_daily_meteorology_and_reference_et0",
+      "status": "ACQUISITION_PIPELINE_IMPLEMENTED_CI_ARTIFACT_PENDING",
+      "variables": [
+        "temperature_2m_max",
+        "temperature_2m_min",
+        "precipitation_sum",
+        "shortwave_radiation_sum",
+        "dew_point_2m_hourly_mean",
+        "wind_speed_10m_hourly_mean",
+        "et0_fao_evapotranspiration",
+        "local_fao56_eto"
+      ],
+      "known_issues": [
+        "Open-Meteo Historical Weather API with model=ERA5, nominal 0.25 degree (~25 km) grid; not station observations or cave microclimate.",
+        "Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave coordinates are explicit; archive DEM elevation is used for FAO-56 pressure calculations and published cave elevation is recorded separately where available.",
+        "Local FAO-56 ET0 is calculated from daily Tmin/Tmax, hourly mean dewpoint, hourly mean 10 m wind converted to 2 m, and daily shortwave radiation; missing inputs are not imputed.",
+        "Provider ET0 is retained as a same-reanalysis cross-implementation diagnostic, not independent validation.",
+        "This data does not contain measured precipitation or drip-water isotope values and cannot calibrate speleothem delta18O/delta13C."
+      ],
+      "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "attribution": "Open-Meteo CC BY 4.0; ERA5 produced by ECMWF/Copernicus",
+      "time_coverage": "1950-01-01 to 2025-12-31",
+      "temporal_resolution": "daily; dewpoint and wind aggregated from hourly ERA5 values",
+      "retrieval_script": "scripts/fetch_era5_daily_sites.py",
+      "manifest_path": "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_manifest.json"
     }
   ]
 }
