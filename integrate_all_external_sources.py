@@ -159,20 +159,22 @@ def evaluate_crops(air_t, precip_mm, river_q, base_q):
     return wheat, barley, rice, grape, f"{best[0]} ({best[1]})"
 
 def interp_series(d_map, y):
+    """Interpolate within proxy coverage only; missing/out-of-range data are errors."""
     if not d_map:
-        return 0.0
+        raise ValueError("Cannot interpolate an empty external proxy series.")
     ks = sorted(d_map.keys())
     if y in d_map:
         return d_map[y]
-    if y <= ks[0]:
-        return d_map[ks[0]]
-    if y >= ks[-1]:
-        return d_map[ks[-1]]
+    if y < ks[0] or y > ks[-1]:
+        raise ValueError(
+            f"Requested year {y} is outside proxy coverage {ks[0]}..{ks[-1]}; "
+            "extrapolation is disabled."
+        )
     for i in range(len(ks) - 1):
         y1, y2 = ks[i], ks[i + 1]
         if y1 <= y <= y2:
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
+    raise ValueError(f"No interpolation interval found for year {y}.")
 
 # Master fayllarni yig'ish va tekshirish
 guliya_map = load_guliya_ice()
