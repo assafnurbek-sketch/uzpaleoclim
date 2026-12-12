@@ -53,6 +53,8 @@ python uzpaleoclim.py --site axsikent --start 300 --end 400 --step 10
 ```bash
 python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
+python tests/check_js_syntax.py
+python audit_data_registry.py
 python scripts/validate_contracts.py
 python -m ruff check uzpac tests/test_domain_contracts.py tests/test_contract_registry.py scripts/validate_contracts.py
 ```
@@ -68,7 +70,10 @@ CI.
   yet fully separated into immutable raw, normalized, and derived layers.
 - `results/`: historical and generated reports. Tracked outputs may be legacy
   artifacts; their provenance must be verified before scientific reuse.
-- `schemas/`: versioned JSON schemas and M01–M15 module contract specifications.
+- `schemas/`: run-manifest/module contracts, dataset registry, proxy measurement and archaeobotanical sample schemas.
+- `data/dataset_registry.json`: initial dataset inventory; entries remain subject to source/chronology review.
+- `DATA_GOVERNANCE.md` and `ML_METHODS.md`: provenance policy and reconstruction-method caveats.
+- `audit_data_registry.py`: read-only file-integrity and registry audit.
 - `uzpac/domain/`: evidence, method-card, and run-manifest contracts.
 - `uzpac/api/`: request validation, API error taxonomy, and download path
   security helpers.
