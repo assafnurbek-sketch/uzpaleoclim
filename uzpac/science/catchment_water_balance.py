@@ -46,6 +46,7 @@ def calculate_catchment_water_balance(
     abstraction_mm_day: float,
     interbasin_export_mm_day: float,
     runoff_mm_day: float | None = None,
+    closure_tolerance_mm_day: float | None = None,
     catchment_area_km2: float,
 ) -> CatchmentWaterBalance:
     """Close a catchment water balance or verify an independently supplied runoff.
@@ -91,10 +92,15 @@ def calculate_catchment_water_balance(
     if runoff_mm_day is not None:
         if not math.isfinite(runoff_mm_day) or runoff_mm_day < 0:
             raise ValueError("Supplied runoff must be finite and non-negative.")
-        if not math.isclose(runoff_mm_day, residual, rel_tol=0.0, abs_tol=0.1):
+        if (closure_tolerance_mm_day is None
+                or not math.isfinite(closure_tolerance_mm_day)
+                or closure_tolerance_mm_day < 0):
+            raise ValueError("A finite non-negative closure tolerance is required with supplied runoff.")
+        if abs(runoff_mm_day - residual) > closure_tolerance_mm_day:
             raise ValueError(
                 f"Supplied runoff ({runoff_mm_day} mm/day) does not close "
-                f"the water balance ({residual} mm/day; tolerance 0.1 mm/day)."
+                f"the water balance ({residual} mm/day; tolerance "
+                f"{closure_tolerance_mm_day} mm/day)."
             )
         residual = runoff_mm_day
     discharge = runoff_depth_to_discharge_m3_s(residual, catchment_area_km2)
