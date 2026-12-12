@@ -50,13 +50,16 @@ def _ols(x: list[float], y: list[float]) -> tuple[float, float] | None:
     return my - slope * mx, slope
 
 
-def _metrics(observed: list[float], predicted: list[float], baseline: float) -> dict[str, float | int | None]:
+def _metrics(
+    observed: list[float], predicted: list[float], baseline: float | list[float]
+) -> dict[str, float | int | None]:
     if not observed:
         return {"n": 0, "rmse": None, "mae": None, "bias": None, "r": None, "ce": None}
     errors = [p - o for p, o in zip(predicted, observed)]
     rmse = math.sqrt(statistics.mean(error * error for error in errors))
     mae = statistics.mean(abs(error) for error in errors)
-    denominator = sum((value - baseline) ** 2 for value in observed)
+    baselines = [baseline] * len(observed) if isinstance(baseline, (int, float)) else baseline
+    denominator = sum((value - reference) ** 2 for value, reference in zip(observed, baselines))
     ce = 1 - sum(error * error for error in errors) / denominator if denominator > 0 else None
     return {
         "n": len(observed),
@@ -223,6 +226,7 @@ def chronological_backtest(
     fold_results: list[dict[str, Any]] = []
     pooled_observed: list[float] = []
     pooled_predicted: list[float] = []
+    pooled_baselines: list[float] = []
     for fold in folds:
         train_indices = [i for i, year in enumerate(years) if year <= fold["train_end"]]
         test_indices = [
@@ -239,6 +243,7 @@ def chronological_backtest(
         metrics = _metrics(observed, predicted, baseline)
         pooled_observed.extend(observed)
         pooled_predicted.extend(predicted)
+        pooled_baselines.extend([baseline] * len(observed))
         fold_results.append({**fold, "metrics": metrics})
     if not fold_results:
         return {
@@ -256,7 +261,7 @@ def chronological_backtest(
         "fold_count": len(fold_results),
         "folds": fold_results,
         "pooled_metrics": _metrics(
-            pooled_observed, pooled_predicted, statistics.mean(pooled_observed)
+            pooled_observed, pooled_predicted, pooled_baselines
         ),
     }
 
