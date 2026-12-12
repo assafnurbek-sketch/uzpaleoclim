@@ -17,7 +17,7 @@ Ushbu bosqich UzPaC ishlatishi mumkin bo‘lgan ma’lumotlarning kelib chiqishi
 
 ## 2. Repository inventarizatsiyasi
 
-Git tree bo‘yicha data/ ichida 750 ta fayl mavjud:
+Git tree bo‘yicha data/ ichida 750 ta fayl (jami 223 163 723 bayt) mavjud. CI auditida barcha 750 fayl parse qilindi; 0 ta parse xatosi, 219 ta strukturaviy NOT_VERIFIED fayl aniqlandi:
 
 | Format | Fayllar |
 |---|---:|
@@ -33,17 +33,17 @@ Muhim guruhlar:
 | Guruh | Fayl soni | Dastlabki holat |
 |---|---:|---|
 | era5_master_*.csv | 225 | 219 ta fayl faqat sarlavhadan iborat; 6 tasida qo‘shimcha mazmun bor |
-| era5_safe_daily_*.json | 215 | Namuna tekshiruvida daily nomi vaqt aniqligini isbotlamaydi |
+| era5_safe_daily_*.json | 215 | Barcha 215 faylda 912 ta oylik sana va 4 noyob sonli qiymat; kunlik emas |
 | era5_local_master_*.json | 3 | Tekshirilgan namunada uzoq qator va atigi 4 noyob sonli qiymat |
-| era5_local_seasonal_*.json | 12 | Mavsumiy qatorlar; manba va vaqt qadami alohida tekshirilishi kerak |
+| era5_local_seasonal_*.json | 12 | Barcha 12 faylda daily.time ichida 360 oylik sana (1951–1980), 4 noyob qiymat |
 | era5_seasonal_*.json | 17 | Mavsumiy qatorlar; manba/provenance tekshiruvi zarur |
 | data/treerings/*.txt | 14 | NOAA daraxt halqasi xom manbalari |
 
 era5_master_*.csv fayllarining 219 tasi ma’lumot qatoriga ega emas. Ular kalibrlash, trening yoki validatsiyaga kiritilmasligi kerak. Fayllar saqlanadi.
 
-era5_safe_daily nomli to‘rtta turli koordinata faylida 912 ta sana 1950-01-15 dan 2025-12-15 gacha, ya’ni oyning 15-kuni bo‘yicha joylashgan; tekshirilgan sonli iqlim massivlarida atigi to‘rtta noyob qiymat bo‘lgan. Bu namunalarning vaqt qadami kunlik emasligini ko‘rsatadi. Bu topilma barcha 215 faylga avtomatik tatbiq qilinmaydi: PR CI ishida yangi audit skripti har bir JSON faylining vaqt o‘qini va qiymatlar xilma-xilligini alohida skanerlaydi.
+CI auditida era5_safe_daily nomli barcha 215 fayl tekshirildi: har birida 912 ta sana 1950-01-15 dan 2025-12-15 gacha, har oyning 15-kuni; median qadam 31 kun. Har birida temperature, apparent temperature, precipitation va ET0 massivlari 912 qiymatli, ammo atigi 4 noyob sonli qiymatga ega. Demak, ushbu 215 fayl kunlik emas va o‘zgaruvchan yillik/kunlik instrumental qator sifatida kalibrlash yoki treningga kiritilmasligi kerak.
 
-era5_local_master_40.75_72.72.json namunasida 912 ta vaqt nuqtasi va tekshirilgan sonli o‘zgaruvchilarda to‘rtta noyob qiymat kuzatilgan. Bunday qator yillararo iqlim o‘zgarishini kalibrlash uchun yaroqli deb qabul qilinmaydi.
+era5_local_master guruhidagi barcha 3 faylda 912 ta oylik sana va har bir sonli iqlim massivida atigi 4 noyob qiymat mavjud. era5_local_seasonal guruhidagi barcha 12 faylda esa daily.time ichida 360 ta sana 1951–1980 oralig‘ida, median qadam 31 kun va sonli massivlarda 4 noyob qiymat mavjud. Ularning nomi yoki ichki daily kaliti haqiqiy kunlik kuzatuv ekanini anglatmaydi; bu 15-kundagi oylik qiymatlar bo‘lib, yillararo mustaqil kalibrlash uchun yetarli ma’lumot emas.
 
 ## 3. Speleotema izotoplari
 
@@ -78,7 +78,7 @@ data/treerings/ ichida 14 ta NOAA xom manba fayli mavjud. Metama’lumotlarda qu
 - Esper va boshq. (2007): [10.1007/s00468-006-0104-0](https://doi.org/10.1007/s00468-006-0104-0)
 - Shiyatov va boshq. (2013): [10.1038/ngeo1797](https://doi.org/10.1038/ngeo1797)
 
-Fayllarda Juniperus va Picea schrenkiana kabi turlar ko‘rsatilgan. 4 ta sayt yozuvida balandlik (Elevation_m) ko‘rsatilmagan. Kyrg001–Kyrg007 nomli yetti manbada koordinatalar bir xil — 40.1667° N, 72.5833° E — ko‘rsatilgan; bu koordinatalarning saytlar kesimida to‘g‘riligi birlamchi nashr/xom metama’lumotlar bilan qayta tekshirilishi kerak.
+Fayllarda Juniperus va Picea schrenkiana kabi turlar ko‘rsatilgan. 4 ta sayt yozuvida balandlik (Elevation_m) ko‘rsatilmagan. Kyrg001–Kyrg005 va Kyrg007 nomli olti manbada koordinatalar bir xil — 40.1667° N, 72.5833° E — ko‘rsatilgan; bu koordinatalarning saytlar kesimida to‘g‘riligi birlamchi nashr/xom metama’lumotlar bilan qayta tekshirilishi kerak.
 
 data/kyrg_treering_master.csv:
 - 1 313 yillik qator;
@@ -107,7 +107,7 @@ Bu ma’lumotlar model mahsuloti sifatida qaralishi kerak; ularni mahalliy gidro
 
 ## 7. Arxeologik saytlar reyestri
 
-data/master_220_sites.json da 220 sayt bor. Auditda barcha 220 yozuv uchun region, period_start_ce, period_end_ce va geo_unit maydonlari bo‘sh ekanligi aniqlangan. Quyidagi besh nom ikki martadan uchraydi:
+data/master_220_sites.json da 220 sayt bor. Dataset registry 18 yozuvdan iborat; 4 ta yo‘l topilmadi: UZPAC-CLIMATE-DAILY uchun era5_archive_daily_*.json va hali import qilinmagan uchta nomzod forcing manbasi (eVolv2k, NASA GISS SAOD, GloSSAC). Auditda barcha 220 yozuv uchun region, period_start_ce, period_end_ce va geo_unit maydonlari bo‘sh ekanligi aniqlangan. Quyidagi besh nom ikki martadan uchraydi:
 
 - Devatepa
 - Jiydamozortepa
