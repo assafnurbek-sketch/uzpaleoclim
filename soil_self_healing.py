@@ -90,12 +90,88 @@ def _fetch_openmeteo_fallback(lat, lon):
             "source": "Offline_Default", "updated_at": int(time.time()), "is_fallback": True
         }
 
-def _background_heal(key, lat, lon):
+def _background_heal(key, lat, lon, provenance=None):
+    """Retry SoilGrids in the background and persist an audit of the outcome."""
+    audit = provenance
+    if audit is None:
+        from provenance_runtime import ProvenanceRun
+        audit = ProvenanceRun(
+            site_name=f"Background SoilGrids healing {key}",
+            latitude=lat,
+            longitude=lon,
+        )
+
     res = _fetch_isric_soilgrids(lat, lon)
+    cache_updated = False
+    failure_reason = "SoilGrids so'rovi muvaffaqiyatsiz tugadi yoki yaroqli ma'lumot qaytarmadi."
+
     if res:
         cache = _load_cache()
         cache[key] = res
         _save_cache(cache)
+        cache_updated = True
+        audit.record_source(
+            "soilgrids_bonitet",
+            provenance_class="OBSERVED" if (
+                res.get("source") == "ISRIC_SoilGrids_v2" and not res.get("is_fallback")
+            ) else "UNKNOWN",
+            source_kind="remote_api",
+            source_ref="ISRIC SoilGrids v2.0",
+            status="background_request_succeeded",
+            method="background_cache_refresh",
+            file_path=CACHE_FILE,
+            parameters={
+                "cache_key": key,
+                "latitude": lat,
+                "longitude": lon,
+                "returned_source": res.get("source"),
+                "is_fallback": bool(res.get("is_fallback")),
+                "score": res.get("score"),
+            },
+            note="Fon rejimidagi SoilGrids qayta so'rovi natijasi.",
+        )
+    else:
+        audit.record_missing(
+            "soilgrids_bonitet",
+            reason=failure_reason,
+        )
+
+    audit.record(
+        "cache_update",
+        dataset_id="soilgrids_bonitet",
+        provenance_class="OBSERVED" if cache_updated else "UNAVAILABLE",
+        source_kind="local_cache",
+        file_path=CACHE_FILE if cache_updated else None,
+        status="updated" if cache_updated else "not_updated",
+        method="background_cache_refresh",
+        parameters={
+            "cache_key": key,
+            "latitude": lat,
+            "longitude": lon,
+            "cache_updated": cache_updated,
+            "request_succeeded": bool(res),
+            "returned_source": res.get("source") if res else None,
+        },
+        note=(
+            "Fon rejimida kesh muvaffaqiyatli yangilandi."
+            if cache_updated else
+            "Fon rejimidagi so'rovdan keyin kesh yangilanmadi."
+        ),
+    )
+
+    # The HTTP response may already have been serialized before this thread ends.
+    # Persist a separate completion record so the background result is not lost.
+    try:
+        os.makedirs("results", exist_ok=True)
+        safe_key = key.replace("-", "m").replace(".", "_")
+        audit_path = os.path.join(
+            "results",
+            f"PROVENANCE_SOIL_HEAL_{safe_key}_{time.time_ns()}.json",
+        )
+        audit.write_json(audit_path)
+    except Exception:
+        # Audit persistence must not crash the daemon thread.
+        pass
 
 def get_soilgrids_profile(lat, lon, provenance=None):
     key = f"{lat:.3f}_{lon:.3f}"
@@ -109,7 +185,7 @@ def get_soilgrids_profile(lat, lon, provenance=None):
             return rec["score"]
         # Agar oldin fallback yozilgan bo'lsa, fonda ISRIC ni qayta tekshirib yangilaydi
         if rec.get("is_fallback"):
-            threading.Thread(target=_background_heal, args=(key, lat, lon), daemon=True).start()
+            threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
             return rec["score"]
 
     # 2. ISRIC SoilGrids v2.0 dan olishga urinish
@@ -164,14 +240,14 @@ def get_soilgrids_profile(lat, lon, provenance=None):
         fb = {"score": idw_score, "source": "Spatial_IDW_Heal", "updated_at": now, "is_fallback": True}
         cache[key] = fb
         _save_cache(cache)
-        threading.Thread(target=_background_heal, args=(key, lat, lon), daemon=True).start()
+        threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
         return idw_score
 
     # 4. Muqobil GeoModel + fonda o'zini yangilash
     fb = _fetch_openmeteo_fallback(lat, lon)
     cache[key] = fb
     _save_cache(cache)
-    threading.Thread(target=_background_heal, args=(key, lat, lon), daemon=True).start()
+    threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
     return fb["score"]
 
 if __name__ == "__main__":
