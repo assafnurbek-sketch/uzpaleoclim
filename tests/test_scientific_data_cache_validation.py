@@ -115,6 +115,8 @@ class FakeResponseHandler:
         self.headers = {}
         self.wfile = io.BytesIO()
         self._send_api_error = MethodType(UnifiedPaleoHandler._send_api_error, self)
+        self._acquire_analysis_lock = MethodType(UnifiedPaleoHandler._acquire_analysis_lock, self)
+        self._log_analysis_failure = MethodType(UnifiedPaleoHandler._log_analysis_failure, self)
 
     def send_response(self, status):
         self.status = status
