@@ -9,7 +9,12 @@ from paleo_master_cli import (
     interp_val, load_treerings, interp_forcing
 )
 from provenance_runtime import ProvenanceRun
+from uzpac.science.shared_proxy_methods import block_unverified_forcing
 from uzpac.science.tree_ring_features import trailing_proxy_mean
+from uzpac.science.validation_baselines import (
+    evaluate_chronological_baselines,
+    regression_metrics,
+)
 from integrate_all_external_sources import (
     load_guliya_ice, load_solar_tsi, get_glofas_baseline, evaluate_crops, interp_series
 )
@@ -300,10 +305,21 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
     pred_p = [sum(col) / 3.0 for col in zip(*(model.predict(X_valid) for model in validation_p_models))]
     valid_t = y_t[split_idx:]
     valid_p = y_p[split_idx:]
-    mae_t = round(sum(abs(actual - pred) for actual, pred in zip(valid_t, pred_t)) / len(valid_t), 3)
-    rmse_t = round(math.sqrt(sum((actual - pred) ** 2 for actual, pred in zip(valid_t, pred_t)) / len(valid_t)), 3)
-    mae_p = round(sum(abs(actual - pred) for actual, pred in zip(valid_p, pred_p)) / len(valid_p), 1)
-    rmse_p = round(math.sqrt(sum((actual - pred) ** 2 for actual, pred in zip(valid_p, pred_p)) / len(valid_p)), 1)
+    train_years_split = train_years[:split_idx]
+    validation_years = train_years[split_idx:]
+
+    model_t_metrics = regression_metrics(valid_t, pred_t)
+    model_p_metrics = regression_metrics(valid_p, pred_p)
+    baseline_t = evaluate_chronological_baselines(
+        y_t[:split_idx], valid_t, train_years_split, validation_years
+    )
+    baseline_p = evaluate_chronological_baselines(
+        y_p[:split_idx], valid_p, train_years_split, validation_years
+    )
+    mae_t = round(model_t_metrics["mae"], 3)
+    rmse_t = round(model_t_metrics["rmse"], 3)
+    mae_p = round(model_p_metrics["mae"], 1)
+    rmse_p = round(model_p_metrics["rmse"], 1)
 
     # Final deployment models are refit on the complete calibration period;
     # reported metrics above remain chronological out-of-sample holdout metrics.
@@ -319,6 +335,43 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
         "validation_rmse_T": rmse_t,
         "validation_mae_P": mae_p,
         "validation_rmse_P": rmse_p,
+        "validation_bias_T": round(model_t_metrics["bias"], 3),
+        "validation_r2_T": (
+            round(model_t_metrics["r2"], 4)
+            if model_t_metrics["r2"] is not None else None
+        ),
+        "validation_bias_P": round(model_p_metrics["bias"], 1),
+        "validation_r2_P": (
+            round(model_p_metrics["r2"], 4)
+            if model_p_metrics["r2"] is not None else None
+        ),
+        "validation_n_T": model_t_metrics["n"],
+        "validation_n_P": model_p_metrics["n"],
+        "baseline_climatology_mae_T": round(baseline_t["climatology"]["metrics"]["mae"], 3),
+        "baseline_climatology_rmse_T": round(baseline_t["climatology"]["metrics"]["rmse"], 3),
+        "baseline_climatology_mae_P": round(baseline_p["climatology"]["metrics"]["mae"], 1),
+        "baseline_climatology_rmse_P": round(baseline_p["climatology"]["metrics"]["rmse"], 1),
+        "beats_climatology_mae_T": model_t_metrics["mae"] < baseline_t["climatology"]["metrics"]["mae"],
+        "beats_climatology_mae_P": model_p_metrics["mae"] < baseline_p["climatology"]["metrics"]["mae"],
+        "baseline_persistence_1step_T": (
+            round(baseline_t["persistence_1step"]["metrics"]["mae"], 3)
+            if baseline_t["persistence_1step"] is not None else None
+        ),
+        "baseline_persistence_1step_P": (
+            round(baseline_p["persistence_1step"]["metrics"]["mae"], 1)
+            if baseline_p["persistence_1step"] is not None else None
+        ),
+        "beats_persistence_1step_mae_T": (
+            model_t_metrics["mae"] < baseline_t["persistence_1step"]["metrics"]["mae"]
+            if baseline_t["persistence_1step"] is not None else None
+        ),
+        "beats_persistence_1step_mae_P": (
+            model_p_metrics["mae"] < baseline_p["persistence_1step"]["metrics"]["mae"]
+            if baseline_p["persistence_1step"] is not None else None
+        ),
+        "persistence_protocol": "rolling_one_step_previous_observation",
+        "persistence_unavailable_reason_T": baseline_t.get("persistence_unavailable_reason"),
+        "persistence_unavailable_reason_P": baseline_p.get("persistence_unavailable_reason"),
         "validation_method": "chronological_holdout_80_20",
     }
     return (means, stds), models_t, models_app, models_p, metrics
@@ -327,6 +380,18 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
+    )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "LEGACY_NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_ML_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The ML feature vector uses the embedded volcanic/solar forcing table "
+            "with UNKNOWN provenance, no verified primary citation, calibration "
+            "or uncertainty. ML reconstruction is disabled until this forcing "
+            "source is verified or the feature is removed and the model retrained."
+        ),
     )
     proxy_files = [
         "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
@@ -350,13 +415,6 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
         )
     else:
         provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
-    provenance.record_source(
-        "LEGACY_NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
-        source_kind="hard_coded_parameter_table",
-        method="linear interpolation via master engine",
-        temporal_coverage="-200..1950 CE",
-        note="Primary source, calibration and uncertainty are not established.",
-    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     ks_o  = load_cave_group([("clean_ks06a.csv", 1000.0), ("clean_ks08.csv", 1000.0)], max(1, step_yr))
     ton_o = load_cave_group([("clean_ton1.csv", 1.0), ("clean_ton2.csv", 1.0)], max(1, step_yr))
@@ -379,14 +437,6 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
     scaler, m_t, m_app, m_p, metrics = train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map)
 
     target_years = list(range(start_ce, end_ce + 1, step_yr))
-    for target_year in target_years:
-        provenance.record_interpolation(
-            "LEGACY_NATURAL_FORCING_TABLE",
-            method="linear interpolation via master engine",
-            target_year=target_year, bounds=None,
-            provenance_class="UNKNOWN",
-            note="The legacy feature builder does not expose interpolation bounds.",
-        )
     X_pred_raw = [build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr) for y in target_years]
     X_pred = standardize_transform(X_pred_raw, scaler[0], scaler[1])
 
@@ -432,6 +482,17 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
         f"MAE P={metrics['validation_mae_P']} mm, RMSE P={metrics['validation_rmse_P']} mm "
         f"({metrics['validation_method']})"
     )
+    print(
+        "Baseline MAE: "
+        f"T climatology={metrics['baseline_climatology_mae_T']}°C, "
+        f"persistence-1step={metrics['baseline_persistence_1step_T']}°C; "
+        f"P climatology={metrics['baseline_climatology_mae_P']} mm, "
+        f"persistence-1step={metrics['baseline_persistence_1step_P']} mm. "
+        f"ML beats baselines: T={metrics['beats_climatology_mae_T']}/"
+        f"{metrics['beats_persistence_1step_mae_T']}, "
+        f"P={metrics['beats_climatology_mae_P']}/"
+        f"{metrics['beats_persistence_1step_mae_P']}"
+    )
     print("-" * 124)
     print(f"{'Yil':6s} | {'RF T':7s} | {'GBR T':7s} | {'GPR T':7s} | {'Ansambl T (±σ)':15s} | {'His qil. T':10s} | {'Ansambl P':10s} | {'Daryo Q':9s} | {'Eng mos ekin'}")
     print("-" * 124)
@@ -458,7 +519,11 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
         units="mixed; see CSV column definitions",
         parameters={"validation_method": metrics.get("validation_method"),
                     "validation_mae_T": metrics.get("validation_mae_T"),
-                    "validation_mae_P": metrics.get("validation_mae_P")},
+                    "validation_mae_P": metrics.get("validation_mae_P"),
+                    "baseline_climatology_mae_T": metrics.get("baseline_climatology_mae_T"),
+                    "baseline_climatology_mae_P": metrics.get("baseline_climatology_mae_P"),
+                    "baseline_persistence_1step_T": metrics.get("baseline_persistence_1step_T"),
+                    "baseline_persistence_1step_P": metrics.get("baseline_persistence_1step_P")},
     )
     out_html = f"results/ML_TOP3_{safe}_{start_ce}_{end_ce}_CE.html"
     tr_html = "".join(
@@ -474,6 +539,7 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
 <body><div class="wrap">
 <h2>{label} ({lat}°N, {lon}°E) — UzPaleoClim Top-3 ML Ansambl Hisoboti ({start_ce}–{end_ce} CE)</h2>
 <p style="color:#475569;font-size:13px">Algoritmlar: <b>Random Forest</b> + <b>Gradient Boosting</b> + <b>Gaussian Process</b> | Kalibratsiya ({metrics['train_years']}): Harorat MAE = <b>{metrics['validation_mae_T']} °C</b>, Yog'in MAE = <b>{metrics['validation_mae_P']} mm</b></p>
+<p style="color:#475569;font-size:13px">Bazaviy MAE: T climatology={metrics['baseline_climatology_mae_T']} °C; persistence (1-step)={metrics['baseline_persistence_1step_T']} °C. Yog'in: climatology={metrics['baseline_climatology_mae_P']} mm; persistence (1-step)={metrics['baseline_persistence_1step_P']} mm. Persistence rolling one-step hindcast bo'lib, ko'p yillik mustaqil bashorat emas.</p>
 <table><thead><tr>
   <th>Yil (CE)</th><th>RF T</th><th>GBR T</th><th>GPR T</th>
   <th>Ansambl T (±σ)</th><th>Real his qil. T</th><th>Ansambl Yog'in</th><th>Daryo oqimi</th><th>Eng mos ekin</th>

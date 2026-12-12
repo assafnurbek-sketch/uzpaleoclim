@@ -42,6 +42,8 @@ jobs:
             provenance_runtime.py soil_self_healing.py uzpac tests scripts/validate_contracts.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
+      - name: Audit NOAA δ18O source preservation and chronology links
+        run: python scripts/audit_d18o_sources.py
       - name: Check JavaScript syntax
         run: python tests/check_js_syntax.py
       - name: Validate scientific JSON contracts

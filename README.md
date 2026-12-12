@@ -55,6 +55,7 @@ python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 python tests/check_js_syntax.py
 python audit_data_registry.py
+python scripts/audit_d18o_sources.py
 python scripts/validate_contracts.py
 python -m ruff check uzpac tests/test_domain_contracts.py tests/test_contract_registry.py scripts/validate_contracts.py
 ```
@@ -74,6 +75,7 @@ CI.
 - `data/dataset_registry.json`: initial dataset inventory; entries remain subject to source/chronology review.
 - `DATA_GOVERNANCE.md` and `ML_METHODS.md`: provenance policy and reconstruction-method caveats.
 - `audit_data_registry.py`: read-only file-integrity and registry audit.
+- `scripts/audit_d18o_sources.py`: read-only NOAA-to-clean-CSV δ18O source and chronology audit; it never edits source files.
 - `uzpac/domain/`: evidence, method-card, and run-manifest contracts.
 - `uzpac/api/`: request validation, API error taxonomy, and download path
   security helpers.
