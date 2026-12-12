@@ -36,7 +36,7 @@ The following regression cases have been added:
 - unverified legacy soil cache rejection;
 - missing or unverified seasonal daily cache rejection.
 
-The first CI attempt failed during whole-repository compilation because several pre-existing, untouched files contain Python 3.11 syntax errors (including `fix_river_snap.py` and multiple f-strings). The workflow was narrowed to the audited modules and tests. The narrowed workflow has not yet returned a completed result. Therefore tests are **not yet certified as passing**.
+The first CI attempt failed during whole-repository compilation because several pre-existing, untouched files contain Python 3.11 syntax errors (including `fix_river_snap.py` and multiple f-strings). The workflow was narrowed to the audited modules and tests. The latest focused GitHub Actions run completed successfully: audited Python modules compiled and all regression tests passed. This does not certify the entire repository or the scientific validity of all model outputs.
 
 ## Critical remaining blockers before data-gap filling
 
