@@ -68,8 +68,6 @@ def age_interval_from_reported_uncertainty(
     assumed. Missing or unsupported uncertainty metadata returns None.
     """
     age = _finite_number(age_years_bp, "age_years_bp")
-    if age < 0:
-        raise ValueError("age_years_bp cannot be negative.")
     if uncertainty_value is None or uncertainty_unit is None:
         return None
     if uncertainty_unit not in _UNCERTAINTY_TO_YEARS:
@@ -81,11 +79,6 @@ def age_interval_from_reported_uncertainty(
     width = uncertainty * _UNCERTAINTY_TO_YEARS[uncertainty_unit]
     lower = age - width
     upper = age + width
-    if lower < 0:
-        raise ValueError(
-            "Reported age interval crosses 0 BP; retain for source-specific review "
-            "rather than silently clipping the interval."
-        )
     return AgeInterval(
         age_years_bp=age,
         lower_years_bp=lower,
