@@ -47,7 +47,12 @@ The exact guarded entrypoints are recorded in data/formula_registry.json. The po
 
 In integrate_all_external_sources.py, importing the module previously loaded external proxy files and wrote data/integrated_external_proxies.json. This write is now under the explicit CLI entry point. Importing the module is read-only.
 
-### 2.4 Regression tests
+### 2.4 API behavior and syntax corrections
+
+- ScientificFormulaBlocked is mapped to the stable API error scientific_input_unavailable (HTTP 422), rather than being reported as an unexpected server failure.
+- Expanding the CI compile scope exposed pre-existing Python 3.11 f-string syntax errors in paleo_query.py, paleo_feels_like_system.py, reconstruct_historical_era.py, calibrate_uzb_meteo.py, integrate_treerings.py and multi_proxy_paleo_engine.py. Their output-header formatting was changed to str.format; no scientific calculation was changed by these syntax fixes.
+
+### 2.5 Regression tests
 
 New tests cover:
 - blocking unverified isotope-to-temperature transfer;
