@@ -569,7 +569,10 @@ def main() -> int:
             "chronological_status": chrono.get("status"),
             "chronological_folds": chrono.get("fold_count"),
             "pooled_rmse": (chrono.get("pooled_metrics") or {}).get("rmse"),
+            "pooled_re": (chrono.get("pooled_metrics") or {}).get("re"),
             "pooled_ce": (chrono.get("pooled_metrics") or {}).get("ce"),
+            "pooled_cvre": chrono.get("cvre"),
+            "skill_score_vs_training_climatology": (chrono.get("pooled_metrics") or {}).get("skill_score_vs_training_climatology"),
             "autocorrelation_p": significance.get("p_value"),
             "autocorrelation_p_fdr_bh": significance.get("p_value_fdr_bh"),
         })
