@@ -37,10 +37,9 @@ def get_era5_seasonal_baseline(lat, lon, provenance=None):
     url = (
         f"https://archive-api.open-meteo.com/v1/archive?"
         f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2024-12-31"
-        f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean&timezone=auto"
+        f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean"
+        f"&models=era5_land&timezone=auto"
     )
-    ctx = ssl._create_unverified_context()
-    req = urllib.request.Request(url, headers={"User-Agent": "UzPaleoClim/1.0"})
     raw = _local_seasonal_era5_bytes(lat, lon, provenance=provenance)
     data = json.loads(raw.decode("utf-8"))
 
@@ -77,6 +76,10 @@ def get_era5_seasonal_baseline(lat, lon, provenance=None):
                 # Mavsumiy ekstremumlar (eng issiq 5 kun va eng sovuq 5 kun o'rtachasi)
                 abs_max.append(sum(sorted(rec["max"], reverse=True)[:5]) / 5.0)
                 abs_min.append(sum(sorted(rec["min"])[:5]) / 5.0)
+        if len(b_mean) < 25:
+            raise RuntimeError(
+                f"Seasonal baseline blocked for {s_name}: only {len(b_mean)} of 30 baseline years are available."
+            )
         baseline[s_name] = {
             "mean": round(sum(b_mean) / len(b_mean), 2),
             "avg_max": round(sum(b_max) / len(b_max), 2),
@@ -196,42 +199,82 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
     return out_html
 
 def _local_seasonal_era5_bytes(lat, lon, provenance=None):
-    """Fail closed until a source-verified daily climate dataset is supplied."""
+    """Fetch or read checksum-verified ERA5-Land daily data; never synthesize values."""
+    import hashlib
+    import json
     import os
+    from urllib.request import Request, urlopen
 
     os.makedirs("data", exist_ok=True)
     cpath = f"data/era5_local_seasonal_{float(lat):.2f}_{float(lon):.2f}.json"
     sidecar_path = cpath + ".provenance.json"
-    if os.path.exists(cpath) and os.path.exists(sidecar_path):
-        # A future sidecar-aware loader must validate its schema, source URL,
-        # retrieval timestamp, checksum, units and temporal coverage before use.
-        reason = (
-            "A seasonal daily cache and provenance sidecar exist, but this version "
-            "does not yet validate the sidecar contract; refusing unverified input."
-        )
-    else:
-        reason = (
-            "No source-verified daily climate dataset is available. Synthetic "
-            "monthly midpoint values and caches without validated provenance "
-            "metadata are disabled; seasonal baseline calculation is blocked."
-        )
+    url = (
+        "https://archive-api.open-meteo.com/v1/archive?"
+        f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2024-12-31"
+        "&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean"
+        "&models=era5_land&timezone=auto"
+    )
+    raw = None
+    if os.path.isfile(cpath) and os.path.isfile(sidecar_path):
+        with open(sidecar_path, "r", encoding="utf-8") as handle:
+            metadata = json.load(handle)
+        with open(cpath, "rb") as handle:
+            cached_raw = handle.read()
+        digest = hashlib.sha256(cached_raw).hexdigest()
+        if (
+            metadata.get("source") == "Open-Meteo Archive API"
+            and metadata.get("model") == "ERA5-Land"
+            and metadata.get("url") == url
+            and abs(float(metadata.get("latitude", 999)) - float(lat)) < 1e-6
+            and abs(float(metadata.get("longitude", 999)) - float(lon)) < 1e-6
+            and metadata.get("sha256") == digest
+        ):
+            raw = cached_raw
+
+    if raw is None:
+        request = Request(url, headers={"User-Agent": "UzPaC/1.0"})
+        with urlopen(request, timeout=90) as response:
+            raw = response.read()
+        payload = json.loads(raw.decode("utf-8"))
+        daily = payload.get("daily", {})
+        required = ("time", "temperature_2m_max", "temperature_2m_min", "temperature_2m_mean")
+        if any(key not in daily for key in required):
+            raise RuntimeError("ERA5-Land archive response lacks required daily temperature variables.")
+        lengths = {len(daily[key]) for key in required}
+        if len(lengths) != 1 or not daily["time"]:
+            raise RuntimeError("ERA5-Land daily arrays are empty or have inconsistent lengths.")
+        with open(cpath, "wb") as handle:
+            handle.write(raw)
+        metadata = {
+            "source": "Open-Meteo Archive API",
+            "model": "ERA5-Land",
+            "url": url,
+            "latitude": float(lat),
+            "longitude": float(lon),
+            "temporal_coverage": [daily["time"][0], daily["time"][-1]],
+            "variables": list(required),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        with open(sidecar_path, "w", encoding="utf-8") as handle:
+            json.dump(metadata, handle, indent=2)
+
+    payload = json.loads(raw.decode("utf-8"))
+    daily = payload.get("daily", {})
+    required = ("time", "temperature_2m_max", "temperature_2m_min", "temperature_2m_mean")
+    if any(key not in daily for key in required):
+        raise RuntimeError("Cached ERA5-Land data lack required daily variables.")
+    if not any(str(day).startswith("1951-") for day in daily["time"]) or not any(
+        str(day).startswith("1980-") for day in daily["time"]
+    ):
+        raise RuntimeError("ERA5-Land cache does not cover the complete 1951-1980 baseline period.")
 
     if provenance is not None:
-        provenance.record(
-            "data_unavailable", dataset_id="SEASONAL-DAILY-BASELINE",
-            provenance_class="UNAVAILABLE", source_kind="none",
-            status="blocked", temporal_coverage="1951-1980",
-            units="degree_Celsius", note=reason,
+        provenance.record_source(
+            "ERA5_LAND_DAILY", provenance_class="EXTERNAL_DATA",
+            source_kind="verified_remote_cache", source_ref=url,
+            file_path=cpath, temporal_coverage="1950-01-01 to 2024-12-31",
+            units="degree_Celsius",
+            parameters={"latitude": float(lat), "longitude": float(lon), "model": "ERA5-Land"},
+            note="Daily values fetched from Open-Meteo Archive API; cache accepted only after source, coordinate and SHA-256 checks.",
         )
-    raise RuntimeError(reason)
-
-if __name__ == "__main__":
-    lat = float(sys.argv[1]) if len(sys.argv) >= 2 else 40.88
-    lon = float(sys.argv[2]) if len(sys.argv) >= 3 else 71.45
-    s_ce = int(sys.argv[3]) if len(sys.argv) >= 4 else 300
-    e_ce = int(sys.argv[4]) if len(sys.argv) >= 5 else 400
-    step = int(sys.argv[5]) if len(sys.argv) >= 6 else 10
-    lbl = sys.argv[6] if len(sys.argv) >= 7 else "Axsikent"
-    h = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, lbl)
-    os.system(f"open '{h}'")
-
+    return raw
