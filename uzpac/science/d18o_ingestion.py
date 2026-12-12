@@ -71,7 +71,8 @@ class IngestedObservation:
     age_uncertainty_unit: str | None
     uncertainty_link_status: str
     source_file: str
-    source_row: int
+    source_row: int | None
+    source_match_status: str
     source_age_column: str
     source_isotope_column: str
     doi: str = NOAA_DOI
@@ -195,6 +196,7 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
     duplicate_ages: set[float] = set()
     seen_ages: set[float] = set()
     uncertainty_linked = 0
+    ambiguous_matches = 0
     for row_number, row in enumerate(clean_rows, start=2):
         age = _finite_number(row.get("age_bp"))
         value = _finite_number(row.get("proxy_val"))
@@ -208,15 +210,15 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
 
         match_key = (round(age, 9), round(value, 9))
         candidates = raw_index.get(match_key, [])
-        if len(candidates) != 1:
+        if not candidates:
             unmatched += 1
             continue
-        source = candidates[0]
         matched += 1
-        uncertainty = (
-            uncertainty_by_depth.get(source["depth"])
-            if source["depth"] is not None else None
-        )
+        source = candidates[0] if len(candidates) == 1 else None
+        if source is None:
+            ambiguous_matches += 1
+        depth = source["depth"] if source is not None else None
+        uncertainty = uncertainty_by_depth.get(depth) if depth is not None else None
         if uncertainty is not None:
             uncertainty_linked += 1
         observations.append(IngestedObservation(
@@ -227,12 +229,13 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
             age_years_bp=age * spec.years_per_age_unit,
             isotope_value=value,
             isotope_unit="‰ VPDB",
-            depth_mm=source["depth"],
+            depth_mm=depth,
             age_uncertainty=uncertainty,
             age_uncertainty_unit=spec.uncertainty_unit if uncertainty is not None else None,
             uncertainty_link_status="linked_by_exact_depth" if uncertainty is not None else "not_linked",
             source_file=spec.noaa_path,
-            source_row=source["row"],
+            source_row=source["row"] if source is not None else None,
+            source_match_status="unique_exact_match" if source is not None else "ambiguous_duplicate_exact_match",
             source_age_column=spec.age_column,
             source_isotope_column=spec.isotope_column,
         ))
@@ -248,6 +251,9 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
               "PASS" if matched == len(clean_rows) and not unmatched and not invalid_clean
               else "FAIL",
               f"{matched}/{len(clean_rows)} rows matched exactly; unmatched={unmatched}; invalid_clean={invalid_clean}."),
+        Check("ambiguous_noaa_matches",
+              "PASS" if ambiguous_matches == 0 else "NOT VERIFIED",
+              f"{ambiguous_matches} cleaned rows have duplicate exact NOAA age/value matches; isotope values match, but a unique source row/depth cannot be assigned."),
         Check("invalid_noaa_rows",
               "PASS" if invalid_raw == 0 else "NOT VERIFIED",
               f"{invalid_raw} NOAA rows lacked a finite age or isotope value; these were not converted to zero."),
