@@ -3,7 +3,7 @@
   "audit_date": "2026-12-12",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
-  "base_commit": "234179a5de340323de2306d806f2af47b493cc68",
+  "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
   "purpose": "Static mathematical, dimensional, physical and methodological inventory. Status is not a scientific validation certificate.",
   "status_definitions": {
     "MATHEMATICALLY_VALID_WITH_REQUIREMENTS": "Algebra/dimensions correct under explicit assumptions; does not validate scientific interpretation.",
@@ -52,7 +52,7 @@
     "phase3_phase4_method_extensions": 8,
     "formula_inventory_note": "36 Phase-2 formula/method families plus 8 Phase-3/Phase-4 calibration, chronology, validation, metric and location-mapping methods; total 44."
   },
-  "formula_count": 44,
+  "formula_count": 48,
   "formulas": [
     {
       "id": "ISO-001",
@@ -493,6 +493,46 @@
       "status": "EXPLORATORY_MAPPING_HEURISTIC",
       "execution_policy": "RESTRICTED",
       "finding": "Explicitly prevents unsupported elevation downscaling and separates conflicting site metadata. The 20 km and 300 m cutoffs are project safeguards, not universal physical tolerances."
+    },
+    {
+      "id": "HYD-004",
+      "file": "uzpac/science/fao56.py; scripts/fetch_era5_daily_sites.py",
+      "symbol": "Daily reference evapotranspiration (FAO-56 Penman–Monteith)",
+      "expression": "ET0=[0.408Δ(Rn−G)+γ·900/(T+273)·u2·(es−ea)]/[Δ+γ(1+0.34u2)]",
+      "units": "ET0 mm day−1; Rn,G MJ m−2 day−1; T °C; u2 m s−1; es,ea,Δ,γ kPa-based FAO-56 units",
+      "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Implements the standardized FAO-56 daily grass-reference equation with explicit temperature, mean relative humidity, wind-height, radiation, latitude and elevation inputs. Missing inputs fail closed. It is not crop ETc, actual ET, a catchment water balance, or a locally validated station product; ERA5 inputs remain gridded model reanalysis."
+    },
+    {
+      "id": "AGRO-004",
+      "file": "uzpac/science/crop_water_balance.py",
+      "symbol": "FAO-56 root-zone depletion and crop water stress",
+      "expression": "TAW=1000(θFC−θWP)Zr; RAW=p·TAW; ETc=Kc·ET0; ETa=Ks·ETc; Dr,i=Dr,i−1−(P−RO)−I−CR+DP+ETa",
+      "units": "TAW, RAW, ETc, ETa, Dr, P, RO, I, CR, DP in mm; θ in m3/m3; Zr in m; ET0 mm/day",
+      "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Explicit-input daily FAO-56 root-zone accounting; requires documented soil field capacity/wilting point/root depth, crop-stage Kc and depletion fraction p, plus measured/modelled rainfall, runoff, irrigation and capillary rise. No defaults, crop yield or site-calibrated result are claimed."
+    },
+    {
+      "id": "HYD-005",
+      "file": "uzpac/science/catchment_water_balance.py",
+      "symbol": "Catchment mass balance and runoff-depth-to-discharge conversion",
+      "expression": "Qdepth=P+snowmelt+glaciermelt+GWin+return+interbasin_import−AET−groundwater_outflow−ΔS−abstraction−interbasin_export; Qm3/s=Qdepth(mm/day)·Area(km2)·1000/86400",
+      "units": "All fluxes mm/day catchment-equivalent; area km2; discharge m3/s",
+      "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Dimensionally explicit catchment water-balance closure and unit conversion. It is not a rainfall-runoff generation/routing model; all terms must be independently measured or supplied by calibrated models. Negative residual or inconsistent observed runoff fails closed."
+    },
+    {
+      "id": "GHG-007",
+      "file": "uzpac/science/radiative_forcing.py",
+      "symbol": "CO2 logarithmic radiative forcing (Myhre et al., 1998)",
+      "expression": "ΔF=5.35·ln(C/C0)",
+      "units": "ΔF W m−2; C and C0 ppm",
+      "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SCENARIO_VALIDATED",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Implements the published logarithmic CO2 forcing approximation only. It does not infer temperature, climate sensitivity, hydrological response or a scenario forecast; multi-gas overlap and carbon-cycle dynamics are outside scope."
     }
   ]
 }

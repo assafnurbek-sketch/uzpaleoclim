@@ -3,11 +3,11 @@
   "audit_date": "2026-12-12",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
-  "base_commit": "d1e9bb1762bb7eddaf894c20acfffb10b969f49f",
+  "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
   "purpose": "Read-only inventory plus reproducible exploratory calibration experiments. Exploratory fits and chronological holdout evaluation are recorded, but no proxy family is scientifically approved or promoted for production reconstruction.",
   "policy": {
     "calibration_performed": true,
-    "calibration_performed_scope": "Exploratory tree-ring experiments only: raw RWL KYRG012-KYRG015 and separate PAGES2k v2.0.0 Kyrgyz trsgi series. New outputs are CI artifacts; existing source and result files are untouched.",
+    "calibration_performed_scope": "Exploratory tree-ring experiments only: raw RWL KYRG012-KYRG015 and separate PAGES2k v2.0.0 Kyrgyz trsgi series. New outputs are CI artifacts; existing source and result files are untouched.; a new 1950–2025 daily ERA5 site data acquisition and local FAO-56 ET0 calculation pipeline is added as a reproducible CI artifact, not a station-calibrated result.",
     "independent_validation_performed": true,
     "independent_validation_scope": "Chronological 1981-2005 holdout is evaluated after fitting/season selection in 1959-1980; this is exploratory model evaluation, not scientific approval of a transfer function.",
     "scientifically_calibrated_models": 0,
@@ -227,6 +227,26 @@
         "ERA5 is a gridded reanalysis target, not a local station observation.",
         "Exploratory holdout results are not scientific approval of a millennial transfer function."
       ]
+    },
+    {
+      "id": "ERA5-DAILY-SITES-1950-2025",
+      "paths": [
+        "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_1950_2025.csv",
+        "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_manifest.json"
+      ],
+      "role": "gridded_reanalysis_reference_and_ET0_method_validation",
+      "inspected_inventory": "A reproducible API pipeline is implemented to fetch daily ERA5 weather variables and daily mean relative humidity/wind for four explicit sites, calculate daily FAO-56 ET0, write SHA-256 provenance metadata. CI execution and the artifact must complete before rows are available.",
+      "nominal_coverage": "1950-01-01 to 2025-12-31",
+      "status": "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "ERA5 is a 0.25-degree gridded reanalysis and is not direct station observation or cave microclimate.",
+        "The FAO-56 ET0 calculation is a standard method implementation; its site-level accuracy still requires comparison with quality-controlled station observations.",
+        "Provider ET0 is not requested because Open-Meteo documents it for ERA5-Seamless/ERA5-Land, not pure ERA5; the acquisition retains a single ERA5 model family.",
+        "No precipitation isotope, drip-water isotope or modern carbonate measurements are supplied; speleothem proxy calibration remains blocked.",
+        "The API DEM elevation and the cave/archive published elevation are both recorded where available; discrepancies require review before final site use."
+      ],
+      "future_rebuild": "Run scripts/fetch_era5_daily_sites.py. Preserve the CSV and JSON manifest from the uzpac-era5-daily-sites CI artifact, verify SHA-256, API variables, ERA5 model selection, coordinates, UTC dates and CC BY 4.0 attribution. For scientific validation, compare against quality-controlled station observations and a second independent ET0 implementation."
     }
   ],
   "code_path_findings": [
@@ -271,13 +291,27 @@
       "doi": "10.5158/ARP/29W5J3",
       "publication_doi": "10.5194/essd-18-8667-2026",
       "role": "Candidate external source for cave precipitation isotopes, drip-water isotopes/rates and modern carbonate records.",
-      "limitation": "75 cave sites are catalogued; no exact alias/coordinate match to Kesang KS06A/KS08 or Ton TON1/TON2 has yet been confirmed. A database's existence does not establish that the target caves are covered."
+      "limitation": "The public source snapshot includes Monv1_sites.csv (75 monitored caves), SISALv3_site.csv and Records_sisalv3_and_monv1.csv. Kesang cave (SISALv3 site_id 2; 42.87, 81.75; 2,000 m) and Tonnel’naya cave (site_id 9; 38.4, 67.23; 3,226 m) are present in SISALv3 metadata but each has monitoring='no'; neither appears in the Monv1 monitored-site inventory or the SISALv3-to-Monv1 linkage table. Therefore the database supplies no matched modern cave-monitoring series for these target caves. See data/external_sources/sisal_target_cave_monitoring_coverage.json."
     },
     {
       "id": "GFZ-FOCUS-SITE-CENTRAL-ASIA",
       "url": "https://www.gfz.de/en/section/geomorphology/projects/focus-site-central-asia-palaeoclimate-environment-and-climate-change/speleothems-and-monitoring",
       "role": "Research lead: GFZ reports precipitation collectors in Kyrgyzstan and cave temperature/humidity loggers since 2011.",
       "limitation": "Public project summary does not identify a confirmed match to the repository's exact cave/sample IDs or publish a complete site-specific drip-water/calcite isotope series."
+    },
+    {
+      "id": "OPEN-METEO-HISTORICAL-ERA5",
+      "title": "Open-Meteo Historical Weather API — ERA5",
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "role": "Open, gridded daily ERA5 reanalysis inputs for climate context at Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave; API retrieval and local FAO-56 ET0 computation are reproducible in CI.",
+      "limitation": "0.25° reanalysis is modelled, not a local station or cave microclimate. It cannot provide measured precipitation δ18O, drip-water isotope, modern carbonate, or archaeological-context proxy calibration. Open-Meteo data require CC BY 4.0 attribution and non-commercial use under its free API terms."
+    },
+    {
+      "id": "FAO56-PENMAN-MONTEITH",
+      "title": "FAO Irrigation and Drainage Paper 56, Chapter 2",
+      "url": "https://www.fao.org/4/X0490E/x0490e06.htm",
+      "role": "Standard equation and unit conventions for daily grass-reference ET0.",
+      "limitation": "ET0 is reference-crop evapotranspiration, not actual ET or crop ETc. Crop coefficients, soil water balance and local observations are separately required."
     }
   ],
   "future_data_requirements": {
