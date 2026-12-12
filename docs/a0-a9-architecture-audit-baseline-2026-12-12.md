@@ -240,3 +240,141 @@ PR #10's `_send_api_error()` maps every `ValueError` to HTTP 400 `invalid_reques
 **Impact:** the frontend and monitoring can misreport scientific input unavailability as a client request error, making diagnosis and operational reporting misleading.
 
 **Required action:** use explicit exception types for request validation, missing/unverified scientific inputs, out-of-coverage data, and unexpected internal failures. Map those types to stable API codes (for example 400, 422/503, and 500) and test each category. Avoid relying on broad built-in exception classes as domain error codes.
+
+
+## A0 expanded source-level findings (verified against main)
+
+### A0-18 — Soil self-healing exposes fallback scores as ordinary numeric results
+**Severity: Critical scientific-integrity risk**
+
+`soil_self_healing.py::_fetch_openmeteo_fallback()` creates elevation-band soil parameter sets and, on failure, a hard-coded `Offline_Default`. `get_soilgrids_profile()` returns their numeric `score` for cached fallback records, new IDW estimates, and GeoModel defaults. The background healing thread may refresh the cache later, but the current request has already received the fallback score. The caller receives a float, not an evidence-bearing result object.
+
+**Impact:** a fallback/model estimate can be consumed as if it were a verified SoilGrids-derived score. The asynchronous refresh does not correct the already returned value.
+
+**Required action:** scientific endpoints must not receive fallback values as ordinary numbers. Return a typed result carrying value, evidence class, method, source, uncertainty, and status; default scientific policy must block fallback use. Separate exploratory fallback UI from scientific calculations.
+
+### A0-19 — TLS certificate verification is disabled in acquisition and legacy engines
+**Severity: High security/data-integrity risk**
+
+The source scan found `ssl._create_unverified_context()` or equivalent unverified contexts in `download_kyrg_taj_rwl.py`, `download_open_sources.py`, `fetch_ca_treerings.py`, `fetch_uzb_archaeology.py`, `calibrate_uzb_meteo.py`, `fix_compare.py`, `fix_river_snap.py`, `paleo_master_cli.py`, `multi_proxy_paleo_engine.py`, `paleo_agro_system.py`, `paleo_query.py`, `paleo_feels_like_system.py`, and `site_paleo_analyzer.py` (some scripts wrap or patch URL access).
+
+**Impact:** a man-in-the-middle can alter downloaded scientific inputs without certificate validation. Hashing a cache after insecure acquisition does not authenticate the upstream source.
+
+**Required action:** use default verified TLS; reject insecure contexts; pin/check authoritative URLs and dataset metadata; preserve retrieval records and checksums. Historical patchers should not be executed.
+
+### A0-20 — Data acquisition scripts perform network and filesystem work at import time
+**Severity: High operational/reproducibility risk**
+
+Examples include `download_kyrg_taj_rwl.py` and `fetch_ca_treerings.py` (network directory scans/downloads), `download_open_sources.py` (creates directories and downloads datasets), and `fetch_uzb_archaeology.py` (writes site JSON/CSV/GeoJSON). These scripts have no safe library API boundary and execute their acquisition workflow as module top-level code.
+
+**Impact:** importing a module can trigger network requests and mutate data. A test discovery/import, reuse from a pipeline, or IDE inspection can unexpectedly download or overwrite files.
+
+**Required action:** make each acquisition step an explicit function and CLI command; require explicit destination, source allowlist, and overwrite policy; record provenance; keep import side-effect free.
+
+### A0-21 — Legacy forecast scripts contain random/synthetic generators and untracked input assumptions
+**Severity: High scientific reproducibility risk**
+
+The legacy Holocene/forecast family includes `holocene_bins.py`, `holocene_windows.py`, `run_hist.py`, and `save_holocene_csv.py`, which use Python's `random` module; the small scripts also consume or generate files such as `real_input_template.csv`, `real_bins_summary.csv`, `climate_with_ghg.csv`, and `regional_holocene_d18o.csv` using working-directory-relative paths. Several scripts read/write at import time.
+
+**Impact:** generated outputs may be stochastic or depend on undocumented local files, and execution order can affect outputs. They are not acceptable as scientific evidence without explicit synthetic/demo labeling and deterministic seeds.
+
+**Required action:** isolate demo/synthetic generators from production data pipelines, label outputs `SYNTHETIC_TEST`, set and record seeds, and prevent them from feeding scientific calibration or reports.
+
+### A0-22 — GHG integration combines inventories and scales scenarios without a documented harmonization contract
+**Severity: High scientific-method risk**
+
+`integrate_all_ghg_sources.py` reads OWID, PRIMAP-hist, and EDGAR at module import time; computes an arithmetic mean of available values under a shared `consensus_uzb_ghg_MtCO2e` field; and applies fixed SSP multipliers (`0.72`, `1.18`, `1.85`) through linear interpolation to 2100.
+
+**Impact:** the inventories may differ in category definitions, gas coverage, GWP basis, reporting methodology, and units. An unqualified arithmetic mean and linear scaling can conceal incompatibilities and should not be interpreted as a validated scenario projection.
+
+**Required action:** preserve each source independently; document category/units/GWP harmonization; quantify source spread; use published SSP scenario series rather than arbitrary multipliers; do not generate a consensus until equivalence rules are tested.
+
+### A0-23 — ML models are custom prototypes, not established library implementations
+**Severity: High scientific-validation risk**
+
+`ml_paleo_ensemble.py` implements bespoke tree ensembles and a Gaussian-process-like model in pure Python. `PureRandomForest` bootstraps rows but uses all features for every split (no feature subsampling); `PureGaussianProcess` applies a fixed `0.45` multiplier to predictive standard deviation. The code labels these as Random Forest, Gradient Boosting, and Gaussian Process.
+
+**Impact:** names may imply equivalence to standard algorithms when implementation details differ. The predictive interval is not calibrated merely because it is derived from a GP-style calculation. Chronological holdout MAE/RMSE is useful but insufficient to validate proxy-to-climate transfer, spatial transfer, or uncertainty coverage.
+
+**Required action:** either use independently tested implementations with pinned dependencies, or label these as custom prototype algorithms. Add numerical reference tests, hyperparameter provenance, pseudoproxy experiments, rolling-origin and leave-one-site/proxy-out validation, and interval-coverage calibration.
+
+### A0-24 — Proxy and forcing loaders still contain unsafe assumptions in parallel engines
+**Severity: High scientific-method risk**
+
+In `multi_proxy_paleo_engine.py`, `paleo_agro_system.py`, `paleo_query.py`, `paleo_feels_like_system.py`, and `site_paleo_analyzer.py`, source loading, spatial weighting, and interpolation logic overlap but differ. At least one inspected engine returns nearest edge values outside proxy coverage and has a numeric `0.0` fallback; cave loaders divide by `len(s_rows)` without first requiring non-empty rows. `multi_proxy_paleo_engine.py` also duplicates tree-ring loader/assignment logic and repeats the `treering_Z` output key.
+
+**Impact:** same proxy data can produce different answers depending on entry point; missing coverage can become edge extrapolation, zero, or division-by-zero errors.
+
+**Required action:** one canonical, tested proxy loader/interpolator with explicit age convention, unit conversion, chronology uncertainty, and strict coverage; parallel engines must be characterized and migrated to the shared contract.
+
+### A0-25 — GHG and agroecological outputs mix unlike concepts and unvalidated heuristics
+**Severity: High scientific-method risk**
+
+The reviewed modules include empirical temperature/precipitation coefficients, hard lower bounds on precipitation/discharge, crop scoring formulas, and historical soil-carbon adjustments derived from proxy values. `ml_paleo_ensemble.py` computes river discharge by scaling baseline discharge in proportion to ensemble precipitation and clamps it to at least 1 m³/s; precipitation is clamped to at least 25 mm. `paleo_agro_system.py` converts d18O/d13C composites to temperature, precipitation, ET0, SOC, and an `Agro_Yield_Index` using fixed coefficients. `integrate_all_ghg_sources.py` treats inventory averages as consensus.
+
+**Impact:** these are heuristic transformations, not direct observations. A lower clamp or proxy-to-flow scaling can create physically plausible-looking numbers even when no calibrated hydrological or crop model supports them.
+
+**Required action:** keep observed/reanalysis values, reconstructions, and suitability indices separate; document each equation, parameter source, calibration domain, and uncertainty. Do not describe an index as yield without crop-specific validation.
+
+### A0-26 — Runtime input validation and response contracts are incomplete on main
+**Severity: High reliability/API risk**
+
+`app_web.py` parses query parameters with direct `float()`/`int()` calls and clamps step to at least 1, but does not consistently validate finite coordinates, coordinate bounds, period order, maximum range, site identity, or request size. `/api/run_all` and `/api/compare` call long-running workflows without endpoint-level exception mapping or a stable error envelope. The frontend compare path calls `resp.json()` without first checking HTTP status or content type.
+
+**Impact:** malformed user input, missing data, internal exceptions, and upstream service failures can become indistinguishable empty/502 responses. A huge year range or excessive site list can also cause resource exhaustion.
+
+**Required action:** schema-validate all requests; use explicit typed errors and response schemas; set bounded periods/site counts/timeouts; run expensive analysis outside the HTTP request lifecycle or enforce execution limits.
+
+### A0-27 — Comparison pipeline silently skips unknown sites and assumes non-empty aligned outputs
+**Severity: High data/runtime risk**
+
+`compare_sites.py` creates index-derived `site_0` keys, silently skips unknown requested keys, then assumes `summary_rows[0]` exists. It uses ML row count as the divisor for seasonal aggregates and combines arrays without aligning by year.
+
+**Impact:** invalid keys can yield an empty-summary exception; different ML/seasonal coverage can bias reported averages or mismatch years.
+
+**Required action:** reject unknown IDs; require non-empty outputs; join by explicit year; validate row counts/coverage and units before aggregation.
+
+### A0-28 — Project dependency and runtime contracts are incomplete
+**Severity: Medium operational risk**
+
+`requirements.txt` lists only `gunicorn`; there is no `pyproject.toml`, setup metadata, lockfile, or declared supported Python version. At least one tracked utility imports `matplotlib`, while the runtime/test dependencies are not separated. CI pins Python 3.11 but the project does not declare this as its supported runtime.
+
+**Impact:** local, CI, and Render environments can differ; maintenance utilities can fail due to undeclared dependencies; upgrades are not reproducible.
+
+**Required action:** introduce `pyproject.toml` with Python version, runtime/dev optional dependencies, lint/type/test config; lock dependencies for deployment; document supported commands.
+
+## A0 repository-wide classification totals
+
+The 100 tracked Python files are grouped by their preliminary observed purpose:
+- 37 web patchers/maintenance scripts (mostly one-off `app_web.py` text replacements);
+- 19 research prototype/forecast utilities;
+- 12 parallel engines/other scripts;
+- 9 calibration/report/registry builders;
+- 8 primary runtime/scientific modules;
+- 6 data integration/cleaning scripts;
+- 4 external-source acquisition scripts;
+- 5 test modules.
+
+These are responsibility families, not proof that each script is safe, active, or production-supported. Entry-point use and historical outputs must be confirmed before removal or archival.
+
+## A0 architecture and data-flow conclusion
+
+The current runtime is a script-oriented monolith with the following principal dependency direction:
+
+`app_web.py` → `compare_sites.py` → `ml_paleo_ensemble.py` / `seasonal_paleo.py` / `soil_self_healing.py`  
+`ml_paleo_ensemble.py` → `paleo_master_cli.py` → `integrate_all_external_sources.py` / `provenance_runtime.py`  
+`seasonal_paleo.py` → `paleo_master_cli.py` / `integrate_all_external_sources.py` / `provenance_runtime.py`
+
+Important data flow:
+- Raw/legacy proxy files and climate caches are read directly from `data/` or the repository root.
+- Some loaders normalize data in memory; some integration scripts write derived JSON/CSV at import time.
+- ML and seasonal workflows write separate CSV/HTML results under `results/`.
+- API handlers reopen those files and serialize them to browser JSON.
+- Site registry and master-220 registry are separately maintained; IDs and metadata are not consistently propagated.
+- A unified run manifest tying every input, transformation, method, parameter, code revision, uncertainty, and output hash is absent.
+
+## A0 closure decision
+
+**A0 inventory and first-pass architecture/security/scientific risk audit: complete.** The 100-file inventory and findings above are documented. This is not a claim that every script has been dynamically executed or every scientific formula independently validated. Full execution/behavior characterization is deferred to A1–A9 under controlled fixtures and CI.
+
+**No production code was changed during A0.** The only changes on the work branch are audit documentation and inventory artifacts. No main merge or Render deployment was performed.
