@@ -58,7 +58,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(handler.status, 200)
         self.assertEqual(payload["status"], "ok")
-        self.assertEqual(payload["version"], "1.1.0")
+        self.assertEqual(payload["version"], "1.1.1")
 
     def test_unknown_get_route_returns_404_instead_of_empty_response(self):
         handler = FakeHandler("/this-route-does-not-exist")
