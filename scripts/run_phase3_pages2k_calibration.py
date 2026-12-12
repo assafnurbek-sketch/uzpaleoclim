@@ -362,6 +362,26 @@ def main() -> int:
     )
     write_csv(output_dir / "pages2k_calibration_summary.csv", summary_rows)
     write_csv(output_dir / "pages2k_chronology_used.csv", chronology_rows)
+
+    # Export annual paired proxy/target inputs for independent Phase-4 back-tests.
+    backtest_rows = []
+    main_locations = main_results["source_manifest"].get("locations", {})
+    new_locations_manifest = new_climate_manifest.get("locations", {})
+    for site_id, proxy in sorted(series.items()):
+        location_id = site_to_location[site_id]
+        location = new_locations_manifest.get(location_id) or main_locations.get(location_id) or {}
+        for year, value in sorted(proxy.items()):
+            target_row = combined_targets.get(location_id, {}).get(year, {})
+            backtest_rows.append({
+                "proxy_id": site_id,
+                "year_CE": year,
+                "proxy_value": value,
+                "climate_location_id": location_id,
+                "climate_grid_latitude": location.get("grid_latitude"),
+                "climate_grid_longitude": location.get("grid_longitude"),
+                **{f"era5_{key}": target_value for key, target_value in target_row.items()},
+            })
+    write_csv(output_dir / "pages2k_backtest_inputs.csv", backtest_rows)
     print(
         f"PAGES2k calibration complete: {len(series)} proxy records, {len(models)} models, "
         f"{len(output['provisional_holdout_skill_models'])} provisional models, "
