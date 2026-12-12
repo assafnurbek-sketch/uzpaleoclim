@@ -3,6 +3,7 @@ import unittest
 from scripts.run_phase4_independent_backtest import (
     benjamini_hochberg,
     run_pages2k_lopo,
+    run_pages2k_loso,
     run_raw_rwl_loso,
 )
 
@@ -32,6 +33,30 @@ class Phase4RunnerTests(unittest.TestCase):
             self.assertEqual(result["status"], "ASSESSED")
             self.assertNotIn(result["held_out_site"], result["training_sites"])
             self.assertEqual(result["n_test_years"], 25)
+            self.assertAlmostEqual(result["holdout_metrics"]["rmse"], 0.0, places=8)
+
+    def test_pages2k_leave_one_site_out_uses_other_sites_only(self):
+        rows = []
+        models = []
+        for proxy_id, offset in (("S1", 0.0), ("S2", 0.0), ("S3", 0.0)):
+            models.append({
+                "site_id": proxy_id,
+                "climate_variable": "temperature",
+                "selected_target": "temperature_jja_c",
+            })
+            for year in range(1959, 2006):
+                proxy = (year - 1959) / 10 + offset
+                rows.append({
+                    "proxy_id": proxy_id,
+                    "year_CE": str(year),
+                    "proxy_value": str(proxy),
+                    "era5_temperature_jja_c": str(2 * proxy + 5),
+                })
+        results = run_pages2k_loso(rows, models)
+        self.assertEqual(len(results), 3)
+        for result in results:
+            self.assertEqual(result["status"], "ASSESSED")
+            self.assertNotIn(result["held_out_site"], result["training_sites"])
             self.assertAlmostEqual(result["holdout_metrics"]["rmse"], 0.0, places=8)
 
     def test_pages2k_leave_one_proxy_out_requires_exact_shared_grid(self):
