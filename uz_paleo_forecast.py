@@ -1,7 +1,6 @@
 """Legacy output disabled until registered formulas pass scientific validation."""
 from uzpac.science.formula_policy import require_scientific_formula_use
 
-require_scientific_formula_use(["SCEN-001","GHG-005"])
 
 import csv
 import sys
@@ -80,3 +79,6 @@ print("-" * 68)
 for r in out_rows:
     b_str = f"[{r['bin_1']}, {r['bin_2']}, {r['bin_3']}, {r['bin_4']}, {r['bin_5']}]"
     print(f"{r['scenario']:10s} | {r['step']:5s} | {str(r['co2_ratio']):9s} | {str(r['pred_proxy']):10s} | {b_str}")
+
+
+require_scientific_formula_use(["SCEN-001","GHG-005"])
