@@ -1,11 +1,12 @@
 import csv
 import datetime
 import json
+import logging
 import os
 import threading
+import urllib.error
 import urllib.parse
-import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from uzpaleoclim import UZB_PRESETS
 from ml_paleo_ensemble import run_ml_reconstruction
@@ -15,7 +16,76 @@ from soil_self_healing import get_soilgrids_profile
 from provenance_runtime import ProvenanceRun
 from uzpac.api.security import resolve_result_download
 from uzpac.api.requests import parse_analysis_query, parse_compare_query
-from uzpac.api.errors import APIError, InternalAnalysisError, error_payload
+from uzpac.api.errors import (
+    APIError,
+    InternalAnalysisError,
+    RequestValidationError,
+    ScientificInputUnavailable,
+    UpstreamDataUnavailable,
+    error_payload,
+)
+from uzpac import __version__
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+LOGGER = logging.getLogger("uzpac.web")
+ANALYSIS_LOCK = threading.Lock()
+
+
+def classify_analysis_exception(exc):
+    """Map known data/coverage/upstream failures to stable API responses."""
+    if isinstance(exc, APIError):
+        return exc
+    if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
+        return UpstreamDataUnavailable(
+            "A required external data service could not be reached. Check the source service and retry."
+        )
+    if isinstance(exc, (FileNotFoundError, KeyError)):
+        return ScientificInputUnavailable(
+            "A required local scientific dataset or field is missing or has an invalid structure."
+        )
+
+    message = str(exc).strip()
+    lowered = message.casefold()
+    if any(token in lowered for token in (
+        "unknown archaeological site id",
+        "invalid comparison period",
+        "at least one archaeological site",
+    )):
+        return RequestValidationError(message[:300])
+
+    if any(token in lowered for token in (
+        "blocked",
+        "outside proxy coverage",
+        "outside the proxy coverage",
+        "outside coverage",
+        "coverage is insufficient",
+        "coverage differs",
+        "missing or empty",
+        "required proxy",
+        "calibration years",
+        "no interpolation interval",
+        "no usable",
+        "source metadata",
+        "provenance sidecar",
+        "unverified cache",
+    )):
+        return ScientificInputUnavailable(
+            "The requested analysis lacks verified proxy, chronology, calibration or climate-data coverage."
+        )
+
+    if any(token in lowered for token in (
+        "timed out", "timeout", "http error", "urlopen error",
+        "connection refused", "temporary failure", "remote end closed",
+    )):
+        return UpstreamDataUnavailable(
+            "A required external data service failed while retrieving scientific inputs."
+        )
+
+    return InternalAnalysisError()
 
 
 def load_presets_and_options():
@@ -1920,8 +1990,8 @@ function openAnalysis() {
   document.getElementById("sourceSingleView").style.display = "none";
   document.getElementById("analysisView").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
-  if (!initializedAnalysis) {
-    initializedAnalysis = true;
+  if (!window.__uzpacAnalysisInitialized) {
+    window.__uzpacAnalysisInitialized = true;
     renderCompareChips();
     loadFeedback();
     document.getElementById("outputArea").style.display = "none";
@@ -3097,7 +3167,28 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 
 class UnifiedPaleoHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
-        pass
+        LOGGER.info("%s - %s", self.address_string(), format % args)
+
+    def _acquire_analysis_lock(self):
+        if ANALYSIS_LOCK.acquire(blocking=False):
+            return True
+        self._send_api_error(
+            APIError(
+                "Another analysis is already running. Retry after it completes.",
+                "analysis_busy",
+                503,
+            )
+        )
+        return False
+
+    def _log_analysis_failure(self, endpoint, exc):
+        LOGGER.exception(
+            "Analysis endpoint %s failed (%s): %s",
+            endpoint,
+            type(exc).__name__,
+            exc,
+        )
+        self._send_api_error(classify_analysis_exception(exc))
 
     def _send_api_error(self, error):
         status, payload = error_payload(error)
@@ -3116,7 +3207,31 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
-        if _uzp_path == "/uzp_sidebar.js?v=1797020347":
+        if _uzp_path == "/healthz":
+            body = json.dumps({"status": "ok", "version": __version__}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if _uzp_path == "/data/master_220_sites.json":
+            from pathlib import Path as _UzpPath
+            _sites_path = _UzpPath(__file__).resolve().parent / "data" / "master_220_sites.json"
+            if not _sites_path.is_file():
+                self.send_error(404, "Site registry not found")
+                return
+            _sites_bytes = _sites_path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=300")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(_sites_bytes)))
+            self.end_headers()
+            self.wfile.write(_sites_bytes)
+            return
+        if _uzp_path == "/uzp_sidebar.js":
             from pathlib import Path as _UzpPath
             _uzp_js = _UzpPath(__file__).resolve().parent / "frontend" / "uzp_sidebar.js"
             if _uzp_js.exists():
@@ -3230,61 +3345,67 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             except APIError as error:
                 self._send_api_error(error)
                 return
+            if not self._acquire_analysis_lock():
+                return
             try:
-                name = request["name"]
-                lat, lon = request["lat"], request["lon"]
-                s_ce, e_ce, step = request["start"], request["end"], request["step"]
-                ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
-                ml_csv = ml_html.replace(".html", ".csv")
-                season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
-                season_csv = season_html.replace(".html", ".csv")
-                soil_provenance = ProvenanceRun(
-                    site_name=name,
-                    latitude=lat,
-                    longitude=lon,
-                    start_year=s_ce,
-                    end_year=e_ce,
-                )
-                soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
-    
-                with open(ml_csv, "r", encoding="utf-8") as f:
-                    ml_records = [{
-                        "year_CE": int(r["year_CE"]),
-                        "RF_T_C": float(r["RF_T_C"]),
-                        "GBR_T_C": float(r["GBR_T_C"]),
-                        "GPR_T_C": float(r["GPR_T_C"]),
-                        "Ensemble_T_C": float(r["Ensemble_T_C"]),
-                        "Uncertainty_C": float(r["Uncertainty_C"]),
-                        "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
-                        "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
-                        "River_Q_m3s": float(r["River_Q_m3s"]),
-                        "Best_Crop": r["Best_Crop"],
-                    } for r in csv.DictReader(f)]
-    
-                with open(season_csv, "r", encoding="utf-8") as f:
-                    season_records = [{
-                        "year_CE": int(r["year_CE"]),
-                        "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
-                        "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
-                        "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
-                        "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
-                    } for r in csv.DictReader(f)]
-    
-                payload = json.dumps({
-                    "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
-                    "soil_score": soil_score,
-                    "soil_provenance": soil_provenance.to_dict(),
-                    "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
-                    "ml_records": ml_records, "season_records": season_records
-                }, ensure_ascii=False).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.end_headers()
-                self.wfile.write(payload)
-            except APIError as error:
-                self._send_api_error(error)
-            except Exception:
-                self._send_api_error(InternalAnalysisError())
+                try:
+                    name = request["name"]
+                    lat, lon = request["lat"], request["lon"]
+                    s_ce, e_ce, step = request["start"], request["end"], request["step"]
+                    ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
+                    ml_csv = ml_html.replace(".html", ".csv")
+                    season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
+                    season_csv = season_html.replace(".html", ".csv")
+                    soil_provenance = ProvenanceRun(
+                        site_name=name,
+                        latitude=lat,
+                        longitude=lon,
+                        start_year=s_ce,
+                        end_year=e_ce,
+                    )
+                    soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
+        
+                    with open(ml_csv, "r", encoding="utf-8") as f:
+                        ml_records = [{
+                            "year_CE": int(r["year_CE"]),
+                            "RF_T_C": float(r["RF_T_C"]),
+                            "GBR_T_C": float(r["GBR_T_C"]),
+                            "GPR_T_C": float(r["GPR_T_C"]),
+                            "Ensemble_T_C": float(r["Ensemble_T_C"]),
+                            "Uncertainty_C": float(r["Uncertainty_C"]),
+                            "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
+                            "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
+                            "River_Q_m3s": float(r["River_Q_m3s"]),
+                            "Best_Crop": r["Best_Crop"],
+                        } for r in csv.DictReader(f)]
+        
+                    with open(season_csv, "r", encoding="utf-8") as f:
+                        season_records = [{
+                            "year_CE": int(r["year_CE"]),
+                            "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
+                            "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
+                            "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
+                            "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
+                        } for r in csv.DictReader(f)]
+        
+                    payload = json.dumps({
+                        "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
+                        "soil_score": soil_score,
+                        "soil_provenance": soil_provenance.to_dict(),
+                        "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
+                        "ml_records": ml_records, "season_records": season_records
+                    }, ensure_ascii=False).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(payload)
+                except APIError as error:
+                    self._send_api_error(error)
+                except Exception as exc:
+                    self._log_analysis_failure("/api/run_all", exc)
+
+            finally:
+                ANALYSIS_LOCK.release()
         elif parsed.path == "/api/compare":
             qs = urllib.parse.parse_qs(parsed.query)
             try:
@@ -3292,23 +3413,29 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             except APIError as error:
                 self._send_api_error(error)
                 return
+            if not self._acquire_analysis_lock():
+                return
             try:
-                keys = request["sites"]
-                s_ce, e_ce, step = request["start"], request["end"], request["step"]
-                out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
-                payload = json.dumps({
-                    "start": s_ce, "end": e_ce,
-                    "html": out_html, "csv": out_csv,
-                    "summary": summary, "series": series
-                }, ensure_ascii=False).encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.end_headers()
-                self.wfile.write(payload)
-            except APIError as error:
-                self._send_api_error(error)
-            except Exception:
-                self._send_api_error(InternalAnalysisError())
+                try:
+                    keys = request["sites"]
+                    s_ce, e_ce, step = request["start"], request["end"], request["step"]
+                    out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
+                    payload = json.dumps({
+                        "start": s_ce, "end": e_ce,
+                        "html": out_html, "csv": out_csv,
+                        "summary": summary, "series": series
+                    }, ensure_ascii=False).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(payload)
+                except APIError as error:
+                    self._send_api_error(error)
+                except Exception as exc:
+                    self._log_analysis_failure("/api/compare", exc)
+
+            finally:
+                ANALYSIS_LOCK.release()
         elif parsed.path == "/api/feedback":
             os.makedirs("data", exist_ok=True)
             fb_path = "data/suggestions.json"
@@ -3336,6 +3463,8 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.end_headers()
             with candidate.open("rb") as stream:
                 self.wfile.write(stream.read())
+        else:
+            self.send_error(404, "Route not found")
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -3386,8 +3515,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get('PORT', '8080'))
-    server = HTTPServer(("0.0.0.0", port), UnifiedPaleoHandler)
-    url = f"http://127.0.0.1:{port}"
-    print(f"UzPaC Yagona Web-Platforma ishga tushdi: {url}")
-    threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    server = ThreadingHTTPServer(("0.0.0.0", port), UnifiedPaleoHandler)
+    server.daemon_threads = True
+    print(f"UzPaC web server listening on 0.0.0.0:{port} (version {__version__})")
     server.serve_forever()
