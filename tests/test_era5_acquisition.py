@@ -26,7 +26,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
             },
             "hourly": {
                 "time": times,
-                "dew_point_2m": [12.0] * 24,
+                "relative_humidity_2m": [12.0] * 24,
                 "wind_speed_10m": [2.5] * 24,
             },
         }
@@ -48,7 +48,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
         self.assertEqual(grid_longitude, 70.125)
         self.assertEqual(len(rows), 1)
         self.assertIsNotNone(rows[0]["local_fao56_eto_mm_day"])
-        self.assertEqual(rows[0]["hourly_dewpoint_valid_count"], 24)
+        self.assertEqual(rows[0]["hourly_relative_humidity_valid_count"], 24)
 
     def test_fetch_site_rejects_missing_dem_elevation(self):
         payload = {
