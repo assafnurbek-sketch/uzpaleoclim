@@ -101,3 +101,20 @@ reported:
 
 The CI compile step deliberately excludes the known-corrupt legacy maintenance
 script `fix_river_snap.py` and does not claim all 100 Python files are executable.
+
+
+## Phase completion matrix (honest status)
+
+| Phase | Status | Closure condition still outstanding |
+|---|---|---|
+| A1 | Foundation complete | Dependency lock and full legacy-artifact hygiene after usage/lineage review. |
+| A2 | Foundation complete | Migrate every existing data adapter to typed dataset contracts. |
+| A3 | Partial | Move legacy engines behind services/adapters and remove duplicated implementations after characterization tests. |
+| A4 | Partial | Resolve remaining scientific fallback, TLS, GHG harmonization, and proxy-method issues with source-backed calibration. |
+| A5 | Specification complete, implementation not complete | Implement and validate M01–M15; contracts deliberately remain `specification_only`. |
+| A6 | Foundation complete | Expand compile/lint/type/security gates to the complete supported source inventory; fix or formally quarantine legacy syntax failures. |
+| A7 | Partial | Replace synchronous request execution with bounded jobs, add deployment security controls, and finish frontend/API integration tests. |
+| A8 | Contract foundation complete | Instrument all input adapters and ML/seasonal pipelines; emit one complete, hash-linked manifest per run. |
+| A9 | Not complete | End-to-end reproducibility, independent scientific validation, uncertainty calibration, and deployment smoke tests. |
+
+**Overall:** this branch delivers a substantial A1–A9 foundation and several high-priority fixes, but it does not honestly qualify as a completed A1–A9 programme or a release candidate. Do not mark the remaining phases complete until their closure conditions pass.
