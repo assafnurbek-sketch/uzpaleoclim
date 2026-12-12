@@ -73,7 +73,7 @@ The script writes a CSV and a JSON manifest with request details, site coordinat
 Open-Meteo documents ERA5 at 0.25° resolution from 1940, with daily variables and hourly meteorology:
 https://open-meteo.com/en/docs/historical-weather-api
 
-**Interpretation limit:** ERA5 is gridded model reanalysis, not a local meteorological station, not an archaeological trench microenvironment, and not a cave microclimate. The provider ET0 and local ET0 use the same underlying reanalysis; their comparison is a code/aggregation diagnostic, not independent climate validation. Site DEM elevation and published cave elevation are both recorded where available; discrepancies require review.
+**Interpretation limit:** ERA5 is gridded model reanalysis, not a local meteorological station, not an archaeological trench microenvironment, and not a cave microclimate. The local ET0 is derived from pure ERA5 inputs; independent validation against station observations and a separate reference implementation remains necessary. Site DEM elevation and published cave elevation are both recorded where available; discrepancies require review.
 
 ## 4. Speleothem proxy models: evidence found and why calibration remains blocked
 
