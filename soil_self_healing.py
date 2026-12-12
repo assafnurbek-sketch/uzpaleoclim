@@ -16,7 +16,7 @@ def _load_cache(provenance=None):
     if not os.path.exists(CACHE_FILE):
         if provenance is not None:
             provenance.record(
-                "cache_read",
+                "cache",
                 dataset_id="soilgrids_bonitet",
                 provenance_class="UNKNOWN",
                 source_kind="local_cache",
@@ -35,7 +35,7 @@ def _load_cache(provenance=None):
         if not isinstance(cache, dict):
             if provenance is not None:
                 provenance.record(
-                    "cache_read",
+                    "cache",
                     dataset_id="soilgrids_bonitet",
                     provenance_class="UNAVAILABLE",
                     source_kind="local_cache",
@@ -49,7 +49,7 @@ def _load_cache(provenance=None):
 
         if provenance is not None:
             provenance.record(
-                "cache_read",
+                "cache",
                 dataset_id="soilgrids_bonitet",
                 provenance_class="UNKNOWN",
                 source_kind="local_cache",
@@ -67,7 +67,7 @@ def _load_cache(provenance=None):
     except json.JSONDecodeError as exc:
         if provenance is not None:
             provenance.record(
-                "cache_read",
+                "cache",
                 dataset_id="soilgrids_bonitet",
                 provenance_class="UNAVAILABLE",
                 source_kind="local_cache",
@@ -86,7 +86,7 @@ def _load_cache(provenance=None):
     except OSError as exc:
         if provenance is not None:
             provenance.record(
-                "cache_read",
+                "cache",
                 dataset_id="soilgrids_bonitet",
                 provenance_class="UNAVAILABLE",
                 source_kind="local_cache",
@@ -107,7 +107,7 @@ def _save_cache(cache, provenance=None):
 
         if provenance is not None:
             provenance.record(
-                "cache_write",
+                "cache",
                 dataset_id="soilgrids_bonitet",
                 provenance_class="UNKNOWN",
                 source_kind="local_cache",
@@ -124,7 +124,7 @@ def _save_cache(cache, provenance=None):
     except Exception as exc:
         if provenance is not None:
             provenance.record(
-                "cache_write",
+                "cache",
                 dataset_id="soilgrids_bonitet",
                 provenance_class="UNAVAILABLE",
                 source_kind="local_cache",
