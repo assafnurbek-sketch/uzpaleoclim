@@ -403,13 +403,7 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "interpretation": "Header-only files contain no observations and must not enter calibration or training.",
         })
 
-    low_cardinality = []
-    for item in safe_daily + local_master + local_seasonal:
-        if item.get("low_cardinality_numeric_arrays"):
-            low_cardinality.append({
-                "path": item["path"],
-                "arrays": item["low_cardinality_numeric_arrays"],
-            })
+    safe_daily_low = [item for item in safe_daily if item.get("low_cardinality_numeric_arrays")]
     safe_daily_non_daily = [
         {"path": item["path"], "time_axes": item.get("time_axes", {})}
         for item in safe_daily
@@ -419,11 +413,11 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
         findings.append({
             "dataset_group": "era5_safe_daily_json",
             "file_count": len(safe_daily),
-            "low_cardinality_files": len([item for item in safe_daily if item.get("low_cardinality_numeric_arrays")]),
+            "low_cardinality_files": len(safe_daily_low),
             "non_daily_time_axis_files": len(safe_daily_non_daily),
-            "examples": low_cardinality[:20],
+            "examples": [{"path": item["path"], "arrays": item["low_cardinality_numeric_arrays"]} for item in safe_daily_low[:20]],
             "non_daily_examples": safe_daily_non_daily[:10],
-            "status": "NOT_VERIFIED" if low_cardinality or safe_daily_non_daily else "PARTIALLY_VERIFIED",
+            "status": "NOT_VERIFIED" if safe_daily_low or safe_daily_non_daily else "PARTIALLY_VERIFIED",
             "interpretation": "A filename is not evidence of daily cadence. Inspect actual time axis and data resolution before use.",
         })
     if local_seasonal:
