@@ -16,6 +16,7 @@ from uzpac.science.shared_proxy_methods import (
     interpolate_forcing,
     interpolate_proxy as interp_val,
     require_proxy_value,
+    block_unverified_forcing,
 )
 
 
@@ -119,6 +120,17 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
     )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "LEGACY_NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_MULTIPROXY_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The embedded volcanic/solar forcing table has UNKNOWN provenance, "
+            "no verified primary citation, calibration or uncertainty. It is "
+            "disabled until its source and calibration are established."
+        ),
+    )
     proxy_files = [
         "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
         "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",
@@ -142,13 +154,6 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         )
     else:
         provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
-    provenance.record_source(
-        "LEGACY_NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
-        source_kind="hard_coded_parameter_table",
-        method="linear interpolation within embedded table",
-        temporal_coverage=f"{NATURAL_FORCING_EVENTS[0][0]}..{NATURAL_FORCING_EVENTS[-1][0]} CE",
-        note="Primary source, calibration and uncertainty are not established; not verified proxy evidence.",
-    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     base_t, base_app, base_p = get_era5_base(lat, lon)
 
