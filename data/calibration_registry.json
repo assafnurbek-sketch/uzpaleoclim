@@ -291,7 +291,7 @@
       "doi": "10.5158/ARP/29W5J3",
       "publication_doi": "10.5194/essd-18-8667-2026",
       "role": "Candidate external source for cave precipitation isotopes, drip-water isotopes/rates and modern carbonate records.",
-      "limitation": "The public Monv1 site inventory snapshot is stored at data/external_sources/sisal_monv1_site_inventory.csv (source repository istvan60/SISAL_monv1, branch essd-2026). It contains 75 monitored cave sites; neither Kesang nor Tonnel'naya appears in the inventory. Therefore it supplies no exact target-cave monitoring observations for KS06A/KS08 or TON1/TON2. Other nearby sites, if any, are not interchangeable with the target caves."
+      "limitation": "The public source snapshot includes Monv1_sites.csv (75 monitored caves), SISALv3_site.csv and Records_sisalv3_and_monv1.csv. Kesang cave (SISALv3 site_id 2; 42.87, 81.75; 2,000 m) and Tonnel’naya cave (site_id 9; 38.4, 67.23; 3,226 m) are present in SISALv3 metadata but each has monitoring='no'; neither appears in the Monv1 monitored-site inventory or the SISALv3-to-Monv1 linkage table. Therefore the database supplies no matched modern cave-monitoring series for these target caves. See data/external_sources/sisal_target_cave_monitoring_coverage.json."
     },
     {
       "id": "GFZ-FOCUS-SITE-CENTRAL-ASIA",
