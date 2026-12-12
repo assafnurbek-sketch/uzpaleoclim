@@ -70,65 +70,43 @@ def get_soil_profile(lat, lon, provenance=None):
                 vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
                 if vals:
                     parsed[layer["name"]] = sum(vals) / len(vals)
-            defaults = {"soc": 135.0, "clay": 210.0, "phh2o": 78.0}
-            missing = [key for key in defaults if key not in parsed]
+            required = {"soc", "clay", "phh2o"}
+            missing = sorted(required - set(parsed))
+            if missing:
+                raise RuntimeError("SoilGrids response lacks required properties: " + ", ".join(missing))
             prof = {
-                "soc_g_kg": round(parsed.get("soc", defaults["soc"]) / 10.0, 2),
-                "clay_pct": round(parsed.get("clay", defaults["clay"]) / 10.0, 1),
-                "ph": round(parsed.get("phh2o", defaults["phh2o"]) / 10.0, 2),
+                "soc_g_kg": round(parsed["soc"] / 10.0, 2),
+                "clay_pct": round(parsed["clay"] / 10.0, 1),
+                "ph": round(parsed["phh2o"] / 10.0, 2),
+                "provenance_class": "MODELLED",
+                "source_url": url,
+                "latitude": float(lat),
+                "longitude": float(lon),
             }
             if provenance is not None:
                 provenance.record_source(
                     "SOILGRIDS_PROFILE",
-                    provenance_class="OBSERVED",
+                    provenance_class="MODELLED",
                     source_kind="remote_api",
                     source_ref="ISRIC SoilGrids v2.0 properties/query",
                     temporal_coverage="Soil property layers; depth intervals 0-5, 5-15, 15-30 cm",
                     file_path=cache_soil,
                     parameters={"latitude": lat, "longitude": lon, "available_layers": sorted(parsed)},
                     units="SOC and clay: g/kg and g/kg-derived; pH: SoilGrids scale",
-                    note="API response parsed and cached; see any field-level defaults recorded separately.",
+                    note="SoilGrids is a spatial prediction product, not an in-situ observation.",
                 )
-                if missing:
-                    provenance.record_fallback(
-                        "SOILGRIDS_PROFILE",
-                        fallback_type="per_property_hardcoded_default",
-                        reason="SoilGrids response omitted usable values for: " + ", ".join(missing),
-                        provenance_class="SYNTHETIC",
-                        source_kind="hardcoded_constant",
-                        file_path=cache_soil,
-                        parameters={"default_raw_values": {key: defaults[key] for key in missing}},
-                        note="Only missing properties use defaults; other properties came from the API.",
-                    )
         except Exception as exc:
-            prof = {"soc_g_kg": 13.5, "clay_pct": 21.0, "ph": 7.9}
             if provenance is not None:
-                provenance.record_fallback(
-                    "SOILGRIDS_PROFILE",
-                    fallback_type="hardcoded_profile_defaults",
-                    reason=f"SoilGrids request or parsing failed: {type(exc).__name__}.",
-                    provenance_class="SYNTHETIC",
-                    source_kind="hardcoded_constant",
-                    file_path=cache_soil,
-                    parameters={
-                        "latitude": lat, "longitude": lon,
-                        "returned_defaults": prof,
-                    },
-                    note="Profile values are code defaults, not SoilGrids observations.",
-                )
+                provenance.record_missing("SOILGRIDS_PROFILE", reason=f"Verified SoilGrids profile unavailable: {type(exc).__name__}.")
+            raise RuntimeError("Soil profile unavailable; synthetic defaults are disabled.") from exc
         with open(cache_soil, "w", encoding="utf-8") as f:
             json.dump(prof, f, indent=2)
-    elif provenance is not None:
-        provenance.record_source(
-            "SOILGRIDS_PROFILE",
-            provenance_class="UNKNOWN",
-            source_kind="local_cache",
-            file_path=cache_soil,
-            parameters={"latitude": lat, "longitude": lon},
-            note="Existing cache has no provenance sidecar; it may contain API values or previously generated defaults.",
-        )
     with open(cache_soil, "r", encoding="utf-8") as f:
         prof = json.load(f)
+    if prof.get("provenance_class") != "MODELLED" or not prof.get("source_url"):
+        if provenance is not None:
+            provenance.record_missing("SOILGRIDS_PROFILE", reason="Legacy soil cache has no verifiable source metadata.")
+        raise RuntimeError("Unverified legacy soil cache rejected; refresh SoilGrids data.")
     soc_s = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
     clay_s = max(0.0, (1.0 - abs(prof["clay_pct"] - 25.0) / 35.0) * 30.0)
     ph_s = max(0.0, 1.0 - abs(prof["ph"] - 7.3) / 2.5) * 25.0
@@ -201,17 +179,21 @@ def load_cave_group(sources, step_yr):
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
 def interp_val(d_map, sorted_k, y):
+    """Linearly interpolate only inside proxy coverage; never extrapolate."""
+    if not d_map or not sorted_k:
+        raise ValueError("Cannot interpolate: proxy series is empty.")
     if y in d_map:
         return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
+    if y < sorted_k[0] or y > sorted_k[-1]:
+        raise ValueError(
+            f"Requested year {y} is outside proxy coverage "
+            f"{sorted_k[0]}..{sorted_k[-1]}; extrapolation is disabled."
+        )
     for i in range(len(sorted_k) - 1):
         y1, y2 = sorted_k[i], sorted_k[i + 1]
         if y1 <= y <= y2:
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
+    raise ValueError(f"No interpolation interval found for year {y}.")
 
 def load_treerings():
     tr = {}
