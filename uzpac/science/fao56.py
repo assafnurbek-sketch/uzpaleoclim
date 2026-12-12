@@ -81,8 +81,8 @@ def calculate_fao56_eto(
     """Calculate daily grass-reference ET0 using FAO-56 Penman-Monteith.
 
     Required units:
-      temperatures: °C; wind: m s-1; radiation: MJ m-2 day-1;
-      elevation: m; latitude: decimal degrees.
+      temperatures: °C; relative humidity: percent (0..100); wind: m s-1;
+      radiation: MJ m-2 day-1; elevation: m; latitude: decimal degrees.
     Missing meteorological inputs are errors; no empirical fallback is applied.
     """
     values = (
