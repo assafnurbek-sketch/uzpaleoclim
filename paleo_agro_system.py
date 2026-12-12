@@ -37,7 +37,6 @@ def get_soil_fertility_profile(lat, lon):
             f"lon={lon}&lat={lat}&property=soc&property=clay&property=sand&property=phh2o&property=cec"
             f"&depth=0-5cm&depth=5-15cm&depth=15-30cm&value=mean"
         )
-        ctx = ssl._create_unverified_context()
         try:
             req = urllib.request.urlopen(url, timeout=25)
             raw = json.loads(req.read().decode("utf-8"))
@@ -97,8 +96,7 @@ def get_agro_climate_baseline(lat, lon):
             f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
             f"&daily=temperature_2m_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=auto"
         )
-        ctx = ssl._create_unverified_context()
-        req = _uzpaleo_offline_urlopen(url, timeout=45, context=ctx)
+        req = _uzpaleo_offline_urlopen(url, timeout=45)
         data = json.loads(req.read().decode("utf-8"))
         daily = data.get("daily", {})
         required = ("time", "temperature_2m_mean", "precipitation_sum", "et0_fao_evapotranspiration")
