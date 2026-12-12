@@ -57,6 +57,33 @@ SOURCES = (
     ),
 )
 
+D13C_SOURCES = (
+    CaveSource(
+        "KESANG_KS06A_D13C", "Kesang Cave",
+        "data/kesang2016ks06a-hiso-noaa.txt", "clean_d13c_ks06a.csv",
+        "age_calkaBP", "ka BP", 1000.0, "d13CcarbVPDB",
+        "age_corr_2s_ka", "ka (2σ)",
+    ),
+    CaveSource(
+        "KESANG_KS08_D13C", "Kesang Cave",
+        "data/kesang2016ks08-2-hiso-noaa.txt", "clean_d13c_ks08.csv",
+        "age_calkaBP", "ka BP", 1000.0, "d13CcarbVPDB",
+        "age_corr_2s_ka", "ka (2σ)",
+    ),
+    CaveSource(
+        "TONNELNAYA_TON1_D13C", "Tonnel'naya Cave",
+        "data/tonnelnaya2016ton1iso-noaa.txt", "clean_d13c_ton1.csv",
+        "age_calBP", "yr BP", 1.0, "d13CcarbVPDB",
+        "age_corr_uncert_yr", "yr (2σ)",
+    ),
+    CaveSource(
+        "TONNELNAYA_TON2_D13C", "Tonnel'naya Cave",
+        "data/tonnelnaya2016ton2iso-noaa.txt", "clean_d13c_ton2.csv",
+        "age_calBP", "yr BP", 1.0, "d13CcarbVPDB",
+        "age_corr_uncert_yr", "yr (2σ)",
+    ),
+)
+
 
 @dataclass(frozen=True)
 class IngestedObservation:
@@ -298,6 +325,35 @@ def audit_all(root: str | Path = ".") -> dict[str, Any]:
     )
     return {
         "audit": "UzPaC δ18O source-preserving ingestion audit",
+        "doi": NOAA_DOI,
+        "overall_status": overall,
+        "interpolation_policy": (
+            "All ingested rows are measured observations. Any later interpolation "
+            "must be emitted as a separate value_kind='interpolated' record with "
+            "bracketing observations; it must never overwrite measured values."
+        ),
+        "datasets": datasets,
+    }
+
+
+
+def audit_d13c_all(root: str | Path = ".") -> dict[str, Any]:
+    """Run the same read-only source-preservation checks for cave δ13C series."""
+    datasets = []
+    for spec in D13C_SOURCES:
+        observations, checks = ingest_source(root, spec)
+        datasets.append({
+            "source": asdict(spec),
+            "observation_count": len(observations),
+            "checks": [asdict(check) for check in checks],
+            "observations": [asdict(item) for item in observations],
+        })
+    statuses = [check["status"] for dataset in datasets for check in dataset["checks"]]
+    overall = "FAIL" if "FAIL" in statuses else (
+        "NOT VERIFIED" if "NOT VERIFIED" in statuses else "PASS"
+    )
+    return {
+        "audit": "UzPaC δ13C source-preserving ingestion audit",
         "doi": NOAA_DOI,
         "overall_status": overall,
         "interpolation_policy": (
