@@ -1,6 +1,4 @@
-import tempfile
 import unittest
-from pathlib import Path
 
 from scripts.fetch_pages2k_reference_series import BASE_URL, RECORDS
 

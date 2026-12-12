@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import zipfile
 from datetime import datetime, timezone
@@ -61,7 +60,7 @@ def fetch_records(output_dir: Path) -> dict[str, Any]:
             if site_id == "KYRG012" and suffix == "txt":
                 preview = raw.decode("utf-8", errors="replace").splitlines()[:24]
                 print("PAGES2K_KYRG012_TXT_PREVIEW_BEGIN", flush=True)
-                print("\\n".join(preview), flush=True)
+                print("\n".join(preview), flush=True)
                 print("PAGES2K_KYRG012_TXT_PREVIEW_END", flush=True)
 
     manifest = {
@@ -76,7 +75,7 @@ def fetch_records(output_dir: Path) -> dict[str, Any]:
         ),
     }
     (output_dir / "pages2k_manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     print(
         f"PAGES2k reference fetch complete: {len(records)} records, "
