@@ -31,6 +31,9 @@ class ScientificCacheValidationTests(unittest.TestCase):
                 "url": url,
                 "latitude": 40.88,
                 "longitude": 71.45,
+                "retrieved_utc": "2026-12-12T00:00:00+00:00",
+                "temporal_coverage": [1951, 1951],
+                "derived_from": "daily archive variables aggregated to annual values",
                 "csv_sha256": hashlib.sha256(payload).hexdigest(),
             }
             sidecar.write_text(json.dumps(metadata), encoding="utf-8")
