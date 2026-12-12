@@ -1017,6 +1017,10 @@ def main() -> int:
                     f"{model}_{key}": value
                     for key, value in seasonal[model][site["id"]].get(year, {}).items()
                 })
+            row.update({
+                f"station_{key}": value
+                for key, value in station_targets.get(year, {}).items()
+            })
             climate_rows.append(row)
     write_csv(output_dir / "seasonal_climate_targets.csv", climate_rows)
 
