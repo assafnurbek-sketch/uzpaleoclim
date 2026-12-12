@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Validate the completeness and integrity of the phase-2 formula registry."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "data" / "formula_registry.json"
+REQUIRED = {
+    "id", "file", "symbol", "expression", "units",
+    "status", "execution_policy", "finding",
+}
+ALLOWED_POLICIES = {
+    "BLOCK_FROM_SCIENTIFIC_CLAIMS",
+    "BLOCK_AS_PHYSICAL_PROJECTION",
+    "BLOCK_AS_SCIENTIFIC_FORECAST",
+    "BLOCK_AS_VALIDATION_EVIDENCE",
+    "BLOCK_AS_SITE_CALIBRATION",
+    "BLOCK_FROM_SCIENTIFIC_FORECAST",
+    "BLOCK_FROM_SCIENTIFIC_USE",
+    "EXPLORATORY_ONLY",
+    "NEVER_SCIENTIFIC_INPUT",
+    "RETROSPECTIVE_ONLY_IF_LABELLED",
+    "RESTRICTED",
+    "ALLOWED_FOR_VALIDATION_ONLY",
+    "ALLOWED_FOR_BASELINE_ONLY",
+}
+
+
+def validate_registry() -> list[str]:
+    errors: list[str] = []
+    try:
+        payload = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Cannot read formula registry: {exc}"]
+
+    if payload.get("schema_version") != "1.0.0":
+        errors.append("schema_version must be 1.0.0")
+    if payload.get("base_branch") != "main" or not payload.get("base_commit"):
+        errors.append("audit base branch and commit must be recorded")
+    formulas = payload.get("formulas")
+    if not isinstance(formulas, list) or not formulas:
+        return errors + ["formulas must be a non-empty list"]
+    if payload.get("formula_count") != len(formulas):
+        errors.append("formula_count does not match formulas length")
+
+    ids: set[str] = set()
+    for index, formula in enumerate(formulas):
+        prefix = f"formulas[{index}]"
+        if not isinstance(formula, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        missing = REQUIRED - formula.keys()
+        if missing:
+            errors.append(f"{prefix} missing fields: {sorted(missing)}")
+        formula_id = formula.get("id")
+        if not isinstance(formula_id, str) or not formula_id:
+            errors.append(f"{prefix}.id must be a non-empty string")
+        elif formula_id in ids:
+            errors.append(f"duplicate formula id: {formula_id}")
+        else:
+            ids.add(formula_id)
+        if formula.get("execution_policy") not in ALLOWED_POLICIES:
+            errors.append(f"{prefix}.execution_policy is not recognized")
+        for field in ("file", "symbol", "expression", "units", "status", "finding"):
+            if not isinstance(formula.get(field), str) or not formula[field].strip():
+                errors.append(f"{prefix}.{field} must be non-empty text")
+
+    critical = {
+        "ISO-003", "TR-002", "HYD-002", "CAL-001",
+        "GHG-003", "SCEN-001", "AGRO-003",
+    }
+    missing_critical = critical - ids
+    if missing_critical:
+        errors.append(f"critical audit records missing: {sorted(missing_critical)}")
+
+    if payload.get("policy", {}).get("no_coefficients_replaced") is not True:
+        errors.append("registry must state that no coefficients were replaced")
+    if payload.get("policy", {}).get("no_source_data_modified") is not True:
+        errors.append("registry must state that source data were not modified")
+    return errors
+
+
+def main() -> int:
+    errors = validate_registry()
+    if errors:
+        print("\\n".join(errors))
+        return 1
+    payload = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    print(
+        f"Formula registry valid: {len(payload['formulas'])} records; "
+        "critical unsupported formula families are registered."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
