@@ -19,6 +19,9 @@ complete or independently validated.
   Long-running analyses still execute synchronously.
 - A8 partial: per-run provenance audits in master, seasonal, ML and multi-proxy
   workflows, plus serializable run-manifest contracts.
+- An initial dataset registry, read-only data audit, proxy-measurement and
+  archaeobotanical-sample schemas, plus data-governance and ML-method notes.
+- JavaScript syntax validation for the served page and standalone frontend.
 - Regression tests, scientific JSON contract validation and CI checks for the
   supported runtime set.
 
