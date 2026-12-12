@@ -33,13 +33,6 @@ except ImportError:  # Direct execution from the scripts/ directory.
     )
 
 PICEA_REUSE_IDS = {"KYRG012", "KYRG013", "KYRG014", "KYRG015"}
-PAGES2K_NEW_LOCATIONS = {
-    "PAGES2K_40.17_72.58": (40.17, 72.58),
-    "PAGES2K_40.20_72.58": (40.20, 72.58),
-    "PAGES2K_39.92_71.47": (39.92, 71.47),
-    "PAGES2K_40.17_72.62": (40.17, 72.62),
-    "PAGES2K_39.83_71.50": (39.83, 71.50),
-}
 ANNUAL_TEMPERATURE_CANDIDATES = [
     "temperature_annual_mean_c",
     "temperature_jja_c",
@@ -300,9 +293,11 @@ def main() -> int:
         "primary_validation_period": [CALIBRATION_END + 1, VALIDATION_END],
         "proxy_record_count": len(series),
         "model_count": len(models),
-        "accepted_scientific_models": [
+        "provisional_holdout_skill_models": [
             model for model in models if model["status"] == "PROVISIONAL_HOLDOUT_SKILL"
         ],
+        "scientifically_validated_models": [],
+        "scientifically_validated_model_count": 0,
         "weak_non_robust_models": [
             model for model in models if model["status"] == "WEAK_HOLDOUT_SIGNAL_NOT_ROBUST"
         ],
@@ -344,7 +339,7 @@ def main() -> int:
     write_csv(output_dir / "pages2k_chronology_used.csv", chronology_rows)
     print(
         f"PAGES2k calibration complete: {len(series)} proxy records, {len(models)} models, "
-        f"{len(output['accepted_scientific_models'])} provisional models, "
+        f"{len(output['provisional_holdout_skill_models'])} provisional models, "
         f"{len(output['weak_non_robust_models'])} weak non-robust models.",
         flush=True,
     )
