@@ -122,7 +122,7 @@ Implemented in `scripts/fetch_era5_daily_sites.py`.
 - A day with a missing required daily meteorological input does not receive a local ET0 estimate; no imputation is performed.
 - Data are requested explicitly from the ERA5 model, in UTC, in ten-year chunks from 1950 through 2025.
 
-The script writes a CSV and a JSON manifest with requested coordinates, ERA5 grid-cell center coordinates, API DEM elevation, model/resolution, variables, units, retrieval timestamp, row count and SHA-256 checksum. The workflow uploads both as the `uzpac-era5-daily-sites` artifact. Existing `axsikent_era5_1950_2025.csv`, `qanqa_era5_1950_2025.csv` and legacy ERA5 files are not overwritten or re-labelled.
+The script writes a CSV and a JSON manifest with requested coordinates, ERA5 grid-cell center coordinates, API DEM elevation, model/resolution, variables, units, retrieval timestamp, row count and SHA-256 checksum. The dedicated `.github/workflows/era5-data-acquisition.yml` workflow runs on a relevant push to `main` (and can also be started manually) and uploads both as the `uzpac-era5-daily-sites` artifact. The deterministic `scientific-validation` workflow tests the model and acquisition parser without depending on external API availability. Existing `axsikent_era5_1950_2025.csv`, `qanqa_era5_1950_2025.csv` and legacy ERA5 files are not overwritten or re-labelled.
 
 Open-Meteo documents ERA5 at 0.25° resolution from 1940, with daily variables:
 https://open-meteo.com/en/docs/historical-weather-api
@@ -196,7 +196,7 @@ New tests cover:
 - CO2 forcing sign, doubling response and positive concentration guards.
 - ERA5 API chunking, response-schema checks, DEM elevation requirement, daily input completeness and local ET0 calculation.
 
-The existing scientific-validation workflow is extended to run the new tests and fetch the ERA5 data into a versioned CI artifact. The final CI result and artifact availability must be checked before declaring data acquisition successful.
+The existing scientific-validation workflow runs the new unit tests and registry checks. A separate post-merge `era5-data-acquisition` workflow fetches ERA5 and uploads a versioned CI artifact. The final acquisition workflow result and artifact availability must be checked before declaring data acquisition successful.
 
 ## 10. Data safety and release boundary
 
