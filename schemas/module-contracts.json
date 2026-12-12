@@ -1,0 +1,484 @@
+{
+  "schema_version": "1.0.0",
+  "modules": [
+    {
+      "module_id": "M01",
+      "name": "Archaeological site and regional registry",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "stable_site_id",
+        "canonical_and_alternative_names",
+        "coordinates_and_uncertainty",
+        "coordinate_source",
+        "region_or_oasis",
+        "period_bounds_and_dating_source"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "stable_site_id",
+        "canonical_and_alternative_names",
+        "coordinates_and_uncertainty",
+        "coordinate_source",
+        "region_or_oasis",
+        "period_bounds_and_dating_source"
+      ],
+      "dependencies": [],
+      "validation": [
+        "unique_ids",
+        "coordinate_range",
+        "region_reference_integrity",
+        "duplicate_name_review",
+        "chronology_validity"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "master_220_sites region and period fields remain incomplete"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M02",
+      "name": "Instrumental climate baseline (ERA5/ERA5-Land)",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "versioned_ERA5_or_ERA5_Land",
+        "station_observations_where_available",
+        "grid_cell_and_elevation",
+        "daily_monthly_annual_resolution",
+        "missing_day_counts"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "versioned_ERA5_or_ERA5_Land",
+        "station_observations_where_available",
+        "grid_cell_and_elevation",
+        "daily_monthly_annual_resolution",
+        "missing_day_counts"
+      ],
+      "dependencies": [],
+      "validation": [
+        "bias",
+        "MAE",
+        "RMSE",
+        "correlation",
+        "seasonal_bias"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "header-only ERA5 files and monthly-midpoint series must not be labelled daily"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M03",
+      "name": "Proxy data and chronology",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "archive_specific_proxy_metadata",
+        "raw_and_processed_series",
+        "units",
+        "age_convention",
+        "chronology_model",
+        "analytical_uncertainty"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "archive_specific_proxy_metadata",
+        "raw_and_processed_series",
+        "units",
+        "age_convention",
+        "chronology_model",
+        "analytical_uncertainty"
+      ],
+      "dependencies": [],
+      "validation": [
+        "source_verification",
+        "age_monotonicity",
+        "overlap_checks",
+        "leave_one_record_out"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "mixed proxy age conventions and incomplete source metadata"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M04",
+      "name": "Proxy System Models and multi-proxy reconstruction",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "archive_specific_sensor_process",
+        "seasonality",
+        "spatial_context",
+        "calibration_evidence"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "archive_specific_sensor_process",
+        "seasonality",
+        "spatial_context",
+        "calibration_evidence"
+      ],
+      "dependencies": [],
+      "validation": [
+        "pseudoproxy_experiments",
+        "leave_one_proxy_out",
+        "withheld_site_tests",
+        "independent_reconstruction_comparison"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "universal isotope coefficients and distance-only weighting are not yet justified"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M05",
+      "name": "ML reconstruction",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "fixed_feature_schema",
+        "non_synthetic_targets",
+        "documented_calibration_period",
+        "independent_holdout"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "fixed_feature_schema",
+        "non_synthetic_targets",
+        "documented_calibration_period",
+        "independent_holdout"
+      ],
+      "dependencies": [],
+      "validation": [
+        "blocked_temporal_holdout",
+        "rolling_origin",
+        "leave_one_site_out",
+        "leave_one_proxy_out",
+        "MAE",
+        "RMSE",
+        "bias",
+        "R2",
+        "interval_coverage"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "calibration overlap, leakage, model dependence and uncertainty calibration"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M06",
+      "name": "Seasonal reconstruction",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "seasonally_resolved_baseline",
+        "season_sensitive_proxy",
+        "daily_or_monthly_resolution_metadata"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "seasonally_resolved_baseline",
+        "season_sensitive_proxy",
+        "daily_or_monthly_resolution_metadata"
+      ],
+      "dependencies": [],
+      "validation": [
+        "seasonal_station_comparison",
+        "seasonal_bias",
+        "blocked_temporal_tests"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "synthetic monthly-midpoint data and hand-set seasonal sensitivities"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M07",
+      "name": "Solar and volcanic forcing",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "named_column_source",
+        "source_version",
+        "units",
+        "age_convention",
+        "temporal_coverage"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "named_column_source",
+        "source_version",
+        "units",
+        "age_convention",
+        "temporal_coverage"
+      ],
+      "dependencies": [],
+      "validation": [
+        "parser_fixtures",
+        "chronology_checks",
+        "overlap_checks",
+        "sensitivity_tests"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "numeric-column heuristics and edge-value extension"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M08",
+      "name": "Hydrology and river discharge",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "GloFAS_or_gauge_source",
+        "river_network_match",
+        "upstream_catchment_area",
+        "flow_units",
+        "station_match_metadata"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "GloFAS_or_gauge_source",
+        "river_network_match",
+        "upstream_catchment_area",
+        "flow_units",
+        "station_match_metadata"
+      ],
+      "dependencies": [],
+      "validation": [
+        "KGE_or_KGESS",
+        "NSE",
+        "bias",
+        "correlation",
+        "low_flow_skill"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "synthetic fallback, fixed default discharge and grid-cell/catchment mismatch"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M09",
+      "name": "Soil properties",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "SoilGrids_version_or_local_profile",
+        "depth",
+        "property_units",
+        "prediction_quantiles",
+        "spatial_resolution"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "SoilGrids_version_or_local_profile",
+        "depth",
+        "property_units",
+        "prediction_quantiles",
+        "spatial_resolution"
+      ],
+      "dependencies": [],
+      "validation": [
+        "property_specific_bias",
+        "RMSE",
+        "prediction_interval_coverage"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "fallback soil profiles must not be labelled SoilGrids or observed"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M10",
+      "name": "Agroecology",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "climate_inputs",
+        "soil_inputs",
+        "water_balance",
+        "crop_calendar",
+        "archaeobotanical_context"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "climate_inputs",
+        "soil_inputs",
+        "water_balance",
+        "crop_calendar",
+        "archaeobotanical_context"
+      ],
+      "dependencies": [],
+      "validation": [
+        "independent_modern_yield_data",
+        "water_balance_checks",
+        "sensitivity_analysis"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "suitability score is not yield; archaeological evidence must remain distinct"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M11",
+      "name": "GHG, concentration, forcing and SSP",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "versioned_emissions_inventory",
+        "gas_and_sector_categories",
+        "scenario_pathway",
+        "model_version"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "versioned_emissions_inventory",
+        "gas_and_sector_categories",
+        "scenario_pathway",
+        "model_version"
+      ],
+      "dependencies": [],
+      "validation": [
+        "published_benchmark_reproduction",
+        "CMIP6_range_comparison",
+        "scenario_uncertainty"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "emissions, concentration, forcing and temperature are currently conflated"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M12",
+      "name": "Spatial/environmental context",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "elevation",
+        "slope_aspect",
+        "river_network",
+        "basin_boundaries",
+        "land_cover",
+        "crs_and_resolution"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "elevation",
+        "slope_aspect",
+        "river_network",
+        "basin_boundaries",
+        "land_cover",
+        "crs_and_resolution"
+      ],
+      "dependencies": [],
+      "validation": [
+        "geometry_checks",
+        "crs_checks",
+        "spatial_cross_validation",
+        "coordinate_sensitivity"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "straight-line distance cannot establish hydrological connectivity"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M13",
+      "name": "Uncertainty and reliability",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "data_quality_metrics",
+        "independent_model_metrics",
+        "traceability_metrics",
+        "uncertainty_components"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "data_quality_metrics",
+        "independent_model_metrics",
+        "traceability_metrics",
+        "uncertainty_components"
+      ],
+      "dependencies": [],
+      "validation": [
+        "calibration_coverage",
+        "sensitivity_analysis",
+        "independent_skill"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "uncalibrated uncertainty multipliers and single composite percentages"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M14",
+      "name": "Provenance and reproducibility",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "run_id",
+        "dataset_versions_and_hashes",
+        "method_and_code_versions",
+        "parameters",
+        "calibration_validation_periods",
+        "fallback_events"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "run_id",
+        "dataset_versions_and_hashes",
+        "method_and_code_versions",
+        "parameters",
+        "calibration_validation_periods",
+        "fallback_events"
+      ],
+      "dependencies": [],
+      "validation": [
+        "manifest_schema",
+        "hash_reproducibility",
+        "event_coverage_tests"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "runtime event recorder exists but instrumentation completeness is not proven"
+      ],
+      "implementation_status": "specification_only"
+    },
+    {
+      "module_id": "M15",
+      "name": "API, security, integration and release",
+      "version": "0.1.0-spec",
+      "inputs": [
+        "input_contracts",
+        "output_contracts",
+        "dependency_lock",
+        "ci_results",
+        "release_manifest"
+      ],
+      "outputs": [],
+      "evidence_required": [
+        "input_contracts",
+        "output_contracts",
+        "dependency_lock",
+        "ci_results",
+        "release_manifest"
+      ],
+      "dependencies": [],
+      "validation": [
+        "unit_tests",
+        "integration_tests",
+        "security_tests",
+        "scientific_contract_tests",
+        "deployment_smoke_tests"
+      ],
+      "uncertainty": "Not yet specified or validated; no quantitative uncertainty claim is authorized.",
+      "failure_modes": [
+        "runtime/deployment verification remains separate from static source checks"
+      ],
+      "implementation_status": "specification_only"
+    }
+  ]
+}
