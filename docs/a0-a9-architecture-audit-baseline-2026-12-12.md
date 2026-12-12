@@ -202,3 +202,31 @@ In `app_web.py`, the feedback POST route stores user-supplied `author`, `categor
 **Impact:** a submitted feedback entry can contain HTML/JavaScript that is executed in the browser of other users viewing the feedback list. This is a stored XSS path.
 
 **Required action:** render untrusted values with `textContent`/DOM nodes or a rigorously tested HTML-escape function; validate input lengths and content types server-side; add a security regression test using HTML/script payloads. Treat existing stored feedback as untrusted and render it safely.
+
+
+### A0-14 — Multiple archaeological-site registries and index-derived keys
+**Severity: High data-integrity/architecture risk**
+
+Site information is represented in several places, including `UZB_PRESETS` in `uzpaleoclim.py`, `data/uzb_archaeological_sites.json`, and the 220-site master registry used by calibration/GHG scripts. The web and comparison loaders enumerate `uzb_archaeological_sites.json` into `site_0`, `site_1`, etc., rather than using the immutable `site_id` already present in the records.
+
+**Impact:** site identity and metadata can diverge between CLI, web, comparison, and 220-site analytical workflows. Array order becomes an accidental identifier.
+
+**Required action:** identify one canonical site registry and define versioned adapters for each consumer. Keep immutable `site_id` as the key; treat presets as aliases/views, not independent authoritative records. Add consistency tests across all consumers.
+
+### A0-15 — Comparison pipeline assumes non-empty and aligned outputs
+**Severity: High runtime/data-quality risk**
+
+`compare_sites.py` silently skips unknown site keys, then assumes `summary_rows` is non-empty when reading `summary_rows[0]`. It divides seasonal aggregates by the number of ML rows rather than independently checking the seasonal row count. Empty or mismatched output files can therefore cause exceptions or biased averages.
+
+**Impact:** invalid site selections or partial module output can crash the comparison endpoint; different ML/seasonal time series lengths can produce incorrect statistics without an explicit warning.
+
+**Required action:** validate requested site IDs up front; require non-empty results; align series by explicit year keys; verify one-to-one year coverage before aggregation; return typed partial/blocked statuses rather than silently skipping.
+
+### A0-16 — ML input provenance is not captured as a complete run record
+**Severity: High reproducibility risk**
+
+`run_ml_reconstruction()` loads cave proxies, tree rings, Guliya, solar TSI, GloFAS, and the annual climate baseline, but does not create/pass a `ProvenanceRun` for those inputs. The web endpoint's `soil_provenance` records only the soil path; it is not a manifest for the ML calculation. The seasonal module writes its own provenance file, but the API does not expose a unified run manifest tying the ML and seasonal results to the same run ID, code version, data hashes, methods, and parameters.
+
+**Impact:** a published ML result cannot currently be reconstructed from a complete, unified record of every input and transformation.
+
+**Required action:** introduce a run context/manifest at the application-service boundary and pass it through every source loader and transformation. The manifest must include input hashes, source/version, coverage, units, evidence class, method/parameter version, code SHA, output hashes, and explicit unavailable/fallback events.
