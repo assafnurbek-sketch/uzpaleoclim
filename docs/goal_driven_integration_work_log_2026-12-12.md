@@ -19,8 +19,8 @@
 | 3. Algorithm catalogue | Complete | `docs/goal_driven_algorithm_inventory_2026-12-12.md` |
 | 4. Formula/method validation | Complete as static review | `docs/formula_method_validation_audit_2026-12-12.md`; full runtime suite still pending |
 | 5. Scientific standards comparison | Complete | `docs/scientific_standards_comparison_2026-12-12.md` |
-| 6. Goal-aligned implementation | Implemented; CI pending | Baselines, source-preserving δ18O audit, strict proxy interpolation and unknown-forcing guards added with tests |
-| 7. Review and merge readiness | Pending CI/review | Draft PR to be opened; merge remains separate and is not performed in this workflow |
+| 6. Goal-aligned implementation | Complete; CI passed | Baselines, source-preserving δ18O audit, strict proxy interpolation and unknown-forcing guards added with tests |
+| 7. Review and merge readiness | Complete for review; not merged | PR #20 has passed CI, diff contains no removed files or data/result changes, and remains unmerged pending maintainer review |
 
 ## Changes on the integration branch
 
@@ -45,7 +45,8 @@
 - Added `tests/test_d18o_ingestion.py`.
 - Extended `tests/test_shared_proxy_methods.py`.
 - Isolated baseline smoke suite: 6 tests passed in a temporary harness. This is not a full repository CI result.
-- Full GitHub Actions CI and NOAA source audit on the integration branch remain pending.
+- GitHub Actions `scientific-validation` passed on final code/report head `853d802948689fadca61e624939ad1874119f518` (run 48993568716): compile, 103 unit/regression tests, δ18O audit command, JavaScript syntax, JSON contracts and Ruff lint all passed.
+- The NOAA δ18O audit returned `NOT VERIFIED`, not `FAIL`: all 6,443/6,443 clean δ18O values matched the four NOAA source exports exactly, but only 85/6,443 observations had a unique linked age uncertainty. TON1 had 2 ambiguous exact matches, 29 invalid NOAA rows and 22 repeated clean ages; TON2 had 22 invalid NOAA rows and 9 repeated clean ages. These limitations are documented in `docs/d18o_source_ingestion_audit_2026-12-12.md`.
 
 ## Selective branch/PR decisions
 
