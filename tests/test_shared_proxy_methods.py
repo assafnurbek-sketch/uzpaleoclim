@@ -8,6 +8,7 @@ from uzpac.science.shared_proxy_methods import (
     interpolate_forcing,
     interpolate_proxy,
     require_proxy_value,
+    block_unverified_forcing,
 )
 
 
@@ -58,6 +59,32 @@ class SharedProxyMethodsTests(unittest.TestCase):
         for value in (None, float("nan"), float("inf")):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "substituting zero"):
                 require_proxy_value(value, "GULIYA_ICE_CORE", 500)
+
+
+    def test_unverified_forcing_is_recorded_and_blocks_calculation(self):
+        class FakeProvenance:
+            def __init__(self):
+                self.events = []
+                self.audit_path = None
+
+            def record(self, event_type, **metadata):
+                self.events.append((event_type, metadata))
+
+            def write_json(self, path):
+                self.audit_path = path
+
+        provenance = FakeProvenance()
+        with self.assertRaisesRegex(RuntimeError, "UNKNOWN"):
+            block_unverified_forcing(
+                provenance,
+                "LEGACY_NATURAL_FORCING_TABLE",
+                "results/blocked.json",
+                note="No source or calibration.",
+            )
+        self.assertEqual(provenance.audit_path, "results/blocked.json")
+        self.assertEqual(provenance.events[0][0], "calculation_blocked")
+        self.assertEqual(provenance.events[0][1]["provenance_class"], "UNKNOWN")
+        self.assertEqual(provenance.events[0][1]["status"], "blocked_unverified")
 
     def test_proxy_weights_are_normalized(self):
         weights = compute_proxy_weights(40.88, 71.45)
