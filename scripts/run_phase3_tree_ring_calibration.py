@@ -54,7 +54,7 @@ STATION = {
     "lat": 41.88,
     "lon": 78.23,
     "elevation_m": 3635,
-    "relocation_note": "A published station history reports a move in 1997; station validation is truncated at 1996."
+    "relocation_note": "Published studies place the relocation in August 1996 or 1997; validation ends in 1995 to exclude the transition year."
 }
 
 

@@ -73,7 +73,7 @@ class Pages2kReferenceInventoryTests(unittest.TestCase):
             path = Path(tmp) / "sample.lpd"
             with zipfile.ZipFile(path, "w") as archive:
                 archive.writestr("data/sample.jsonld", json.dumps(payload))
-                archive.writestr("data/sample.csv", "0.91,1959.0\\n1.04,1961.0\\n")
+                archive.writestr("data/sample.csv", "0.91,1959.0\n1.04,1961.0\n")
             metadata, data = parse_lipd_bundle(path)
         self.assertEqual(data, [(1959, 0.91), (1961, 1.04)])
         self.assertEqual(metadata["climate_interpretation"]["seasonality"], "summer")
