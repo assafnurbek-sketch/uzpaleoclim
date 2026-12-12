@@ -1,13 +1,10 @@
 import json
-import math
 import os
-import ssl
 import threading
 import time
 import urllib.request
 
 CACHE_FILE = "data/soil_cache.json"
-ctx = ssl._create_unverified_context()
 
 def _load_cache(provenance=None):
     """Load the soil cache and optionally record its read state."""
@@ -159,7 +156,7 @@ def _fetch_isric_soilgrids(lat, lon):
     for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "UzPaleoClim-SelfHealing/1.0"})
-            raw = _uzpaleo_offline_urlopen(req, timeout=8, context=ctx).read().decode("utf-8")
+            raw = _uzpaleo_offline_urlopen(req, timeout=8).read().decode("utf-8")
             data = json.loads(raw)
             layers = data.get("properties", {}).get("layers", [])
             vals = {}
@@ -168,11 +165,15 @@ def _fetch_isric_soilgrids(lat, lon):
                     v = l["depths"][0]["values"].get("mean")
                     if v is not None:
                         vals[l["name"]] = v
-            if len(vals) >= 3:
-                soc = round((vals.get("soc", 120) / 10.0), 2)     # g/kg
-                clay = round((vals.get("clay", 220) / 10.0), 1)   # %
-                sand = round((vals.get("sand", 380) / 10.0), 1)   # %
-                ph = round((vals.get("phh2o", 75) / 10.0), 2)     # pH
+            if all(name in vals for name in ("soc", "clay", "sand", "phh2o")):
+                # SoilGrids values are converted from the documented stored units.
+                soc = round(vals["soc"] / 10.0, 2)       # g/kg
+                clay = round(vals["clay"] / 10.0, 1)     # %
+                sand = round(vals["sand"] / 10.0, 1)     # %
+                ph = round(vals["phh2o"] / 10.0, 2)      # pH
+                if not (0 <= soc <= 200 and 0 <= clay <= 100 and
+                        0 <= sand <= 100 and 3 <= ph <= 10):
+                    return None
                 score = _calc_bonitet(soc, clay, sand, ph)
                 return {
                     "score": score, "soc": soc, "clay": clay, "sand": sand, "ph": ph,
@@ -187,7 +188,7 @@ def _fetch_openmeteo_fallback(lat, lon):
     try:
         url = f"https://api.open-meteo.com/v1/elevation?latitude={lat}&longitude={lon}"
         req = urllib.request.Request(url, headers={"User-Agent": "UzPaleoClim/1.0"})
-        elev = json.loads(_uzpaleo_offline_urlopen(req, timeout=5, context=ctx).read().decode("utf-8")).get("elevation", [450])[0]
+        elev = json.loads(_uzpaleo_offline_urlopen(req, timeout=5).read().decode("utf-8")).get("elevation", [450])[0]
         # Balandlik va kenglikka qarab O'zbekiston voha (lyoss/bo'z tuproq) vs cho'l (qumloq) modeli
         if elev > 550:
             soc, clay, sand, ph = 14.5, 25.0, 36.0, 7.3
@@ -294,81 +295,74 @@ def _background_heal(key, lat, lon, provenance=None):
         pass
 
 def get_soilgrids_profile(lat, lon, provenance=None):
-    key = f"{lat:.3f}_{lon:.3f}"
+    """Return a SoilGrids-derived score, or None when no verified profile exists.
+
+    Cached fallback/interpolated/default values are deliberately not returned as
+    SoilGrids observations. A failed remote request is represented as unavailable.
+    """
+    if not (-90 <= float(lat) <= 90 and -180 <= float(lon) <= 180):
+        raise ValueError("Invalid latitude/longitude.")
+
+    key = f"{float(lat):.3f}_{float(lon):.3f}"
     cache = _load_cache(provenance)
     now = int(time.time())
+    cached = cache.get(key)
 
-    # 1. Agar keshda haqiqiy ISRIC ma'lumoti bo'lsa (30 kungacha yangi hisoblanadi)
-    if key in cache:
-        rec = cache[key]
-        if not rec.get("is_fallback") and (now - rec.get("updated_at", 0) < 30 * 86400):
-            return rec["score"]
-        # Agar oldin fallback yozilgan bo'lsa, fonda ISRIC ni qayta tekshirib yangilaydi
-        if rec.get("is_fallback"):
-            threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
-            return rec["score"]
+    if isinstance(cached, dict):
+        is_verified_soilgrids = (
+            cached.get("source") == "ISRIC_SoilGrids_v2"
+            and cached.get("is_fallback") is False
+            and isinstance(cached.get("updated_at"), (int, float))
+            and 0 <= now - cached["updated_at"] < 30 * 86400
+            and isinstance(cached.get("score"), (int, float))
+        )
+        if is_verified_soilgrids:
+            if provenance is not None:
+                provenance.record(
+                    "soilgrids_cache",
+                    dataset_id="soilgrids_bonitet",
+                    provenance_class="EXTERNAL_DATA",
+                    source_kind="local_cache",
+                    file_path=CACHE_FILE,
+                    status="fresh_verified_cache_used",
+                    method="soilgrids_v2_cached_profile",
+                    parameters={"cache_key": key, "age_seconds": now - cached["updated_at"]},
+                    note="Faqat ISRIC SoilGrids manbasi aniq ko'rsatilgan va muddati o'tmagan kesh ishlatildi.",
+                )
+            return cached["score"]
 
-    # 2. ISRIC SoilGrids v2.0 dan olishga urinish
-    live = _fetch_isric_soilgrids(lat, lon)
-    if live:
+    live = _fetch_isric_soilgrids(float(lat), float(lon))
+    if live is not None:
         cache[key] = live
         _save_cache(cache, provenance)
-        return live["score"]
-
-    # 3. Keshdagi yaqin nuqtalardan IDW interpolyatsiya (Spatial Self-Healing)
-    valid_neighbors = []
-    for k_old, r_old in cache.items():
-        if not r_old.get("is_fallback"):
-            olat, olon = map(float, k_old.split("_"))
-            d = math.hypot((lat - olat) * 111.0, (lon - olon) * 85.0)
-            if d < 120.0:
-                weight = 1.0 / max(d, 0.5)
-                valid_neighbors.append((weight, r_old["score"], k_old, d))
-
-    if valid_neighbors:
-        idw_score = round(sum(w * s for w, s, _, _ in valid_neighbors) / sum(w for w, _, _, _ in valid_neighbors), 1)
         if provenance is not None:
             provenance.record(
-                "interpolation",
+                "soilgrids_live",
                 dataset_id="soilgrids_bonitet",
-                provenance_class="RECONSTRUCTED",
-                status="interpolation_used",
-                method="inverse_distance_weighting",
-                source_kind="local_soil_cache",
+                provenance_class="EXTERNAL_DATA",
+                source_kind="remote_api",
+                source_ref="https://rest.isric.org/soilgrids/v2.0/properties/query",
+                status="retrieved",
+                method="soilgrids_v2_properties_query",
                 parameters={
-                    "target": {"latitude": lat, "longitude": lon},
-                    "distance_metric": "approximate_euclidean_km",
-                    "distance_formula": "hypot((delta_lat)*111, (delta_lon)*85)",
-                    "maximum_neighbor_distance_km": 120.0,
-                    "weight_formula": "1 / max(distance_km, 0.5)",
-                    "neighbors": [
-                        {
-                            "cache_key": key,
-                            "latitude": float(key.split("_")[0]),
-                            "longitude": float(key.split("_")[1]),
-                            "distance_km": round(distance, 6),
-                            "weight": round(weight, 9),
-                            "source_score": score,
-                        }
-                        for weight, score, key, distance in valid_neighbors
-                    ],
-                    "neighbor_count": len(valid_neighbors),
-                    "result_score": idw_score,
+                    "latitude": float(lat), "longitude": float(lon),
+                    "depth": "0-30cm", "value": "mean",
+                    "properties": ["soc", "clay", "sand", "phh2o"],
+                    "score_method": "legacy_empirical_bonitet_heuristic",
                 },
-                note="IDW qiymati faqat fallback bo'lmagan lokal kesh nuqtalaridan hisoblandi.",
+                note="Barcha to'rtta SoilGrids xususiyati tekshirildi; bu bonitet formulasi mustaqil validatsiyadan o'tmagan.",
             )
-        fb = {"score": idw_score, "source": "Spatial_IDW_Heal", "updated_at": now, "is_fallback": True}
-        cache[key] = fb
-        _save_cache(cache, provenance)
-        threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
-        return idw_score
+        return live["score"]
 
-    # 4. Muqobil GeoModel + fonda o'zini yangilash
-    fb = _fetch_openmeteo_fallback(lat, lon)
-    cache[key] = fb
-    _save_cache(cache, provenance)
-    threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
-    return fb["score"]
+    if provenance is not None:
+        provenance.record_missing(
+            "soilgrids_bonitet",
+            reason=(
+                "ISRIC SoilGrids so'rovi muvaffaqiyatsiz yoki javob to'liq/yaroqli emas. "
+                "Fallback, IDW va standart qiymatlar ilmiy natija sifatida qaytarilmadi."
+            ),
+        )
+    return None
 
 if __name__ == "__main__":
     test_sites = [
