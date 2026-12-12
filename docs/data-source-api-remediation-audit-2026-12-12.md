@@ -18,7 +18,7 @@ No raw GloFAS or legacy annual climate cache was relabelled as verified.
 
 The repository contains daily-discharge-shaped JSON files for these sites, but the inspected files do not contain a source URL, product/version identifier, retrieval timestamp, or other source-level evidence. The repository had no corresponding `.provenance.json` sidecars in the audited external-source directory.
 
-The loader in `integrate_all_external_sources.py` already requires a sidecar identifying an accepted GloFAS source, units, and matching coordinates. The five existing JSON files therefore remain unverified and are not accepted as GloFAS observations. Filename aliases (for example, site-name files instead of coordinate-named files) do not establish origin.
+The loader in `integrate_all_external_sources.py` now requires a sidecar with an HTTPS source URL, GloFAS product, version, retrieval timestamp, coordinates, units, temporal coverage, and a matching SHA-256. It also checks the JSON payload's units, coordinates, date/discharge array lengths, and coverage. The five existing JSON files therefore remain unverified and are not accepted as GloFAS observations. Filename aliases (for example, site-name files instead of coordinate-named files) do not establish origin.
 
 **Disposition:** retain the files unchanged; do not generate provenance sidecars from filenames or JSON shape. Obtain the original download URL/request, product and version, retrieval date, coordinates/grid-cell metadata, units, and licensing/source record before promoting any file to verified GloFAS input.
 
@@ -28,7 +28,7 @@ The five legacy `era5_master_*.csv` files have no master-cache provenance sideca
 
 The acquisition code uses the Open-Meteo Historical Weather API. Its prior request did not pin a reanalysis model, so a file named `era5_master` could not by itself establish that the values came from a specific ERA5 product. The required daily variables include mean apparent temperature and reference ET0; Open-Meteo documents these variables for ERA5-Seamless. The revised request pins `models=era5_seamless` and labels the source accurately as **Open-Meteo Archive API / ERA5-Seamless**, rather than implying a direct Copernicus download.
 
-The revised cache writer records provider, model, exact request URL, coordinates, temporal coverage, aggregation method, retrieval timestamp, and SHA-256 of the annual CSV. The loader accepts an annual cache only when all identifying metadata match and the file hash verifies. Missing, stale, malformed, or hash-mismatched sidecars cause the old annual cache to be rebuilt from a validated daily response; an empty Poykent CSV is not accepted as data.
+The revised cache writer records provider, model, exact request URL, coordinates, temporal coverage, aggregation method, retrieval timestamp, and SHA-256 hashes for both the daily JSON cache and annual CSV. The loaders accept a cache only when all identifying metadata match and the corresponding file hash verifies. Missing, stale, malformed, or hash-mismatched sidecars cause the old annual cache to be rebuilt from a validated daily response; an empty Poykent CSV is not accepted as data.
 
 **Important distinction:** ERA5-Seamless is a documented combined product, not identical to the standalone ERA5 dataset. If the scientific design requires standalone ERA5 rather than ERA5-Seamless, the variable set and baseline definition must be redesigned before the data are used.
 
