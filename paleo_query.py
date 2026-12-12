@@ -101,6 +101,8 @@ def interp_val(d_map, sorted_k, y):
     return 0.0
 
 def run_query(lat, lon, start_ce, end_ce, bin_step, site_label):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("paleo_query.py.run_query", ["ISO-001","ISO-002","ISO-003","ISO-004","ISO-005","ISO-007","FOR-001","TR-002"])
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
     base_t, base_p = get_local_era5_baseline(lat, lon)
 
