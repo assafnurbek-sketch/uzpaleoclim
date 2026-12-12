@@ -3,6 +3,7 @@ import unittest
 from uzpac.science.validation_baselines import (
     evaluate_chronological_baselines,
     regression_metrics,
+    trailing_proxy_mean,
 )
 
 
@@ -55,6 +56,17 @@ class ValidationBaselineTests(unittest.TestCase):
         )
         self.assertIsNone(result["persistence_1step"])
         self.assertIn("consecutive annual", result["persistence_unavailable_reason"])
+
+
+    def test_trailing_proxy_mean_excludes_future_observations(self):
+        values = {1999: 2.0, 2000: 4.0, 2001: 1000.0}
+        self.assertEqual(trailing_proxy_mean(values, 2000, radius=1), 3.0)
+
+    def test_trailing_proxy_mean_rejects_missing_or_invalid_window(self):
+        with self.assertRaisesRegex(ValueError, "No tree-ring observations"):
+            trailing_proxy_mean({2001: 5.0}, 2000, radius=1)
+        with self.assertRaisesRegex(ValueError, "finite"):
+            trailing_proxy_mean({1999: float("inf")}, 2000, radius=1)
 
     def test_rejects_year_value_length_mismatch(self):
         with self.assertRaisesRegex(ValueError, "Year arrays must match"):
