@@ -70,6 +70,8 @@ def validate_registry() -> list[str]:
     critical = {
         "ISO-003", "TR-002", "HYD-002", "CAL-001",
         "GHG-003", "SCEN-001", "AGRO-003",
+        "TR-004", "TR-005", "CAL-005", "VAL-001", "VAL-002",
+        "MET-003", "MET-004", "GEO-001",
     }
     missing_critical = critical - ids
     if missing_critical:
