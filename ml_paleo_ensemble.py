@@ -6,11 +6,12 @@ import sys
 
 from paleo_master_cli import (
     compute_weights, get_era5_full, load_cave_group,
-    interp_val, load_treerings, interp_forcing
+    interp_val, load_treerings, interp_forcing, NATURAL_FORCING
 )
 from provenance_runtime import ProvenanceRun
 from uzpac.science.shared_proxy_methods import block_unverified_forcing
 from uzpac.science.validation_baselines import (
+    asof_proxy_value,
     evaluate_chronological_baselines,
     regression_metrics,
     trailing_proxy_mean,
@@ -228,10 +229,12 @@ def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
         )
 
     w_ks, w_ton, w_iss = proxies["weights"]
-    vo_ks = interp_val(proxies["ks_o"], proxies["ks_ok"], y)
-    vo_ton = interp_val(proxies["ton_o"], proxies["ton_ok"], y)
-    vc_ks = interp_val(proxies["ks_c"], proxies["ks_ck"], y)
-    vc_ton = interp_val(proxies["ton_c"], proxies["ton_ck"], y)
+    # Chronological validation must not interpolate toward a future proxy
+    # endpoint. Use the latest observation available as of the target year.
+    vo_ks = asof_proxy_value(proxies["ks_o"], y)
+    vo_ton = asof_proxy_value(proxies["ton_o"], y)
+    vc_ks = asof_proxy_value(proxies["ks_c"], y)
+    vc_ton = asof_proxy_value(proxies["ton_c"], y)
 
     lake_p = 0.6 * vo_ks + 0.4 * vo_ton - 0.15 * vc_ks
     d18o = w_ks * vo_ks + w_ton * vo_ton + w_iss * lake_p
@@ -243,9 +246,13 @@ def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
     # proxy information into chronological holdout scores.
     tr_z = trailing_proxy_mean(tr_map, y, radius=half)
 
-    volc_aod, _ = interp_forcing(y)
-    solar_tsi = interp_series(solar_map, y)
-    gul_anom = interp_series(guliya_map, y)
+    forcing_asof = {
+        int(row[0]): (float(row[1]), float(row[2]))
+        for row in NATURAL_FORCING
+    }
+    volc_aod, _ = asof_proxy_value(forcing_asof, y)
+    solar_tsi = asof_proxy_value(solar_map, y)
+    gul_anom = asof_proxy_value(guliya_map, y)
     return [d18o, d13c, tr_z, gul_anom, volc_aod, solar_tsi]
 
 def standardize_fit(X):
