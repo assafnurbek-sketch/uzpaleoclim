@@ -62,19 +62,19 @@ def sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def http_get(url: str, timeout: int = 120) -> bytes:
+def http_get(url: str, timeout: int = 60) -> bytes:
     request = urllib.request.Request(
         url,
         headers={"User-Agent": "UzPaC-Phase3-Calibration/1.0 (reproducible research)"},
     )
     last_error: Exception | None = None
-    for attempt in range(4):
+    for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 return response.read()
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
-            if attempt < 3:
+            if attempt < 2:
                 time.sleep(2 ** attempt)
     raise RuntimeError(f"Download failed after retries: {url}: {last_error}")
 
@@ -276,6 +276,7 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
                 "cell_selection": "land",
             }
             url = API_URL + "?" + urllib.parse.urlencode(params)
+            print(f"Downloading {model} daily climate: {first}-{last}", flush=True)
             raw = http_get(url)
             digest = sha256_bytes(raw)
             json_path = output_dir / f"{model}_{first}_{last}.json"
@@ -287,6 +288,7 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
                 "end_date": params["end_date"],
                 "query": params,
             })
+            print(f"Downloaded {model} {first}-{last}: {len(raw)} bytes", flush=True)
             decoded = json.loads(raw.decode("utf-8"))
             responses = decoded if isinstance(decoded, list) else [decoded]
             if len(responses) != len(locations):
@@ -444,10 +446,22 @@ def monthly_climate_from_daily(
     return result
 
 
+def monthly_daily_values(
+    daily: dict[str, dict[str, float | None]], variable: str
+) -> dict[tuple[int, int], list[float]]:
+    """Index daily values by (year, month) once; avoid repeated full-series scans."""
+    grouped: dict[tuple[int, int], list[float]] = defaultdict(list)
+    for date, row in daily.items():
+        value = row.get(variable)
+        if value is None:
+            continue
+        grouped[(int(date[:4]), int(date[5:7]))].append(float(value))
+    return dict(grouped)
+
+
 def season_value(
-    daily: dict[str, dict[str, float | None]],
+    monthly_values: dict[tuple[int, int], list[float]],
     months: list[tuple[int, int]],
-    variable: str,
     aggregate: str,
     minimum_coverage: float = 0.8,
 ) -> float | None:
@@ -458,18 +472,7 @@ def season_value(
         if month == 2:
             days_in_month = 29 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 28
         expected_days += days_in_month
-        # Daily API returns daily aggregates. Each day is a valid observation
-        # unless its value is null; missingness is evaluated by available days.
-        values = [
-            row.get(variable)
-            for date, row in daily.items()
-            if date.startswith(f"{year:04d}-{month:02d}-")
-            and row.get(variable) is not None
-        ]
-        if aggregate == "mean":
-            selected.extend(float(value) for value in values)
-        else:
-            selected.extend(float(value) for value in values)
+        selected.extend(monthly_values.get((year, month), []))
     if not selected or len(selected) < minimum_coverage * expected_days:
         return None
     return statistics.mean(selected) if aggregate == "mean" else sum(selected)
@@ -479,6 +482,8 @@ def seasonal_targets(
     daily: dict[str, dict[str, float | None]], first_year: int, last_year: int
 ) -> dict[int, dict[str, float | None]]:
     result: dict[int, dict[str, float | None]] = {}
+    temperature_by_month = monthly_daily_values(daily, "temperature_2m_mean")
+    precipitation_by_month = monthly_daily_values(daily, "precipitation_sum")
     for year in range(first_year, last_year + 1):
         month_groups = {
             "jja": [(year, m) for m in (6, 7, 8)],
@@ -492,11 +497,11 @@ def seasonal_targets(
         row: dict[str, float | None] = {}
         for label in ("jja", "may_sep"):
             row[f"temperature_{label}_c"] = season_value(
-                daily, month_groups[label], "temperature_2m_mean", "mean"
+                temperature_by_month, month_groups[label], "mean"
             )
         for label in ("jja", "may_sep", "prev_jul_current_jun", "apr_sep"):
             row[f"precipitation_{label}_mm"] = season_value(
-                daily, month_groups[label], "precipitation_sum", "sum"
+                precipitation_by_month, month_groups[label], "sum"
             )
         result[year] = row
     return result
@@ -679,7 +684,14 @@ def fit_and_validate(
         }
     # Select only from calibration-period blocked CV; validation years are not
     # used for season choice, normalization, or coefficient estimation.
-    selected = min(eligible, key=lambda item: item["blocked_cv_rmse"])
+    selected = max(
+        eligible,
+        key=lambda item: (
+            item.get("blocked_cv_skill_vs_climatology")
+            if item.get("blocked_cv_skill_vs_climatology") is not None
+            else float("-inf")
+        ),
+    )
     target = {
         year: row.get(selected["target"])
         for year, row in targets.items()
@@ -766,9 +778,10 @@ def main() -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
     raw_dir.mkdir(parents=True, exist_ok=True)
 
-    site_chronologies = {
-        site["id"]: build_chronology(site, root) for site in SITES
-    }
+    site_chronologies = {}
+    for site in SITES:
+        print(f"Building proxy chronology: {site['id']}", flush=True)
+        site_chronologies[site["id"]] = build_chronology(site, root)
     station_manifest = fetch_tien_shan_station(raw_dir)
     station_location = {
         "id": STATION["id"], "name": STATION["name"], "lat": STATION["lat"],
@@ -792,6 +805,7 @@ def main() -> int:
     }
     for model in ("era5", "era5_land"):
         for location in locations:
+            print(f"Aggregating seasonal targets: {model}/{location['id']}", flush=True)
             seasonal[model][location["id"]] = seasonal_targets(
                 climate[model][location["id"]], START_YEAR, VALIDATION_END
             )
