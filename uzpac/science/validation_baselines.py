@@ -116,3 +116,27 @@ def trailing_proxy_mean(
     if any(not math.isfinite(value) for value in selected):
         raise ValueError("Proxy window must contain only finite numeric values.")
     return sum(selected) / len(selected)
+
+
+def asof_proxy_value(values: dict[float, float], target_year: float) -> float:
+    """Return the latest proxy observation at or before target_year.
+
+    This is a causal last-observation-carried-forward lookup for chronological
+    validation features. It deliberately does not interpolate toward a future
+    endpoint. It is not a substitute for archive-specific age modelling, and
+    callers must retain responsibility for assessing observation age/gaps.
+    """
+    if not values:
+        raise ValueError("Cannot build an as-of proxy feature from an empty series.")
+    eligible_years = [year for year in values if year <= target_year]
+    if not eligible_years:
+        raise ValueError(
+            f"No proxy observation exists at or before target year {target_year}."
+        )
+    source_year = max(eligible_years)
+    value = float(values[source_year])
+    if not math.isfinite(value):
+        raise ValueError(
+            f"Proxy observation at year {source_year} is not finite."
+        )
+    return value
