@@ -39,14 +39,31 @@ jobs:
             app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
             paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
             integrate_all_external_sources.py seasonal_paleo.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/validate_contracts.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/validate_contracts.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
       - name: Audit NOAA δ18O source preservation and chronology links
         run: python scripts/audit_d18o_sources.py
+      - name: Audit complete data inventory and chronology metadata
+        run: |
+          python scripts/audit_phase1_data.py \
+            --json-out "$RUNNER_TEMP/phase1-data-audit.json" \
+            --markdown-out "$RUNNER_TEMP/phase1-data-audit.md"
+      - name: Upload phase 1 audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-data-audit
+          path: |
+            ${{ runner.temp }}/phase1-data-audit.json
+            ${{ runner.temp }}/phase1-data-audit.md
+          if-no-files-found: error
+          retention-days: 30
       - name: Check JavaScript syntax
         run: python tests/check_js_syntax.py
       - name: Validate scientific JSON contracts
         run: python scripts/validate_contracts.py
-      - name: Lint new domain/API package and contract tests
-        run: python -m ruff check uzpac tests/test_domain_contracts.py tests/test_contract_registry.py scripts/validate_contracts.py
+      - name: Lint new domain/API package and audit code
+        run: |
+          python -m ruff check \
+            uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
+            tests/test_phase1_data_audit.py scripts/audit_phase1_data.py scripts/validate_contracts.py
