@@ -236,7 +236,7 @@ The `execution_policy` field in the registry is an audit/governance classificati
 
 Three central paths currently call `block_unverified_forcing` before their formula loops: `run_master_analysis` in `paleo_master_cli.py`, `run_multiproxy` in `multi_proxy_paleo_engine.py`, and the seasonal reconstruction path in `seasonal_paleo.py`. These paths therefore stop on the unverified embedded forcing profile.
 
-However, other legacy utilities remain callable and contain uncalibrated formula paths, including `reconstruct_historical_era.py`, `paleo_query.py`, `site_paleo_analyzer.py`, `paleo_feels_like_system.py`, `paleo_agro_system.py`, and calibration/scenario utilities. This audit records them; it does not yet add runtime gates to them. Until a separate, reviewed deactivation/gating change is merged, do not use their outputs as validated scientific reconstructions or forecasts.
+A subsequent implementation branch, `feature/physics-runtime-safety-2026-12-12`, adds a fail-closed runtime policy gate to the named high-level reconstruction/calibration entry points and standalone scripts. The gate requires both `status=SCIENTIFICALLY_VERIFIED` and `execution_policy=ALLOW_FOR_SCIENTIFIC_RECONSTRUCTION`; no current formula is approved. Coverage and remaining limitations are documented in `docs/phase2_runtime_enforcement_implementation_2026-12-12.md`. This does not yet prove every low-level helper or every UI/API route is gated, so the remaining call graph still requires review.
 
 ## 8. Execution and change status
 
