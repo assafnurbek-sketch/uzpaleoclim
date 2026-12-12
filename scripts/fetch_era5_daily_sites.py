@@ -13,7 +13,7 @@ import csv
 import hashlib
 import json
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -27,10 +27,10 @@ START = date(1950, 1, 1)
 END = date(2025, 12, 31)
 CHUNK_YEARS = 10
 SITES = (
-    {"site_id": "AXSIKENT", "name": "Axsikent", "latitude": 40.88, "longitude": 71.45, "elevation_m": 500.0},
-    {"site_id": "QANQA", "name": "Qanqa", "latitude": 40.87, "longitude": 69.00, "elevation_m": 300.0},
-    {"site_id": "KESANG_CAVE", "name": "Kesang Cave", "latitude": 42.8667, "longitude": 81.75, "elevation_m": 2000.0},
-    {"site_id": "TONNELNAYA_CAVE", "name": "Tonnel'naya Cave", "latitude": 38.4, "longitude": 67.23, "elevation_m": 3226.0},
+    {"site_id": "AXSIKENT", "name": "Axsikent", "latitude": 40.88, "longitude": 71.45, "published_elevation_m": None},
+    {"site_id": "QANQA", "name": "Qanqa", "latitude": 40.87, "longitude": 69.00, "published_elevation_m": None},
+    {"site_id": "KESANG_CAVE", "name": "Kesang Cave", "latitude": 42.8667, "longitude": 81.75, "published_elevation_m": 2000.0},
+    {"site_id": "TONNELNAYA_CAVE", "name": "Tonnel'naya Cave", "latitude": 38.4, "longitude": 67.23, "published_elevation_m": 3226.0},
 )
 DAILY_VARS = (
     "temperature_2m_max",
@@ -78,9 +78,10 @@ def _number(value):
     return result if result == result and abs(result) != float("inf") else None
 
 
-def fetch_site(site: dict) -> list[dict]:
+def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
     rows: list[dict] = []
-    for left, right in _chunks(START, END):
+    api_elevation_m = None
+    for left, right in _chunks(start, end):
         params = {
             "latitude": site["latitude"],
             "longitude": site["longitude"],
@@ -96,6 +97,15 @@ def fetch_site(site: dict) -> list[dict]:
         payload = _fetch_json(url)
         if payload.get("error"):
             raise RuntimeError(f"{site['site_id']} API error: {payload.get('reason')}")
+        elevation_value = payload.get("elevation")
+        if isinstance(elevation_value, list):
+            elevation_value = elevation_value[0] if elevation_value else None
+        if elevation_value is None:
+            raise RuntimeError(f"ERA5 response omitted DEM elevation for {site['site_id']}")
+        if api_elevation_m is None:
+            api_elevation_m = float(elevation_value)
+        elif abs(api_elevation_m - float(elevation_value)) > 1.0:
+            raise RuntimeError(f"ERA5 DEM elevation changed between chunks for {site['site_id']}")
         daily = payload.get("daily") or {}
         hourly = payload.get("hourly") or {}
         dates = daily.get("time") or []
@@ -128,7 +138,7 @@ def fetch_site(site: dict) -> list[dict]:
                 local_eto = calculate_fao56_eto(
                     day=date.fromisoformat(day_text),
                     latitude_deg=site["latitude"],
-                    elevation_m=site["elevation_m"],
+                    elevation_m=api_elevation_m,
                     tmin_c=tmin,
                     tmax_c=tmax,
                     dewpoint_mean_c=dew_mean,
@@ -141,7 +151,7 @@ def fetch_site(site: dict) -> list[dict]:
                 "site_id": site["site_id"],
                 "latitude": site["latitude"],
                 "longitude": site["longitude"],
-                "site_elevation_m": site["elevation_m"],
+                "site_elevation_m_api_dem": api_elevation_m,
                 "model": "ERA5",
                 "tmin_c": tmin,
                 "tmax_c": tmax,
@@ -155,7 +165,9 @@ def fetch_site(site: dict) -> list[dict]:
                 "hourly_wind_count": len(bucket["wind"]),
             })
         time.sleep(0.25)
-    return rows
+    if api_elevation_m is None:
+        raise RuntimeError(f"No elevation returned for {site['site_id']}")
+    return rows, api_elevation_m
 
 
 def main() -> int:
@@ -171,12 +183,9 @@ def main() -> int:
     all_rows = []
     site_meta = []
     for site in SITES:
-        original_start, original_end = START, END
-        globals()["START"], globals()["END"] = args.start, args.end
-        rows = fetch_site(site)
-        globals()["START"], globals()["END"] = original_start, original_end
+        rows, api_elevation_m = fetch_site(site, args.start, args.end)
         all_rows.extend(rows)
-        site_meta.append(site)
+        site_meta.append({**site, "api_dem_elevation_m": api_elevation_m})
 
     output = args.output_dir / "uzpac_era5_daily_sites_1950_2025.csv"
     fields = list(all_rows[0]) if all_rows else []
@@ -215,7 +224,7 @@ def main() -> int:
             "The local FAO-56 calculation uses daily aggregates; differences from provider ET0 may arise from temporal aggregation and implementation details.",
             "Site elevations are explicit metadata inputs and must be checked against a high-resolution DEM before final scientific use.",
         ],
-        "retrieved_at_utc": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "retrieved_at_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "row_count": len(all_rows),
         "csv_file": output.name,
         "csv_sha256": digest,
