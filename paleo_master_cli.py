@@ -10,54 +10,17 @@ from collections import defaultdict
 
 from provenance_runtime import ProvenanceRun
 
-PROXIES = {
-    "ks":  {"name": "Kesang Cave",      "lat": 42.87, "lon": 81.75},
-    "ton": {"name": "Tonnel'naya Cave", "lat": 38.40, "lon": 67.23},
-    "iss": {"name": "Issiqko'l Basin",  "lat": 42.45, "lon": 77.25},
-}
+from uzpac.science.shared_proxy_methods import (
+    PROXY_SITES as PROXIES,
+    LEGACY_FORCING_PROFILE as NATURAL_FORCING,
+    compute_proxy_weights as compute_weights,
+    haversine_km,
+    interpolate_forcing,
+)
 
-NATURAL_FORCING = [
-    (-200, 0.02, 0.10), (1, 0.01, 0.25), (150, 0.02, 0.30), (250, 0.08, -0.20),
-    (300, 0.03, -0.10), (330, 0.02, 0.15), (350, 0.11, -0.35), (370, 0.07, -0.25),
-    (400, 0.03, -0.05), (450, 0.09, -0.30), (536, 0.45, -0.85), (550, 0.22, -0.65),
-    (600, 0.04, -0.10), (800, 0.02, 0.20), (950, 0.01, 0.45), (1100, 0.02, 0.40),
-    (1257, 0.55, -0.50), (1450, 0.14, -0.75), (1650, 0.12, -0.95), (1815, 0.48, -0.45),
-    (1950, 0.02, 0.20),
-]
 
-def interp_forcing(yr):
-    if yr < NATURAL_FORCING[0][0] or yr > NATURAL_FORCING[-1][0]:
-        raise ValueError(
-            f"Natural-forcing table covers {NATURAL_FORCING[0][0]}..{NATURAL_FORCING[-1][0]} CE; "
-            f"requested {yr} is outside coverage."
-        )
-    if yr == NATURAL_FORCING[0][0]:
-        return NATURAL_FORCING[0][1:]
-    if yr == NATURAL_FORCING[-1][0]:
-        return NATURAL_FORCING[-1][1:]
-    for i in range(len(NATURAL_FORCING) - 1):
-        y1, v1, s1 = NATURAL_FORCING[i]
-        y2, v2, s2 = NATURAL_FORCING[i + 1]
-        if y1 <= yr <= y2:
-            t = (yr - y1) / (y2 - y1)
-            return round(v1 + t * (v2 - v1), 3), round(s1 + t * (s2 - s1), 3)
-    return 0.02, 0.0
-
-def haversine_km(lat1, lon1, lat2, lon2):
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-def compute_weights(lat, lon):
-    d_ks = max(haversine_km(lat, lon, PROXIES["ks"]["lat"], PROXIES["ks"]["lon"]), 1.0)
-    d_ton = max(haversine_km(lat, lon, PROXIES["ton"]["lat"], PROXIES["ton"]["lon"]), 1.0)
-    d_iss = max(haversine_km(lat, lon, PROXIES["iss"]["lat"], PROXIES["iss"]["lon"]), 1.0)
-    w1, w2, w3 = 1.0 / (d_ks ** 1.5), 1.0 / (d_ton ** 1.5), 0.65 / (d_iss ** 1.5)
-    s = w1 + w2 + w3
-    return round(w1 / s, 3), round(w2 / s, 3), round(w3 / s, 3)
-
+def interp_forcing(year):
+    return interpolate_forcing(year, NATURAL_FORCING)
 def get_soil_profile(lat, lon, provenance=None):
     os.makedirs("data", exist_ok=True)
     cache_soil = f"data/soilgrids_{lat:.2f}_{lon:.2f}.json"
