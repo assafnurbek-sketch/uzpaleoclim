@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uzpac"
-version = "0.1.0"
+version = "1.1.0"
 description = "Reproducible archaeological paleoclimate research platform"
 requires-python = ">=3.11"
 dependencies = ["gunicorn"]
