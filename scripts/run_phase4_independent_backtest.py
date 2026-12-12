@@ -95,20 +95,30 @@ def fit_ols(pairs: list[tuple[float, float]]) -> tuple[float, float] | None:
 
 
 def score(observed: list[float], predicted: list[float], baseline: float) -> dict[str, Any]:
+    if len(observed) != len(predicted):
+        raise ValueError("observed and predicted must have equal lengths")
     errors = [prediction - actual for prediction, actual in zip(predicted, observed)]
-    denominator = sum((actual - baseline) ** 2 for actual in observed)
+    residual_sse = sum(error * error for error in errors)
+    baseline_sse = sum((actual - baseline) ** 2 for actual in observed)
+    validation_mean = statistics.mean(observed) if observed else None
+    validation_sse = (
+        sum((actual - validation_mean) ** 2 for actual in observed)
+        if observed else 0.0
+    )
+    rmse = math.sqrt(statistics.mean(error * error for error in errors)) if errors else None
+    baseline_rmse = math.sqrt(baseline_sse / len(observed)) if observed and baseline_sse > 0 else None
     return {
         "n": len(observed),
-        "rmse": math.sqrt(statistics.mean(error * error for error in errors)) if errors else None,
+        "rmse": rmse,
         "mae": statistics.mean(abs(error) for error in errors) if errors else None,
         "bias_prediction_minus_observed": statistics.mean(errors) if errors else None,
-        "r": (
-            _pearson(observed, predicted)
-            if len(observed) >= 3 else None
-        ),
-        "ce": (
-            1 - sum(error * error for error in errors) / denominator
-            if errors and denominator > 0 else None
+        "r": _pearson(observed, predicted) if len(observed) >= 3 else None,
+        "re": 1 - residual_sse / baseline_sse if errors and baseline_sse > 0 else None,
+        "ce": 1 - residual_sse / validation_sse if errors and validation_sse > 0 else None,
+        "baseline_rmse": baseline_rmse,
+        "skill_score_vs_training_climatology": (
+            1 - (rmse * rmse) / (baseline_rmse * baseline_rmse)
+            if rmse is not None and baseline_rmse is not None else None
         ),
     }
 
