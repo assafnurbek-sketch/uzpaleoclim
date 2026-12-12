@@ -98,10 +98,47 @@ def _load_cache(provenance=None):
             )
         return {}
 
-def _save_cache(cache):
-    os.makedirs("data", exist_ok=True)
-    with open(CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(cache, f, ensure_ascii=False, indent=2)
+def _save_cache(cache, provenance=None):
+    """Save the soil cache and optionally record the write outcome."""
+    try:
+        os.makedirs("data", exist_ok=True)
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False, indent=2)
+
+        if provenance is not None:
+            provenance.record(
+                "cache_write",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNKNOWN",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="written",
+                method="json_cache_write",
+                parameters={
+                    "record_count": len(cache) if isinstance(cache, dict) else None,
+                    "file_size_bytes": os.path.getsize(CACHE_FILE),
+                    "cache_path": CACHE_FILE,
+                },
+                note="Kesh fayli muvaffaqiyatli yozildi; yozuvlar soni va fayl hajmi qayd etildi.",
+            )
+    except Exception as exc:
+        if provenance is not None:
+            provenance.record(
+                "cache_write",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNAVAILABLE",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="write_error",
+                method="json_cache_write",
+                parameters={
+                    "record_count": len(cache) if isinstance(cache, dict) else None,
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                },
+                note="Kesh faylini yozish muvaffaqiyatsiz tugadi.",
+            )
+        raise
 
 def _calc_bonitet(soc, clay, sand, ph):
     # O'zbekiston voha va tog'oldi tuproqlari uchun agro-bonitet (0-100)
@@ -188,7 +225,7 @@ def _background_heal(key, lat, lon, provenance=None):
         try:
             cache = _load_cache(audit)
             cache[key] = res
-            _save_cache(cache)
+            _save_cache(cache, audit)
             cache_updated = True
         except Exception as exc:
             failure_reason = f"SoilGrids javobi olindi, ammo keshni yozib bo'lmadi: {exc}"
@@ -275,7 +312,7 @@ def get_soilgrids_profile(lat, lon, provenance=None):
     live = _fetch_isric_soilgrids(lat, lon)
     if live:
         cache[key] = live
-        _save_cache(cache)
+        _save_cache(cache, provenance)
         return live["score"]
 
     # 3. Keshdagi yaqin nuqtalardan IDW interpolyatsiya (Spatial Self-Healing)
@@ -322,14 +359,14 @@ def get_soilgrids_profile(lat, lon, provenance=None):
             )
         fb = {"score": idw_score, "source": "Spatial_IDW_Heal", "updated_at": now, "is_fallback": True}
         cache[key] = fb
-        _save_cache(cache)
+        _save_cache(cache, provenance)
         threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
         return idw_score
 
     # 4. Muqobil GeoModel + fonda o'zini yangilash
     fb = _fetch_openmeteo_fallback(lat, lon)
     cache[key] = fb
-    _save_cache(cache)
+    _save_cache(cache, provenance)
     threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
     return fb["score"]
 
