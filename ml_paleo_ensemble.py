@@ -247,10 +247,10 @@ def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
     tr_z = trailing_proxy_mean(tr_map, y, radius=half)
 
     forcing_asof = {
-        int(row[0]): (float(row[1]), float(row[2]))
+        int(row[0]): float(row[1])
         for row in NATURAL_FORCING
     }
-    volc_aod, _ = asof_proxy_value(forcing_asof, y)
+    volc_aod = asof_proxy_value(forcing_asof, y)
     solar_tsi = asof_proxy_value(solar_map, y)
     gul_anom = asof_proxy_value(guliya_map, y)
     return [d18o, d13c, tr_z, gul_anom, volc_aod, solar_tsi]
