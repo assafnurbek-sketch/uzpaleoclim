@@ -26,7 +26,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
             },
             "hourly": {
                 "time": times,
-                "relative_humidity_2m": [12.0] * 24,
+                "relative_humidity_2m": [45.0] * 24,
                 "wind_speed_10m": [2.5] * 24,
             },
         }
@@ -55,7 +55,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
             "latitude": 40.125,
             "longitude": 70.125,
             "daily": {"time": []},
-            "hourly": {"time": [], "dew_point_2m": [], "wind_speed_10m": []},
+            "hourly": {"time": [], "relative_humidity_2m": [], "wind_speed_10m": []},
         }
         site = {
             "site_id": "TEST",
