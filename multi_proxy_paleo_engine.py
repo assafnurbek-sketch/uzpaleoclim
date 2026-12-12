@@ -14,6 +14,7 @@ from uzpac.science.shared_proxy_methods import (
     compute_proxy_weights as compute_weights,
     haversine_km,
     interpolate_forcing,
+    interpolate_proxy as interp_val,
 )
 
 
@@ -35,18 +36,6 @@ def load_cave_group(sources, step_yr):
             bins[b].append(val - mean_v)
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
-def interp_val(d_map, sorted_k, y):
-    if y in d_map:
-        return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
-    for i in range(len(sorted_k) - 1):
-        y1, y2 = sorted_k[i], sorted_k[i + 1]
-        if y1 <= y <= y2:
-            return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
 
 def get_era5_base(lat, lon):
     cache_file = f"data/era5_feels_{lat:.2f}_{lon:.2f}.csv"
