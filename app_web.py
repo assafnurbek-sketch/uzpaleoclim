@@ -3089,7 +3089,7 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 })();
 </script>
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
-<script src="/uzp_i18n.js?v=1.0.0" defer></script>
+<script src="/uzp_i18n.js?v=1.1.0" defer></script>
 </body>
 </html>
 """
