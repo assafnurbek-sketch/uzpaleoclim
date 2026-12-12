@@ -13,6 +13,7 @@ from datetime import date
 
 @dataclass(frozen=True)
 class CropWaterBalanceResult:
+    day: date
     total_available_water_mm: float
     readily_available_water_mm: float
     depletion_before_et_mm: float
@@ -46,7 +47,8 @@ def daily_crop_water_balance_step(
     Positive storage_change is represented by increasing depletion; runoff and
     deep percolation leave the root zone. Kc and p are crop/stage inputs.
     """
-    del day  # date is required to make each daily call explicit and traceable.
+    if not isinstance(day, date):
+        raise ValueError("day must be a datetime.date instance.")
     values = (
         et0_mm_day, crop_coefficient_kc, precipitation_mm_day, runoff_mm_day,
         irrigation_mm_day, capillary_rise_mm_day, theta_field_capacity_m3_m3,
@@ -93,6 +95,7 @@ def daily_crop_water_balance_step(
     eta = min(ks * etc, available_water)
     end_depletion = depletion_before_et + eta
     return CropWaterBalanceResult(
+        day=day,
         total_available_water_mm=taw,
         readily_available_water_mm=raw,
         depletion_before_et_mm=depletion_before_et,
