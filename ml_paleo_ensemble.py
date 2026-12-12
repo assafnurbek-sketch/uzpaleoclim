@@ -9,6 +9,7 @@ from paleo_master_cli import (
     interp_val, load_treerings, interp_forcing
 )
 from provenance_runtime import ProvenanceRun
+from uzpac.science.shared_proxy_methods import block_unverified_forcing
 from integrate_all_external_sources import (
     load_guliya_ice, load_solar_tsi, get_glofas_baseline, evaluate_crops, interp_series
 )
@@ -328,6 +329,18 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
     )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "LEGACY_NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_ML_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The ML feature vector uses the embedded volcanic/solar forcing table "
+            "with UNKNOWN provenance, no verified primary citation, calibration "
+            "or uncertainty. ML reconstruction is disabled until this forcing "
+            "source is verified or the feature is removed and the model retrained."
+        ),
+    )
     proxy_files = [
         "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
         "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",
@@ -350,13 +363,6 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
         )
     else:
         provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
-    provenance.record_source(
-        "LEGACY_NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
-        source_kind="hard_coded_parameter_table",
-        method="linear interpolation via master engine",
-        temporal_coverage="-200..1950 CE",
-        note="Primary source, calibration and uncertainty are not established.",
-    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     ks_o  = load_cave_group([("clean_ks06a.csv", 1000.0), ("clean_ks08.csv", 1000.0)], max(1, step_yr))
     ton_o = load_cave_group([("clean_ton1.csv", 1.0), ("clean_ton2.csv", 1.0)], max(1, step_yr))
@@ -379,14 +385,6 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
     scaler, m_t, m_app, m_p, metrics = train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map)
 
     target_years = list(range(start_ce, end_ce + 1, step_yr))
-    for target_year in target_years:
-        provenance.record_interpolation(
-            "LEGACY_NATURAL_FORCING_TABLE",
-            method="linear interpolation via master engine",
-            target_year=target_year, bounds=None,
-            provenance_class="UNKNOWN",
-            note="The legacy feature builder does not expose interpolation bounds.",
-        )
     X_pred_raw = [build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr) for y in target_years]
     X_pred = standardize_transform(X_pred_raw, scaler[0], scaler[1])
 
