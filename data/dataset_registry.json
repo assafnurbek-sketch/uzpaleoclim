@@ -148,7 +148,7 @@
       "provenance_class": "MODELLED",
       "status": "Open-Meteo Archive API ERA5-Seamless; matching .provenance.json sidecar and CSV SHA-256 required",
       "known_issues": [
-        "legacy CSV without matching .meta.json is not accepted for ML training"
+        "legacy CSV without matching .provenance.json is not accepted for ML training"
       ]
     },
     {
