@@ -60,42 +60,55 @@ def load_guliya_ice():
 
 # 2. Steinhilber 2012 Quyosh TSI (.txt) faylini avtomatik o'qish
 def load_solar_tsi():
+    """Read the NOAA Steinhilber file by its named age_calBP and TSI columns."""
+    import os
+    import csv
+
     candidates = [
         "solar_tsi_steinhilber2012-noaa.txt",
         "solar_tsi_steinhilber2012.txt",
         "solar_tsi_steinhilber2009tsi.txt",
     ]
-    rows = []
-    for fn in candidates:
-        path = os.path.join(EXT_DIR, fn)
-        if not os.path.exists(path):
+    for filename in candidates:
+        path = os.path.join(EXT_DIR, filename)
+        if not os.path.isfile(path):
             continue
-        with open(path, "r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                s = line.strip()
-                if not s or s.startswith("#"):
+        header = None
+        rows = defaultdict(list)
+        with open(path, "r", encoding="utf-8", errors="ignore") as handle:
+            for raw_line in handle:
+                line = raw_line.strip()
+                if not line or line.startswith("#"):
                     continue
-                parts = re.split(r"[\t\s,;]+", s)
-                nums = []
-                for p in parts:
-                    try:
-                        v = float(p)
-                        if not math.isnan(v) and abs(v) < 9000:
-                            nums.append(v)
-                    except ValueError:
-                        pass
-                if len(nums) >= 2:
-                    age_raw, tsi_val = nums[0], nums[1]
-                    # Steinhilber 2012: 1-ustun age_BP (yoki age_CE), 2-ustun dTSI (W/m2)
-                    ce = int(round(1950 - age_raw)) if age_raw > 2025 else int(round(age_raw))
-                    if -2000 <= ce <= 2025 and abs(tsi_val) < 10.0:
-                        rows.append((ce, tsi_val))
-        if len(rows) > 50:
-            break
-    by_y = defaultdict(list)
-    for ce, v in rows:
-        by_y[ce].append(v)
-    return {y: round(sum(vs) / len(vs), 3) for y, vs in sorted(by_y.items())}
+                fields = line.split()
+                if header is None:
+                    normalized = [field.strip().lower() for field in fields]
+                    if "tsi" in normalized and any("age" in field for field in normalized):
+                        header = normalized
+                        continue
+                    # Legacy two-column files are not accepted without a documented header.
+                    raise ValueError(f"Solar proxy file has no recognized named header: {path}")
+                if len(fields) != len(header):
+                    continue
+                record = dict(zip(header, fields))
+                age_key = next((key for key in header if "age" in key), None)
+                if age_key is None or "tsi" not in record:
+                    raise ValueError(f"Solar proxy file lacks age and TSI columns: {path}")
+                try:
+                    age_bp = float(record[age_key])
+                    tsi_value = float(record["tsi"])
+                except ValueError:
+                    continue
+                if not math.isfinite(age_bp) or not math.isfinite(tsi_value):
+                    continue
+                if abs(tsi_value) >= 10.0:
+                    continue
+                year_ce = int(round(1950 - age_bp))
+                if -2000 <= year_ce <= 2025:
+                    rows[year_ce].append(tsi_value)
+        if rows:
+            return {year: round(sum(values) / len(values), 4) for year, values in sorted(rows.items())}
+    return {}
 
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
 def get_glofas_baseline(lat, lon, provenance=None):
