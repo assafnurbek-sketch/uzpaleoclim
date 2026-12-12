@@ -1,5 +1,9 @@
 import csv
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+require_scientific_formula_use(["GHG-006", "GHG-003"])
+
 # 1. Bazaviy yilni 2024 (3 manbali to'liq yil) ga moslab 2100 jadvalini yangilash
 cons_rows = []
 with open("results/uzb_consensus_ghg_1990_2025.csv", "r", encoding="utf-8") as f:
