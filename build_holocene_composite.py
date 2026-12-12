@@ -2,6 +2,9 @@ import csv
 import subprocess
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+require_scientific_formula_use("build_holocene_composite.py", ["HOL-001","ISO-005","SCEN-001"])
+
 # (nomi, fayl, yoshni yilga o'tkazish koeffitsiyenti)
 sources = [
     ("ks06a", "clean_ks06a.csv", 1000.0),
