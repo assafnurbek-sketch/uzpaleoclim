@@ -60,12 +60,19 @@ class SyntheticCacheCleanupTests(unittest.TestCase):
     def test_offline_urlopen_helpers_never_generate_fake_payloads(self):
         for filename in NETWORK_MODULES:
             source = (ROOT / filename).read_text(encoding="utf-8")
-            module = ast.parse(source, filename=filename)
-            helper = next(
-                node for node in module.body
-                if isinstance(node, ast.FunctionDef)
-                and node.name == "_uzpaleo_offline_urlopen"
-            )
+            lines = source.splitlines(keepends=True)
+            helper_lines = []
+            collecting = False
+            for line in lines:
+                if line.startswith("def _uzpaleo_offline_urlopen("):
+                    collecting = True
+                elif collecting and line.strip() and not line[0].isspace():
+                    break
+                if collecting:
+                    helper_lines.append(line)
+            helper_module = ast.parse("".join(helper_lines), filename=filename)
+            helper = helper_module.body[0]
+            self.assertIsInstance(helper, ast.FunctionDef)
             namespace = {"urllib": urllib}
             isolated = ast.Module(body=[helper], type_ignores=[])
             exec(compile(isolated, filename, "exec"), namespace)
