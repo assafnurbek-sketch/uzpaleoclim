@@ -7,10 +7,13 @@
 
 ## 1. Executive outcome
 
-This implementation adds one physically established calculation and a reproducible data-acquisition path:
+This implementation adds four physically established calculation components and a reproducible data-acquisition path:
 
 1. Daily FAO-56 Penman–Monteith reference evapotranspiration (ET0), with explicit units and missing-input guards.
-2. Daily ERA5 reanalysis acquisition for Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave from Open-Meteo's Historical Weather API.
+2. FAO-56 root-zone water-balance step using explicit crop coefficients and measured soil-water parameters.
+3. Catchment water-balance closure and dimensionally correct runoff-depth-to-discharge conversion.
+4. Logarithmic CO2 radiative forcing using the published Myhre et al. approximation; no temperature projection.
+5. Daily ERA5 reanalysis acquisition for Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave from Open-Meteo's Historical Weather API.
 3. Local FAO-56 ET0 is calculated from the downloaded daily/hourly ERA5 inputs; the provider's ET0 is retained as a same-reanalysis cross-implementation diagnostic.
 4. A source-site inventory snapshot for SISAL_monv1 is stored to make the cave-monitoring coverage check reproducible.
 5. The formula, dataset and calibration registries record the method, source, limitations and pending CI artifact.
@@ -46,7 +49,60 @@ Missing radiation, dewpoint/humidity, wind, date, location or elevation are not 
 The equation and conventions follow FAO Irrigation and Drainage Paper 56, Chapter 2:
 https://www.fao.org/4/X0490E/x0490e06.htm
 
-## 3. ERA5 daily data acquisition
+## 3. FAO-56 crop root-zone water balance
+
+Implemented in `uzpac/science/crop_water_balance.py`.
+
+The daily step computes total available water from field capacity, wilting point and root depth:
+
+```
+TAW = 1000 (theta_FC - theta_WP) * root_depth
+RAW = p * TAW
+ETc = Kc * ET0
+ETa = Ks * ETc
+```
+
+All soil and crop inputs are mandatory: volumetric field capacity/wilting point, root depth, depletion fraction `p`, crop-stage `Kc`, prior depletion, daily ET0, precipitation, runoff, irrigation and capillary rise. Excess root-zone input is accounted as deep percolation; depletion beyond readily available water reduces `Ks`. Missing or invalid inputs fail closed.
+
+This is a root-zone water-balance component, not a crop-yield model or a validated Axsikent/Qanqa crop calendar. Crop-specific Kc and p values must be taken from an identified FAO table or local agronomic observations, and soil hydraulic parameters must come from measured profiles or a verified soil source. The old composite agro score remains blocked until its other unsupported terms are replaced and independently validated.
+
+Reference: FAO Irrigation and Drainage Paper 56, Chapter 8 (crop water requirements and soil-water balance), https://www.fao.org/4/X0490E/x0490e0e.htm
+
+## 4. Catchment water balance and discharge units
+
+Implemented in `uzpac/science/catchment_water_balance.py`.
+
+The balance residual is calculated from explicit catchment-average fluxes:
+
+```
+runoff = precipitation + snowmelt + glacier_melt
+         + groundwater_inflow + return_flow + interbasin_import
+         - actual_ET - storage_change - abstraction - interbasin_export
+```
+
+Positive storage change means increasing catchment storage and reduces runoff. If a separate runoff estimate is supplied, it must close the balance within 0.1 mm/day. A negative residual is rejected; it is never clipped to an artificial minimum.
+
+The unit conversion is:
+
+```
+Q (m3/s) = runoff_depth (mm/day) * catchment_area (km2) * 1000 / 86400
+```
+
+This replaces the dimensional error in converting precipitation-scaled values directly to river discharge. It is not a runoff-generation or routing model. All components, including snow/glacier melt, groundwater, ET, storage, abstractions and returns, must be independently measured or supplied by calibrated models. No site discharge forecast is enabled.
+
+## 5. CO2 radiative forcing
+
+Implemented in `uzpac/science/radiative_forcing.py`:
+
+```
+delta_F = 5.35 * ln(CO2 / CO2_reference)   [W m-2]
+```
+
+The logarithmic approximation is from Myhre et al. (1998), DOI https://doi.org/10.1029/98GL01908. Both concentrations must be positive and expressed in ppm.
+
+This calculates CO2 radiative forcing only. It does not infer temperature, precipitation, climate sensitivity, carbon-cycle feedbacks, methane/nitrous-oxide overlap, or SSP climate response. The legacy GHG temperature/scenario projections remain blocked until a carbon-cycle and energy-balance model is parameterized and independently validated.
+
+## 6. ERA5 daily data acquisition
 
 Implemented in `scripts/fetch_era5_daily_sites.py`.
 
@@ -75,7 +131,7 @@ https://open-meteo.com/en/docs/historical-weather-api
 
 **Interpretation limit:** ERA5 is gridded model reanalysis, not a local meteorological station, not an archaeological trench microenvironment, and not a cave microclimate. The local ET0 is derived from pure ERA5 inputs; independent validation against station observations and a separate reference implementation remains necessary. Site DEM elevation and published cave elevation are both recorded where available; discrepancies require review.
 
-## 4. Speleothem proxy models: evidence found and why calibration remains blocked
+## 7. Speleothem proxy models: evidence found and why calibration remains blocked
 
 ### 4.1 Source observations
 
@@ -118,28 +174,31 @@ They are potential regional context and source-discovery resources, not assumed 
 
 **Decision:** no δ¹⁸O→temperature, δ¹⁸O→precipitation, δ¹³C→rainfall or cave-specific regression coefficients are fitted or activated. The runtime formula policy continues to block these outputs. The next valid evidence must include exact cave identity/coordinates, dated precipitation δ¹⁸O/δ²H, drip-water δ¹⁸O/δ²H, drip rate, modern/farmed carbonate δ¹⁸O/δ¹³C, cave temperature/RH/pCO₂, sample precision, measurement dates and original references.
 
-## 5. Other blocked model families
+## 8. Other blocked model families
 
 | Model family | Current decision | Evidence required before activation |
 |---|---|---|
 | Tree-ring temperature/precipitation | Existing raw-RWL and PAGES2k experiments remain exploratory; no production calibration approved | Verified site/species/chronology metadata, local station comparison, independent validation and transfer-function review |
-| River discharge | Legacy precipitation-scaling heuristic remains blocked | Basin boundary/area, precipitation, snow/glacier melt, ET, storage, groundwater, abstractions, routing and observed discharge |
-| Agroclimate | ET0 method is now available, but legacy composite agro score remains blocked | Quality-controlled daily inputs, soil hydraulic properties, crop-specific Kc/phenology, root-zone water balance and local validation |
-| GHG/climate projections | Heuristic concentration/temperature projections remain blocked | Verified emissions pathway, carbon-cycle response, atmospheric lifetime/uptake, radiative forcing, climate response and independent model comparison |
+| River discharge | Catchment mass-balance closure and runoff-depth-to-discharge conversion are implemented; legacy precipitation-scaling forecast remains blocked | Basin boundary/area, precipitation, snow/glacier melt, ET, storage, groundwater, abstractions, routing and observed discharge |
+| Agroclimate | FAO-56 ET0 and an explicit-input root-zone water-balance step are implemented; legacy composite agro score remains blocked | Quality-controlled daily inputs, soil hydraulic properties, crop-specific Kc/phenology, root-zone water balance and local validation |
+| GHG/climate projections | CO2 logarithmic radiative forcing is implemented; temperature/scenario projections remain blocked | Verified emissions pathway, carbon-cycle response, atmospheric lifetime/uptake, radiative forcing, climate response and independent model comparison |
 | Cave isotope reconstruction | Remains blocked | Exact target-cave monitoring and proxy-system calibration described above |
 
 No model is promoted to a validated paleoclimate reconstruction in this change.
 
-## 6. Tests and reproducibility
+## 9. Tests and reproducibility
 
 New tests cover:
 
 - FAO-56 saturation vapour pressure, pressure/elevation, wind-height conversion, extraterrestrial radiation, physical input validation and non-negative ET0;
+- FAO-56 root-zone depletion, stress coefficient, deep percolation and required soil/crop inputs.
+- Catchment mass-balance closure, storage sign convention and runoff-depth-to-discharge units.
+- CO2 forcing sign, doubling response and positive concentration guards.
 - ERA5 API chunking, response-schema checks, DEM elevation requirement, hourly completeness and local ET0 calculation.
 
 The existing scientific-validation workflow is extended to run the new tests and fetch the ERA5 data into a versioned CI artifact. The final CI result and artifact availability must be checked before declaring data acquisition successful.
 
-## 7. Data safety and release boundary
+## 10. Data safety and release boundary
 
 - No NOAA proxy values, chronology data, archaeology records or legacy climate CSVs are changed.
 - No synthetic observations are created.
