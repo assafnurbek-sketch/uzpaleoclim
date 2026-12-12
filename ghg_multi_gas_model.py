@@ -64,6 +64,8 @@ def calc_forcing_and_co2e(co2, ch4, n2o):
     return rf_co2, rf_ch4, rf_n2o, rf_total, co2e
 
 def fit_multigas_model(csv_path):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("ghg_multi_gas_model.py.fit_multigas_model", ["GHG-001","GHG-002"])
     rows = []
     with open(csv_path, "r", newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
