@@ -11,6 +11,7 @@ from paleo_master_cli import compute_weights, load_cave_group, interp_val, load_
 from integrate_all_external_sources import load_guliya_ice, load_solar_tsi, interp_series
 from provenance_runtime import ProvenanceRun
 from uzpac.science.shared_proxy_methods import require_proxy_value, block_unverified_forcing
+from uzpac.science.temporal_validation import is_daily_time_axis
 
 SEASONS = {
     "Qish":  (12, 1, 2),
@@ -243,6 +244,9 @@ def _local_seasonal_era5_bytes(lat, lon, provenance=None):
             and abs(float(metadata.get("latitude", 999)) - float(lat)) < 1e-6
             and abs(float(metadata.get("longitude", 999)) - float(lon)) < 1e-6
             and metadata.get("sha256") == digest
+            and is_daily_time_axis(
+                json.loads(cached_raw.decode("utf-8")).get("daily", {}).get("time")
+            )
         ):
             raw = cached_raw
 
@@ -258,6 +262,8 @@ def _local_seasonal_era5_bytes(lat, lon, provenance=None):
         lengths = {len(daily[key]) for key in required}
         if len(lengths) != 1 or not daily["time"]:
             raise RuntimeError("ERA5-Land daily arrays are empty or have inconsistent lengths.")
+        if not is_daily_time_axis(daily["time"]):
+            raise RuntimeError("ERA5-Land archive returned a non-daily or discontinuous time axis.")
         with open(cpath, "wb") as handle:
             handle.write(raw)
         metadata = {
@@ -278,6 +284,8 @@ def _local_seasonal_era5_bytes(lat, lon, provenance=None):
     required = ("time", "temperature_2m_max", "temperature_2m_min", "temperature_2m_mean")
     if any(key not in daily for key in required):
         raise RuntimeError("Cached ERA5-Land data lack required daily variables.")
+    if not is_daily_time_axis(daily["time"]):
+        raise RuntimeError("Cached ERA5-Land data do not have a strictly daily time axis.")
     if not any(str(day).startswith("1951-") for day in daily["time"]) or not any(
         str(day).startswith("1980-") for day in daily["time"]
     ):
