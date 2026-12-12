@@ -378,6 +378,8 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
     return (means, stds), models_t, models_app, models_p, metrics
 
 def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("ml_paleo_ensemble.py.run_ml_reconstruction", ["ML-001","ML-002","ISO-001","ISO-002","ISO-003","ISO-004","TR-002","FOR-001"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
