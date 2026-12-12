@@ -192,3 +192,13 @@ This is a real positive result for the selected tests, but it does not close A0 
 - the test log itself prints `Yuklangan tashqi proksilar...` during module import, confirming that importing the external-source module performs data loading/output work.
 
 Therefore the correct statement is: **31 focused tests passed on PR #10; full-repository validation and cross-module scientific integration remain incomplete.**
+
+
+### A0-13 — Stored cross-site scripting through public feedback
+**Severity: Critical security risk**
+
+In `app_web.py`, the feedback POST route stores user-supplied `author`, `category`, and `text` values in `data/suggestions.json` (around line 3267). The frontend `renderFeedbackItems()` inserts those values directly into an `innerHTML` template (around line 2690), without HTML escaping or safe DOM text insertion.
+
+**Impact:** a submitted feedback entry can contain HTML/JavaScript that is executed in the browser of other users viewing the feedback list. This is a stored XSS path.
+
+**Required action:** render untrusted values with `textContent`/DOM nodes or a rigorously tested HTML-escape function; validate input lengths and content types server-side; add a security regression test using HTML/script payloads. Treat existing stored feedback as untrusted and render it safely.
