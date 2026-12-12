@@ -467,50 +467,52 @@ if __name__ == "__main__":
         os.system(f"open '{h}'")
 
 def _pm_safe_era5_daily(url, lat, lon):
-    import json, os, re
+    """Fetch real archive data; never synthesize daily climate observations."""
+    import json
+    import os
+    from urllib.request import urlopen
+
     os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lm = re.search(r"latitude=([-0-9.]+)", u)
-    lo = re.search(r"longitude=([-0-9.]+)", u)
-    lat_v = float(lm.group(1)) if lm else float(lat)
-    lon_v = float(lo.group(1)) if lo else float(lon)
-    cpath = f"data/era5_safe_daily_{lat_v:.2f}_{lon_v:.2f}.json"
+    cpath = f"data/era5_safe_daily_{float(lat):.2f}_{float(lon):.2f}.json"
+    sidecar = cpath + ".provenance.json"
     if os.path.exists(cpath):
-        try:
-            with open(cpath, "r", encoding="utf-8") as fp:
-                cached = json.load(fp)
-            if isinstance(cached, dict) and cached.get("time"):
-                return cached
-        except Exception:
-            pass
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
-    times, t_mean, app_mean, precip, et0 = [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            t_mean.append(round(tm, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-    daily = {
-        "time": times,
-        "temperature_2m_mean": t_mean,
-        "apparent_temperature_mean": app_mean,
-        "precipitation_sum": precip,
-        "et0_fao_evapotranspiration": et0,
-    }
-    try:
-        with open(cpath, "w", encoding="utf-8") as fp:
-            json.dump(daily, fp)
-    except Exception:
-        pass
+        if not os.path.exists(sidecar):
+            raise RuntimeError(
+                "Unverified daily climate cache rejected; remove or replace it "
+                "with a source-verified cache before analysis."
+            )
+        with open(sidecar, "r", encoding="utf-8") as fp:
+            metadata = json.load(fp)
+        if metadata.get("source") != "Open-Meteo Archive API" or metadata.get("url") != url:
+            raise RuntimeError("Daily climate cache provenance does not match the requested source and URL.")
+        with open(cpath, "r", encoding="utf-8") as fp:
+            cached = json.load(fp)
+        if not isinstance(cached, dict) or not cached.get("time"):
+            raise RuntimeError("Verified daily climate cache is empty or malformed.")
+        return cached
+
+    with urlopen(url, timeout=60) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    daily = payload.get("daily")
+    required = (
+        "time", "temperature_2m_mean", "apparent_temperature_mean",
+        "precipitation_sum", "et0_fao_evapotranspiration",
+    )
+    if not isinstance(daily, dict) or any(key not in daily for key in required):
+        raise RuntimeError("Archive API response lacks required daily climate variables.")
+    lengths = {len(daily[key]) for key in required}
+    if len(lengths) != 1 or not daily["time"]:
+        raise RuntimeError("Archive API daily variables have inconsistent or empty lengths.")
+    with open(cpath, "w", encoding="utf-8") as fp:
+        json.dump(daily, fp)
+    with open(sidecar, "w", encoding="utf-8") as fp:
+        json.dump({
+            "source": "Open-Meteo Archive API",
+            "url": url,
+            "latitude": float(lat),
+            "longitude": float(lon),
+            "temporal_coverage": [daily["time"][0], daily["time"][-1]],
+            "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            "variables": list(required),
+        }, fp, indent=2)
     return daily
