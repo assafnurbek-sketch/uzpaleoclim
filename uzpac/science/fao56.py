@@ -73,7 +73,7 @@ def calculate_fao56_eto(
     elevation_m: float,
     tmin_c: float,
     tmax_c: float,
-    dewpoint_mean_c: float,
+    relative_humidity_mean_pct: float,
     wind_speed_m_s: float,
     wind_measurement_height_m: float,
     solar_radiation_mj_m2_day: float,
@@ -86,24 +86,23 @@ def calculate_fao56_eto(
     Missing meteorological inputs are errors; no empirical fallback is applied.
     """
     values = (
-        latitude_deg, elevation_m, tmin_c, tmax_c, dewpoint_mean_c,
+        latitude_deg, elevation_m, tmin_c, tmax_c, relative_humidity_mean_pct,
         wind_speed_m_s, wind_measurement_height_m, solar_radiation_mj_m2_day,
     )
     if not all(math.isfinite(value) for value in values):
         raise ValueError("All meteorological inputs must be finite.")
     if tmax_c < tmin_c:
         raise ValueError("tmax_c cannot be lower than tmin_c.")
-    if dewpoint_mean_c > tmax_c:
-        raise ValueError("Mean dew point cannot exceed daily maximum temperature.")
+    if not 0.0 <= relative_humidity_mean_pct <= 100.0:
+        raise ValueError("Mean relative humidity must be within 0..100 percent.")
     if solar_radiation_mj_m2_day < 0:
         raise ValueError("Solar radiation must be non-negative.")
 
     tmean = (tmin_c + tmax_c) / 2.0
     es = (saturation_vapour_pressure_kpa(tmin_c)
           + saturation_vapour_pressure_kpa(tmax_c)) / 2.0
-    ea = saturation_vapour_pressure_kpa(dewpoint_mean_c)
-    if ea > es:
-        raise ValueError("Actual vapour pressure exceeds saturation vapour pressure.")
+    # FAO-56 Eq. 19: when only mean RH is available, ea = RHmean * es.
+    ea = es * relative_humidity_mean_pct / 100.0
 
     delta = (
         4098.0 * saturation_vapour_pressure_kpa(tmean)
