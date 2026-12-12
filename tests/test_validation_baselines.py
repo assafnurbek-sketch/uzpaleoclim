@@ -1,6 +1,7 @@
 import unittest
 
 from uzpac.science.validation_baselines import (
+    asof_proxy_value,
     evaluate_chronological_baselines,
     regression_metrics,
     trailing_proxy_mean,
@@ -67,6 +68,20 @@ class ValidationBaselineTests(unittest.TestCase):
             trailing_proxy_mean({2001: 5.0}, 2000, radius=1)
         with self.assertRaisesRegex(ValueError, "finite"):
             trailing_proxy_mean({1999: float("inf")}, 2000, radius=1)
+
+
+    def test_asof_proxy_value_never_uses_future_endpoint(self):
+        values = {1990: 2.0, 2000: 4.0, 2010: 1000.0}
+        self.assertEqual(asof_proxy_value(values, 2005), 4.0)
+        self.assertEqual(asof_proxy_value(values, 2010), 1000.0)
+
+    def test_asof_proxy_value_rejects_empty_precoverage_and_nonfinite(self):
+        with self.assertRaisesRegex(ValueError, "empty series"):
+            asof_proxy_value({}, 2000)
+        with self.assertRaisesRegex(ValueError, "at or before"):
+            asof_proxy_value({2001: 5.0}, 2000)
+        with self.assertRaisesRegex(ValueError, "not finite"):
+            asof_proxy_value({1999: float("nan")}, 2000)
 
     def test_rejects_year_value_length_mismatch(self):
         with self.assertRaisesRegex(ValueError, "Year arrays must match"):
