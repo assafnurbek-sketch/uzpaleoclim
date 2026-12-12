@@ -35,6 +35,20 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def pages2k_models_from_summary(rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Load every per-site/per-variable model from the Phase-3 summary CSV."""
+    return [
+        {
+            "site_id": row["site_id"],
+            "climate_variable": row["climate_variable"],
+            "selected_target": row.get("selected_target", ""),
+            "status": row.get("status", ""),
+        }
+        for row in rows
+        if row.get("site_id") and row.get("climate_variable")
+    ]
+
+
 def number(value: Any) -> float | None:
     try:
         result = float(value)
@@ -359,6 +373,7 @@ def main() -> int:
         input_dir / "seasonal_climate_targets.csv",
         input_dir / "pages2k_calibration_results.json",
         input_dir / "pages2k_backtest_inputs.csv",
+        input_dir / "pages2k_calibration_summary.csv",
     ]
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
@@ -368,6 +383,13 @@ def main() -> int:
     pages_results = json.loads(required[3].read_text(encoding="utf-8"))
     proxy_rows, target_rows = read_csv(required[1]), read_csv(required[2])
     pages_rows = read_csv(required[4])
+    pages_models = pages2k_models_from_summary(read_csv(required[5]))
+    expected_pages_models = pages_results.get("model_count")
+    if expected_pages_models is not None and len(pages_models) != expected_pages_models:
+        raise ValueError(
+            "PAGES2k model summary count does not match calibration results: "
+            f"{len(pages_models)} != {expected_pages_models}"
+        )
 
     reports: list[dict[str, Any]] = []
     target_columns: set[str] = set()
@@ -413,7 +435,6 @@ def main() -> int:
             "autocorrelation_aware_significance": significance,
         })
 
-    pages_models = pages_results.get("models", [])
     for model in pages_models:
         selected = model.get("selected_target")
         if not selected:
@@ -478,8 +499,8 @@ def main() -> int:
             "leave_one_proxy_out": "PAGES2k records are held out only against other records in the exact same ERA5 grid cell; otherwise NOT_ESTIMABLE.",
             "autocorrelation_aware_significance": (
                 "Ebisuzaki Fourier phase-randomized surrogate test on the fixed 1981-2005 holdout; "
-                "199 deterministic-seed Monte Carlo surrogates per model; Benjamini-Hochberg FDR "
-                "adjustment across assessed model tests."
+                f"{SURROGATE_ITERATIONS} deterministic-seed Monte Carlo surrogates per model; "
+                "Benjamini-Hochberg FDR adjustment across assessed model tests."
             ),
             "limitations": [
                 "The instrumental/reanalysis overlap is short and cannot validate millennial transfer functions.",
