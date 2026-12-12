@@ -14,7 +14,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
     def test_fetch_site_calculates_local_eto_from_complete_daily_inputs(self):
         times = [f"2020-07-15T{hour:02d}:00" for hour in range(24)]
         payload = {
-            "elevation": 510,
+            "elevation": 510,\n            "latitude": 40.125,\n            "longitude": 70.125,
             "daily": {
                 "time": ["2020-07-15"],
                 "temperature_2m_max": [35.0],
@@ -39,10 +39,10 @@ class ERA5AcquisitionTests(unittest.TestCase):
         with patch.object(fetch_era5_daily_sites, "_fetch_json", return_value=payload), patch.object(
             fetch_era5_daily_sites.time, "sleep"
         ):
-            rows, elevation = fetch_era5_daily_sites.fetch_site(
+            rows, elevation, grid_latitude, grid_longitude = fetch_era5_daily_sites.fetch_site(
                 site, date(2020, 7, 15), date(2020, 7, 15)
             )
-        self.assertEqual(elevation, 510.0)
+        self.assertEqual(elevation, 510.0)\n        self.assertEqual(grid_latitude, 40.125)\n        self.assertEqual(grid_longitude, 70.125)
         self.assertEqual(len(rows), 1)
         self.assertIsNotNone(rows[0]["local_fao56_eto_mm_day"])
         self.assertEqual(rows[0]["provider_eto_fao56_mm_day"], 6.0)
@@ -50,7 +50,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
 
     def test_fetch_site_rejects_missing_dem_elevation(self):
         payload = {
-            "daily": {"time": []},
+            "latitude": 40.125,\n            "longitude": 70.125,\n            "daily": {"time": []},
             "hourly": {"time": [], "dew_point_2m": [], "wind_speed_10m": []},
         }
         site = {
