@@ -9,7 +9,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from scripts.run_phase3_tree_ring_calibration import http_get, sha256_bytes
+try:
+    from .run_phase3_tree_ring_calibration import http_get, sha256_bytes
+except ImportError:  # Direct execution from the scripts/ directory.
+    from run_phase3_tree_ring_calibration import http_get, sha256_bytes
 
 BASE_URL = (
     "https://www.ncei.noaa.gov/pub/data/paleo/pages2k/"
