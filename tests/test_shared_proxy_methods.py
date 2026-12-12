@@ -6,6 +6,7 @@ from uzpac.science.shared_proxy_methods import (
     compute_proxy_weights,
     haversine_km,
     interpolate_forcing,
+    interpolate_proxy,
 )
 
 
@@ -26,6 +27,27 @@ class SharedProxyMethodsTests(unittest.TestCase):
         for year in (-201, 1951):
             with self.subTest(year=year), self.assertRaises(ValueError):
                 interpolate_forcing(year, LEGACY_FORCING_PROFILE)
+
+
+    def test_proxy_interpolation_returns_exact_and_interior_values(self):
+        series = {100: 2.0, 200: 4.0, 300: 8.0}
+        years = [100, 200, 300]
+        self.assertEqual(interpolate_proxy(series, years, 200), 4.0)
+        self.assertEqual(interpolate_proxy(series, years, 150), 3.0)
+
+    def test_proxy_interpolation_rejects_extrapolation(self):
+        series = {100: 2.0, 200: 4.0, 300: 8.0}
+        for year in (99, 301):
+            with self.subTest(year=year), self.assertRaisesRegex(ValueError, "outside proxy coverage"):
+                interpolate_proxy(series, [100, 200, 300], year)
+
+    def test_proxy_interpolation_rejects_empty_or_invalid_series(self):
+        with self.assertRaisesRegex(ValueError, "empty"):
+            interpolate_proxy({}, [], 150)
+        with self.assertRaisesRegex(ValueError, "strictly increasing"):
+            interpolate_proxy({100: 1.0, 200: 2.0}, [200, 100], 150)
+        with self.assertRaisesRegex(ValueError, "absent"):
+            interpolate_proxy({100: 1.0}, [100, 200], 100)
 
     def test_proxy_weights_are_normalized(self):
         weights = compute_proxy_weights(40.88, 71.45)
