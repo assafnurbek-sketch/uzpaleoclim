@@ -1,0 +1,41 @@
+name: era5-data-acquisition
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/fetch_era5_daily_sites.py"
+      - "uzpac/science/fao56.py"
+      - ".github/workflows/era5-data-acquisition.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: era5-data-acquisition-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fetch-era5-daily-sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch provenance-tracked ERA5 daily data and calculate FAO-56 ET0
+        run: |
+          python scripts/fetch_era5_daily_sites.py \
+            --output-dir "$RUNNER_TEMP/era5-daily-sites"
+      - name: Upload ERA5 daily data and provenance manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzpac-era5-daily-sites
+          path: ${{ runner.temp }}/era5-daily-sites
+          if-no-files-found: error
+          retention-days: 90
