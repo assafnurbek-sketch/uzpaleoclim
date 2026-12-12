@@ -32,7 +32,7 @@ class FAO56Tests(unittest.TestCase):
             elevation_m=500,
             tmin_c=20,
             tmax_c=35,
-            dewpoint_mean_c=12,
+            relative_humidity_mean_pct=45,
             wind_speed_m_s=2.5,
             wind_measurement_height_m=10,
             solar_radiation_mj_m2_day=24,
@@ -53,7 +53,7 @@ class FAO56Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_fao56_eto(**{**common, "solar_radiation_mj_m2_day": -1})
         with self.assertRaises(ValueError):
-            calculate_fao56_eto(**{**common, "dewpoint_mean_c": 40})
+            calculate_fao56_eto(**{**common, "relative_humidity_mean_pct": 120})
 
 
 if __name__ == "__main__":
