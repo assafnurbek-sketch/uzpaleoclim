@@ -39,7 +39,7 @@ jobs:
             app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
             paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
             integrate_all_external_sources.py seasonal_paleo.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
       - name: Audit NOAA δ18O source preservation and chronology links
@@ -94,8 +94,8 @@ jobs:
             tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
             tests/test_formula_registry.py tests/test_calibration_audit.py \
             tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
-            tests/test_phase3_pages2k_calibration.py \
-            uzpac/science/temporal_validation.py scripts/audit_phase1_data.py \
+            tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py \
+            uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/audit_phase1_data.py \
             scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
             scripts/run_phase3_pages2k_calibration.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
