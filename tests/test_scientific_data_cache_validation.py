@@ -68,6 +68,29 @@ class ScientificCacheValidationTests(unittest.TestCase):
                 _read_verified_era5_master(str(cache), str(sidecar), "url", 1.0, 2.0)
             )
 
+    def test_glofas_sidecar_without_source_trace_and_hash_is_rejected(self):
+        previous_dir = integrate_all_external_sources.EXT_DIR
+        try:
+            with tempfile.TemporaryDirectory() as temp_dir:
+                integrate_all_external_sources.EXT_DIR = temp_dir
+                cache = Path(temp_dir) / "glofas_40.88_71.45.json"
+                cache.write_text(json.dumps({
+                    "latitude": 40.88,
+                    "longitude": 71.45,
+                    "daily_units": {"river_discharge": "m³/s"},
+                    "daily": {"time": ["2000-01-01"], "river_discharge": [1.0]},
+                }), encoding="utf-8")
+                Path(str(cache) + ".provenance.json").write_text(json.dumps({
+                    "source": "GloFAS",
+                    "units": "m3/s",
+                    "latitude": 40.88,
+                    "longitude": 71.45,
+                }), encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "source_url"):
+                    integrate_all_external_sources.get_glofas_baseline(40.88, 71.45)
+        finally:
+            integrate_all_external_sources.EXT_DIR = previous_dir
+
     def test_glofas_json_without_provenance_sidecar_is_rejected(self):
         previous_dir = integrate_all_external_sources.EXT_DIR
         try:
