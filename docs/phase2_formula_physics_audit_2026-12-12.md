@@ -241,9 +241,11 @@ A subsequent implementation branch, `feature/physics-runtime-safety-2026-12-12`,
 ## 8. Execution and change status
 
 - Static formula/dimensional/physical-method audit: documented in this report and registry.
-- Registry integrity validator and regression tests: added in this branch.
+- Registry integrity validator and regression tests: added with the Phase-2 audit.
+- Runtime formula policy gate and entry-point regression coverage: implemented on `feature/physics-runtime-safety-2026-12-12`; see `docs/phase2_runtime_enforcement_implementation_2026-12-12.md`.
 - Scientific coefficients changed: **none**.
 - Source data / proxy measurements / caches / results changed: **none**.
+- Runtime enforcement: **implemented for the named high-level paths and standalone scripts**, with remaining call-graph coverage documented separately.
 - Formula replacements or re-calibration: **not performed**; no unsupported new values were invented.
 - Independent scientific validation of UzPaC reconstructions: **not performed**.
 - Render deployment: **not performed**.
