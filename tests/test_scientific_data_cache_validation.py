@@ -19,10 +19,10 @@ class ScientificCacheValidationTests(unittest.TestCase):
             sidecar = Path(str(cache) + ".provenance.json")
             payload = b"year,temp_C,feels_C,precip_mm,et0_mm\n1951,12,10,300,900\n"
             cache.write_bytes(payload)
-            url = "https://archive-api.open-meteo.com/v1/archive?models=era5"
+            url = "https://archive-api.open-meteo.com/v1/archive?models=era5_seamless"
             metadata = {
                 "provider": "Open-Meteo Archive API",
-                "model": "ERA5",
+                "model": "ERA5-Seamless",
                 "url": url,
                 "latitude": 40.88,
                 "longitude": 71.45,
