@@ -578,7 +578,6 @@
         "shortwave_radiation_sum",
         "dew_point_2m_hourly_mean",
         "wind_speed_10m_hourly_mean",
-        "et0_fao_evapotranspiration",
         "local_fao56_eto"
       ],
       "known_issues": [
