@@ -13,6 +13,9 @@ def _uzpaleo_offline_urlopen(url, *args, **kwargs):
     kwargs.pop("context", None)
     return urllib.request.urlopen(url, *args, **kwargs)
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+require_scientific_formula_use("site_paleo_analyzer.py", ["ISO-001","ISO-002","ISO-004","ISO-005"])
+
 SITES = {
     "Axsikent": {
         "lat": 40.88,
