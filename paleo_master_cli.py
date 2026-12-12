@@ -8,6 +8,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.temporal_validation import is_daily_time_axis
+
 from provenance_runtime import ProvenanceRun
 
 from uzpac.science.shared_proxy_methods import (

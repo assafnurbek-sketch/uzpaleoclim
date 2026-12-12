@@ -942,6 +942,7 @@ initUzpSidebarAndInfo();
     </div>
   </div>
 
+  <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
   <div id="outputArea" style="display:none;">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -2642,7 +2643,10 @@ async function readApiJson(resp) {
 
 async function runAll() {
   const btn = document.getElementById("runBtn");
+  const errorBox = document.getElementById("analysisErrorBox");
   btn.disabled = true; btn.innerText = currentLang === "en" ? "Computing..." : "Hisoblanmoqda...";
+  if (errorBox) errorBox.style.display = "none";
+  document.getElementById("outputArea").style.display = "none";
   const q = new URLSearchParams({
     name: document.getElementById("siteName").value, lat: document.getElementById("lat").value,
     lon: document.getElementById("lon").value, start: document.getElementById("start").value,
@@ -2655,7 +2659,11 @@ async function runAll() {
     runFreeAiBot();
     refreshExportPanel();
   } catch (e) {
-    alert("Error: " + (e && e.message ? e.message : e));
+    const message = e && e.message ? e.message : String(e);
+    if (errorBox) {
+      errorBox.innerText = (currentLang === "en" ? "Analysis unavailable: " : "Tahlil mavjud emas: ") + message;
+      errorBox.style.display = "block";
+    }
   } finally {
     btn.disabled = false; btn.innerText = tStr("btn_run");
   }

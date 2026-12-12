@@ -5,9 +5,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 from uzpac.science.temporal_validation import is_daily_time_axis
+import paleo_master_cli
 
 
 class DailyTimeAxisTests(unittest.TestCase):
+    def test_master_annual_loader_exports_daily_axis_validator(self):
+        self.assertIs(paleo_master_cli.is_daily_time_axis, is_daily_time_axis)
+
     def test_accepts_consecutive_daily_dates(self):
         self.assertTrue(is_daily_time_axis(["2020-01-01", "2020-01-02", "2020-01-03"]))
 
