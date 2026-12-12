@@ -44,7 +44,7 @@ class FAO56Tests(unittest.TestCase):
     def test_missing_or_dimensionally_invalid_inputs_fail_closed(self):
         common = dict(
             day=date(2020, 7, 15), latitude_deg=40, elevation_m=500,
-            tmin_c=20, tmax_c=35, dewpoint_mean_c=12,
+            tmin_c=20, tmax_c=35, relative_humidity_mean_pct=45,
             wind_speed_m_s=2.5, wind_measurement_height_m=10,
             solar_radiation_mj_m2_day=24,
         )
