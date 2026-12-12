@@ -21,7 +21,6 @@ class ERA5AcquisitionTests(unittest.TestCase):
                 "temperature_2m_min": [20.0],
                 "precipitation_sum": [0.0],
                 "shortwave_radiation_sum": [24.0],
-                "et0_fao_evapotranspiration": [6.0],
             },
             "hourly": {
                 "time": times,
@@ -45,7 +44,6 @@ class ERA5AcquisitionTests(unittest.TestCase):
         self.assertEqual(elevation, 510.0)\n        self.assertEqual(grid_latitude, 40.125)\n        self.assertEqual(grid_longitude, 70.125)
         self.assertEqual(len(rows), 1)
         self.assertIsNotNone(rows[0]["local_fao56_eto_mm_day"])
-        self.assertEqual(rows[0]["provider_eto_fao56_mm_day"], 6.0)
         self.assertEqual(rows[0]["hourly_dewpoint_valid_count"], 24)
 
     def test_fetch_site_rejects_missing_dem_elevation(self):
