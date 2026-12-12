@@ -137,7 +137,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
             bucket["wind"].append(_number(wind_value))
 
         for index, day_text in enumerate(dates):
-            bucket = hourly_by_day.get(day_text, {"dew": [], "wind": []})
+            bucket = hourly_by_day.get(day_text, {"humidity": [], "wind": []})
             humidity_valid_count = sum(value is not None for value in bucket["humidity"])
             wind_valid_count = sum(value is not None for value in bucket["wind"])
             humidity_mean = _mean(bucket["humidity"])
@@ -147,7 +147,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
             radiation = _number(daily["shortwave_radiation_sum"][index])
             precipitation = _number(daily["precipitation_sum"][index])
             local_eto = None
-            if (tmax is not None and tmin is not None and dew_mean is not None
+            if (tmax is not None and tmin is not None and humidity_mean is not None
                     and wind_mean is not None and radiation is not None
                     and humidity_valid_count >= 20 and wind_valid_count >= 20):
                 local_eto = calculate_fao56_eto(
