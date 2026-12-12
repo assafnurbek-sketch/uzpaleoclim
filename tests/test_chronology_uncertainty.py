@@ -29,12 +29,15 @@ class ChronologyUncertaintyTests(unittest.TestCase):
         self.assertIsNone(age_interval_from_reported_uncertainty(1000, None, None))
         self.assertIsNone(age_interval_from_reported_uncertainty(1000, 10, "unknown"))
 
+    def test_negative_bp_is_valid_for_post_1950_calendar_ages(self):
+        interval = age_interval_from_reported_uncertainty(-20, 5, "yr (2σ)")
+        self.assertEqual(interval.lower_years_bp, -25)
+        self.assertEqual(interval.upper_years_bp, -15)
+
     def test_invalid_values_fail_closed(self):
         for age, uncertainty, unit in (
-            (-1, 2, "yr (2σ)"),
             (1000, -2, "yr (2σ)"),
             (float("nan"), 2, "yr (2σ)"),
-            (5, 10, "yr (2σ)"),
         ):
             with self.subTest(age=age, uncertainty=uncertainty):
                 with self.assertRaises(ValueError):
