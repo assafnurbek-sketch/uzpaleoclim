@@ -263,6 +263,27 @@ def _summarize_d18o(root: Path) -> dict[str, Any] | None:
     }
 
 
+def _summarize_d13c(root: Path) -> dict[str, Any] | None:
+    try:
+        from uzpac.science.d18o_ingestion import audit_d13c_all
+        report = audit_d13c_all(root)
+    except (ImportError, OSError, ValueError):
+        return None
+    datasets = []
+    for dataset in report.get("datasets", []):
+        checks = {item["name"]: item["status"] for item in dataset.get("checks", [])}
+        datasets.append({
+            "source_id": dataset["source"]["source_id"],
+            "observations": dataset["observation_count"],
+            "checks": checks,
+        })
+    return {
+        "overall_status": report.get("overall_status"),
+        "datasets": datasets,
+        "total_observations": sum(item["observations"] for item in datasets),
+    }
+
+
 def _summarize_dataset_registry(root: Path) -> dict[str, Any] | None:
     path = root / "data" / "dataset_registry.json"
     if not path.is_file():
@@ -454,6 +475,7 @@ def build_report(root: str | Path = ".") -> dict[str, Any]:
         "parse_failures": parse_failures,
         "era5_findings": _era5_findings(files),
         "d18o_source_audit": _summarize_d18o(root),
+        "d13c_source_audit": _summarize_d13c(root),
         "tree_ring_sources": _summarize_tree_ring_sources(files),
         "dataset_registry": _summarize_dataset_registry(root),
         "archaeological_site_registry": _summarize_site_registry(root),
@@ -504,6 +526,26 @@ def render_markdown(report: dict[str, Any]) -> str:
             "|---|---:|---|---|---|",
         ])
         for item in d18o["datasets"]:
+            checks = item["checks"]
+            lines.append(
+                f"| {item['source_id']} | {item['observations']} | "
+                f"{checks.get('clean_to_noaa_match', 'NOT CHECKED')} | "
+                f"{checks.get('age_units', 'NOT CHECKED')} | "
+                f"{checks.get('age_uncertainty', 'NOT CHECKED')} |"
+            )
+        lines.append("")
+    d13c = report.get("d13c_source_audit")
+    if d13c:
+        lines.extend([
+            "## Speleotema δ13C manba auditi",
+            "",
+            f"- Umumiy holat: **{d13c['overall_status']}**",
+            f"- Jami kuzatuvlar: **{d13c['total_observations']}**",
+            "",
+            "| Dataset | Kuzatuvlar | Manba mosligi | Yosh birligi | Noaniqlik |",
+            "|---|---:|---|---|---|",
+        ])
+        for item in d13c["datasets"]:
             checks = item["checks"]
             lines.append(
                 f"| {item['source_id']} | {item['observations']} | "
