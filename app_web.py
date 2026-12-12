@@ -22,7 +22,7 @@ def load_presets_and_options():
             sites = json.load(f)
         for idx, s in enumerate(sites):
             k = f"site_{idx}"
-            presets[k] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"]}
+            presets[k] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": s.get("site_id"), "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
             opts.append(f'<option value="{k}">{s["name"]} ({s["lat"]}°N, {s["lon"]}°E)</option>')
     else:
         for k, v in UZB_PRESETS.items():
@@ -966,7 +966,11 @@ initUzpSidebarAndInfo();
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
-    <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
+    <div style="display:grid; grid-template-columns: 1.2fr 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
+      <div>
+        <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
+        <select id="cmpRegionFilter" aria-label="Filter sites by region" onchange="renderCompareSiteOptions()"></select>
+      </div>
       <div>
         <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
         <select id="cmpSiteSelect">__OPTIONS_HTML__</select>
@@ -1069,6 +1073,7 @@ initUzpSidebarAndInfo();
 
 <script>
 const PRESETS = __PRESETS_JSON__;
+const REGION_CATALOG = __REGIONS_JSON__;
 let currentLang = localStorage.getItem("uzpaleoclim_lang") || "uz";
 
 const I18N = {
@@ -1140,6 +1145,7 @@ const I18N = {
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
     cmp_d: "Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):",
+    lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
     lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
     btn_add: "+ Ro'yxatga qo'shish",
     btn_cmp: "Tanlanganlarni Solishtirish",
@@ -1238,6 +1244,7 @@ const I18N = {
     th_w: "Winter (Min / Mean / Max)", th_sp: "Spring (Min / Mean / Max)", th_su: "Summer (Min / Mean / Max)", th_au: "Autumn (Min / Mean / Max)",
     cmp_t: "Cross-Oasis Comparative Analysis (All Sites & All Climate/Agro Aspects)",
     cmp_d: "Select and add any archaeological site from the full list below (Start, End, and Step years are taken from the top panel):",
+    lbl_cmpregion: "Select oasis or historical region",
     lbl_cmpsel: "Select Archaeological Site (Full List)",
     btn_add: "+ Add to List",
     btn_cmp: "Compare Selected Sites",
@@ -1605,6 +1612,42 @@ function applyLangToDom() {
   }
 }
 
+function regionLabel(regionId) {
+  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId);
+  return region ? ((region.name && region.name[currentLang]) || region.id) : regionId;
+}
+
+function renderRegionFilter() {
+  const select = document.getElementById("cmpRegionFilter");
+  if (!select) return;
+  const previous = select.value || "all";
+  const allLabel = currentLang === "en" ? "All regions / unassigned" : "Barcha hududlar / tasniflanmagan";
+  select.innerHTML = `<option value="all">${allLabel}</option>` +
+    (REGION_CATALOG.regions || []).map(r => `<option value="${r.id}">${regionLabel(r.id)}</option>`).join("");
+  select.value = [...select.options].some(o => o.value === previous) ? previous : "all";
+}
+
+function renderCompareSiteOptions() {
+  const select = document.getElementById("cmpSiteSelect");
+  const regionSelect = document.getElementById("cmpRegionFilter");
+  if (!select) return;
+  const filter = regionSelect ? regionSelect.value : "all";
+  const previous = select.value;
+  const entries = Object.entries(PRESETS).filter(([key, site]) => {
+    if (filter === "all") return true;
+    return site.region_id === filter || (site.candidate_region_ids || []).includes(filter);
+  });
+  select.innerHTML = "";
+  entries.forEach(([key, site]) => {
+    const status = site.classification_status === "verified" ? (currentLang === "en" ? "verified" : "tasdiqlangan") : (currentLang === "en" ? "needs review" : "tekshiruv kerak");
+    const option = document.createElement("option");
+    option.value = key;
+    option.textContent = site.name + " — " + status;
+    select.appendChild(option);
+  });
+  if (entries.some(([key]) => key === previous)) select.value = previous;
+}
+
 function setLang(lang) {
   currentLang = lang;
   localStorage.setItem("uzpaleoclim_lang", lang);
@@ -1613,6 +1656,8 @@ function setLang(lang) {
   document.getElementById("btnLangEn").style.background = lang === "en" ? "#f59e0b" : "transparent";
   document.getElementById("btnLangEn").style.color = lang === "en" ? "#0f172a" : "#e2e8f0";
   applyLangToDom();
+  renderRegionFilter();
+  renderCompareSiteOptions();
 }
 
 let activeSourceIdx = null;
@@ -3060,6 +3105,10 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             presets, options_html = load_presets_and_options()
             page = HTML_PAGE.replace("__PRESETS_JSON__", json.dumps(presets, ensure_ascii=False))
             page = page.replace("__OPTIONS_HTML__", options_html)
+            regions_path = os.path.join(os.path.dirname(__file__), "data", "archaeological_regions.json")
+            with open(regions_path, "r", encoding="utf-8") as rf:
+                regions_catalog = json.load(rf)
+            page = page.replace("__REGIONS_JSON__", json.dumps(regions_catalog, ensure_ascii=False))
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
