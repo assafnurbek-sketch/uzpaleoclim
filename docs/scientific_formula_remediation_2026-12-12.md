@@ -79,7 +79,7 @@ The following cannot be responsibly solved by editing constants:
 
 1. **Speleothem calibration:** matched cave dripwater, precipitation-isotope and carbonate monitoring; cave temperature/humidity; seasonal recharge; archive-specific response functions; analytical measurement error.
 2. **Chronology:** original age-depth model method, posterior age-depth draws or cross-depth covariance, and explicit uncertainty interpretation for each archive.
-3. **Tree rings:** source publication and chronology identity, species, raw measurement/crossdating QC, detrending method, replication depth, chronology statistics and climate-growth season.
+3. **Tree rings:** the repository already has separate Phase-3 exploratory calibration pipelines for four raw-RWL Picea sites and 13 Kyrgyz PAGES2k v2.0.0 trsgi series, with 1959–1980 calibration and 1981–2005 holdout, plus Phase-4 blocked back-test protocols. These are reproducible experiments, not production-approved transfer functions. Remaining needs include source/site reconciliation, chronology statistics and archive-specific independent scientific review.
 4. **Hydrology:** catchment boundary/area, runoff and routing parameters, snow/glacier melt, storage, abstractions and observed gauge series.
 5. **Agroecology:** site/period soil profiles, crop-specific parameters, water-delivery assumptions and a validated distinction between suitability and yield.
 6. **GHG scenarios:** versioned concentration and emissions data, carbon-cycle uptake/airborne fraction, and a documented climate-response model.
@@ -94,7 +94,7 @@ Until these evidence requirements are met, the correct remediation is to block q
 - Import-time write: removed from module import path.
 - Source data changes: none.
 - Coefficient changes: none.
-- Independent paleoclimate validation: not established.
+- Independent paleoclimate validation: not established. Existing Phase-3/4 tree-ring experiments are limited to their documented modern overlap and do not approve a millennial transfer function.
 - Scientific reconstruction status: blocked where required formula families remain unverified.
 - CI: pending for this remediation branch at the time this report was written.
 - Merge to main / Render deployment: not performed.
