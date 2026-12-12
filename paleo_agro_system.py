@@ -235,7 +235,9 @@ def run_agro_paleo(lat, lon, start_ce, end_ce, bin_step, site_label):
     print(f"Tuproq profili ({soil['source']}): SOC={soil['soc_g_kg']} g/kg | Loy={soil['clay_pct']}% | pH={soil['ph']} | Bonitet={soil['soil_bonitet_100']}/100")
     print(f"Bazaviy (1951–80): T={base_t}°C | P={base_p} mm | ET0={base_et0} mm | Bazaviy AI={base_p/base_et0:.3f}")
     print("-" * 104)
-    print(f"{'Yil (CE)':8s} | {'Harorat':8s} | {'Yog\'in':9s} | {'Aridlik(AI)':11s} | {'SOC(g/kg)':9s} | {'Hosildorlik':11s} | {'Agroekologik zona'}")
+    print("{:<8s} | {:<8s} | {:<9s} | {:<11s} | {:<9s} | {:<11s} | {}".format(
+        "Yil (CE)", "Harorat", "Yog'in", "Aridlik(AI)", "SOC(g/kg)", "Hosildorlik", "Agroekologik zona"
+    ))
     print("-" * 104)
     for r in records:
         print(
