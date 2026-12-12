@@ -78,6 +78,8 @@ def _dominant_crop_by_gdd_ai(gdd10: float, ai: float) -> str:
 
 
 def run_agro_ghg_220():
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use(["AGRO-003", "AGRO-001", "AGRO-002"])
     ghg_csv = "results/ghg_scenarios_220_2030_2100.csv"
     master_json = "data/master_220_sites.json"
     if not os.path.exists(ghg_csv):
