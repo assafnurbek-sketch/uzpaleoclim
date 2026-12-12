@@ -490,6 +490,28 @@ def main() -> int:
             ],
         },
         "model_reports": reports,
+        "excluded_proxy_families": [
+            {
+                "proxy_family": "Speleothem delta18O",
+                "status": "NOT_ESTIMABLE",
+                "reason": "No verified site-matched modern precipitation/drip-water isotope and calcite monitoring series is registered for the repository specimens.",
+            },
+            {
+                "proxy_family": "Speleothem delta13C",
+                "status": "NOT_ESTIMABLE",
+                "reason": "No verified site-matched modern cave, soil/vegetation and hydrological monitoring series is registered for the repository specimens.",
+            },
+            {
+                "proxy_family": "Axsikent and Qanqa archaeobotanical remains",
+                "status": "NOT_ESTIMABLE",
+                "reason": "Context-dated archaeological remains are not annual instrumental climate series; sample/context chronology and proxy formation evidence are not yet sufficient for this back-test.",
+            },
+            {
+                "proxy_family": "Legacy Axsikent and Qanqa ERA5 annual CSVs",
+                "status": "NOT_ESTIMABLE",
+                "reason": "Coordinates, exact ERA5 request/grid provenance and reproducible aggregation metadata are not established for the legacy files.",
+            },
+        ],
         "leave_one_site_out": loso,
         "leave_one_proxy_out": lopo,
         "source_manifest": {
