@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Fetch reproducible daily ERA5 reanalysis inputs for UzPaC sites.
+"""Fetch provenance-tracked daily ERA5 inputs and calculate local FAO-56 ET0.
 
-The API data are MODELLED reanalysis, never station observations. The script
-stores original daily/hourly-derived fields, calculates local FAO-56 ET0 from
-daily aggregates, compares it with the provider's ET0 as a diagnostic, and
-writes a provenance/checksum manifest. It never overwrites legacy CSV files.
+The source is gridded MODELLED reanalysis, never station observations. The
+script preserves requested and returned grid-cell coordinates, DEM elevation,
+units, source model, retrieval dates and a SHA-256 manifest. Legacy files are
+never overwritten.
 """
 from __future__ import annotations
 
@@ -27,18 +27,47 @@ START = date(1950, 1, 1)
 END = date(2025, 12, 31)
 CHUNK_YEARS = 10
 SITES = (
-    {"site_id": "AXSIKENT", "name": "Axsikent", "latitude": 40.88, "longitude": 71.45, "published_elevation_m": None, "coordinate_source": "data/master_220_sites.json"},
-    {"site_id": "QANQA", "name": "Qanqa", "latitude": 40.87, "longitude": 69.00, "published_elevation_m": None},
-    {"site_id": "KESANG_CAVE", "name": "Kesang Cave", "latitude": 42.8667, "longitude": 81.75, "published_elevation_m": 2000.0, "coordinate_source": "data/dataset_registry.json (NOAA study 21350)"},
-    {"site_id": "TONNELNAYA_CAVE", "name": "Tonnel'naya Cave", "latitude": 38.4, "longitude": 67.23, "published_elevation_m": 3226.0, "coordinate_source": "data/dataset_registry.json (NOAA study 21350)"},
+    {
+        "site_id": "AXSIKENT",
+        "name": "Axsikent",
+        "latitude": 40.88,
+        "longitude": 71.45,
+        "published_elevation_m": None,
+        "coordinate_source": "data/master_220_sites.json",
+    },
+    {
+        "site_id": "QANQA",
+        "name": "Qanqa",
+        "latitude": 40.87,
+        "longitude": 69.00,
+        "published_elevation_m": None,
+        "coordinate_source": "data/master_220_sites.json",
+    },
+    {
+        "site_id": "KESANG_CAVE",
+        "name": "Kesang Cave",
+        "latitude": 42.8667,
+        "longitude": 81.75,
+        "published_elevation_m": 2000.0,
+        "coordinate_source": "data/dataset_registry.json (NOAA study 21350)",
+    },
+    {
+        "site_id": "TONNELNAYA_CAVE",
+        "name": "Tonnel'naya Cave",
+        "latitude": 38.4,
+        "longitude": 67.23,
+        "published_elevation_m": 3226.0,
+        "coordinate_source": "data/dataset_registry.json (NOAA study 21350)",
+    },
 )
 DAILY_VARS = (
     "temperature_2m_max",
     "temperature_2m_min",
     "precipitation_sum",
     "shortwave_radiation_sum",
+    "relative_humidity_2m_mean",
+    "wind_speed_10m_mean",
 )
-HOURLY_VARS = ("relative_humidity_2m", "wind_speed_10m")
 
 
 def _chunks(start: date, end: date):
@@ -65,11 +94,6 @@ def _fetch_json(url: str, retries: int = 4) -> dict:
     raise RuntimeError("Unreachable retry state")
 
 
-def _mean(values: list[float | None]) -> float | None:
-    valid = [float(value) for value in values if value is not None]
-    return sum(valid) / len(valid) if valid else None
-
-
 def _number(value):
     if value is None:
         return None
@@ -82,6 +106,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
     api_elevation_m = None
     grid_latitude = None
     grid_longitude = None
+
     for left, right in _chunks(start, end):
         params = {
             "latitude": site["latitude"],
@@ -89,7 +114,6 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
             "start_date": left.isoformat(),
             "end_date": right.isoformat(),
             "daily": ",".join(DAILY_VARS),
-            "hourly": ",".join(HOURLY_VARS),
             "models": "era5",
             "timezone": "UTC",
             "wind_speed_unit": "ms",
@@ -98,89 +122,75 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
         payload = _fetch_json(url)
         if payload.get("error"):
             raise RuntimeError(f"{site['site_id']} API error: {payload.get('reason')}")
-        response_latitude = payload.get("latitude")
-        response_longitude = payload.get("longitude")
+
+        response_latitude = _number(payload.get("latitude"))
+        response_longitude = _number(payload.get("longitude"))
         if response_latitude is None or response_longitude is None:
             raise RuntimeError(f"ERA5 response omitted grid-cell coordinates for {site['site_id']}")
         if grid_latitude is None:
-            grid_latitude = float(response_latitude)
-            grid_longitude = float(response_longitude)
-        elif (abs(grid_latitude - float(response_latitude)) > 1e-6
-              or abs(grid_longitude - float(response_longitude)) > 1e-6):
+            grid_latitude = response_latitude
+            grid_longitude = response_longitude
+        elif (abs(grid_latitude - response_latitude) > 1e-6
+              or abs(grid_longitude - response_longitude) > 1e-6):
             raise RuntimeError(f"ERA5 grid-cell coordinates changed between chunks for {site['site_id']}")
-        elevation_value = payload.get("elevation")
-        if isinstance(elevation_value, list):
-            elevation_value = elevation_value[0] if elevation_value else None
-        if elevation_value is None:
+
+        elevation = _number(payload.get("elevation"))
+        if elevation is None:
             raise RuntimeError(f"ERA5 response omitted DEM elevation for {site['site_id']}")
         if api_elevation_m is None:
-            api_elevation_m = float(elevation_value)
-        elif abs(api_elevation_m - float(elevation_value)) > 1.0:
+            api_elevation_m = elevation
+        elif abs(api_elevation_m - elevation) > 1.0:
             raise RuntimeError(f"ERA5 DEM elevation changed between chunks for {site['site_id']}")
+
         daily = payload.get("daily") or {}
-        hourly = payload.get("hourly") or {}
         dates = daily.get("time") or []
+        if not dates:
+            raise RuntimeError(f"ERA5 response contains no daily dates for {site['site_id']} {left}:{right}")
         for variable in DAILY_VARS:
             if len(daily.get(variable) or []) != len(dates):
                 raise RuntimeError(f"Daily variable length mismatch: {variable} for {site['site_id']}")
-        hourly_dates = hourly.get("time") or []
-        humidity = hourly.get("relative_humidity_2m") or []
-        wind = hourly.get("wind_speed_10m") or []
-        if not dates or len(hourly_dates) != len(humidity) or len(humidity) != len(wind):
-            raise RuntimeError(f"Unexpected ERA5 response schema for {site['site_id']} {left}:{right}")
-
-        hourly_by_day: dict[str, dict[str, list]] = {}
-        for timestamp, humidity_value, wind_value in zip(hourly_dates, humidity, wind):
-            day_key = timestamp[:10]
-            bucket = hourly_by_day.setdefault(day_key, {"humidity": [], "wind": []})
-            bucket["humidity"].append(_number(humidity_value))
-            bucket["wind"].append(_number(wind_value))
 
         for index, day_text in enumerate(dates):
-            bucket = hourly_by_day.get(day_text, {"humidity": [], "wind": []})
-            humidity_valid_count = sum(value is not None for value in bucket["humidity"])
-            wind_valid_count = sum(value is not None for value in bucket["wind"])
-            humidity_mean = _mean(bucket["humidity"])
-            wind_mean = _mean(bucket["wind"])
             tmax = _number(daily["temperature_2m_max"][index])
             tmin = _number(daily["temperature_2m_min"][index])
-            radiation = _number(daily["shortwave_radiation_sum"][index])
             precipitation = _number(daily["precipitation_sum"][index])
+            radiation = _number(daily["shortwave_radiation_sum"][index])
+            humidity = _number(daily["relative_humidity_2m_mean"][index])
+            wind = _number(daily["wind_speed_10m_mean"][index])
+
             local_eto = None
-            if (tmax is not None and tmin is not None and humidity_mean is not None
-                    and wind_mean is not None and radiation is not None
-                    and humidity_valid_count >= 20 and wind_valid_count >= 20):
+            if all(value is not None for value in (tmax, tmin, radiation, humidity, wind)):
                 local_eto = calculate_fao56_eto(
                     day=date.fromisoformat(day_text),
                     latitude_deg=site["latitude"],
                     elevation_m=api_elevation_m,
                     tmin_c=tmin,
                     tmax_c=tmax,
-                    relative_humidity_mean_pct=humidity_mean,
-                    wind_speed_m_s=wind_mean,
+                    relative_humidity_mean_pct=humidity,
+                    wind_speed_m_s=wind,
                     wind_measurement_height_m=10.0,
                     solar_radiation_mj_m2_day=radiation,
                 ).eto_mm_day
+
             rows.append({
                 "date": day_text,
                 "site_id": site["site_id"],
-                "latitude": site["latitude"],
-                "longitude": site["longitude"],
+                "requested_latitude": site["latitude"],
+                "requested_longitude": site["longitude"],
                 "era5_grid_latitude": grid_latitude,
                 "era5_grid_longitude": grid_longitude,
                 "site_elevation_m_api_dem": api_elevation_m,
                 "model": "ERA5",
                 "tmin_c": tmin,
                 "tmax_c": tmax,
-                "relative_humidity_2m_mean_pct_from_hourly": humidity_mean,
-                "wind_speed_10m_mean_ms_from_hourly": wind_mean,
+                "relative_humidity_2m_mean_pct": humidity,
+                "wind_speed_10m_mean_ms": wind,
                 "precipitation_mm_day": precipitation,
                 "shortwave_radiation_mj_m2_day": radiation,
                 "local_fao56_eto_mm_day": local_eto,
-                "hourly_relative_humidity_valid_count": humidity_valid_count,
-                "hourly_wind_valid_count": wind_valid_count,
             })
         time.sleep(0.25)
+
     if api_elevation_m is None or grid_latitude is None or grid_longitude is None:
         raise RuntimeError(f"Missing ERA5 elevation or grid coordinates for {site['site_id']}")
     return rows, api_elevation_m, grid_latitude, grid_longitude
@@ -232,12 +242,10 @@ def main() -> int:
         "source_model": "ERA5",
         "source_resolution": "0.25 degree (~25 km)",
         "time_coverage": {"start": args.start.isoformat(), "end": args.end.isoformat()},
-        "temporal_resolution": "daily; relative humidity and wind are daily means of hourly ERA5 values",
+        "temporal_resolution": "daily",
         "timezone": "UTC",
         "sites": site_meta,
         "daily_variables": list(DAILY_VARS),
-        "provider_eto_diagnostic": "Not requested. Open-Meteo documents reference ET0 for ERA5-Seamless/ERA5-Land; this acquisition deliberately uses pure ERA5 for temporal consistency and avoids mixing products.",
-        "hourly_variables_aggregated_to_daily_mean": list(HOURLY_VARS),
         "units": {
             "temperature": "degree_C",
             "relative_humidity": "percent",
@@ -246,13 +254,13 @@ def main() -> int:
             "shortwave_radiation": "MJ m-2 day-1",
             "eto": "mm day-1",
         },
-        "method": "Local daily FAO-56 Penman-Monteith ET0 computed from daily Tmin/Tmax, hourly-mean relative humidity, hourly-mean 10 m wind converted to 2 m, daily shortwave radiation, site latitude and elevation. Provider ET0 is not requested: Open-Meteo documents ET0 for ERA5-Seamless/ERA5-Land rather than pure ERA5; mixing products would break the single-model target.",
+        "method": "Local daily FAO-56 Penman-Monteith ET0 computed from daily Tmin/Tmax, mean relative humidity (FAO-56 Eq. 19), mean 10 m wind converted to 2 m, daily shortwave radiation, site latitude and API DEM elevation. Provider ET0 is not requested: Open-Meteo documents ET0 for ERA5-Seamless/ERA5-Land rather than pure ERA5; mixing products would break the single-model target.",
         "limitations": [
             "ERA5 is gridded model reanalysis, not a station observation.",
-            "A grid cell is not a cave microclimate or archaeological-site weather station.",
-            "This dataset does not calibrate speleothem delta18O or delta13C because precipitation isotope and cave drip-water monitoring are absent.",
-            "The local FAO-56 calculation uses daily aggregates; independent validation against station data and a separately implemented reference is still required.",
-            "Site elevations are explicit metadata inputs and must be checked against a high-resolution DEM before final scientific use.",
+            "A grid cell is not a cave microclimate or archaeological trench weather station.",
+            "This dataset does not provide measured precipitation isotope, drip-water isotope or modern carbonate data for speleothem calibration.",
+            "The local FAO-56 calculation requires independent comparison with quality-controlled station observations and a separate reference implementation.",
+            "API DEM elevation and published cave elevation are both recorded where available; discrepancies require review before final site use.",
         ],
         "retrieved_at_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "row_count": len(all_rows),
