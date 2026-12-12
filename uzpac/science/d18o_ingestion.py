@@ -34,25 +34,25 @@ SOURCES = (
     CaveSource(
         "KESANG_KS06A_D18O", "Kesang Cave",
         "data/kesang2016ks06a-hiso-noaa.txt", "clean_ks06a.csv",
-        "age_calkaBP", "ka BP", 1000.0, "d18OcarbVPDB",
+        "age_calkaBP", "cal ka BP", 1000.0, "d18OcarbVPDB",
         "age_corr_2s_ka", "ka (2σ)",
     ),
     CaveSource(
         "KESANG_KS08_D18O", "Kesang Cave",
         "data/kesang2016ks08-2-hiso-noaa.txt", "clean_ks08.csv",
-        "age_calkaBP", "ka BP", 1000.0, "d18OcarbVPDB",
+        "age_calkaBP", "cal ka BP", 1000.0, "d18OcarbVPDB",
         "age_corr_2s_ka", "ka (2σ)",
     ),
     CaveSource(
         "TONNELNAYA_TON1_D18O", "Tonnel'naya Cave",
         "data/tonnelnaya2016ton1iso-noaa.txt", "clean_ton1.csv",
-        "age_calBP", "yr BP", 1.0, "d18OcarbVPDB",
+        "age_calBP", "cal yr BP", 1.0, "d18OcarbVPDB",
         "age_corr_uncert_yr", "yr (2σ)",
     ),
     CaveSource(
         "TONNELNAYA_TON2_D18O", "Tonnel'naya Cave",
         "data/tonnelnaya2016ton2iso-noaa.txt", "clean_ton2.csv",
-        "age_calBP", "yr BP", 1.0, "d18OcarbVPDB",
+        "age_calBP", "cal yr BP", 1.0, "d18OcarbVPDB",
         "age_corr_uncert_yr", "yr (2σ)",
     ),
 )
@@ -61,25 +61,25 @@ D13C_SOURCES = (
     CaveSource(
         "KESANG_KS06A_D13C", "Kesang Cave",
         "data/kesang2016ks06a-hiso-noaa.txt", "clean_d13c_ks06a.csv",
-        "age_calkaBP", "ka BP", 1000.0, "d13CcarbVPDB",
+        "age_calkaBP", "cal ka BP", 1000.0, "d13CcarbVPDB",
         "age_corr_2s_ka", "ka (2σ)",
     ),
     CaveSource(
         "KESANG_KS08_D13C", "Kesang Cave",
         "data/kesang2016ks08-2-hiso-noaa.txt", "clean_d13c_ks08.csv",
-        "age_calkaBP", "ka BP", 1000.0, "d13CcarbVPDB",
+        "age_calkaBP", "cal ka BP", 1000.0, "d13CcarbVPDB",
         "age_corr_2s_ka", "ka (2σ)",
     ),
     CaveSource(
         "TONNELNAYA_TON1_D13C", "Tonnel'naya Cave",
         "data/tonnelnaya2016ton1iso-noaa.txt", "clean_d13c_ton1.csv",
-        "age_calBP", "yr BP", 1.0, "d13CcarbVPDB",
+        "age_calBP", "cal yr BP", 1.0, "d13CcarbVPDB",
         "age_corr_uncert_yr", "yr (2σ)",
     ),
     CaveSource(
         "TONNELNAYA_TON2_D13C", "Tonnel'naya Cave",
         "data/tonnelnaya2016ton2iso-noaa.txt", "clean_d13c_ton2.csv",
-        "age_calBP", "yr BP", 1.0, "d13CcarbVPDB",
+        "age_calBP", "cal yr BP", 1.0, "d13CcarbVPDB",
         "age_corr_uncert_yr", "yr (2σ)",
     ),
 )
@@ -109,6 +109,7 @@ class IngestedObservation:
     source_isotope_column: str
     doi: str = NOAA_DOI
     value_kind: str = "measured"
+    bp_reference_year: int = 1950
 
 
 @dataclass(frozen=True)
@@ -163,10 +164,12 @@ def _read_noaa(path: Path, spec: CaveSource) -> tuple[list[dict[str, Any]], list
         (line.lower() for line in lines if line.startswith("## " + spec.age_column + "\t")),
         "",
     )
-    if spec.age_unit == "ka BP":
-        age_units_verified = "kiloyear before present" in age_definition
-    else:
+    if spec.age_unit == "cal ka BP":
+        age_units_verified = "calendar kiloyear before present" in age_definition
+    elif spec.age_unit == "cal yr BP":
         age_units_verified = "calendar year before present" in age_definition
+    else:
+        age_units_verified = False
     return observations, chronology, age_units_verified
 
 
