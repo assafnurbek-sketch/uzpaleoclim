@@ -38,7 +38,7 @@ The implementation includes:
 - extraterrestrial radiation from latitude and day of year;
 - clear-sky radiation and net shortwave/longwave radiation;
 - conversion of measured wind speed to the 2 m reference height;
-- actual vapour pressure from mean dewpoint;
+- actual vapour pressure from mean relative humidity;
 - daily soil heat flux set to zero as specified for the daily FAO-56 calculation;
 - preservation of the raw equation result and a non-negative reported ET0.
 
