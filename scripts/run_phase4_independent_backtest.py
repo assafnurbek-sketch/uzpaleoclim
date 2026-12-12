@@ -303,6 +303,7 @@ def main() -> int:
 
     reports: list[dict[str, Any]] = []
     target_columns: set[str] = set()
+    loso_target_columns: set[str] = set()
     for model in raw_results.get("models", []):
         selected = model.get("selected_target")
         source = model.get("target_source", "")
@@ -317,6 +318,8 @@ def main() -> int:
             continue
         column = target_column(source, selected)
         target_columns.add(column)
+        if not source.startswith("NOAA GHCN"):
+            loso_target_columns.add(column)
         proxy = series_from_rows(proxy_rows, "site_id", "year_CE", "rwi_z_train_scaled").get(
             model["site_id"], {}
         )
@@ -384,7 +387,7 @@ def main() -> int:
         })
 
     benjamini_hochberg(reports)
-    loso = run_raw_rwl_loso(proxy_rows, target_rows, sorted(target_columns))
+    loso = run_raw_rwl_loso(proxy_rows, target_rows, sorted(loso_target_columns))
     lopo = run_pages2k_lopo(pages_rows, pages_models)
     summary = {
         "schema_version": "1.0.0",
