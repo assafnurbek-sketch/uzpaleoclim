@@ -116,6 +116,8 @@ def build_forcing_and_scenarios(world_vals, uzb_vals):
 
 
 def apply_ghg_to_220_sites():
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("ghg_primap_module.py.apply_ghg_to_220_sites", ["GHG-003","GHG-006"])
     world_vals, uzb_vals = load_primap_series()
     hist_df, future_df = build_forcing_and_scenarios(world_vals, uzb_vals)
 
