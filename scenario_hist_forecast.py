@@ -1,5 +1,8 @@
 import csv
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+require_scientific_formula_use("scenario_hist_forecast.py", ["SCEN-001","GHG-006"])
+
 with open("climate_with_ghg.csv", "r", newline="") as f:
     rows = list(csv.DictReader(f))
 
