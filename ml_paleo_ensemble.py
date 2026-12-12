@@ -351,8 +351,8 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
         "baseline_climatology_rmse_T": round(baseline_t["climatology"]["metrics"]["rmse"], 3),
         "baseline_climatology_mae_P": round(baseline_p["climatology"]["metrics"]["mae"], 1),
         "baseline_climatology_rmse_P": round(baseline_p["climatology"]["metrics"]["rmse"], 1),
-        "beats_climatology_mae_T": mae_t < baseline_t["climatology"]["metrics"]["mae"],
-        "beats_climatology_mae_P": mae_p < baseline_p["climatology"]["metrics"]["mae"],
+        "beats_climatology_mae_T": model_t_metrics["mae"] < baseline_t["climatology"]["metrics"]["mae"],
+        "beats_climatology_mae_P": model_p_metrics["mae"] < baseline_p["climatology"]["metrics"]["mae"],
         "baseline_persistence_1step_T": (
             round(baseline_t["persistence_1step"]["metrics"]["mae"], 3)
             if baseline_t["persistence_1step"] is not None else None
@@ -362,11 +362,11 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
             if baseline_p["persistence_1step"] is not None else None
         ),
         "beats_persistence_1step_mae_T": (
-            mae_t < baseline_t["persistence_1step"]["metrics"]["mae"]
+            model_t_metrics["mae"] < baseline_t["persistence_1step"]["metrics"]["mae"]
             if baseline_t["persistence_1step"] is not None else None
         ),
         "beats_persistence_1step_mae_P": (
-            mae_p < baseline_p["persistence_1step"]["metrics"]["mae"]
+            model_p_metrics["mae"] < baseline_p["persistence_1step"]["metrics"]["mae"]
             if baseline_p["persistence_1step"] is not None else None
         ),
         "persistence_protocol": "rolling_one_step_previous_observation",
