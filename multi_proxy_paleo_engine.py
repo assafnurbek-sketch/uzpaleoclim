@@ -116,6 +116,8 @@ def get_treering_bin(tr_map, y, step_yr):
     return round(sum(vals) / len(vals), 3) if vals else None
 
 def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("multi_proxy_paleo_engine.py.run_multiproxy", ["ISO-001","ISO-002","ISO-003","ISO-004","ISO-005","TR-002","FOR-001","HYD-001"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
