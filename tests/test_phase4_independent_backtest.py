@@ -2,6 +2,7 @@ import unittest
 
 from scripts.run_phase4_independent_backtest import (
     benjamini_hochberg,
+    pages2k_models_from_summary,
     run_pages2k_lopo,
     run_pages2k_loso,
     run_raw_rwl_loso,
@@ -9,6 +10,27 @@ from scripts.run_phase4_independent_backtest import (
 
 
 class Phase4RunnerTests(unittest.TestCase):
+    def test_pages2k_models_are_loaded_from_phase3_summary_rows(self):
+        rows = [
+            {
+                "site_id": "KYRG002",
+                "climate_variable": "temperature",
+                "selected_target": "temperature_may_sep_c",
+                "status": "WEAK_HOLDOUT_SIGNAL_NOT_ROBUST",
+            },
+            {
+                "site_id": "KYRG002",
+                "climate_variable": "precipitation",
+                "selected_target": "precipitation_jja_mm",
+                "status": "NO_HOLDOUT_SKILL",
+            },
+        ]
+        models = pages2k_models_from_summary(rows)
+        self.assertEqual(len(models), 2)
+        self.assertEqual(models[0]["site_id"], "KYRG002")
+        self.assertEqual(models[0]["selected_target"], "temperature_may_sep_c")
+        self.assertEqual(models[1]["climate_variable"], "precipitation")
+
     def test_raw_rwl_leave_one_site_out_uses_other_sites_for_training(self):
         proxy_rows = []
         target_rows = []
