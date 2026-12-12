@@ -1,0 +1,127 @@
+import hashlib
+import io
+import json
+import os
+import tempfile
+import unittest
+from types import MethodType
+from pathlib import Path
+
+import integrate_all_external_sources
+from paleo_master_cli import _read_verified_era5_master
+from app_web import UnifiedPaleoHandler
+
+
+class ScientificCacheValidationTests(unittest.TestCase):
+    def test_era5_cache_requires_matching_provider_model_url_coordinates_and_hash(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cache = Path(temp_dir) / "era5.csv"
+            sidecar = Path(str(cache) + ".provenance.json")
+            payload = b"year,temp_C,feels_C,precip_mm,et0_mm\n1951,12,10,300,900\n"
+            cache.write_bytes(payload)
+            url = "https://archive-api.open-meteo.com/v1/archive?models=era5"
+            metadata = {
+                "provider": "Open-Meteo Archive API",
+                "model": "ERA5",
+                "url": url,
+                "latitude": 40.88,
+                "longitude": 71.45,
+                "csv_sha256": hashlib.sha256(payload).hexdigest(),
+            }
+            sidecar.write_text(json.dumps(metadata), encoding="utf-8")
+
+            self.assertEqual(
+                _read_verified_era5_master(str(cache), str(sidecar), url, 40.88, 71.45),
+                metadata,
+            )
+            self.assertIsNone(
+                _read_verified_era5_master(str(cache), str(sidecar), url, 40.87, 71.45)
+            )
+
+            cache.write_bytes(payload + b"# modified\n")
+            self.assertIsNone(
+                _read_verified_era5_master(str(cache), str(sidecar), url, 40.88, 71.45)
+            )
+
+    def test_era5_cache_rejects_missing_or_wrong_model_sidecar(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cache = Path(temp_dir) / "era5.csv"
+            sidecar = Path(str(cache) + ".provenance.json")
+            cache.write_text("year,temp_C,feels_C,precip_mm,et0_mm\n", encoding="utf-8")
+            self.assertIsNone(
+                _read_verified_era5_master(str(cache), str(sidecar), "url", 1.0, 2.0)
+            )
+            sidecar.write_text(json.dumps({
+                "provider": "Open-Meteo Archive API",
+                "model": "best_match",
+                "url": "url",
+                "latitude": 1.0,
+                "longitude": 2.0,
+                "csv_sha256": hashlib.sha256(cache.read_bytes()).hexdigest(),
+            }), encoding="utf-8")
+            self.assertIsNone(
+                _read_verified_era5_master(str(cache), str(sidecar), "url", 1.0, 2.0)
+            )
+
+    def test_glofas_json_without_provenance_sidecar_is_rejected(self):
+        previous_dir = integrate_all_external_sources.EXT_DIR
+        try:
+            with tempfile.TemporaryDirectory() as temp_dir:
+                integrate_all_external_sources.EXT_DIR = temp_dir
+                cache = Path(temp_dir) / "glofas_40.88_71.45.json"
+                cache.write_text(json.dumps({
+                    "daily": {"river_discharge": [1.0, 2.0]},
+                    "daily_units": {"river_discharge": "m³/s"},
+                }), encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "provenance sidecar"):
+                    integrate_all_external_sources.get_glofas_baseline(40.88, 71.45)
+        finally:
+            integrate_all_external_sources.EXT_DIR = previous_dir
+
+
+class FakeResponseHandler:
+    def __init__(self):
+        self.status = None
+        self.headers = {}
+        self.wfile = io.BytesIO()
+
+    def send_response(self, status):
+        self.status = status
+
+    def send_header(self, name, value):
+        self.headers[name] = value
+
+    def end_headers(self):
+        pass
+
+
+class ApiErrorResponseTests(unittest.TestCase):
+    def test_api_error_is_valid_json_with_service_unavailable_status(self):
+        handler = FakeResponseHandler()
+        handler._send_json_response = MethodType(
+            UnifiedPaleoHandler._send_json_response, handler
+        )
+        UnifiedPaleoHandler._send_api_error(
+            handler, "/api/run_all", RuntimeError("Verified GloFAS source unavailable.")
+        )
+        payload = json.loads(handler.wfile.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 503)
+        self.assertEqual(handler.headers["Content-Type"], "application/json; charset=utf-8")
+        self.assertEqual(payload["error"]["code"], "scientific_data_unavailable")
+        self.assertIn("GloFAS", payload["error"]["message"])
+
+    def test_invalid_request_uses_client_error_status(self):
+        handler = FakeResponseHandler()
+        handler._send_json_response = MethodType(
+            UnifiedPaleoHandler._send_json_response, handler
+        )
+        UnifiedPaleoHandler._send_api_error(
+            handler, "/api/compare", ValueError("Start year must not exceed end year.")
+        )
+        payload = json.loads(handler.wfile.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 400)
+        self.assertEqual(payload["error"]["code"], "invalid_request")
+
+
+if __name__ == "__main__":
+    unittest.main()
