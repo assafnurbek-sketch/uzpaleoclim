@@ -1,0 +1,33 @@
+import unittest
+
+from scripts.validate_formula_registry import validate_registry
+
+
+class FormulaRegistryTests(unittest.TestCase):
+    def test_formula_registry_is_structurally_valid(self):
+        self.assertEqual(validate_registry(), [])
+
+    def test_registry_records_critical_unverified_formula_families(self):
+        import json
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "data" / "formula_registry.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        records = {item["id"]: item for item in payload["formulas"]}
+        for formula_id in ("ISO-001", "ISO-003", "TR-002", "HYD-002", "CAL-001", "GHG-003"):
+            self.assertIn(formula_id, records)
+        self.assertEqual(records["ISO-003"]["status"], "INVALID_PROXY_CONSTRUCTION")
+        self.assertEqual(records["HYD-002"]["status"], "INVALID_DIMENSIONAL_COMBINATION")
+
+    def test_no_formula_is_claimed_as_fully_scientifically_verified(self):
+        import json
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "data" / "formula_registry.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        for formula in payload["formulas"]:
+            self.assertNotEqual(formula["status"], "SCIENTIFICALLY_VERIFIED")
+
+
+if __name__ == "__main__":
+    unittest.main()
