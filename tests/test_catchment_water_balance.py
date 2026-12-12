@@ -37,9 +37,9 @@ class CatchmentWaterBalanceTests(unittest.TestCase):
             abstraction_mm_day=1.0, interbasin_export_mm_day=0.0,
             catchment_area_km2=100.0,
         )
-        calculate_catchment_water_balance(**common, runoff_mm_day=4.0)
+        calculate_catchment_water_balance(**common, runoff_mm_day=4.0, closure_tolerance_mm_day=0.1)
         with self.assertRaisesRegex(ValueError, "does not close"):
-            calculate_catchment_water_balance(**common, runoff_mm_day=5.0)
+            calculate_catchment_water_balance(**common, runoff_mm_day=5.0, closure_tolerance_mm_day=0.1)
 
     def test_negative_residual_and_invalid_area_fail_closed(self):
         common = dict(
