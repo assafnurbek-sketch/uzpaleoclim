@@ -86,6 +86,18 @@ age_CE\tcore_a_raw\tcore_b_raw
         self.assertAlmostEqual(targets[2001]["temperature_jja_c"], 7.0)
         self.assertEqual(targets[2001]["precipitation_prev_jul_current_jun_mm"], 336.0)
 
+    def test_seasonal_targets_include_annual_temperature_and_precipitation(self):
+        daily = {}
+        for month in range(1, 13):
+            for day in range(1, 29):
+                daily[f"2001-{month:02d}-{day:02d}"] = {
+                    "temperature_2m_mean": 10.0,
+                    "precipitation_sum": 1.0,
+                }
+        targets = seasonal_targets(daily, 2001, 2001)
+        self.assertAlmostEqual(targets[2001]["temperature_annual_mean_c"], 10.0)
+        self.assertAlmostEqual(targets[2001]["precipitation_annual_mm"], 336.0)
+
     def test_fit_and_validate_keeps_holdout_out_of_training(self):
         proxy = {year: float(year - 1950) for year in range(1959, 1997)}
         targets = {

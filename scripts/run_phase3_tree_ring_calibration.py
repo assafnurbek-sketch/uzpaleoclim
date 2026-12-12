@@ -254,10 +254,18 @@ def chunks(start: int, end: int, width: int = 5) -> list[tuple[int, int]]:
     return [(year, min(year + width - 1, end)) for year in range(start, end + 1, width)]
 
 
-def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+def fetch_reanalysis(
+    locations: list[dict[str, Any]],
+    output_dir: Path,
+    models_to_fetch: dict[str, str] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    selected_models = models_to_fetch or {
+        "era5": "temperature_2m_mean,precipitation_sum",
+        "era5_land": "temperature_2m_mean",
+    }
     climate: dict[str, dict[str, dict[str, dict[str, float | None]]]] = {
-        "era5": {loc["id"]: {} for loc in locations},
-        "era5_land": {loc["id"]: {} for loc in locations},
+        model: {loc["id"]: {} for loc in locations}
+        for model in selected_models
     }
     manifest: dict[str, Any] = {
         "provider": "Open-Meteo Historical Weather API",
@@ -265,7 +273,7 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
         "license": "CC BY 4.0",
         "timezone": "UTC",
         "cell_selection": "land",
-        "elevation": "site/station elevation passed to Open-Meteo statistical downscaling; nan only when elevation is unknown",
+        "elevation": "Proxy sites use native grid elevation because PAGES2k and raw-RWL metadata conflict; station elevation is downscaled only when verified.",
         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
         "models": {},
         "locations": {},
@@ -278,10 +286,7 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
         for loc in locations
     )
 
-    for model, daily_vars in (
-        ("era5", "temperature_2m_mean,precipitation_sum"),
-        ("era5_land", "temperature_2m_mean"),
-    ):
+    for model, daily_vars in selected_models.items():
         model_hashes: list[dict[str, Any]] = []
         for first, last in chunks(START_YEAR, VALIDATION_END, 5):
             params = {
@@ -330,12 +335,12 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
                         "requested_elevation_m": loc.get("elevation_m"),
                         "grid_latitude": response.get("latitude"),
                         "grid_longitude": response.get("longitude"),
-                        "grid_elevation_m": response.get("elevation"),
-                        "elevation_adjustment_m": (
-                            loc["elevation_m"] - response["elevation"]
+                        "response_elevation_m": response.get("elevation"),
+                        "elevation_parameter_m": loc.get("elevation_m"),
+                        "elevation_mode": (
+                            "statistical_downscaling_to_verified_elevation"
                             if loc.get("elevation_m") is not None
-                            and isinstance(response.get("elevation"), (int, float))
-                            else None
+                            else "native_grid_elevation_no_downscaling"
                         ),
                         "daily_units": response.get("daily_units"),
                         "timezone": response.get("timezone"),
@@ -523,8 +528,15 @@ def seasonal_targets(
                 + [(year, m) for m in (1, 2, 3, 4, 5, 6)]
             ),
             "apr_sep": [(year, m) for m in (4, 5, 6, 7, 8, 9)],
+            "annual": [(year, m) for m in range(1, 13)],
         }
         row: dict[str, float | None] = {}
+        row["temperature_annual_mean_c"] = season_value(
+            temperature_by_month, month_groups["annual"], "mean"
+        )
+        row["precipitation_annual_mm"] = season_value(
+            precipitation_by_month, month_groups["annual"], "sum"
+        )
         for label in ("jja", "may_sep"):
             row[f"temperature_{label}_c"] = season_value(
                 temperature_by_month, month_groups[label], "mean"
@@ -841,8 +853,10 @@ def main() -> int:
             "lon": station_metadata["longitude"],
             "elevation_m": station_metadata["elevation_m"],
         })
+    # Proxy-site elevation metadata conflicts across raw RWL and PAGES2k sources.
+    # Use regional grid-cell anomalies, not an unverified altitude correction.
     locations = [
-        {**site, "id": site["id"]} for site in SITES
+        {**site, "id": site["id"], "elevation_m": None} for site in SITES
     ] + [station_location]
     climate, manifest = fetch_reanalysis(locations, raw_dir)
 
@@ -894,7 +908,8 @@ def main() -> int:
             "metrics": ["r", "RMSE", "MAE", "bias", "RE", "CE",
                         "skill_vs_climatology", "skill_vs_persistence"],
             "limitations": [
-                "Four Picea sites are a regional subset, not every tree-ring record in the repository.",
+                "Four raw-RWL Picea sites are a sensitivity subset; the separate PAGES2k v2.0.0 series are calibrated independently.",
+                "PAGES2k and raw-RWL elevation metadata conflict; proxy-site elevation downscaling is disabled pending source reconciliation.",
                 "ERA5 and ERA5-Land are reanalyses, not direct station observations.",
                 "Station is spatially separated from proxy sites; station-based results are regional checks.",
                 "No modern cave monitoring/calcite series exists in the inspected repository for δ18O/δ13C calibration.",
