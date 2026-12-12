@@ -230,7 +230,15 @@ These references support process interpretation and methodological standards; th
 9. Use a documented carbon-cycle and climate-response emulator for emissions scenarios; do not map emissions directly to ppm.
 10. Evaluate models against climatology and persistence on identical chronological holdouts; add rolling-origin, spatial/proxy holdouts, pseudoproxy experiments and calibrated uncertainty coverage.
 
-## 7. Execution and change status
+## 7. Runtime enforcement boundary
+
+The `execution_policy` field in the registry is an audit/governance classification; **it is not a runtime switch and this PR does not disable every callable legacy entry point**.
+
+Three central paths currently call `block_unverified_forcing` before their formula loops: `run_master_analysis` in `paleo_master_cli.py`, `run_multiproxy` in `multi_proxy_paleo_engine.py`, and the seasonal reconstruction path in `seasonal_paleo.py`. These paths therefore stop on the unverified embedded forcing profile.
+
+However, other legacy utilities remain callable and contain uncalibrated formula paths, including `reconstruct_historical_era.py`, `paleo_query.py`, `site_paleo_analyzer.py`, `paleo_feels_like_system.py`, `paleo_agro_system.py`, and calibration/scenario utilities. This audit records them; it does not yet add runtime gates to them. Until a separate, reviewed deactivation/gating change is merged, do not use their outputs as validated scientific reconstructions or forecasts.
+
+## 8. Execution and change status
 
 - Static formula/dimensional/physical-method audit: documented in this report and registry.
 - Registry integrity validator and regression tests: added in this branch.
