@@ -117,6 +117,33 @@ def get_soil_profile(lat, lon, provenance=None):
     prof["bonitet"] = round(max(15.0, min(100.0, soc_s + clay_s + ph_s)), 1)
     return prof
 
+def _read_verified_era5_master(cache_file, sidecar, expected_url, lat, lon):
+    """Return matching provenance metadata, or None for any unverified cache."""
+    import hashlib
+
+    if not os.path.isfile(cache_file) or not os.path.isfile(sidecar):
+        return None
+    try:
+        with open(sidecar, "r", encoding="utf-8") as fp:
+            metadata = json.load(fp)
+        digest = hashlib.sha256()
+        with open(cache_file, "rb") as fp:
+            for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if (
+            metadata.get("provider") != "Open-Meteo Archive API"
+            or metadata.get("model") != "ERA5"
+            or metadata.get("url") != expected_url
+            or metadata.get("latitude") != float(lat)
+            or metadata.get("longitude") != float(lon)
+            or metadata.get("csv_sha256") != digest.hexdigest()
+        ):
+            return None
+        return metadata
+    except (OSError, ValueError, TypeError):
+        return None
+
+
 def get_era5_full(lat, lon):
     """Load annual ERA5-model data only when its cache provenance matches its bytes."""
     import hashlib
@@ -131,25 +158,9 @@ def get_era5_full(lat, lon):
         f"&timezone=auto&models=era5"
     )
 
-    cache_is_verified = False
-    if os.path.isfile(cache_file) and os.path.isfile(master_sidecar):
-        try:
-            with open(master_sidecar, "r", encoding="utf-8") as fp:
-                metadata = json.load(fp)
-            digest = hashlib.sha256()
-            with open(cache_file, "rb") as fp:
-                for chunk in iter(lambda: fp.read(1024 * 1024), b""):
-                    digest.update(chunk)
-            cache_is_verified = (
-                metadata.get("provider") == "Open-Meteo Archive API"
-                and metadata.get("model") == "ERA5"
-                and metadata.get("url") == url
-                and metadata.get("latitude") == float(lat)
-                and metadata.get("longitude") == float(lon)
-                and metadata.get("csv_sha256") == digest.hexdigest()
-            )
-        except (OSError, ValueError, TypeError):
-            cache_is_verified = False
+    cache_is_verified = _read_verified_era5_master(
+        cache_file, master_sidecar, url, lat, lon
+    ) is not None
 
     if not cache_is_verified:
         print(f"Open-Meteo Archive API (ERA5 model) yuklanmoqda ({lat}°N, {lon}°E)...")
