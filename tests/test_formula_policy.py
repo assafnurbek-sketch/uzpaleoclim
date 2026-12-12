@@ -17,7 +17,7 @@ from uzpac.science.formula_policy import (
 class ScientificFormulaPolicyTests(unittest.TestCase):
     def test_registry_includes_phase3_phase4_methods(self):
         payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
-        self.assertEqual(payload["formula_count"], 45)
+        self.assertEqual(payload["formula_count"], 48)
         registered = {item["id"] for item in payload["formulas"]}
         self.assertTrue({
             "TR-004", "TR-005", "CAL-005", "VAL-001",
