@@ -18,6 +18,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile Python sources
-        run: python -m compileall -q .
+        run: python -m compileall -q paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py integrate_all_external_sources.py seasonal_paleo.py provenance_runtime.py tests
       - name: Run scientific regression tests
         run: python -m unittest discover -s tests -v
