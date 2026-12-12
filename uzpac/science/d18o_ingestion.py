@@ -6,6 +6,7 @@ modifying either file. Raw isotope values are retained; age conversion is explic
 from __future__ import annotations
 
 import csv
+import hashlib
 import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -71,6 +72,10 @@ class IngestedObservation:
     age_uncertainty_unit: str | None
     uncertainty_link_status: str
     source_file: str
+    source_file_sha256: str
+    clean_file: str
+    clean_file_sha256: str
+    clean_row: int
     source_row: int | None
     source_match_status: str
     source_age_column: str
@@ -163,6 +168,8 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
         missing = [str(p) for p in (noaa_path, clean_path) if not p.is_file()]
         return [], [Check("source_files", "FAIL", "Missing: " + ", ".join(missing))]
 
+    source_file_sha256 = hashlib.sha256(noaa_path.read_bytes()).hexdigest()
+    clean_file_sha256 = hashlib.sha256(clean_path.read_bytes()).hexdigest()
     raw_rows, chronology, age_units_verified = _read_noaa(noaa_path, spec)
     uncertainty_by_depth, uncertainty_column_found = _uncertainty_by_depth(chronology, spec)
 
@@ -234,6 +241,10 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
             age_uncertainty_unit=spec.uncertainty_unit if uncertainty is not None else None,
             uncertainty_link_status="linked_by_exact_depth" if uncertainty is not None else "not_linked",
             source_file=spec.noaa_path,
+            source_file_sha256=source_file_sha256,
+            clean_file=spec.clean_path,
+            clean_file_sha256=clean_file_sha256,
+            clean_row=row_number,
             source_row=source["row"] if source is not None else None,
             source_match_status="unique_exact_match" if source is not None else "ambiguous_duplicate_exact_match",
             source_age_column=spec.age_column,
