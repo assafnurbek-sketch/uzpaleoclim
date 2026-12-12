@@ -116,6 +116,12 @@ def get_soil_profile(lat, lon, provenance=None):
 def get_era5_full(lat, lon):
     os.makedirs("data", exist_ok=True)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
+    daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
+    if os.path.exists(cache_file) and not os.path.exists(daily_cache + ".provenance.json"):
+        raise RuntimeError(
+            "Legacy ERA5 master CSV has no verified provenance; it is not accepted. "
+            "Replace it with a fresh archive download before analysis."
+        )
     if not os.path.exists(cache_file):
         print(f"ERA5 (Harorat, His qilinadigan T, Yog'in, ET0) yuklanmoqda ({lat}°N, {lon}°E)...")
         url = (
@@ -154,12 +160,17 @@ def get_era5_full(lat, lon):
         for r in csv.DictReader(f):
             rows.append((int(r["year"]), float(r["temp_C"]), float(r["feels_C"]), float(r["precip_mm"]), float(r["et0_mm"])))
     b = [r for r in rows if 1951 <= r[0] <= 1980]
+    if len(b) < 20:
+        raise RuntimeError(
+            f"ERA5 baseline unavailable: only {len(b)} years in 1951-1980; "
+            "no numeric defaults are permitted."
+        )
     n = len(b)
     return (
-        (round(sum(r[1] for r in b) / n, 2) if n else 12.0) if n else 12.0,
-        (round(sum(r[2] for r in b) / n, 2) if n else 10.5) if n else 10.5,
-        (round(sum(r[3] for r in b) / n, 1) if n else 1.0),
-        (round(sum(r[4] for r in b) / n, 1) if n else 2.5),
+        round(sum(r[1] for r in b) / n, 2),
+        round(sum(r[2] for r in b) / n, 2),
+        round(sum(r[3] for r in b) / n, 1),
+        round(sum(r[4] for r in b) / n, 1),
     )
 
 def load_cave_group(sources, step_yr):
