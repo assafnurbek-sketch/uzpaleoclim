@@ -37,7 +37,6 @@ DAILY_VARS = (
     "temperature_2m_min",
     "precipitation_sum",
     "shortwave_radiation_sum",
-    "et0_fao_evapotranspiration",
 )
 HOURLY_VARS = ("dew_point_2m", "wind_speed_10m")
 
@@ -146,7 +145,6 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
             tmax = _number(daily["temperature_2m_max"][index])
             tmin = _number(daily["temperature_2m_min"][index])
             radiation = _number(daily["shortwave_radiation_sum"][index])
-            provider_eto = _number(daily["et0_fao_evapotranspiration"][index])
             precipitation = _number(daily["precipitation_sum"][index])
             local_eto = None
             if (tmax is not None and tmin is not None and dew_mean is not None
@@ -178,7 +176,6 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
                 "wind_speed_10m_mean_ms_from_hourly": wind_mean,
                 "precipitation_mm_day": precipitation,
                 "shortwave_radiation_mj_m2_day": radiation,
-                "provider_eto_fao56_mm_day": provider_eto,
                 "local_fao56_eto_mm_day": local_eto,
                 "hourly_dewpoint_valid_count": dew_valid_count,
                 "hourly_wind_valid_count": wind_valid_count,
@@ -239,6 +236,7 @@ def main() -> int:
         "timezone": "UTC",
         "sites": site_meta,
         "daily_variables": list(DAILY_VARS),
+        "provider_eto_diagnostic": "Not requested. Open-Meteo documents reference ET0 for ERA5-Seamless/ERA5-Land; this acquisition deliberately uses pure ERA5 for temporal consistency and avoids mixing products.",
         "hourly_variables_aggregated_to_daily_mean": list(HOURLY_VARS),
         "units": {
             "temperature": "degree_C",
@@ -248,7 +246,7 @@ def main() -> int:
             "shortwave_radiation": "MJ m-2 day-1",
             "eto": "mm day-1",
         },
-        "method": "Local daily FAO-56 Penman-Monteith ET0 computed from daily Tmin/Tmax, hourly-mean dew point, hourly-mean 10 m wind converted to 2 m, daily shortwave radiation, site latitude and elevation. Provider ET0 retained only as a cross-implementation diagnostic.",
+        "method": "Local daily FAO-56 Penman-Monteith ET0 computed from daily Tmin/Tmax, hourly-mean dew point, hourly-mean 10 m wind converted to 2 m, daily shortwave radiation, site latitude and elevation. Provider ET0 is not requested: Open-Meteo documents ET0 for ERA5-Seamless/ERA5-Land rather than pure ERA5; mixing products would break the single-model target.",
         "limitations": [
             "ERA5 is gridded model reanalysis, not a station observation.",
             "A grid cell is not a cave microclimate or archaeological-site weather station.",
