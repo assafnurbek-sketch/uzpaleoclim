@@ -2382,8 +2382,15 @@ function exportAllResultsPdf() {
     ${siteBlock}
     ${chartBlock}
     ${cmpBlock}
-    <h2>3. ${isEn ? "Anomalies & Bot Analysis" : "Anomaliyalar va Bot Tahlili"}</h2>
+    <h2>3. ${isEn ? "Anomaly detection" : "Anomaliyalarni aniqlash"}</h2>
+    <p>${isEn
+      ? "Anomalies are flagged using the thresholds implemented in the platform for the selected period. These flags identify statistical extremes in the available model outputs; they do not by themselves establish historical events or causes. Explanations shown with an anomaly are interpretations/hypotheses and require independent proxy, chronology and documentary evidence."
+      : "Anomaliyalar platformada belgilangan chegaralar asosida tanlangan davr uchun ajratiladi. Ular mavjud model natijalaridagi statistik ekstremumlarni ko‘rsatadi, ammo o‘z-o‘zidan tarixiy voqea yoki uning sababini isbotlamaydi. Anomaliya yonidagi izohlar ehtimoliy talqin/gipoteza bo‘lib, mustaqil proksi, xronologik va yozma dalillar bilan tekshirilishi lozim."}</p>
     <div>${anomHtml}</div>
+    <h2>4. ${isEn ? "Automated analytical commentary and literature links" : "Avtomatlashtirilgan tahliliy izoh va ilmiy adabiyot havolalari"}</h2>
+    <p>${isEn
+      ? "This section reproduces the platform bot output available at export time. It is an automated interpretation and literature-discovery aid, not a peer-reviewed conclusion or independent validation of the model."
+      : "Ushbu bo‘lim eksport vaqtida platforma botida mavjud bo‘lgan natijani aks ettiradi. Bu avtomatlashtirilgan talqin va adabiyotlarni izlash vositasi bo‘lib, taqrizdan o‘tgan ilmiy xulosa yoki modelning mustaqil validatsiyasi hisoblanmaydi."}</p>
     <div style="margin-top:10px;">${botHtml}</div>
   </body></html>`);
   win.document.close();
