@@ -157,12 +157,29 @@ class ProvenanceRun:
         for event in self.events:
             key = event["provenance_class"]
             counts[key] = counts.get(key, 0) + 1
+        cache_events = [e for e in self.events if e["event_type"] == "cache"]
+        cache_read_events = [e for e in cache_events if e["method"] == "json_cache_read"]
+        cache_write_events = [e for e in cache_events if e["method"] == "json_cache_write"]
+        cache_status_counts: dict[str, int] = {}
+        for event in cache_events:
+            status = event["status"]
+            cache_status_counts[status] = cache_status_counts.get(status, 0) + 1
+
         return {
             "event_count": len(self.events),
             "fallback_count": sum(e["event_type"] == "fallback" for e in self.events),
             "interpolation_count": sum(e["event_type"] == "interpolation" for e in self.events),
             "extrapolation_count": sum(e["status"] == "extrapolation_used" for e in self.events),
             "missing_source_count": sum(e["event_type"] == "missing_source" for e in self.events),
+            "cache_event_count": len(cache_events),
+            "cache_read_count": len(cache_read_events),
+            "cache_write_count": len(cache_write_events),
+            "cache_read_error_count": sum(
+                e["status"] in {"corrupt_json", "invalid_structure", "read_error"}
+                for e in cache_read_events
+            ),
+            "cache_write_error_count": sum(e["status"] == "write_error" for e in cache_write_events),
+            "cache_status_counts": cache_status_counts,
             "provenance_class_counts": counts,
         }
 
