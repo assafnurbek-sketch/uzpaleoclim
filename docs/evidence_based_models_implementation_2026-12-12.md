@@ -116,11 +116,10 @@ Implemented in `scripts/fetch_era5_daily_sites.py`.
 
 ### Variables and transformations
 
-- Daily: temperature maximum/minimum, precipitation sum and shortwave-radiation sum.
-- Hourly then daily-aggregated: 2 m relative humidity and 10 m wind speed.
+- Daily: temperature maximum/minimum, precipitation sum, shortwave-radiation sum, mean 2 m relative humidity and mean 10 m wind speed.
 - Wind units are requested in m s⁻¹; FAO-56 wind-height conversion transforms 10 m wind to 2 m.
 - Daily ET0 is calculated locally from the downloaded inputs.
-- Days with fewer than 20 valid hourly relative humidity or wind observations do not receive a local ET0 estimate; no imputation is performed.
+- A day with a missing required daily meteorological input does not receive a local ET0 estimate; no imputation is performed.
 - Data are requested explicitly from the ERA5 model, in UTC, in ten-year chunks from 1950 through 2025.
 
 The script writes a CSV and a JSON manifest with requested coordinates, ERA5 grid-cell center coordinates, API DEM elevation, model/resolution, variables, units, retrieval timestamp, row count and SHA-256 checksum. The workflow uploads both as the `uzpac-era5-daily-sites` artifact. Existing `axsikent_era5_1950_2025.csv`, `qanqa_era5_1950_2025.csv` and legacy ERA5 files are not overwritten or re-labelled.
