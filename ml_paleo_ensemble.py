@@ -9,6 +9,7 @@ from paleo_master_cli import (
     interp_val, load_treerings, interp_forcing
 )
 from provenance_runtime import ProvenanceRun
+from uzpac.science.formula_policy import require_scientific_formula_use
 from uzpac.science.shared_proxy_methods import block_unverified_forcing
 from uzpac.science.tree_ring_features import trailing_proxy_mean
 from uzpac.science.validation_baselines import (
@@ -378,6 +379,7 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
     return (means, stds), models_t, models_app, models_p, metrics
 
 def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "TR-002", "FOR-001", "HYD-001", "HYD-002", "AGRO-001", "AGRO-002"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
