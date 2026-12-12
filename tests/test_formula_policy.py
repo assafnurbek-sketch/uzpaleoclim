@@ -1,4 +1,5 @@
 import json
+from functools import partial
 import os
 import subprocess
 import sys
@@ -71,7 +72,6 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "IDs must be explicitly supplied"):
             require_scientific_formula_use([])
 
-    
     def test_public_legacy_reconstruction_entrypoints_fail_closed(self):
         from paleo_query import run_query
         from paleo_agro_system import run_agro_paleo
@@ -82,15 +82,16 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
         from paleo_master_cli import run_master_analysis
         from multi_proxy_paleo_engine import run_multiproxy
 
+        site_args = (40.0, 70.0, 300, 400, 10, "test")
         calls = (
-            lambda: run_query(40.0, 70.0, 300, 400, 10, "test"),
-            lambda: run_agro_paleo(40.0, 70.0, 300, 400, 10, "test"),
-            lambda: run_feels_like_query(40.0, 70.0, 300, 400, 10, "test"),
-            lambda: evaluate_crops(15.0, 300.0, 10.0, 10.0),
-            lambda: run_ml_reconstruction(40.0, 70.0, 300, 400, 10, "test"),
-            lambda: run_seasonal_paleo(40.0, 70.0, 300, 400, 10, "test"),
-            lambda: run_master_analysis(40.0, 70.0, 300, 400, 10, "test"),
-            lambda: run_multiproxy(40.0, 70.0, 300, 400, 10, "test"),
+            partial(run_query, *site_args),
+            partial(run_agro_paleo, *site_args),
+            partial(run_feels_like_query, *site_args),
+            partial(evaluate_crops, 15.0, 300.0, 10.0, 10.0),
+            partial(run_ml_reconstruction, *site_args),
+            partial(run_seasonal_paleo, *site_args),
+            partial(run_master_analysis, *site_args),
+            partial(run_multiproxy, *site_args),
         )
         for call in calls:
             with self.subTest(call=call):
