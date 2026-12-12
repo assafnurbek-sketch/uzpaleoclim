@@ -157,3 +157,22 @@ A8 reproducible DAG pipeline and run manifests.
 A9 end-to-end scientific validation and release readiness.
 
 Each phase must preserve a tested baseline. Numerical methods must not be changed as incidental consequences of structural refactoring. Scientific method changes require their own documented justification and regression/validation design.
+
+
+### A0-11 — ML report template references metric keys that are not returned
+**Severity: Critical runtime defect**
+
+In `ml_paleo_ensemble.py`, `train_top3_models()` returns metric keys such as `validation_mae_T` and `validation_mae_P`. Later, `run_ml_reconstruction()` builds its HTML report using `metrics['mae_T']` and `metrics['mae_P']`. Those keys are not present in the returned dictionary.
+
+**Impact:** after model training and CSV generation, HTML report construction can raise `KeyError`. The current `main` API does not catch that exception, so `/api/run_all` can fail even when upstream data and model fitting succeed.
+
+**Required action:** define a typed metrics result contract and use it consistently in CLI, report generation, API serialization, and tests. Add a test that executes the full report-generation path with deterministic fixture inputs and verifies both CSV and HTML outputs.
+
+### A0-12 — Seasonal ERA5-Land source recording uses a rejected evidence class
+**Severity: Critical runtime/integration defect**
+
+`seasonal_paleo.py::_local_seasonal_era5_bytes()` records its validated ERA5-Land input with `provenance_class="EXTERNAL_DATA"`. The current runtime registry rejects that value. This is a direct main-branch issue, independent of PR #10.
+
+**Impact:** a seasonal calculation can fail at provenance recording after obtaining and validating its input data. The error is a `ValueError`, not a missing-input condition; PR #10's generic mapping would incorrectly report it as HTTP 400.
+
+**Required action:** resolve the canonical evidence-class mismatch first, then add a seasonal integration test that verifies successful data loading, provenance recording, and result generation.
