@@ -2,8 +2,7 @@ import io
 import json
 import urllib.error
 import unittest
-from pathlib import Path
-from threading import Lock
+from http.server import HTTPServer
 
 import app_web
 from app_web import (
@@ -71,7 +70,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertNotIn("if (!initializedAnalysis)", app_web.HTML_PAGE)
 
     def test_server_uses_threaded_http_server(self):
-        self.assertTrue(issubclass(app_web.ThreadingHTTPServer, app_web.HTTPServer))
+        self.assertTrue(issubclass(app_web.ThreadingHTTPServer, HTTPServer))
 
     def test_analysis_lock_rejects_a_second_concurrent_analysis(self):
         handler = FakeHandler("/api/run_all")
