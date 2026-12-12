@@ -2263,6 +2263,42 @@ function exportAllResultsPdf() {
       `)
     ).join("");
 
+    // Descriptive comparison only: derive rankings and ranges from the actual
+    // summary rows; do not infer causes from these modelled/site-level values.
+    const comparisonMetrics = [
+      ["avg_T_C", isEn ? "Mean annual temperature" : "O‘rtacha yillik harorat", "°C"],
+      ["avg_P_mm", isEn ? "Annual precipitation" : "Yillik yog‘ingarchilik", " mm"],
+      ["avg_River_Q", isEn ? "River discharge" : "Daryo oqimi", " m³/s"],
+      ["soil_score", isEn ? "Soil suitability score" : "Tuproq boniteti", "/100"]
+    ];
+    const comparisonFindings = comparisonMetrics.map(([key, label, unit]) => {
+      const valid = lastCompareData.summary
+        .filter(row => Number.isFinite(Number(row[key])))
+        .map(row => ({ name: translateSiteName(row.name), value: Number(row[key]) }));
+      if (!valid.length) return "";
+      const low = valid.reduce((a, b) => b.value < a.value ? b : a);
+      const high = valid.reduce((a, b) => b.value > a.value ? b : a);
+      const spread = high.value - low.value;
+      const decimals = key === "avg_P_mm" || key === "avg_River_Q" ? 1 : 2;
+      return `<li><b>${label}:</b> ${isEn ? "lowest" : "eng past"} — ${low.name} (${low.value.toFixed(decimals)}${unit}); ${isEn ? "highest" : "eng yuqori"} — ${high.name} (${high.value.toFixed(decimals)}${unit}); ${isEn ? "range" : "tafovut"} — ${spread.toFixed(decimals)}${unit}.</li>`;
+    }).filter(Boolean).join("");
+    const cropCounts = {};
+    lastCompareData.summary.forEach(row => {
+      const crop = translateCrop(row.best_crop || "");
+      if (crop && crop !== "—") cropCounts[crop] = (cropCounts[crop] || 0) + 1;
+    });
+    const dominantCropEntry = Object.entries(cropCounts).sort((a, b) => b[1] - a[1])[0];
+    const cropFinding = dominantCropEntry
+      ? `<li><b>${isEn ? "Most frequent recommended crop" : "Eng ko‘p tavsiya qilingan ekin"}:</b> ${dominantCropEntry[0]} (${dominantCropEntry[1]}/${lastCompareData.summary.length} ${isEn ? "sites" : "yodgorlik"}).</li>`
+      : "";
+    const cmpInterpretation = `
+      <h3>${isEn ? "Descriptive comparative interpretation" : "Solishtirma natijalarning tavsifiy talqini"}</h3>
+      <p>${isEn
+        ? "The findings below summarize differences among the selected sites using the reported summary values. They are descriptive rankings, not evidence of causal relationships; temperature, precipitation and river-flow values are model outputs and should be interpreted with their data and model limitations."
+        : "Quyidagi xulosalar tanlangan yodgorliklar bo‘yicha hisobotdagi umumlashtirilgan qiymatlardan hisoblangan tavsifiy taqqoslashdir. Ular sabab-oqibat munosabatini isbotlamaydi; harorat, yog‘ingarchilik va daryo oqimi qiymatlari model natijalari bo‘lib, ma’lumotlar hamda model cheklovlari bilan birga talqin qilinishi kerak."}</p>
+      <ul>${comparisonFindings}${cropFinding}</ul>
+    `;
+
     const cmpChartDefinitions = [
       ["cmpTempSvg", document.getElementById("cmpLeftTitle")?.innerText || (isEn ? "Comparison metric 1" : "Solishtirma ko‘rsatkich 1")],
       ["cmpPrecipSvg", document.getElementById("cmpRightTitle")?.innerText || (isEn ? "Comparison metric 2" : "Solishtirma ko‘rsatkich 2")]
@@ -2300,6 +2336,7 @@ function exportAllResultsPdf() {
         </tr></thead>
         <tbody>${cmpRows}</tbody>
       </table>
+      ${cmpInterpretation}
       ${cmpChartBlock}
       <h3>${isEn ? "Complete annual comparison series" : "To‘liq yillik solishtirma qatorlar"}</h3>
       <p>${isEn ? "Values are the same annual series used to draw the two selected comparison charts." : "Qiymatlar tanlangan ikkita solishtirma diagrammani chizishda ishlatilgan yillik qatorlarning o‘zidir."}</p>
