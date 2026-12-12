@@ -5,7 +5,7 @@
     "lon": 71.45,
     "type": "shahriston",
     "source": "Core",
-    "site_id": "site_40_88000_71_45000",
+    "site_id": "uzpac_site_001",
     "country_code": "UZ",
     "region_id": "fergana_valley",
     "candidate_region_ids": [
@@ -28,7 +28,7 @@
     "lon": 69,
     "type": "shahriston",
     "source": "Core",
-    "site_id": "site_40_87000_69_00000",
+    "site_id": "uzpac_site_002",
     "country_code": "UZ",
     "region_id": "tashkent_oasis",
     "candidate_region_ids": [
@@ -51,7 +51,7 @@
     "lon": 68.78,
     "type": "qala",
     "source": "Core",
-    "site_id": "site_39_75000_68_78000",
+    "site_id": "uzpac_site_003",
     "country_code": "UZ",
     "region_id": "ustrushana",
     "candidate_region_ids": [
@@ -74,7 +74,7 @@
     "lon": 66.99,
     "type": "shahriston",
     "source": "Core",
-    "site_id": "site_39_67000_66_99000",
+    "site_id": "uzpac_site_004",
     "country_code": "UZ",
     "region_id": "samarkand_zarafshan",
     "candidate_region_ids": [
@@ -97,7 +97,7 @@
     "lon": 64.01,
     "type": "shahriston",
     "source": "Core",
-    "site_id": "site_39_58000_64_01000",
+    "site_id": "uzpac_site_005",
     "country_code": "UZ",
     "region_id": "bukhara_lower_zarafshan",
     "candidate_region_ids": [
@@ -120,7 +120,7 @@
     "lon": 67.91,
     "type": "shahriston",
     "source": "Core",
-    "site_id": "site_38_22000_67_91000",
+    "site_id": "uzpac_site_006",
     "country_code": "UZ",
     "region_id": "surkhandarya_north_bactria",
     "candidate_region_ids": [
@@ -143,7 +143,7 @@
     "lon": 66.95,
     "type": "manzilgoh",
     "source": "Core",
-    "site_id": "site_37_65000_66_95000",
+    "site_id": "uzpac_site_007",
     "country_code": "UZ",
     "region_id": "surkhandarya_north_bactria",
     "candidate_region_ids": [
@@ -166,7 +166,7 @@
     "lon": 59.38,
     "type": "shahriston",
     "source": "Core",
-    "site_id": "site_42_40000_59_38000",
+    "site_id": "uzpac_site_008",
     "country_code": "UZ",
     "region_id": "khorezm_lower_amudarya",
     "candidate_region_ids": [
@@ -189,7 +189,7 @@
     "lon": 71.97876,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_75692_71_97876",
+    "site_id": "uzpac_site_009",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -212,7 +212,7 @@
     "lon": 72.7153,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_75331_72_71530",
+    "site_id": "uzpac_site_010",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -235,7 +235,7 @@
     "lon": 61.12193,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_74052_61_12193",
+    "site_id": "uzpac_site_011",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -258,7 +258,7 @@
     "lon": 67.36065,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_39736_67_36065",
+    "site_id": "uzpac_site_012",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -283,7 +283,7 @@
     "lon": 66.217,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_28300_66_21700",
+    "site_id": "uzpac_site_013",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -298,6 +298,21 @@
     "classification_note": {
       "uz": "Manbadagi koordinata bilan ilmiy maqolada berilgan Anghilak g‘ori koordinatasi mos kelmaydi. Asl koordinata o‘zgartirilmadi; Qashqadaryo faqat nomzod hudud.",
       "en": "The source coordinate conflicts with the Anghilak Cave coordinates in scholarly literature. The original coordinate is unchanged; Kashkadarya is only a candidate region."
+    },
+    "coordinate_review": {
+      "stored_coordinates": {
+        "lat": 39.283,
+        "lon": 66.217
+      },
+      "published_coordinates": {
+        "lat": 39.2854,
+        "lon": 66.6869
+      },
+      "source": "Anghilak cave, Uzbekistan: documenting Neandertal occupation at the periphery; Antiquity / Cambridge; 2025 follow-up study",
+      "note": {
+        "uz": "Nashr qilingan koordinatalar bilan mavjud Wikidata koordinatasi orasida sezilarli tafovut bor. Asl qiymat o‘zgartirilmaydi.",
+        "en": "Published coordinates differ substantially from the stored Wikidata coordinates. The original values are not overwritten."
+      }
     }
   },
   {
@@ -306,7 +321,7 @@
     "lon": 69.63333,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_25000_69_63333",
+    "site_id": "uzpac_site_014",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -323,6 +338,17 @@
     "classification_note": {
       "uz": "Antiochia in Scythia joylashuvi ilmiy adabiyotda bahsli; mavjud koordinata asosida voha biriktirilmadi.",
       "en": "The location of Antiochia in Scythia is disputed in scholarship; no oasis is assigned from the current coordinate."
+    },
+    "identity_review": {
+      "hypotheses": [
+        "Qanqa / Chach",
+        "Khujand / Ustrushana",
+        "Fergana Valley"
+      ],
+      "note": {
+        "uz": "Antik manbalardagi identifikatsiya bahsli; mavjud koordinata yakuniy identifikatsiya sifatida qabul qilinmaydi.",
+        "en": "Identification in ancient sources remains disputed; the stored coordinate is not treated as a final identification."
+      }
     }
   },
   {
@@ -331,7 +357,7 @@
     "lon": 72.60808,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_73163_72_60808",
+    "site_id": "uzpac_site_015",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -354,7 +380,7 @@
     "lon": 60.71907,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_82810_60_71907",
+    "site_id": "uzpac_site_016",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -377,7 +403,7 @@
     "lon": 72.83256,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_85201_72_83256",
+    "site_id": "uzpac_site_017",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -400,7 +426,7 @@
     "lon": 67.42979,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_46231_67_42979",
+    "site_id": "uzpac_site_018",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -425,7 +451,7 @@
     "lon": 61.02722,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_42_00972_61_02722",
+    "site_id": "uzpac_site_019",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -448,7 +474,7 @@
     "lon": 71.03333,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_83333_71_03333",
+    "site_id": "uzpac_site_020",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -471,7 +497,7 @@
     "lon": 58.67069,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_43_24202_58_67069",
+    "site_id": "uzpac_site_021",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [],
@@ -492,7 +518,7 @@
     "lon": 72.64325,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_71248_72_64325",
+    "site_id": "uzpac_site_022",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -515,7 +541,7 @@
     "lon": 67.01679,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_69250_67_01679",
+    "site_id": "uzpac_site_023",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -538,7 +564,7 @@
     "lon": 67.25112,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_37615_67_25112",
+    "site_id": "uzpac_site_024",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -561,7 +587,7 @@
     "lon": 71.86252,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_88684_71_86252",
+    "site_id": "uzpac_site_025",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -584,7 +610,7 @@
     "lon": 65.39405,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_13823_65_39405",
+    "site_id": "uzpac_site_026",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -608,7 +634,7 @@
     "lon": 67.10471,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_44857_67_10471",
+    "site_id": "uzpac_site_027",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -631,7 +657,7 @@
     "lon": 71.69794,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_86739_71_69794",
+    "site_id": "uzpac_site_028",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -654,7 +680,7 @@
     "lon": 72.17743,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_60021_72_17743",
+    "site_id": "uzpac_site_029",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -677,7 +703,7 @@
     "lon": 69.18592,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_35025_69_18592",
+    "site_id": "uzpac_site_030",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -700,7 +726,7 @@
     "lon": 71.11185,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_84853_71_11185",
+    "site_id": "uzpac_site_031",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -723,7 +749,7 @@
     "lon": 69.20633,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_30820_69_20633",
+    "site_id": "uzpac_site_032",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -746,7 +772,7 @@
     "lon": 64.33444,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_77444_64_33444",
+    "site_id": "uzpac_site_033",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -769,7 +795,7 @@
     "lon": 72.3244,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_79026_72_32440",
+    "site_id": "uzpac_site_034",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -792,7 +818,7 @@
     "lon": 69.31442,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_37360_69_31442",
+    "site_id": "uzpac_site_035",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -815,7 +841,7 @@
     "lon": 67.23249,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_42447_67_23249",
+    "site_id": "uzpac_site_036",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -840,7 +866,7 @@
     "lon": 72.77765,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_82299_72_77765",
+    "site_id": "uzpac_site_037",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -863,7 +889,7 @@
     "lon": 67.86056,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_38_10111_67_86056",
+    "site_id": "uzpac_site_038",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -886,7 +912,7 @@
     "lon": 72.66508,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_79992_72_66508",
+    "site_id": "uzpac_site_039",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -909,7 +935,7 @@
     "lon": 71.83778,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_88476_71_83778",
+    "site_id": "uzpac_site_040",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -932,7 +958,7 @@
     "lon": 65.01114,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_15547_65_01114",
+    "site_id": "uzpac_site_041",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -956,7 +982,7 @@
     "lon": 72.14237,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_68939_72_14237",
+    "site_id": "uzpac_site_042",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -979,7 +1005,7 @@
     "lon": 72.96267,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_74184_72_96267",
+    "site_id": "uzpac_site_043",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1002,7 +1028,7 @@
     "lon": 72.4674,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76087_72_46740",
+    "site_id": "uzpac_site_044",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1025,7 +1051,7 @@
     "lon": 72.82727,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_74913_72_82727",
+    "site_id": "uzpac_site_045",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1048,7 +1074,7 @@
     "lon": 72.66504,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_70965_72_66504",
+    "site_id": "uzpac_site_046",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1071,7 +1097,7 @@
     "lon": 72.18915,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_86478_72_18915",
+    "site_id": "uzpac_site_047",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1094,7 +1120,7 @@
     "lon": 72.16552,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_92215_72_16552",
+    "site_id": "uzpac_site_048",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1117,7 +1143,7 @@
     "lon": 67.18803,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_28627_67_18803",
+    "site_id": "uzpac_site_049",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1140,7 +1166,7 @@
     "lon": 69.16135,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_27786_69_16135",
+    "site_id": "uzpac_site_050",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1163,7 +1189,7 @@
     "lon": 72.72679,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_82654_72_72679",
+    "site_id": "uzpac_site_051",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1186,7 +1212,7 @@
     "lon": 60.9815,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_69308_60_98150",
+    "site_id": "uzpac_site_052",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1209,7 +1235,7 @@
     "lon": 72.05991,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_74969_72_05991",
+    "site_id": "uzpac_site_053",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1232,7 +1258,7 @@
     "lon": 72.97731,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_65785_72_97731",
+    "site_id": "uzpac_site_054",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1255,7 +1281,7 @@
     "lon": 72.73405,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_64829_72_73405",
+    "site_id": "uzpac_site_055",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1278,7 +1304,7 @@
     "lon": 64.79673,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_12956_64_79673",
+    "site_id": "uzpac_site_056",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1302,7 +1328,7 @@
     "lon": 72.66445,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_56644_72_66445",
+    "site_id": "uzpac_site_057",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1325,7 +1351,7 @@
     "lon": 72.3135,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_52229_72_31350",
+    "site_id": "uzpac_site_058",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1348,7 +1374,7 @@
     "lon": 64.41019,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_77846_64_41019",
+    "site_id": "uzpac_site_059",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1371,7 +1397,7 @@
     "lon": 67.28562,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_27670_67_28562",
+    "site_id": "uzpac_site_060",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1394,7 +1420,7 @@
     "lon": 69.22284,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_33986_69_22284",
+    "site_id": "uzpac_site_061",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1417,7 +1443,7 @@
     "lon": 72.76747,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_77000_72_76747",
+    "site_id": "uzpac_site_062",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1440,7 +1466,7 @@
     "lon": 67.14088,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_48071_67_14088",
+    "site_id": "uzpac_site_063",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1465,7 +1491,7 @@
     "lon": 72.80372,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_74909_72_80372",
+    "site_id": "uzpac_site_064",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1488,7 +1514,7 @@
     "lon": 72.91448,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76698_72_91448",
+    "site_id": "uzpac_site_065",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1511,7 +1537,7 @@
     "lon": 72.97214,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_70632_72_97214",
+    "site_id": "uzpac_site_066",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1534,7 +1560,7 @@
     "lon": 66.95944,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_62806_66_95944",
+    "site_id": "uzpac_site_067",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1557,7 +1583,7 @@
     "lon": 67.00529,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_41095_67_00529",
+    "site_id": "uzpac_site_068",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1582,7 +1608,7 @@
     "lon": 72.74673,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_79796_72_74673",
+    "site_id": "uzpac_site_069",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1605,7 +1631,7 @@
     "lon": 72.34146,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_55131_72_34146",
+    "site_id": "uzpac_site_070",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1628,7 +1654,7 @@
     "lon": 72.68506,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76910_72_68506",
+    "site_id": "uzpac_site_071",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1651,7 +1677,7 @@
     "lon": 72.29298,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_95357_72_29298",
+    "site_id": "uzpac_site_072",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1674,7 +1700,7 @@
     "lon": 61.08545,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_98443_61_08545",
+    "site_id": "uzpac_site_073",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1697,7 +1723,7 @@
     "lon": 67.20168,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_37204_67_20168",
+    "site_id": "uzpac_site_074",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1720,7 +1746,7 @@
     "lon": 72.28661,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_47575_72_28661",
+    "site_id": "uzpac_site_075",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1743,7 +1769,7 @@
     "lon": 71.99528,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_78140_71_99528",
+    "site_id": "uzpac_site_076",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1766,7 +1792,7 @@
     "lon": 72.01472,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_69096_72_01472",
+    "site_id": "uzpac_site_077",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1789,7 +1815,7 @@
     "lon": 67.02812,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_41050_67_02812",
+    "site_id": "uzpac_site_078",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1812,7 +1838,7 @@
     "lon": 60.72478,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_27663_60_72478",
+    "site_id": "uzpac_site_079",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1835,7 +1861,7 @@
     "lon": 67.09624,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_43946_67_09624",
+    "site_id": "uzpac_site_080",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1860,7 +1886,7 @@
     "lon": 72.63485,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_74298_72_63485",
+    "site_id": "uzpac_site_081",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1883,7 +1909,7 @@
     "lon": 72.26651,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_91992_72_26651",
+    "site_id": "uzpac_site_082",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1906,7 +1932,7 @@
     "lon": 67.36194,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_85333_67_36194",
+    "site_id": "uzpac_site_083",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1929,7 +1955,7 @@
     "lon": 67.02155,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_57203_67_02155",
+    "site_id": "uzpac_site_084",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1954,7 +1980,7 @@
     "lon": 66.67139,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_60556_66_67139",
+    "site_id": "uzpac_site_085",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1977,7 +2003,7 @@
     "lon": 66.17124,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_41629_66_17124",
+    "site_id": "uzpac_site_086",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -1993,6 +2019,24 @@
     "classification_note": {
       "uz": "Mavjud koordinata Navoiydagi Kuktepa aholi punktiga yaqin, Samarqanddagi arxeologik Ko‘ktepa koordinatasiga mos emas. Identifikatsiya tekshirilishi kerak.",
       "en": "The stored coordinate is near the Kuktepa locality in Navoi and does not match archaeological Koktepa in Samarkand. Identity requires review."
+    },
+    "identity_review": {
+      "stored_coordinates": {
+        "lat": 40.41629,
+        "lon": 66.17124
+      },
+      "candidate_identity": {
+        "name": "Koktepa, Payariq, Samarkand",
+        "coordinates": {
+          "lat": 39.89333,
+          "lon": 66.91806
+        },
+        "source": "UNESCO Tentative List: Koktepa: An Early Urbanization Centre of the Zarafshan Valley"
+      },
+      "note": {
+        "uz": "Mavjud koordinata Navoiydagi Kuktepa aholi punktiga mos kelishi mumkin; Samarqanddagi arxeologik Ko‘ktepa bilan aynan bir obyekt ekani tasdiqlanmagan.",
+        "en": "The stored coordinate may refer to the Kuktepa locality in Navoi; identity with the archaeological Koktepa in Samarkand is not confirmed."
+      }
     }
   },
   {
@@ -2001,7 +2045,7 @@
     "lon": 67.11602,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_52570_67_11602",
+    "site_id": "uzpac_site_087",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2026,7 +2070,7 @@
     "lon": 66.91806,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_89333_66_91806",
+    "site_id": "uzpac_site_088",
     "country_code": "UZ",
     "region_id": "samarkand_zarafshan",
     "candidate_region_ids": [
@@ -2049,7 +2093,7 @@
     "lon": 72.49068,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_95792_72_49068",
+    "site_id": "uzpac_site_089",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2072,7 +2116,7 @@
     "lon": 70.00635,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_00868_70_00635",
+    "site_id": "uzpac_site_090",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2095,7 +2139,7 @@
     "lon": 66.96889,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_65472_66_96889",
+    "site_id": "uzpac_site_091",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2118,7 +2162,7 @@
     "lon": 67.16619,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_35816_67_16619",
+    "site_id": "uzpac_site_092",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2141,7 +2185,7 @@
     "lon": 69.22133,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_25439_69_22133",
+    "site_id": "uzpac_site_093",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2164,7 +2208,7 @@
     "lon": 67.16465,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_42715_67_16465",
+    "site_id": "uzpac_site_094",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2187,7 +2231,7 @@
     "lon": 72.68363,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_59516_72_68363",
+    "site_id": "uzpac_site_095",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2210,7 +2254,7 @@
     "lon": 72.34349,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_56997_72_34349",
+    "site_id": "uzpac_site_096",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2233,7 +2277,7 @@
     "lon": 72.27475,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_55035_72_27475",
+    "site_id": "uzpac_site_097",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2256,7 +2300,7 @@
     "lon": 72.29947,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_50051_72_29947",
+    "site_id": "uzpac_site_098",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2279,7 +2323,7 @@
     "lon": 72.22701,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_96125_72_22701",
+    "site_id": "uzpac_site_099",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2302,7 +2346,7 @@
     "lon": 66.95015,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_31684_66_95015",
+    "site_id": "uzpac_site_100",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2326,7 +2370,7 @@
     "lon": 67.1592,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_50581_67_15920",
+    "site_id": "uzpac_site_101",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2351,7 +2395,7 @@
     "lon": 66.9472,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_65640_66_94720",
+    "site_id": "uzpac_site_102",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2374,7 +2418,7 @@
     "lon": 69.28611,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_29833_69_28611",
+    "site_id": "uzpac_site_103",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2397,7 +2441,7 @@
     "lon": 72.30801,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_60659_72_30801",
+    "site_id": "uzpac_site_104",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2420,7 +2464,7 @@
     "lon": 72.20866,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_90357_72_20866",
+    "site_id": "uzpac_site_105",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2443,7 +2487,7 @@
     "lon": 72.36527,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_55403_72_36527",
+    "site_id": "uzpac_site_106",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2466,7 +2510,7 @@
     "lon": 72.22381,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_67230_72_22381",
+    "site_id": "uzpac_site_107",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2489,7 +2533,7 @@
     "lon": 67.40789,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_36393_67_40789",
+    "site_id": "uzpac_site_108",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2514,7 +2558,7 @@
     "lon": 67.11765,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_49555_67_11765",
+    "site_id": "uzpac_site_109",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2539,7 +2583,7 @@
     "lon": 72.47617,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_56041_72_47617",
+    "site_id": "uzpac_site_110",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2562,7 +2606,7 @@
     "lon": 70.94937,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_50389_70_94937",
+    "site_id": "uzpac_site_111",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2585,7 +2629,7 @@
     "lon": 71.54015,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_27608_71_54015",
+    "site_id": "uzpac_site_112",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2608,7 +2652,7 @@
     "lon": 72.50378,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_73801_72_50378",
+    "site_id": "uzpac_site_113",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2631,7 +2675,7 @@
     "lon": 72.40889,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_74938_72_40889",
+    "site_id": "uzpac_site_114",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2654,7 +2698,7 @@
     "lon": 72.21341,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_97593_72_21341",
+    "site_id": "uzpac_site_115",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2677,7 +2721,7 @@
     "lon": 72.83422,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_73011_72_83422",
+    "site_id": "uzpac_site_116",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2700,7 +2744,7 @@
     "lon": 72.57358,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_66534_72_57358",
+    "site_id": "uzpac_site_117",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2723,7 +2767,7 @@
     "lon": 72.87823,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_73339_72_87823",
+    "site_id": "uzpac_site_118",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2746,7 +2790,7 @@
     "lon": 67.09494,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_52531_67_09494",
+    "site_id": "uzpac_site_119",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2771,7 +2815,7 @@
     "lon": 67.35728,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_53753_67_35728",
+    "site_id": "uzpac_site_120",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2796,7 +2840,7 @@
     "lon": 67.12053,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_46459_67_12053",
+    "site_id": "uzpac_site_121",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2821,7 +2865,7 @@
     "lon": 69.24444,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_36734_69_24444",
+    "site_id": "uzpac_site_122",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2844,7 +2888,7 @@
     "lon": 67.28297,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_52346_67_28297",
+    "site_id": "uzpac_site_123",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2869,7 +2913,7 @@
     "lon": 67.19249,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_26398_67_19249",
+    "site_id": "uzpac_site_124",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2892,7 +2936,7 @@
     "lon": 69.34148,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_31687_69_34148",
+    "site_id": "uzpac_site_125",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2915,7 +2959,7 @@
     "lon": 67.21318,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_47751_67_21318",
+    "site_id": "uzpac_site_126",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2940,7 +2984,7 @@
     "lon": 69.27976,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_35504_69_27976",
+    "site_id": "uzpac_site_127",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2963,7 +3007,7 @@
     "lon": 72.20742,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_67791_72_20742",
+    "site_id": "uzpac_site_128",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -2986,7 +3030,7 @@
     "lon": 72.65884,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_73169_72_65884",
+    "site_id": "uzpac_site_129",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3009,7 +3053,7 @@
     "lon": 72.34542,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_53734_72_34542",
+    "site_id": "uzpac_site_130",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3032,7 +3076,7 @@
     "lon": 72.12149,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_69359_72_12149",
+    "site_id": "uzpac_site_131",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3055,7 +3099,7 @@
     "lon": 72.25752,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_55633_72_25752",
+    "site_id": "uzpac_site_132",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3078,7 +3122,7 @@
     "lon": 72.72964,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_78787_72_72964",
+    "site_id": "uzpac_site_133",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3101,7 +3145,7 @@
     "lon": 72.51411,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_58987_72_51411",
+    "site_id": "uzpac_site_134",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3124,7 +3168,7 @@
     "lon": 72.36141,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_75141_72_36141",
+    "site_id": "uzpac_site_135",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3147,7 +3191,7 @@
     "lon": 67.02908,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_06586_67_02908",
+    "site_id": "uzpac_site_136",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3172,7 +3216,7 @@
     "lon": 72.51017,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_94814_72_51017",
+    "site_id": "uzpac_site_137",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3195,7 +3239,7 @@
     "lon": 67.26842,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_48273_67_26842",
+    "site_id": "uzpac_site_138",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3220,7 +3264,7 @@
     "lon": 67.27794,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_49756_67_27794",
+    "site_id": "uzpac_site_139",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3245,7 +3289,7 @@
     "lon": 67.34724,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_41025_67_34724",
+    "site_id": "uzpac_site_140",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3270,7 +3314,7 @@
     "lon": 69.37589,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_34972_69_37589",
+    "site_id": "uzpac_site_141",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3293,7 +3337,7 @@
     "lon": 69.14994,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_30390_69_14994",
+    "site_id": "uzpac_site_142",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3316,7 +3360,7 @@
     "lon": 67.25649,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_49788_67_25649",
+    "site_id": "uzpac_site_143",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3341,7 +3385,7 @@
     "lon": 66.94844,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_62614_66_94844",
+    "site_id": "uzpac_site_144",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3364,7 +3408,7 @@
     "lon": 71.02155,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_33480_71_02155",
+    "site_id": "uzpac_site_145",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3387,7 +3431,7 @@
     "lon": 65.5833,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_28330_65_58330",
+    "site_id": "uzpac_site_146",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3411,7 +3455,7 @@
     "lon": 68.90139,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76611_68_90139",
+    "site_id": "uzpac_site_147",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3435,7 +3479,7 @@
     "lon": 72.1674,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_89249_72_16740",
+    "site_id": "uzpac_site_148",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3458,7 +3502,7 @@
     "lon": 72.48701,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_74464_72_48701",
+    "site_id": "uzpac_site_149",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3481,7 +3525,7 @@
     "lon": 71.96083,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_78182_71_96083",
+    "site_id": "uzpac_site_150",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3504,7 +3548,7 @@
     "lon": 72.68637,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_70765_72_68637",
+    "site_id": "uzpac_site_151",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3527,7 +3571,7 @@
     "lon": 72.43217,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_62228_72_43217",
+    "site_id": "uzpac_site_152",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3550,7 +3594,7 @@
     "lon": 69.18889,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_23194_69_18889",
+    "site_id": "uzpac_site_153",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3573,7 +3617,7 @@
     "lon": 69.20335,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_32352_69_20335",
+    "site_id": "uzpac_site_154",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3596,7 +3640,7 @@
     "lon": 72.29487,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_53816_72_29487",
+    "site_id": "uzpac_site_155",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3619,7 +3663,7 @@
     "lon": 67.26976,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_46117_67_26976",
+    "site_id": "uzpac_site_156",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3644,7 +3688,7 @@
     "lon": 67.43236,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_44625_67_43236",
+    "site_id": "uzpac_site_157",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3669,7 +3713,7 @@
     "lon": 66.6667,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_25000_66_66670",
+    "site_id": "uzpac_site_158",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3693,7 +3737,7 @@
     "lon": 72.55646,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_63151_72_55646",
+    "site_id": "uzpac_site_159",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3716,7 +3760,7 @@
     "lon": 67.29506,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_51313_67_29506",
+    "site_id": "uzpac_site_160",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3741,7 +3785,7 @@
     "lon": 67.24189,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_38081_67_24189",
+    "site_id": "uzpac_site_161",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3766,7 +3810,7 @@
     "lon": 72.98546,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76634_72_98546",
+    "site_id": "uzpac_site_162",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3789,7 +3833,7 @@
     "lon": 72.95913,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76897_72_95913",
+    "site_id": "uzpac_site_163",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3812,7 +3856,7 @@
     "lon": 72.24705,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_94026_72_24705",
+    "site_id": "uzpac_site_164",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3835,7 +3879,7 @@
     "lon": 72.95684,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_78409_72_95684",
+    "site_id": "uzpac_site_165",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3858,7 +3902,7 @@
     "lon": 72.53624,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_60683_72_53624",
+    "site_id": "uzpac_site_166",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3881,7 +3925,7 @@
     "lon": 63.65549,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_44_26806_63_65549",
+    "site_id": "uzpac_site_167",
     "country_code": "KZ",
     "region_id": "lower_syrdarya_tagisken",
     "candidate_region_ids": [
@@ -3904,7 +3948,7 @@
     "lon": 72.51513,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_61137_72_51513",
+    "site_id": "uzpac_site_168",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3927,7 +3971,7 @@
     "lon": 72.47606,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_58941_72_47606",
+    "site_id": "uzpac_site_169",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3950,7 +3994,7 @@
     "lon": 70.93703,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_54619_70_93703",
+    "site_id": "uzpac_site_170",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3973,7 +4017,7 @@
     "lon": 58.64563,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_43_18778_58_64563",
+    "site_id": "uzpac_site_171",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -3996,7 +4040,7 @@
     "lon": 67.15651,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_96596_67_15651",
+    "site_id": "uzpac_site_172",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4019,7 +4063,7 @@
     "lon": 72.74485,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_77514_72_74485",
+    "site_id": "uzpac_site_173",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4042,7 +4086,7 @@
     "lon": 72.16842,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_66695_72_16842",
+    "site_id": "uzpac_site_174",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4065,7 +4109,7 @@
     "lon": 72.45365,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_58650_72_45365",
+    "site_id": "uzpac_site_175",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4088,7 +4132,7 @@
     "lon": 72.16574,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_84852_72_16574",
+    "site_id": "uzpac_site_176",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4111,7 +4155,7 @@
     "lon": 72.01252,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76997_72_01252",
+    "site_id": "uzpac_site_177",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4134,7 +4178,7 @@
     "lon": 72.27972,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_50015_72_27972",
+    "site_id": "uzpac_site_178",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4157,7 +4201,7 @@
     "lon": 72.41526,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_92720_72_41526",
+    "site_id": "uzpac_site_179",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4180,7 +4224,7 @@
     "lon": 72.18938,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_88682_72_18938",
+    "site_id": "uzpac_site_180",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4203,7 +4247,7 @@
     "lon": 68.26573,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_70324_68_26573",
+    "site_id": "uzpac_site_181",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4226,7 +4270,7 @@
     "lon": 60.82083,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_92861_60_82083",
+    "site_id": "uzpac_site_182",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4249,7 +4293,7 @@
     "lon": 72.06022,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_66049_72_06022",
+    "site_id": "uzpac_site_183",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4272,7 +4316,7 @@
     "lon": 72.14837,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_83069_72_14837",
+    "site_id": "uzpac_site_184",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4295,7 +4339,7 @@
     "lon": 72.66687,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_59070_72_66687",
+    "site_id": "uzpac_site_185",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4318,7 +4362,7 @@
     "lon": 72.82861,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_77308_72_82861",
+    "site_id": "uzpac_site_186",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4341,7 +4385,7 @@
     "lon": 72.62713,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_70423_72_62713",
+    "site_id": "uzpac_site_187",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4364,7 +4408,7 @@
     "lon": 67.33433,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_48271_67_33433",
+    "site_id": "uzpac_site_188",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4389,7 +4433,7 @@
     "lon": 72.49526,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_62119_72_49526",
+    "site_id": "uzpac_site_189",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4412,7 +4456,7 @@
     "lon": 64.07318,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_86293_64_07318",
+    "site_id": "uzpac_site_190",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4435,7 +4479,7 @@
     "lon": 64.43556,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_16028_64_43556",
+    "site_id": "uzpac_site_191",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4458,7 +4502,7 @@
     "lon": 72.93684,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_73272_72_93684",
+    "site_id": "uzpac_site_192",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4481,7 +4525,7 @@
     "lon": 69.20673,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_28758_69_20673",
+    "site_id": "uzpac_site_193",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4504,7 +4548,7 @@
     "lon": 67.97889,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_38_29361_67_97889",
+    "site_id": "uzpac_site_194",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4527,7 +4571,7 @@
     "lon": 69.27107,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_41_22220_69_27107",
+    "site_id": "uzpac_site_195",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4550,7 +4594,7 @@
     "lon": 72.42499,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_95631_72_42499",
+    "site_id": "uzpac_site_196",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4573,7 +4617,7 @@
     "lon": 72.36054,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_52641_72_36054",
+    "site_id": "uzpac_site_197",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4596,7 +4640,7 @@
     "lon": 58.61679,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_43_27614_58_61679",
+    "site_id": "uzpac_site_198",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [],
@@ -4617,7 +4661,7 @@
     "lon": 72.30939,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_77260_72_30939",
+    "site_id": "uzpac_site_199",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4640,7 +4684,7 @@
     "lon": 72.78357,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_76200_72_78357",
+    "site_id": "uzpac_site_200",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4663,7 +4707,7 @@
     "lon": 72.29657,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_92259_72_29657",
+    "site_id": "uzpac_site_201",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4686,7 +4730,7 @@
     "lon": 72.41464,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_83887_72_41464",
+    "site_id": "uzpac_site_202",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4709,7 +4753,7 @@
     "lon": 72.35083,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_49934_72_35083",
+    "site_id": "uzpac_site_203",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4732,7 +4776,7 @@
     "lon": 72.95454,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_75425_72_95454",
+    "site_id": "uzpac_site_204",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4755,7 +4799,7 @@
     "lon": 67.35991,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_51049_67_35991",
+    "site_id": "uzpac_site_205",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4780,7 +4824,7 @@
     "lon": 67.19981,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_40765_67_19981",
+    "site_id": "uzpac_site_206",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4805,7 +4849,7 @@
     "lon": 72.29705,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_51577_72_29705",
+    "site_id": "uzpac_site_207",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4828,7 +4872,7 @@
     "lon": 72.7502,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_59020_72_75020",
+    "site_id": "uzpac_site_208",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4851,7 +4895,7 @@
     "lon": 72.36264,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_63441_72_36264",
+    "site_id": "uzpac_site_209",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4874,7 +4918,7 @@
     "lon": 72.09055,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_80186_72_09055",
+    "site_id": "uzpac_site_210",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4897,7 +4941,7 @@
     "lon": 65.78335,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_38_82079_65_78335",
+    "site_id": "uzpac_site_211",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4920,7 +4964,7 @@
     "lon": 72.6492,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_55854_72_64920",
+    "site_id": "uzpac_site_212",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4943,7 +4987,7 @@
     "lon": 66.73466,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_85807_66_73466",
+    "site_id": "uzpac_site_213",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4966,7 +5010,7 @@
     "lon": 72.10783,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_78444_72_10783",
+    "site_id": "uzpac_site_214",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -4989,7 +5033,7 @@
     "lon": 72.46949,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_61569_72_46949",
+    "site_id": "uzpac_site_215",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -5012,7 +5056,7 @@
     "lon": 67.15352,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_41030_67_15352",
+    "site_id": "uzpac_site_216",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -5035,7 +5079,7 @@
     "lon": 72.19666,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_40_58354_72_19666",
+    "site_id": "uzpac_site_217",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -5058,7 +5102,7 @@
     "lon": 68.41389,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_64833_68_41389",
+    "site_id": "uzpac_site_218",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -5081,7 +5125,7 @@
     "lon": 67.39405,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_37_31887_67_39405",
+    "site_id": "uzpac_site_219",
     "country_code": "UZ",
     "region_id": null,
     "candidate_region_ids": [
@@ -5104,7 +5148,7 @@
     "lon": 65.08952,
     "type": "archaeological_site",
     "source": "Wikidata",
-    "site_id": "site_39_28383_65_08952",
+    "site_id": "uzpac_site_220",
     "country_code": "UZ",
     "region_id": "qashqadaryo",
     "candidate_region_ids": [
