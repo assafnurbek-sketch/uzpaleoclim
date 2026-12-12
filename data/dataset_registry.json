@@ -576,21 +576,21 @@
         "temperature_2m_min",
         "precipitation_sum",
         "shortwave_radiation_sum",
-        "relative_humidity_2m_hourly_mean",
-        "wind_speed_10m_hourly_mean",
+        "relative_humidity_2m_daily_mean",
+        "wind_speed_10m_daily_mean",
         "local_fao56_eto"
       ],
       "known_issues": [
         "Open-Meteo Historical Weather API with model=ERA5, nominal 0.25 degree (~25 km) grid; not station observations or cave microclimate.",
         "Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave coordinates are explicit; archive DEM elevation is used for FAO-56 pressure calculations and published cave elevation is recorded separately where available.",
-        "Local FAO-56 ET0 is calculated from daily Tmin/Tmax, hourly mean relative humidity, hourly mean 10 m wind converted to 2 m, and daily shortwave radiation; missing inputs are not imputed.",
+        "Local FAO-56 ET0 is calculated from daily Tmin/Tmax, daily mean relative humidity, daily mean 10 m wind converted to 2 m, and daily shortwave radiation; missing inputs are not imputed.",
         "Provider ET0 is not requested because Open-Meteo documents it for ERA5-Seamless/ERA5-Land, not pure ERA5; pure ERA5 is retained for temporal consistency.",
         "This data does not contain measured precipitation or drip-water isotope values and cannot calibrate speleothem delta18O/delta13C."
       ],
       "source_url": "https://open-meteo.com/en/docs/historical-weather-api",
       "attribution": "Open-Meteo CC BY 4.0; ERA5 produced by ECMWF/Copernicus",
       "time_coverage": "1950-01-01 to 2025-12-31",
-      "temporal_resolution": "daily; relative humidity and wind aggregated from hourly ERA5 values",
+      "temporal_resolution": "daily; daily mean relative humidity and wind from ERA5",
       "retrieval_script": "scripts/fetch_era5_daily_sites.py",
       "manifest_path": "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_manifest.json"
     }
