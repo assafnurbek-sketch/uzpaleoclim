@@ -2707,7 +2707,7 @@ async function runCompare() {
     const data = await readApiJson(resp);
     renderCompareData(data);
   } catch (e) {
-    alert("Error: " + e);
+    alert("Error: " + (e && e.message ? e.message : e));
   } finally {
     btn.disabled = false; btn.innerText = tStr("btn_cmp");
   }
