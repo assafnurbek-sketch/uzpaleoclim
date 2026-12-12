@@ -1,0 +1,76 @@
+site_id,site_name,latitude,longitude,elevation,di.drip_iso_d18O_measurement exists,mod_carb_d18O_measurement,drip_rate_measurement
+238,Akalagavi cave,14.9833,74.5167,521,1,1,1
+1000,Aranui cave,-38.2662,175.0767,120,1,0,1
+1001,Arcy-sur-Cure cave,47.5914,3.7667,130,1,0,0
+72,Ascunsa cave,45,22.6,1050,1,1,1
+1002,Baojinggong cave,24.12,113.35,610,1,0,0
+71,Baradla cave,48.4667,20.5,375,1,0,0
+276,Beke cave,48.4602,20.5428,338,1,1,1
+117,Bunker cave,51.3675,7.6647,184,1,1,1
+1003,Carlsbad cave,32.1479,-104.5667,1658,1,0,0
+301,Cathedral cave,-32.617,148.94,300,1,0,1
+75,Cave Without A Name,29.8852,-98.6208,377,1,0,0
+1004,Caverns of Sonora,30.55,-100.81,750,1,0,0
+77,Chauvet cave,44.3875,4.4165,240,1,0,0
+108,Clamouse cave,43.71,3.55,110,1,0,0
+67,Clearwater/Wind caves,4.1,114.83,224,1,0,1
+179,Closani cave,45.1,22.8,433,1,1,1
+119,Cueva de Asiul,43.32,-3.59,285,1,0,1
+1005,Cussac cave,44.8296,0.8478,118,1,0,0
+37,DeSoto caverns,33.3072,-86.2767,150,1,0,1
+1006,Dharamjali cave,29.5247,80.2078,2162,1,0,0
+120,Ejulve cave,40.76,-0.59,1240,1,1,0
+1007,Frankcombe cave,-42.53,146.45,400,1,1,1
+80,Furong cave,29.2289,107.9036,480,1,1,0
+310,Golgotha cave,-34.083,115.05,72,1,1,1
+1008,Gruta del Rey Marcos,15.4244,-90.3283,1350,1,0,0
+311,Harrie Wood cave,-35.7333,148.5,965,1,1,1
+122,Heshang cave,30.45,110.4167,294,1,0,0
+1009,Inner Space cavern,30.608,-97.6881,182,1,1,0
+1010,Jiguan cave,33.7667,111.5667,900,1,1,0
+100,Katerloch cave,47.25,15.5333,900,1,0,1
+286,La Garma cave,43.4306,-3.6658,85,1,0,1
+1011,La Paz cave,42.1803,-2.7017,1100,1,1,1
+1012,La Vina cave,42.1803,-2.7017,1080,1,1,1
+325,Larga cave,18.32,-66.8,350,1,1,1
+1032,Las Guixas cave,42.6831,-0.5322,957,0,0,0
+1013,Liangfeng cave,25.267,108.05,600,1,0,0
+1014,Little Trimmer cave,-41.56,146.25,400,1,1,1
+1015,Lokvarka cave,45.3667,14.7667,780,1,0,0
+1016,Lower Barac cave,44.9833,15.7167,309.5,1,1,0
+327,Manita Peć cave,44.3147,15.4753,570,1,1,0
+1033,Maomaotou cave,25.3,110.2667,209,1,0,1
+12,Mawmluh cave,25.2589,91.7125,1160,1,0,1
+1034,Mendukilo cave,42.9736,-1.8958,750,1,1,1
+86,Modrič cave,44.2568,15.5372,32,1,1,1
+109,Molinos cave,40.7925,-0.4492,1050,1,1,1
+51,Natural Bridge caverns,29.69,-98.34,306,1,1,0
+1017,Niaux cave,42.82,1.5935,681,1,0,0
+334,Nova Grgosova cave,45.8188,15.6783,239,1,0,0
+1018,Obir caves,46.5094,14.5483,1090,1,0,1
+1019,Orgnac cave,44.3213,4.4109,200,1,0,0
+1020,Pech-Merle cave,44.5077,1.6442,292,1,0,0
+1021,Penglaixian cave,30.2333,117.5333,170,1,0,0
+88,Postojna cave,45.77,14.2,529,1,0,0
+232,Rio Secreto cave system,20.59,-87.13,20,1,0,1
+234,Santana cave,-24.5308,-48.7267,250,1,0,0
+219,Shennong cave,28.7,117.25,383,1,0,0
+248,Shenqi cave,28.9333,103.1,1407,0,0,0
+1023,Shihua cave,39.7833,115.9333,251,1,0,0
+1035,South Glory cave,-35.7248,148.4875,980,1,0,1
+1024,Spilja U Zubu Buljme cave,44.3656,15.4661,1250,1,0,0
+264,Strašna Peć cave,44.0049,15.0388,74,1,1,0
+21,Uamh An Tartair,58.14,-4.93,220,1,0,0
+1025,Vacska cave,47.6995,18.8447,504,1,0,0
+4,Villars cave,45.43,0.78,175,0,0,0
+1026,Waipuna cave,-38.3167,175.0167,395,1,0,1
+223,Wanxiang cave,33.32,105,1200,1,0,0
+1036,Westcave Preserve,30.3394,-98.1408,250,1,1,0
+1028,Wombeyan cave,-34.3086,149.9667,560,1,0,0
+1029,Xianren cave,24.131,104.133,1443,1,0,0
+5,Yangkou cave,29.0333,107.1833,2140,1,0,0
+107,Yok Balum cave,16.2086,-89.0735,336,1,0,1
+357,Yonderup cave,-31.547,115.69,100,1,0,1
+1030,Yongxing cave,31.5833,111.2333,800,1,1,0
+1031,Yuhua cave,26.7,117.49,300,1,1,1
+251,Zhenzhu cave,38.25,113.7,975,1,0,1
