@@ -6,6 +6,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.shared_proxy_methods import interpolate_proxy as interp_val
+
 def _uzpaleo_offline_urlopen(url, *args, **kwargs):
     """Fetch live upstream data only; never synthesize scientific observations."""
     kwargs.pop("context", None)
@@ -97,18 +99,6 @@ def load_cave_group(sources, step_yr):
             bins[b].append(val - mean_v)
     return {b: sum(v)/len(v) for b, v in sorted(bins.items())}
 
-def interp_val(d_map, sorted_k, y):
-    if y in d_map:
-        return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
-    for i in range(len(sorted_k) - 1):
-        y1, y2 = sorted_k[i], sorted_k[i + 1]
-        if y1 <= y <= y2:
-            return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
 
 ks_o  = load_cave_group([("clean_ks06a.csv", 1000.0), ("clean_ks08.csv", 1000.0)], bin_step)
 ton_o = load_cave_group([("clean_ton1.csv", 1.0), ("clean_ton2.csv", 1.0)], bin_step)
