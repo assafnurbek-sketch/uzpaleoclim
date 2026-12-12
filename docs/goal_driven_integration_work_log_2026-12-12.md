@@ -17,7 +17,7 @@
 | 1. Repository inventory | Complete | Recursive Git tree: 1,123 tracked files; 28 branches; open PRs #2, #13, #14, #15, #16, #17 inventoried |
 | 2. Safe branching | Complete | New integration branch created from the inspected main SHA |
 | 3. Algorithm catalogue | Complete | `docs/goal_driven_algorithm_inventory_2026-12-12.md` |
-| 4. Formula/method validation | Complete as static review | `docs/formula_method_validation_audit_2026-12-12.md`; full runtime suite still pending |
+| 4. Formula/method validation | Complete as static review | `docs/formula_method_validation_audit_2026-12-12.md`; CI runtime suite passed (103 tests), but independent scientific validation remains unperformed |
 | 5. Scientific standards comparison | Complete | `docs/scientific_standards_comparison_2026-12-12.md` |
 | 6. Goal-aligned implementation | Complete; CI passed | Baselines, source-preserving δ18O audit, strict proxy interpolation and unknown-forcing guards added with tests |
 | 7. Review and merge readiness | Complete for review; not merged | PR #20 has passed CI, diff contains no removed files or data/result changes, and remains unmerged pending maintainer review |
@@ -69,11 +69,6 @@
 
 ## Merge gate
 
-A PR is ready for merge only after:
-- GitHub Actions passes on this exact branch head;
-- the four NOAA δ18O datasets report exact clean-to-source matching, while age-uncertainty linkage gaps remain explicitly NOT VERIFIED;
-- all changed files are reviewed for unintended data deletion or fallback behavior;
-- the PR diff is confirmed to contain only the intended code, tests and documentation;
-- current `main` is rechecked for new commits before merge.
+Engineering gates passed on CI-tested commit `853d802948689fadca61e624939ad1874119f518`: GitHub Actions passed, the four NOAA δ18O datasets matched all 6,443 clean values, and the diff contained no removed files or data/result changes. The final work-log-only commit must also receive the required CI check before PR #20 is marked ready. Recheck current `main` for new commits immediately before any merge.
 
 Even after these engineering gates pass, the PR must not be described as a scientifically validated paleoclimate reconstruction.
