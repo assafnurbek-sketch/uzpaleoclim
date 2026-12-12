@@ -17,7 +17,10 @@ class ScientificCacheValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             cache = Path(temp_dir) / "era5.csv"
             sidecar = Path(str(cache) + ".provenance.json")
-            payload = b"year,temp_C,feels_C,precip_mm,et0_mm\n1951,12,10,300,900\n"
+            payload = (
+                b"year,temp_C,feels_C,precip_mm,et0_mm" + bytes([10])
+                + b"1951,12,10,300,900" + bytes([10])
+            )
             cache.write_bytes(payload)
             url = "https://archive-api.open-meteo.com/v1/archive?models=era5_seamless"
             metadata = {
