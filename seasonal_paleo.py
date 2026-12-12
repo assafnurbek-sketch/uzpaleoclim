@@ -10,6 +10,7 @@ from collections import defaultdict
 from paleo_master_cli import compute_weights, load_cave_group, interp_val, load_treerings, interp_forcing
 from integrate_all_external_sources import load_guliya_ice, load_solar_tsi, interp_series
 from provenance_runtime import ProvenanceRun
+from uzpac.science.shared_proxy_methods import require_proxy_value
 
 SEASONS = {
     "Qish":  (12, 1, 2),
@@ -128,11 +129,14 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
 
         half = max(1, step_yr // 2)
         tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-        tr_z = (sum(tr_vals) / len(tr_vals)) if tr_vals else 0.0
+        tr_z = require_proxy_value(
+            (sum(tr_vals) / len(tr_vals)) if tr_vals else None,
+            "KYRGYZ_TREE_RINGS", y,
+        )
 
         volc_aod, _ = interp_forcing(y)
-        solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-        gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
+        solar_tsi = interp_series(solar_map, y)
+        gul_anom = interp_series(guliya_map, y)
 
         # Fasllarga xos fizik sezgirlik koeffitsientlari:
         # Qish ko'proq speleotem va muz o'zagiga, Yoz esa daraxt halqasi va vulqon/quyosh radiatsiyasiga sezgir
