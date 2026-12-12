@@ -14,9 +14,10 @@ PROXY_SITES = {
     "iss": {"name": "Issiqko'l Basin", "lat": 42.45, "lon": 77.25, "type": "lake"},
 }
 
-# Values copied from the pre-existing master engine. Their primary source,
-# calibration and uncertainty are not established in the repository.
-MASTER_FORCING_PROFILE = (
+# The pre-existing engines contain the same 21-point table. It is
+# centralized here, but remains scientifically unverified: the repository
+# does not establish primary sources, calibration, or uncertainty.
+LEGACY_FORCING_PROFILE = (
     (-200, 0.02, 0.10), (1, 0.01, 0.25), (150, 0.02, 0.30),
     (250, 0.08, -0.20), (300, 0.03, -0.10), (330, 0.02, 0.15),
     (350, 0.11, -0.35), (370, 0.07, -0.25), (400, 0.03, -0.05),
@@ -25,19 +26,6 @@ MASTER_FORCING_PROFILE = (
     (1100, 0.02, 0.40), (1257, 0.55, -0.50), (1450, 0.14, -0.75),
     (1650, 0.12, -0.95), (1815, 0.48, -0.45), (1950, 0.02, 0.20),
 )
-
-# Values copied from the pre-existing multi-proxy engine. They are not
-# silently merged with MASTER_FORCING_PROFILE because the values differ.
-MULTIPROXY_FORCING_PROFILE = (
-    (-200, 0.02, 0.10), (1, 0.01, 0.25), (150, 0.02, 0.30),
-    (250, 0.08, -0.20), (300, 0.03, -0.10), (330, 0.02, 0.15),
-    (350, 0.11, -0.35), (370, 0.07, -0.25), (400, 0.03, -0.05),
-    (450, 0.09, -0.30), (536, 0.45, -0.85), (550, 0.22, -0.65),
-    (600, 0.04, -0.10), (800, 0.02, 0.20), (950, 0.01, 0.45),
-    (1100, 0.02, 0.40), (1257, 0.55, -0.50), (1450, 0.14, -0.75),
-    (1650, 0.12, -0.95), (1815, 0.48, -0.45), (1950, 0.02, 0.20),
-)
-
 
 def interpolate_forcing(year: float, profile: tuple[tuple[int, float, float], ...]) -> tuple[float, float]:
     """Linearly interpolate within profile coverage; never extrapolate."""
