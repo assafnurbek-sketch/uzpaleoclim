@@ -59,16 +59,88 @@ def _metrics(
     rmse = math.sqrt(statistics.mean(error * error for error in errors))
     mae = statistics.mean(abs(error) for error in errors)
     baselines = [baseline] * len(observed) if isinstance(baseline, (int, float)) else baseline
-    denominator = sum((value - reference) ** 2 for value, reference in zip(observed, baselines))
-    ce = 1 - sum(error * error for error in errors) / denominator if denominator > 0 else None
+    baseline_sse = sum((value - reference) ** 2 for value, reference in zip(observed, baselines))
+    validation_mean = statistics.mean(observed)
+    validation_sse = sum((value - validation_mean) ** 2 for value in observed)
+    residual_sse = sum(error * error for error in errors)
+    re = 1 - residual_sse / baseline_sse if baseline_sse > 0 else None
+    ce = 1 - residual_sse / validation_sse if validation_sse > 0 else None
+    baseline_rmse = math.sqrt(baseline_sse / len(observed))
+    skill_score = 1 - (rmse * rmse) / (baseline_rmse * baseline_rmse) if baseline_rmse > 0 else None
     return {
         "n": len(observed),
         "rmse": rmse,
         "mae": mae,
         "bias": statistics.mean(errors),
         "r": pearson(observed, predicted),
+        "re": re,
         "ce": ce,
+        "baseline_rmse": baseline_rmse,
+        "skill_score_vs_training_climatology": skill_score,
     }
+
+
+def probabilistic_metrics(
+    observed: list[float],
+    ensemble_predictions: list[list[float]],
+    *,
+    interval_lower: list[float] | None = None,
+    interval_upper: list[float] | None = None,
+) -> dict[str, Any]:
+    """Score predictive ensembles with empirical CRPS and optional interval diagnostics.
+
+    Each inner ensemble is the predictive sample for the matching observation.
+    Coverage and width are reported only when explicit lower/upper bounds are supplied.
+    """
+    if len(observed) != len(ensemble_predictions) or not observed:
+        raise ValueError("observed and ensemble_predictions must have equal non-zero lengths")
+    clean_observed = [float(value) for value in observed]
+    ensembles = [[float(value) for value in row] for row in ensemble_predictions]
+    if any(not math.isfinite(value) for value in clean_observed):
+        raise ValueError("observed values must be finite")
+    if any(len(row) < 2 for row in ensembles):
+        raise ValueError("each predictive ensemble must contain at least two members")
+    if any(not math.isfinite(value) for row in ensembles for value in row):
+        raise ValueError("ensemble predictions must be finite")
+    crps_values = []
+    for actual, members in zip(clean_observed, ensembles):
+        first_term = statistics.mean(abs(member - actual) for member in members)
+        pairwise = statistics.mean(
+            abs(left - right) for left in members for right in members
+        )
+        crps_values.append(first_term - 0.5 * pairwise)
+    result: dict[str, Any] = {
+        "status": "ASSESSED",
+        "n": len(clean_observed),
+        "crps": statistics.mean(crps_values),
+        "crps_definition": "Mean empirical ensemble CRPS; lower is better.",
+        "coverage": None,
+        "mean_interval_width": None,
+    }
+    if (interval_lower is None) != (interval_upper is None):
+        raise ValueError("interval_lower and interval_upper must be supplied together")
+    if interval_lower is not None and interval_upper is not None:
+        lower = [float(value) for value in interval_lower]
+        upper = [float(value) for value in interval_upper]
+        if len(lower) != len(clean_observed) or len(upper) != len(clean_observed):
+            raise ValueError("interval bounds must match observed length")
+        if any(not math.isfinite(value) for value in lower + upper):
+            raise ValueError("interval bounds must be finite")
+        if any(lo > hi for lo, hi in zip(lower, upper)):
+            raise ValueError("each lower interval bound must be <= its upper bound")
+        result["coverage"] = statistics.mean(
+            lo <= actual <= hi
+            for actual, lo, hi in zip(clean_observed, lower, upper)
+        )
+        result["mean_interval_width"] = statistics.mean(
+            hi - lo for lo, hi in zip(lower, upper)
+        )
+        result["interval_n"] = len(clean_observed)
+    else:
+        result["interval_unavailable_reason"] = (
+            "Explicit predictive interval bounds were not supplied; coverage and width are not estimable."
+        )
+    return result
 
 
 def chronological_folds(
@@ -253,6 +325,7 @@ def chronological_backtest(
             "fold_count": 0,
             "folds": [],
             "pooled_metrics": None,
+            "cvre": None,
         }
     return {
         "status": "ASSESSED",
@@ -263,6 +336,11 @@ def chronological_backtest(
         "pooled_metrics": _metrics(
             pooled_observed, pooled_predicted, pooled_baselines
         ),
+        "cvre": statistics.mean(
+            fold["metrics"]["re"] for fold in fold_results
+            if fold["metrics"]["re"] is not None
+        ) if any(fold["metrics"]["re"] is not None for fold in fold_results) else None,
+        "cvre_definition": "Arithmetic mean of estimable fold-wise reduction-of-error scores; folds with undefined RE are excluded.",
     }
 
 

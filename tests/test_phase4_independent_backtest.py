@@ -6,10 +6,17 @@ from scripts.run_phase4_independent_backtest import (
     run_pages2k_lopo,
     run_pages2k_loso,
     run_raw_rwl_loso,
+    score,
 )
 
 
 class Phase4RunnerTests(unittest.TestCase):
+    def test_phase5_holdout_score_distinguishes_re_from_ce(self):
+        metrics = score([1.0, 2.0, 4.0], [1.0, 3.0, 3.0], 0.0)
+        self.assertAlmostEqual(metrics["re"], 19 / 21)
+        self.assertAlmostEqual(metrics["ce"], 4 / 7)
+        self.assertAlmostEqual(metrics["skill_score_vs_training_climatology"], 19 / 21)
+
     def test_pages2k_models_are_loaded_from_phase3_summary_rows(self):
         rows = [
             {
