@@ -176,3 +176,19 @@ In `ml_paleo_ensemble.py`, `train_top3_models()` returns metric keys such as `va
 **Impact:** a seasonal calculation can fail at provenance recording after obtaining and validating its input data. The error is a `ValueError`, not a missing-input condition; PR #10's generic mapping would incorrectly report it as HTTP 400.
 
 **Required action:** resolve the canonical evidence-class mismatch first, then add a seasonal integration test that verifies successful data loading, provenance recording, and result generation.
+
+
+## CI evidence checked during A0
+
+PR #10 head commit `86850490bd1946494e5a1ddaa66e2e8fc005e4eb` has a successful GitHub Actions run (`scientific-validation`, run `48919186791`). The job log confirms:
+- the selected-file compile command passed;
+- 31 unittest cases passed.
+
+This is a real positive result for the selected tests, but it does not close A0 or certify the repository:
+- the compile command includes only `audit_site_registry.py`, `paleo_master_cli.py`, `paleo_agro_system.py`, `ml_paleo_ensemble.py`, `integrate_all_external_sources.py`, `seasonal_paleo.py`, `provenance_runtime.py`, and `tests/`;
+- it does not compile all tracked Python files;
+- the new GloFAS tests exercise missing/invalid sidecar rejection, not a valid sidecar followed by successful `ProvenanceRun.record_source()`;
+- there is no end-to-end test that runs `run_ml_reconstruction()` through CSV and HTML generation, so the metric-key mismatch is not detected;
+- the test log itself prints `Yuklangan tashqi proksilar...` during module import, confirming that importing the external-source module performs data loading/output work.
+
+Therefore the correct statement is: **31 focused tests passed on PR #10; full-repository validation and cross-module scientific integration remain incomplete.**
