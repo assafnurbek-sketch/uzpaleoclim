@@ -48,9 +48,11 @@
       "multi_step_forecast module execution",
       "predict_baseline module execution",
       "build_holocene_composite module execution"
-    ]
+    ],
+    "phase3_phase4_method_extensions": 8,
+    "formula_inventory_note": "36 Phase-2 formula/method families plus 8 Phase-3/Phase-4 calibration, chronology, validation, metric and location-mapping methods; total 44."
   },
-  "formula_count": 36,
+  "formula_count": 44,
   "formulas": [
     {
       "id": "ISO-001",
@@ -411,6 +413,86 @@
       "status": "SYNTHETIC_TEST_ONLY",
       "execution_policy": "NEVER_SCIENTIFIC_INPUT",
       "finding": "Random sine/noise series is demonstration data, not a measured proxy or reconstruction. Must remain clearly labelled test/demo."
+    },
+    {
+      "id": "TR-004",
+      "file": "scripts/run_phase3_tree_ring_calibration.py",
+      "symbol": "Calibration-only log-linear detrending",
+      "expression": "log(W_y)=a+b·y fitted only on 1959–1980; RWI_y=W_y/exp(a+b·y); divide by the mean fitted-period index",
+      "units": "dimensionless ring-width index",
+      "status": "EXPERIMENTAL_METHOD_REQUIRES_SITE_VALIDATION",
+      "execution_policy": "EXPLORATORY_ONLY",
+      "finding": "Prevents validation-period data from influencing the fitted detrending curve. The log-linear age-trend assumption, minimum core length, and short calibration interval still require species/site-specific validation."
+    },
+    {
+      "id": "TR-005",
+      "file": "scripts/run_phase3_tree_ring_calibration.py",
+      "symbol": "Calibration-period chronology and EPS",
+      "expression": "Chronology_y=median_i(RWI_i,y); z_y=(Chronology_y−mean_cal)/sd_cal; EPS_y=(n_y·rbar)/(n_y·rbar+1−rbar)",
+      "units": "dimensionless chronology z-score; EPS dimensionless",
+      "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Median composite, calibration-only centering/scaling, and the EPS expression are explicit. EPS assumptions, inter-series dependence, minimum replication, missing-core behavior and site representativeness must be reviewed before scientific use."
+    },
+    {
+      "id": "CAL-005",
+      "file": "scripts/run_phase3_tree_ring_calibration.py; scripts/run_phase3_pages2k_calibration.py",
+      "symbol": "Proxy-to-climate OLS calibration",
+      "expression": "β1=Σ(x−x̄)(y−ȳ)/Σ(x−x̄)²; β0=ȳ−β1·x̄; fit only on 1959–1980, evaluate on 1981–2005",
+      "units": "β1 target-units per proxy-unit; β0 target units",
+      "status": "EXPERIMENTAL_CALIBRATION_ONLY",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "The temporal separation is appropriate for a modern exploratory calibration. Reanalysis is not a station observation; short overlap, target season selection and site/proxy dependence prevent automatic transfer to millennial reconstructions."
+    },
+    {
+      "id": "VAL-001",
+      "file": "scripts/run_phase3_tree_ring_calibration.py; uzpac/science/independent_backtest.py",
+      "symbol": "Expanding-window blocked validation",
+      "expression": "Chronological train prefix; contiguous test blocks (5 years in Phase 4); 1-year embargo; minimum 15 training and 5 test years",
+      "units": "years and sample counts",
+      "status": "METHODOLOGICALLY_APPROPRIATE_WITH_LIMITS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Avoids random splitting and direct temporal leakage. Results remain limited by short instrumental overlap, selected block width and the reanalysis target."
+    },
+    {
+      "id": "VAL-002",
+      "file": "uzpac/science/independent_backtest.py",
+      "symbol": "Ebisuzaki phase-randomized significance and BH-FDR",
+      "expression": "Fourier transform each paired series; randomize phases while preserving amplitudes; empirical two-sided p=(1+exceedances)/(1+iterations); apply Benjamini–Hochberg FDR across eligible tests",
+      "units": "p-value and adjusted p-value dimensionless",
+      "status": "METHODOLOGICALLY_APPROPRIATE_WITH_LIMITS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "A useful autocorrelation-aware significance diagnostic when the paired series are evenly sampled and sufficiently complete. It tests association under a surrogate null, not causation or proxy calibration."
+    },
+    {
+      "id": "MET-003",
+      "file": "scripts/run_phase3_tree_ring_calibration.py; uzpac/science/independent_backtest.py",
+      "symbol": "Reduction of Error and Coefficient of Efficiency",
+      "expression": "RE=1−SSE_model/SSE_training_climatology; CE=1−SSE_model/SSE_validation_mean",
+      "units": "dimensionless",
+      "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "The baselines differ by definition; RE and CE must be reported with their exact reference means and the verification interval. Neither alone establishes proxy-system validity."
+    },
+    {
+      "id": "MET-004",
+      "file": "uzpac/science/independent_backtest.py",
+      "symbol": "Empirical ensemble CRPS",
+      "expression": "CRPS=mean_j|x_j−y|−(1/2)·mean_{j,k}|x_j−x_k|",
+      "units": "same units as the predictand",
+      "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Correct empirical ensemble score when each ensemble represents a predictive distribution. It does not validate interval coverage unless intervals are independently calibrated and tested."
+    },
+    {
+      "id": "GEO-001",
+      "file": "scripts/run_phase3_pages2k_calibration.py",
+      "symbol": "PAGES2k proxy-to-ERA5 location matching",
+      "expression": "Reuse raw-RWL climate target only when proxy IDs match, |Δelevation|≤300 m and coordinate-to-grid distance≤20 km; otherwise query a new native ERA5 grid without elevation downscaling",
+      "units": "km and m",
+      "status": "EXPLORATORY_MAPPING_HEURISTIC",
+      "execution_policy": "RESTRICTED",
+      "finding": "Explicitly prevents unsupported elevation downscaling and separates conflicting site metadata. The 20 km and 300 m cutoffs are project safeguards, not universal physical tolerances."
     }
   ]
 }
