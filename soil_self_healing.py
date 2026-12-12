@@ -9,15 +9,94 @@ import urllib.request
 CACHE_FILE = "data/soil_cache.json"
 ctx = ssl._create_unverified_context()
 
-def _load_cache():
+def _load_cache(provenance=None):
+    """Load the soil cache and optionally record its read state."""
     os.makedirs("data", exist_ok=True)
-    if os.path.exists(CACHE_FILE):
-        try:
-            with open(CACHE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
+
+    if not os.path.exists(CACHE_FILE):
+        if provenance is not None:
+            provenance.record(
+                "cache_read",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNKNOWN",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="missing",
+                method="json_cache_read",
+                parameters={"cache_path": CACHE_FILE, "record_count": 0},
+                note="Kesh fayli mavjud emas; bo'sh kesh bilan davom etiladi.",
+            )
+        return {}
+
+    try:
+        with open(CACHE_FILE, "r", encoding="utf-8") as cache_stream:
+            cache = json.load(cache_stream)
+
+        if not isinstance(cache, dict):
+            if provenance is not None:
+                provenance.record(
+                    "cache_read",
+                    dataset_id="soilgrids_bonitet",
+                    provenance_class="UNAVAILABLE",
+                    source_kind="local_cache",
+                    file_path=CACHE_FILE,
+                    status="invalid_structure",
+                    method="json_cache_read",
+                    parameters={"root_type": type(cache).__name__},
+                    note="Kesh JSON'i obyekt/dictionary shaklida emas.",
+                )
             return {}
-    return {}
+
+        if provenance is not None:
+            provenance.record(
+                "cache_read",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNKNOWN",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="empty" if not cache else "loaded",
+                method="json_cache_read",
+                parameters={"record_count": len(cache), "cache_path": CACHE_FILE},
+                note=(
+                    "Kesh fayli to'g'ri o'qildi, ammo yozuvlar mavjud emas."
+                    if not cache else
+                    "Kesh fayli muvaffaqiyatli o'qildi."
+                ),
+            )
+        return cache
+    except json.JSONDecodeError as exc:
+        if provenance is not None:
+            provenance.record(
+                "cache_read",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNAVAILABLE",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="corrupt_json",
+                method="json_cache_read",
+                parameters={
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                    "line": exc.lineno,
+                    "column": exc.colno,
+                },
+                note="Kesh JSON'i buzilgan yoki to'liq yozilmagan; bo'sh kesh bilan davom etiladi.",
+            )
+        return {}
+    except OSError as exc:
+        if provenance is not None:
+            provenance.record(
+                "cache_read",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNAVAILABLE",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="read_error",
+                method="json_cache_read",
+                parameters={"error_type": type(exc).__name__, "error": str(exc)},
+                note="Kesh faylini o'qishda operatsion tizim xatosi yuz berdi.",
+            )
+        return {}
 
 def _save_cache(cache):
     os.makedirs("data", exist_ok=True)
@@ -107,7 +186,7 @@ def _background_heal(key, lat, lon, provenance=None):
 
     if res:
         try:
-            cache = _load_cache()
+            cache = _load_cache(audit)
             cache[key] = res
             _save_cache(cache)
             cache_updated = True
@@ -179,7 +258,7 @@ def _background_heal(key, lat, lon, provenance=None):
 
 def get_soilgrids_profile(lat, lon, provenance=None):
     key = f"{lat:.3f}_{lon:.3f}"
-    cache = _load_cache()
+    cache = _load_cache(provenance)
     now = int(time.time())
 
     # 1. Agar keshda haqiqiy ISRIC ma'lumoti bo'lsa (30 kungacha yangi hisoblanadi)
