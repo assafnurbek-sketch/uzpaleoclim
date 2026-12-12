@@ -39,7 +39,7 @@ def get_soil_fertility_profile(lat, lon):
         )
         ctx = ssl._create_unverified_context()
         try:
-            req = _uzpaleo_offline_urlopen(url, timeout=25, context=ctx)
+            req = urllib.request.urlopen(url, timeout=25)
             raw = json.loads(req.read().decode("utf-8"))
             parsed = {}
             for layer in raw.get("properties", {}).get("layers", []):
@@ -47,27 +47,34 @@ def get_soil_fertility_profile(lat, lon):
                 vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
                 if vals:
                     parsed[prop] = sum(vals) / len(vals)
-            # Birliklarni standartlashtirish: soc (dg/kg -> g/kg), clay/sand (g/kg -> %), ph (pH*10 -> pH), cec (mmol/kg -> cmol/kg)
+            required = {"soc", "clay", "sand", "phh2o", "cec"}
+            missing = sorted(required - set(parsed))
+            if missing:
+                raise RuntimeError("SoilGrids response lacks required properties: " + ", ".join(missing))
             profile = {
-                "soc_g_kg": round(parsed.get("soc", 140.0) / 10.0, 2),
-                "clay_pct": round(parsed.get("clay", 220.0) / 10.0, 1),
-                "sand_pct": round(parsed.get("sand", 350.0) / 10.0, 1),
-                "ph": round(parsed.get("phh2o", 78.0) / 10.0, 2),
-                "cec_cmol_kg": round(parsed.get("cec", 180.0) / 10.0, 1),
-                "source": "ISRIC SoilGrids 2.0 (0–30 sm)",
+                "soc_g_kg": round(parsed["soc"] / 10.0, 2),
+                "clay_pct": round(parsed["clay"] / 10.0, 1),
+                "sand_pct": round(parsed["sand"] / 10.0, 1),
+                "ph": round(parsed["phh2o"] / 10.0, 2),
+                "cec_cmol_kg": round(parsed["cec"] / 10.0, 1),
+                "source": "ISRIC SoilGrids 2.0 (0–30 cm)",
+                "provenance_class": "MODELLED",
+                "source_url": url,
+                "latitude": float(lat),
+                "longitude": float(lon),
             }
-        except Exception:
-            # Zaxira: Markaziy Osiyo bo'z tuproqlari (Serozem) o'rtacha qiymati
-            profile = {
-                "soc_g_kg": 13.5, "clay_pct": 21.0, "sand_pct": 34.0,
-                "ph": 7.9, "cec_cmol_kg": 17.5,
-                "source": "Mintaqaviy bo'z tuproq (Serozem) standarti",
-            }
+        except Exception as exc:
+            raise RuntimeError(
+                "Soil profile unavailable: no verified SoilGrids response; "
+                "regional defaults are disabled."
+            ) from exc
         with open(cache_soil, "w", encoding="utf-8") as f:
             json.dump(profile, f, indent=2)
 
     with open(cache_soil, "r", encoding="utf-8") as f:
         prof = json.load(f)
+    if prof.get("provenance_class") != "MODELLED" or not prof.get("source_url"):
+        raise RuntimeError("Unverified legacy soil cache rejected; refresh SoilGrids data.")
 
     # Tuproq unumdorligi bonitet balli (0 - 100): SOC, loy va optimal pH (6.5 - 7.8) asosida
     soc_score = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
@@ -140,17 +147,21 @@ def load_cave_group(sources, step_yr):
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
 def interp_val(d_map, sorted_k, y):
+    """Linearly interpolate within observed proxy coverage; never extrapolate."""
+    if not d_map or not sorted_k:
+        raise ValueError("Cannot interpolate: proxy series is empty.")
     if y in d_map:
         return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
+    if y < sorted_k[0] or y > sorted_k[-1]:
+        raise ValueError(
+            f"Requested year {y} is outside proxy coverage "
+            f"{sorted_k[0]}..{sorted_k[-1]}; extrapolation is disabled."
+        )
     for i in range(len(sorted_k) - 1):
         y1, y2 = sorted_k[i], sorted_k[i + 1]
         if y1 <= y <= y2:
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
+    raise ValueError(f"No interpolation interval found for year {y}.")
 
 def run_agro_paleo(lat, lon, start_ce, end_ce, bin_step, site_label):
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
