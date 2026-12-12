@@ -1,6 +1,9 @@
 import csv
 import sys
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+require_scientific_formula_use("uz_paleo_forecast.py", ["SCEN-001","GHG-005","GHG-006"])
+
 # Foydalanish: python3 uz_paleo_forecast.py [fayl.csv] [yosh_ustuni] [qiymat_ustuni] [co2_ustuni]
 input_file = sys.argv[1] if len(sys.argv) > 1 else "real_input_template.csv"
 age_col = sys.argv[2] if len(sys.argv) > 2 else "age_bp"
