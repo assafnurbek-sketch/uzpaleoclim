@@ -530,6 +530,7 @@ if __name__ == "__main__":
 
 def _pm_safe_era5_daily(url, lat, lon):
     """Fetch real archive data; never synthesize daily climate observations."""
+    import hashlib
     import json
     import os
     from urllib.request import urlopen
