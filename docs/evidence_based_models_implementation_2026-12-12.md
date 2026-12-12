@@ -158,9 +158,9 @@ Primary paper: Cheng et al. (2016), *Climate variations of Central Asia on orbit
 
 ### 7.3 Monitoring data search
 
-SISAL_monv1 (Treble et al., 2026; DOI https://doi.org/10.5158/ARP/29W5J3; article DOI https://doi.org/10.5194/essd-18-8667-2026) is a new, quality-checked cave-monitoring database containing precipitation isotopes/amount, drip-water isotopes/rates and modern carbonate observations for 75 cave sites. Its public site inventory is preserved at `data/external_sources/sisal_monv1_site_inventory.csv`.
+SISAL_monv1 (Treble et al., 2026; DOI https://doi.org/10.5158/ARP/29W5J3; article DOI https://doi.org/10.5194/essd-18-8667-2026) is a quality-checked cave-monitoring database with precipitation isotopes/amount, drip-water isotopes/rates and modern carbonate observations for 75 monitored cave sites. The public source files are preserved at `data/external_sources/sisal_monv1_site_inventory.csv`, `sisalv3_site_inventory.csv` and `sisal_monv1_record_linkage.csv`; provenance and exact cross-match findings are recorded in `sisal_target_cave_monitoring_coverage.json`.
 
-The inventory does **not** contain Kesang or Tonnel'naya. Consequently it does not supply exact target-cave monitoring observations for KS06A/KS08 or TON1/TON2. Other cave sites cannot be substituted as if they were the same karst system.
+The distinction matters: the SISALv3 site table **does contain** Kesang cave (site_id 2; 42.87°N, 81.75°E; 2,000 m) and Tonnel’naya cave (site_id 9; 38.4°N, 67.23°E; 3,226 m), but both have the explicit `monitoring="no"` flag. Neither appears in the 75-site Monv1 monitored-site inventory or in the SISALv3-to-Monv1 linkage table. Therefore the database does not supply matched modern monitoring observations for the target specimens KS06A/KS08 or TON1/TON2. Nearby cave records cannot be substituted as if they were the same karst system.
 
 GFZ's Focus Site Central Asia reports precipitation collectors in Kyrgyzstan and cave temperature/humidity loggers, with monitoring work since 2011:
 https://www.gfz.de/en/section/geomorphology/projects/focus-site-central-asia-palaeoclimate-environment-and-climate-change/speleothems-and-monitoring
