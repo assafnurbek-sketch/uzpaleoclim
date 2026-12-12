@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from uzpac.science.d18o_ingestion import SOURCES, audit_all, ingest_source
+from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES, audit_all, audit_d13c_all, ingest_source
 
 
 NOAA_FIXTURE = """# NOAA test fixture
@@ -76,6 +76,18 @@ class D18OIngestionTests(unittest.TestCase):
                 self.assertEqual(statuses['age_units'], 'PASS')
                 self.assertEqual(statuses['clean_to_noaa_match'], 'PASS')
                 self.assertGreater(dataset['observation_count'], 0)
+
+    def test_repository_clean_d13c_series_match_their_noaa_sources(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        report = audit_d13c_all(repository_root)
+        self.assertEqual(len(D13C_SOURCES), 4)
+        self.assertEqual(len(report["datasets"]), 4)
+        for dataset in report["datasets"]:
+            statuses = {item["name"]: item["status"] for item in dataset["checks"]}
+            with self.subTest(source=dataset["source"]["source_id"]):
+                self.assertEqual(statuses["age_units"], "PASS")
+                self.assertEqual(statuses["clean_to_noaa_match"], "PASS")
+                self.assertGreater(dataset["observation_count"], 0)
 
     def test_audit_command_renders_a_report_from_real_repository_data(self):
         import importlib.util

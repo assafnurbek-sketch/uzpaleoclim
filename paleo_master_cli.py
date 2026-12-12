@@ -534,6 +534,7 @@ def _pm_safe_era5_daily(url, lat, lon):
                     and all(isinstance(cached.get(key), list) for key in required_cached)
                     and len(lengths) == 1
                     and cached["time"]
+                    and is_daily_time_axis(cached["time"])
                     and metadata.get("temporal_coverage") == [cached["time"][0], cached["time"][-1]]
                 ):
                     return cached
@@ -553,6 +554,8 @@ def _pm_safe_era5_daily(url, lat, lon):
     lengths = {len(daily[key]) for key in required}
     if len(lengths) != 1 or not daily["time"]:
         raise RuntimeError("Archive API daily variables have inconsistent or empty lengths.")
+    if not is_daily_time_axis(daily["time"]):
+        raise RuntimeError("Archive API returned a non-daily or discontinuous time axis.")
     with open(cpath, "w", encoding="utf-8") as fp:
         json.dump(daily, fp)
     digest = hashlib.sha256()
