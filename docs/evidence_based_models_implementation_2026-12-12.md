@@ -79,7 +79,7 @@ runoff = precipitation + snowmelt + glacier_melt
          - actual_ET - storage_change - abstraction - interbasin_export
 ```
 
-Positive storage change means increasing catchment storage and reduces runoff. If a separate runoff estimate is supplied, it must close the balance within 0.1 mm/day. A negative residual is rejected; it is never clipped to an artificial minimum.
+Positive storage change means increasing catchment storage and reduces runoff. If a separate runoff estimate is supplied, it must close the balance within an explicit caller-supplied tolerance derived from measurement precision; the code has no fixed tolerance. A negative residual is rejected; it is never clipped to an artificial minimum.
 
 The unit conversion is:
 
