@@ -38,6 +38,8 @@ class CatchmentWaterBalanceTests(unittest.TestCase):
             catchment_area_km2=100.0,
         )
         calculate_catchment_water_balance(**common, runoff_mm_day=4.0, closure_tolerance_mm_day=0.1)
+        with self.assertRaisesRegex(ValueError, "closure tolerance"):
+            calculate_catchment_water_balance(**common, runoff_mm_day=4.0)
         with self.assertRaisesRegex(ValueError, "does not close"):
             calculate_catchment_water_balance(**common, runoff_mm_day=5.0, closure_tolerance_mm_day=0.1)
 
