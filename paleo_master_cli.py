@@ -67,9 +67,8 @@ def get_soil_profile(lat, lon, provenance=None):
             f"lon={lon}&lat={lat}&property=soc&property=clay&property=phh2o"
             f"&depth=0-5cm&depth=5-15cm&depth=15-30cm&value=mean"
         )
-        ctx = ssl._create_unverified_context()
         try:
-            raw = json.loads(urllib.request.urlopen(url, timeout=20, context=ctx).read().decode("utf-8"))
+            raw = json.loads(urllib.request.urlopen(url, timeout=20).read().decode("utf-8"))
             parsed = {}
             for layer in raw.get("properties", {}).get("layers", []):
                 vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
@@ -134,7 +133,6 @@ def get_era5_full(lat, lon):
             f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
             f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=auto"
         )
-        ctx = ssl._create_unverified_context()
         d = _pm_safe_era5_daily(url, lat, lon)
         by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "et0": 0.0, "c": 0})
         for dt_s, t, app, p, et in zip(d["time"], d["temperature_2m_mean"], d["apparent_temperature_mean"], d["precipitation_sum"], d["et0_fao_evapotranspiration"]):
