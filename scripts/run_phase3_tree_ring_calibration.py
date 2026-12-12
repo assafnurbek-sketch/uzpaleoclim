@@ -62,20 +62,37 @@ def sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
-def http_get(url: str, timeout: int = 60) -> bytes:
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "UzPaC-Phase3-Calibration/1.0 (reproducible research)"},
-    )
+def http_get(url: str, timeout: int = 45) -> bytes:
     last_error: Exception | None = None
-    for attempt in range(3):
+    for attempt in range(4):
+        request = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": "UzPaC-Phase3-Calibration/1.0 (reproducible research)",
+                "Accept": "application/json,text/plain,*/*",
+                "Connection": "close",
+            },
+        )
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 return response.read()
+        except urllib.error.HTTPError as exc:
+            body = exc.read(1000).decode("utf-8", errors="replace")
+            last_error = RuntimeError(f"HTTP {exc.code}: {body}")
+            if exc.code not in {408, 425, 429, 500, 502, 503, 504}:
+                break
+            retry_after = exc.headers.get("Retry-After")
+            delay = float(retry_after) if retry_after and retry_after.isdigit() else 3 * (attempt + 1)
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last_error = exc
-            if attempt < 2:
-                time.sleep(2 ** attempt)
+            delay = 3 * (attempt + 1)
+        if attempt < 3:
+            print(
+                f"Transient source download failure (attempt {attempt + 1}/4); "
+                f"retrying in {delay}s: {last_error}",
+                flush=True,
+            )
+            time.sleep(delay)
     raise RuntimeError(f"Download failed after retries: {url}: {last_error}")
 
 
@@ -289,6 +306,7 @@ def fetch_reanalysis(locations: list[dict[str, Any]], output_dir: Path) -> tuple
                 "query": params,
             })
             print(f"Downloaded {model} {first}-{last}: {len(raw)} bytes", flush=True)
+            time.sleep(1.0)
             decoded = json.loads(raw.decode("utf-8"))
             responses = decoded if isinstance(decoded, list) else [decoded]
             if len(responses) != len(locations):
