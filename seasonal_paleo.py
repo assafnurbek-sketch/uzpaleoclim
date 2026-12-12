@@ -23,14 +23,15 @@ def get_era5_seasonal_baseline(lat, lon, provenance=None):
     cache_path = f"data/era5_seasonal_{lat:.2f}_{lon:.2f}.json"
     if os.path.exists(cache_path):
         if provenance is not None:
-            provenance.record_source(
-                "SEASONAL-BASELINE-CACHE", provenance_class="UNKNOWN",
-                source_kind="local_cache", file_path=cache_path,
-                status="used_without_source_metadata",
-                note="Legacy seasonal cache has no sidecar provenance metadata; upstream origin is unknown.",
+            provenance.record(
+                "data_unavailable", dataset_id="SEASONAL-BASELINE-CACHE",
+                provenance_class="UNAVAILABLE", source_kind="legacy_cache",
+                status="rejected_unverified_cache",
+                note="Legacy seasonal baseline cache has no source metadata and is not accepted for scientific calculation.",
             )
-        with open(cache_path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        # Do not silently trust a legacy cache whose source and generation method
+        # cannot be established. Continue only if an independently verified input
+        # becomes available through the data-loading path below.
 
     print(f"ERA5-Land kunlik T_max va T_min yuklanmoqda ({lat}°N, {lon}°E, 1950–2024)...")
     url = (
@@ -205,39 +206,26 @@ if __name__ == "__main__":
     os.system(f"open '{h}'")
 
 def _local_seasonal_era5_bytes(lat, lon, provenance=None):
-    """Return a cached daily series or fail closed when no verifiable data exist.
-
-    This function intentionally does not generate synthetic monthly midpoints:
-    those values are not daily observations and cannot establish an ERA5 baseline.
-    """
+    """Fail closed until a source-verified daily climate dataset is supplied."""
     import os
 
     os.makedirs("data", exist_ok=True)
     cpath = f"data/era5_local_seasonal_{float(lat):.2f}_{float(lon):.2f}.json"
-    if os.path.exists(cpath):
-        try:
-            with open(cpath, "rb") as fp:
-                raw = fp.read()
-            if provenance is not None:
-                provenance.record_source(
-                    "SEASONAL-DAILY-LOCAL-CACHE", provenance_class="UNKNOWN",
-                    source_kind="local_cache", file_path=cpath,
-                    status="used_without_source_metadata",
-                    note="Local daily cache has no sidecar metadata; its original source cannot be established.",
-                )
-            return raw
-        except Exception as exc:
-            if provenance is not None:
-                provenance.record(
-                    "cache_read_error", dataset_id="SEASONAL-DAILY-LOCAL-CACHE",
-                    provenance_class="UNAVAILABLE", status="read_failed", note=str(exc),
-                )
+    sidecar_path = cpath + ".provenance.json"
+    if os.path.exists(cpath) and os.path.exists(sidecar_path):
+        # A future sidecar-aware loader must validate its schema, source URL,
+        # retrieval timestamp, checksum, units and temporal coverage before use.
+        reason = (
+            "A seasonal daily cache and provenance sidecar exist, but this version "
+            "does not yet validate the sidecar contract; refusing unverified input."
+        )
+    else:
+        reason = (
+            "No source-verified daily climate dataset is available. Synthetic "
+            "monthly midpoint values and caches without validated provenance "
+            "metadata are disabled; seasonal baseline calculation is blocked."
+        )
 
-    reason = (
-        "No local daily climate cache is available. Synthetic monthly midpoint "
-        "values are disabled; retrieve and provenance-tag an authoritative daily "
-        "dataset before calculating the seasonal baseline."
-    )
     if provenance is not None:
         provenance.record(
             "data_unavailable", dataset_id="SEASONAL-DAILY-BASELINE",
