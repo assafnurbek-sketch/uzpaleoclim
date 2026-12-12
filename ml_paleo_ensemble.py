@@ -383,7 +383,13 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
 
     print("\n" + "=" * 124)
     print(f"TOP-3 ML ANSAMBL REKONSTRUKSIYASI (RandomForest + GradientBoosting + GaussianProcess): {label} ({lat}°N, {lon}°E)")
-    print(f"Kalibratsiya: {metrics['train_years']} | Ansambl Harorat MAE={metrics['mae_T']}°C | Yog'in MAE={metrics['mae_P']} mm")
+    print(
+        f"Kalibratsiya: {metrics['train_years']} | "
+        f"Validatsiya: {metrics['validation_years']} | "
+        f"MAE T={metrics['validation_mae_T']}°C, RMSE T={metrics['validation_rmse_T']}°C | "
+        f"MAE P={metrics['validation_mae_P']} mm, RMSE P={metrics['validation_rmse_P']} mm "
+        f"({metrics['validation_method']})"
+    )
     print("-" * 124)
     print(f"{'Yil':6s} | {'RF T':7s} | {'GBR T':7s} | {'GPR T':7s} | {'Ansambl T (±σ)':15s} | {'His qil. T':10s} | {'Ansambl P':10s} | {'Daryo Q':9s} | {'Eng mos ekin'}")
     print("-" * 124)
