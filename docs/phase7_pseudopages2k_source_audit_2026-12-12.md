@@ -74,7 +74,7 @@ The documented SNR choices are `∞, 10, 2, 1, 0.5, 0.25`, where SNR is defined 
 - `fta`: full annual sampling, 850–2005 CE;
 - `rta`: realistic temporal availability of the PAGES 2k records.
 
-The v1.4 GitHub tree contains **22 NetCDF files**: 12 `ppwn` files and 10 `tpwn` files. The actual file list has no `tpwn_SNRinf` variant. The total of the listed NetCDF file sizes is 159,380,xxx bytes (sum of GitHub tree size fields; not a downloaded-archive measurement).
+The v1.4 GitHub tree contains **22 NetCDF files**: 12 `ppwn` files and 10 `tpwn` files. The actual file list has no `tpwn_SNRinf` variant. The total of the listed NetCDF file sizes is 159,381,598 bytes (151.998 MiB; sum of GitHub tree size fields, not a downloaded-archive measurement).
 
 **Important methodological distinction:** `ppwn` is the PSM-based design; `tpwn` is not a full proxy-system model. They must be benchmarked and reported separately. The article also states that the iCESM climate model has biases and that the pseudoproxies inherit some low-order statistical biases; bias correction/variance matching is applied against real proxy records over their common interval. Therefore, a PPE result measures recovery of the specified simulated climate under the chosen pseudoproxy design. It does not by itself prove that iCESM is the true past climate or validate a real-world Kyrgyz reconstruction.
 
