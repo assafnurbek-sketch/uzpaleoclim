@@ -10,7 +10,7 @@ from collections import defaultdict
 from paleo_master_cli import compute_weights, load_cave_group, interp_val, load_treerings, interp_forcing
 from integrate_all_external_sources import load_guliya_ice, load_solar_tsi, interp_series
 from provenance_runtime import ProvenanceRun
-from uzpac.science.shared_proxy_methods import require_proxy_value
+from uzpac.science.shared_proxy_methods import require_proxy_value, block_unverified_forcing
 
 SEASONS = {
     "Qish":  (12, 1, 2),
@@ -106,6 +106,17 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
         code_version=os.environ.get("UZPAC_CODE_VERSION"),
+    )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "LEGACY_NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_SEASONAL_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The embedded volcanic forcing table has UNKNOWN provenance, "
+            "no verified primary citation, calibration or uncertainty. It is "
+            "disabled until its source and calibration are established."
+        ),
     )
     base = get_era5_seasonal_baseline(lat, lon, provenance=provenance)
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
