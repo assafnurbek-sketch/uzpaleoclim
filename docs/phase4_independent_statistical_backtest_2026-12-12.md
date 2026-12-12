@@ -46,6 +46,14 @@
 - Bir nechta model sinovi uchun Benjamini–Hochberg FDR tuzatishi qo‘llanadi.
 - AR(1) asosidagi effective sample size faqat diagnostik qo‘shimcha ko‘rsatkich; u surrogate test o‘rnini bosmaydi.
 
+## 3. Back-testga kiritilmagan proksi oilalari
+
+Quyidagi oilalar uchun statistik natija uydirilmaydi; hisobotda ular NOT_ESTIMABLE sifatida va sababi bilan qayd etiladi:
+
+- Speleotema δ18O/δ13C: repository namunalariga aniq mos keladigan zamonaviy g‘or suvi, yog‘in izotopi va karbonat monitoring qatori tasdiqlanmagan.
+- Axsikent/Qanqa arxeobotanik qoldiqlari: ular yillik instrumental iqlim qatori emas; kontekst, mutlaq sana va proksi hosil bo‘lish jarayoni bo‘yicha dalillar yetarli emas.
+- Legacy Axsikent/Qanqa ERA5 CSV: koordinata, grid, aniq so‘rov va agregatsiya provenance’i to‘liq emas.
+
 ## 3. Natija fayllari
 
 CI artefakti phase4-independent-backtest quyidagilarni o‘z ichiga oladi:
