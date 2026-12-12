@@ -1,0 +1,71 @@
+import unittest
+from datetime import date
+from unittest.mock import patch
+
+from scripts import fetch_era5_daily_sites
+
+
+class ERA5AcquisitionTests(unittest.TestCase):
+    def test_decadal_chunks_cover_requested_interval_without_overlap(self):
+        chunks = list(fetch_era5_daily_sites._chunks(date(1950, 3, 1), date(1961, 2, 1)))
+        self.assertEqual(chunks[0], (date(1950, 3, 1), date(1959, 12, 31)))
+        self.assertEqual(chunks[1], (date(1960, 1, 1), date(1961, 2, 1)))
+
+    def test_fetch_site_calculates_local_eto_from_complete_daily_inputs(self):
+        times = [f"2020-07-15T{hour:02d}:00" for hour in range(24)]
+        payload = {
+            "elevation": 510,
+            "daily": {
+                "time": ["2020-07-15"],
+                "temperature_2m_max": [35.0],
+                "temperature_2m_min": [20.0],
+                "precipitation_sum": [0.0],
+                "shortwave_radiation_sum": [24.0],
+                "et0_fao_evapotranspiration": [6.0],
+            },
+            "hourly": {
+                "time": times,
+                "dew_point_2m": [12.0] * 24,
+                "wind_speed_10m": [2.5] * 24,
+            },
+        }
+        site = {
+            "site_id": "TEST",
+            "name": "Test site",
+            "latitude": 40.0,
+            "longitude": 70.0,
+            "published_elevation_m": None,
+        }
+        with patch.object(fetch_era5_daily_sites, "_fetch_json", return_value=payload), patch.object(
+            fetch_era5_daily_sites.time, "sleep"
+        ):
+            rows, elevation = fetch_era5_daily_sites.fetch_site(
+                site, date(2020, 7, 15), date(2020, 7, 15)
+            )
+        self.assertEqual(elevation, 510.0)
+        self.assertEqual(len(rows), 1)
+        self.assertIsNotNone(rows[0]["local_fao56_eto_mm_day"])
+        self.assertEqual(rows[0]["provider_eto_fao56_mm_day"], 6.0)
+        self.assertEqual(rows[0]["hourly_dewpoint_count"], 24)
+
+    def test_fetch_site_rejects_missing_dem_elevation(self):
+        payload = {
+            "daily": {"time": []},
+            "hourly": {"time": [], "dew_point_2m": [], "wind_speed_10m": []},
+        }
+        site = {
+            "site_id": "TEST",
+            "name": "Test site",
+            "latitude": 40.0,
+            "longitude": 70.0,
+            "published_elevation_m": None,
+        }
+        with patch.object(fetch_era5_daily_sites, "_fetch_json", return_value=payload):
+            with self.assertRaisesRegex(RuntimeError, "omitted DEM elevation"):
+                fetch_era5_daily_sites.fetch_site(
+                    site, date(2020, 7, 15), date(2020, 7, 15)
+                )
+
+
+if __name__ == "__main__":
+    unittest.main()
