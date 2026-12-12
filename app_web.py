@@ -12,6 +12,7 @@ from ml_paleo_ensemble import run_ml_reconstruction
 from seasonal_paleo import run_seasonal_paleo
 from compare_sites import run_multi_site_comparison
 from soil_self_healing import get_soilgrids_profile
+from provenance_runtime import ProvenanceRun
 
 
 def load_presets_and_options():
@@ -3179,7 +3180,14 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             ml_csv = ml_html.replace(".html", ".csv")
             season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
             season_csv = season_html.replace(".html", ".csv")
-            soil_score = get_soilgrids_profile(lat, lon)
+            soil_provenance = ProvenanceRun(
+                site_name=name,
+                latitude=lat,
+                longitude=lon,
+                start_year=s_ce,
+                end_year=e_ce,
+            )
+            soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
 
             with open(ml_csv, "r", encoding="utf-8") as f:
                 ml_records = [{
@@ -3207,6 +3215,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             payload = json.dumps({
                 "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
                 "soil_score": soil_score,
+                "soil_provenance": soil_provenance.to_dict(),
                 "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
                 "ml_records": ml_records, "season_records": season_records
             }, ensure_ascii=False).encode("utf-8")

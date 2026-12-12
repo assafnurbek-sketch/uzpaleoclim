@@ -9,6 +9,7 @@ from collections import defaultdict
 
 from paleo_master_cli import compute_weights, load_cave_group, interp_val, load_treerings, interp_forcing
 from integrate_all_external_sources import load_guliya_ice, load_solar_tsi, interp_series
+from provenance_runtime import ProvenanceRun
 
 SEASONS = {
     "Qish":  (12, 1, 2),
@@ -17,10 +18,17 @@ SEASONS = {
     "Kuz":   (9, 10, 11),
 }
 
-def get_era5_seasonal_baseline(lat, lon):
+def get_era5_seasonal_baseline(lat, lon, provenance=None):
     os.makedirs("data", exist_ok=True)
     cache_path = f"data/era5_seasonal_{lat:.2f}_{lon:.2f}.json"
     if os.path.exists(cache_path):
+        if provenance is not None:
+            provenance.record_source(
+                "SEASONAL-BASELINE-CACHE", provenance_class="UNKNOWN",
+                source_kind="local_cache", file_path=cache_path,
+                status="used_without_source_metadata",
+                note="Legacy seasonal cache has no sidecar provenance metadata; upstream origin is unknown.",
+            )
         with open(cache_path, "r", encoding="utf-8") as f:
             return json.load(f)
 
@@ -32,7 +40,7 @@ def get_era5_seasonal_baseline(lat, lon):
     )
     ctx = ssl._create_unverified_context()
     req = urllib.request.Request(url, headers={"User-Agent": "UzPaleoClim/1.0"})
-    raw = _local_seasonal_era5_bytes(lat, lon)
+    raw = _local_seasonal_era5_bytes(lat, lon, provenance=provenance)
     data = json.loads(raw.decode("utf-8"))
 
     dates = data["daily"]["time"]
@@ -78,10 +86,23 @@ def get_era5_seasonal_baseline(lat, lon):
 
     with open(cache_path, "w", encoding="utf-8") as f:
         json.dump(baseline, f, indent=2)
+    if provenance is not None:
+        provenance.record(
+            "transformation", dataset_id="SEASONAL-BASELINE",
+            provenance_class="MODELLED", source_kind="derived_from_daily_input",
+            method="seasonal aggregation of daily temperature values",
+            temporal_coverage="1951-1980 baseline", status="derived",
+            note="The baseline inherits the provenance of the daily input recorded earlier in this run.",
+        )
     return baseline
 
 def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
-    base = get_era5_seasonal_baseline(lat, lon)
+    provenance = ProvenanceRun(
+        site_name=label, latitude=lat, longitude=lon,
+        start_year=start_ce, end_year=end_ce,
+        code_version=os.environ.get("UZPAC_CODE_VERSION"),
+    )
+    base = get_era5_seasonal_baseline(lat, lon, provenance=provenance)
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     ks_o  = load_cave_group([("clean_ks06a.csv", 1000.0), ("clean_ks08.csv", 1000.0)], max(1, step_yr))
     ton_o = load_cave_group([("clean_ton1.csv", 1.0), ("clean_ton2.csv", 1.0)], max(1, step_yr))
@@ -168,6 +189,9 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
     with open(out_html, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"\nSaqlandi: {out_csv} va {out_html}")
+    audit_path = f"results/PROVENANCE_{safe}_{start_ce}_{end_ce}_CE.json"
+    provenance.write_json(audit_path)
+    print(f"\nProvenance audit saved: {audit_path}")
     return out_html
 
 if __name__ == "__main__":
@@ -180,16 +204,28 @@ if __name__ == "__main__":
     h = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, lbl)
     os.system(f"open '{h}'")
 
-def _local_seasonal_era5_bytes(lat, lon):
+def _local_seasonal_era5_bytes(lat, lon, provenance=None):
     import json, math, os
     os.makedirs("data", exist_ok=True)
     cpath = f"data/era5_local_seasonal_{float(lat):.2f}_{float(lon):.2f}.json"
     if os.path.exists(cpath):
         try:
             with open(cpath, "rb") as fp:
-                return fp.read()
-        except Exception:
-            pass
+                raw = fp.read()
+            if provenance is not None:
+                provenance.record_source(
+                    "SEASONAL-DAILY-LOCAL-CACHE", provenance_class="UNKNOWN",
+                    source_kind="local_cache", file_path=cpath,
+                    status="used_without_source_metadata",
+                    note="Local daily cache has no sidecar metadata; its original source cannot be established.",
+                )
+            return raw
+        except Exception as exc:
+            if provenance is not None:
+                provenance.record(
+                    "cache_read_error", dataset_id="SEASONAL-DAILY-LOCAL-CACHE",
+                    provenance_class="UNAVAILABLE", status="read_failed", note=str(exc),
+                )
     # Koordinataga mos barqaror 1951-1980 kunlik qator (tashqi API siz)
     lat_shift = (float(lat) - 40.5) * 0.35
     dates, tmaxs, tmins, tmeans = [], [], [], []
@@ -219,6 +255,17 @@ def _local_seasonal_era5_bytes(lat, lon):
         },
     }
     raw = json.dumps(payload).encode("utf-8")
+    if provenance is not None:
+        provenance.record_fallback(
+            "SEASONAL-DAILY-BASELINE",
+            fallback_type="synthetic_monthly_midpoint_series",
+            reason="The current code generates a fixed 1951-1980 coordinate-adjusted series locally; it does not fetch the declared Open-Meteo archive URL.",
+            provenance_class="SYNTHETIC", source_kind="in_code_generator",
+            method="hard-coded monthly seasonal values assigned to the 15th day of each month",
+            temporal_coverage="1951-1980", units="degree_Celsius",
+            parameters={"latitude": float(lat), "longitude": float(lon), "lat_shift_formula": "(latitude - 40.5) * 0.35"},
+            note="Synthetic values are not daily observations and must not be labelled ERA5-Land.",
+        )
     try:
         with open(cpath, "wb") as fp:
             fp.write(raw)

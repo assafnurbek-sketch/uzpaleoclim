@@ -98,7 +98,8 @@ def load_solar_tsi():
     return {y: round(sum(vs) / len(vs), 3) for y, vs in sorted(by_y.items())}
 
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
-def get_glofas_baseline(lat, lon):
+def get_glofas_baseline(lat, lon, provenance=None):
+    """Return mean river discharge and record cache/synthetic fallbacks when audited."""
     os.makedirs(EXT_DIR, exist_ok=True)
     # Tayanch keshlarni tekshirish
     presets = [
@@ -112,6 +113,7 @@ def get_glofas_baseline(lat, lon):
             target_json = os.path.join(EXT_DIR, pfn)
             break
 
+    generated_synthetic_payload = False
     if not os.path.exists(target_json):
         url = (
             f"https://flood-api.open-meteo.com/v1/flood?"
@@ -119,16 +121,77 @@ def get_glofas_baseline(lat, lon):
         )
         ctx = ssl._create_unverified_context()
         try:
+            # This helper currently generates a deterministic synthetic climate
+            # payload; it does not fetch a GloFAS river-discharge response.
             raw = _uzpaleo_offline_urlopen(url, timeout=30, context=ctx).read()
             with open(target_json, "wb") as f:
                 f.write(raw)
-        except Exception:
+            generated_synthetic_payload = True
+            if provenance is not None:
+                provenance.record_fallback(
+                    "GLOFAS-RIVER-DISCHARGE",
+                    fallback_type="synthetic_payload_generator",
+                    reason=(
+                        "_uzpaleo_offline_urlopen generates a synthetic climate "
+                        "payload and does not request the GloFAS API."
+                    ),
+                    provenance_class="SYNTHETIC",
+                    source_kind="deterministic_local_generator",
+                    source_ref="_uzpaleo_offline_urlopen",
+                    file_path=target_json,
+                    temporal_coverage="1950-2025 monthly synthetic values",
+                    parameters={"latitude": lat, "longitude": lon},
+                    note="Payload schema has no daily.river_discharge field.",
+                )
+        except Exception as exc:
+            if provenance is not None:
+                provenance.record_fallback(
+                    "GLOFAS-RIVER-DISCHARGE",
+                    fallback_type="hardcoded_numeric_default",
+                    reason=f"Local fallback generation failed: {type(exc).__name__}.",
+                    provenance_class="SYNTHETIC",
+                    source_kind="hardcoded_constant",
+                    parameters={"latitude": lat, "longitude": lon, "returned_value": 45.0},
+                    units="m3/s",
+                )
             return 45.0
+    elif provenance is not None:
+        provenance.record_source(
+            "GLOFAS-RIVER-DISCHARGE",
+            provenance_class="UNKNOWN",
+            source_kind="local_cache",
+            source_ref="data/external_sources GloFAS JSON cache",
+            file_path=target_json,
+            temporal_coverage="1984-01-01 to 2024-12-31 (requested range; file coverage unverified)",
+            units="m3/s",
+            parameters={"latitude": lat, "longitude": lon},
+            note="Existing cache has no provenance sidecar; original source and processing history are unverified.",
+        )
 
     with open(target_json, "r", encoding="utf-8") as f:
         data = json.load(f)
     vals = [v for v in data.get("daily", {}).get("river_discharge", []) if v is not None]
-    return round(sum(vals) / len(vals), 2) if vals else 45.0
+    if vals:
+        return round(sum(vals) / len(vals), 2)
+
+    if provenance is not None:
+        provenance.record_fallback(
+            "GLOFAS-RIVER-DISCHARGE",
+            fallback_type="hardcoded_numeric_default",
+            reason=(
+                "No non-null daily.river_discharge values were present; "
+                + ("the generated synthetic payload has a different schema."
+                   if generated_synthetic_payload else
+                   "the cached JSON has no usable river-discharge values.")
+            ),
+            provenance_class="SYNTHETIC",
+            source_kind="hardcoded_constant",
+            file_path=target_json,
+            parameters={"latitude": lat, "longitude": lon, "returned_value": 45.0},
+            units="m3/s",
+            note="45.0 is a code default, not an observed or modelled GloFAS value.",
+        )
+    return 45.0
 
 # 4. FAO EcoCrop ekinlar mosligi (0-100 ball)
 def evaluate_crops(air_t, precip_mm, river_q, base_q):

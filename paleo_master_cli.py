@@ -8,6 +8,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from provenance_runtime import ProvenanceRun
+
 PROXIES = {
     "ks":  {"name": "Kesang Cave",      "lat": 42.87, "lon": 81.75},
     "ton": {"name": "Tonnel'naya Cave", "lat": 38.40, "lon": 67.23},
@@ -51,7 +53,7 @@ def compute_weights(lat, lon):
     s = w1 + w2 + w3
     return round(w1 / s, 3), round(w2 / s, 3), round(w3 / s, 3)
 
-def get_soil_profile(lat, lon):
+def get_soil_profile(lat, lon, provenance=None):
     os.makedirs("data", exist_ok=True)
     cache_soil = f"data/soilgrids_{lat:.2f}_{lon:.2f}.json"
     if not os.path.exists(cache_soil):
@@ -68,15 +70,63 @@ def get_soil_profile(lat, lon):
                 vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
                 if vals:
                     parsed[layer["name"]] = sum(vals) / len(vals)
+            defaults = {"soc": 135.0, "clay": 210.0, "phh2o": 78.0}
+            missing = [key for key in defaults if key not in parsed]
             prof = {
-                "soc_g_kg": round(parsed.get("soc", 135.0) / 10.0, 2),
-                "clay_pct": round(parsed.get("clay", 210.0) / 10.0, 1),
-                "ph": round(parsed.get("phh2o", 78.0) / 10.0, 2),
+                "soc_g_kg": round(parsed.get("soc", defaults["soc"]) / 10.0, 2),
+                "clay_pct": round(parsed.get("clay", defaults["clay"]) / 10.0, 1),
+                "ph": round(parsed.get("phh2o", defaults["phh2o"]) / 10.0, 2),
             }
-        except Exception:
+            if provenance is not None:
+                provenance.record_source(
+                    "SOILGRIDS_PROFILE",
+                    provenance_class="OBSERVED",
+                    source_kind="remote_api",
+                    source_ref="ISRIC SoilGrids v2.0 properties/query",
+                    temporal_coverage="Soil property layers; depth intervals 0-5, 5-15, 15-30 cm",
+                    file_path=cache_soil,
+                    parameters={"latitude": lat, "longitude": lon, "available_layers": sorted(parsed)},
+                    units="SOC and clay: g/kg and g/kg-derived; pH: SoilGrids scale",
+                    note="API response parsed and cached; see any field-level defaults recorded separately.",
+                )
+                if missing:
+                    provenance.record_fallback(
+                        "SOILGRIDS_PROFILE",
+                        fallback_type="per_property_hardcoded_default",
+                        reason="SoilGrids response omitted usable values for: " + ", ".join(missing),
+                        provenance_class="SYNTHETIC",
+                        source_kind="hardcoded_constant",
+                        file_path=cache_soil,
+                        parameters={"default_raw_values": {key: defaults[key] for key in missing}},
+                        note="Only missing properties use defaults; other properties came from the API.",
+                    )
+        except Exception as exc:
             prof = {"soc_g_kg": 13.5, "clay_pct": 21.0, "ph": 7.9}
+            if provenance is not None:
+                provenance.record_fallback(
+                    "SOILGRIDS_PROFILE",
+                    fallback_type="hardcoded_profile_defaults",
+                    reason=f"SoilGrids request or parsing failed: {type(exc).__name__}.",
+                    provenance_class="SYNTHETIC",
+                    source_kind="hardcoded_constant",
+                    file_path=cache_soil,
+                    parameters={
+                        "latitude": lat, "longitude": lon,
+                        "returned_defaults": prof,
+                    },
+                    note="Profile values are code defaults, not SoilGrids observations.",
+                )
         with open(cache_soil, "w", encoding="utf-8") as f:
             json.dump(prof, f, indent=2)
+    elif provenance is not None:
+        provenance.record_source(
+            "SOILGRIDS_PROFILE",
+            provenance_class="UNKNOWN",
+            source_kind="local_cache",
+            file_path=cache_soil,
+            parameters={"latitude": lat, "longitude": lon},
+            note="Existing cache has no provenance sidecar; it may contain API values or previously generated defaults.",
+        )
     with open(cache_soil, "r", encoding="utf-8") as f:
         prof = json.load(f)
     soc_s = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
@@ -172,18 +222,122 @@ def load_treerings():
     return tr
 
 def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
+    provenance = ProvenanceRun(
+        site_name=label, latitude=lat, longitude=lon,
+        start_year=start_ce, end_year=end_ce,
+    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
-    soil = get_soil_profile(lat, lon)
+
+    soil = get_soil_profile(lat, lon, provenance=provenance)
+
+    era5_cache = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
+    safe_daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
+    era5_master_existed = os.path.exists(era5_cache)
+    safe_daily_existed = os.path.exists(safe_daily_cache)
     base_t, base_app, base_p, base_et0 = get_era5_full(lat, lon)
+    era5_class = (
+        "UNKNOWN" if era5_master_existed or safe_daily_existed else "SYNTHETIC"
+    )
+    provenance.record_source(
+        "ERA5_1951_1980_BASELINE", provenance_class=era5_class,
+        source_kind="local_cache" if era5_master_existed else (
+            "unverified_daily_cache" if safe_daily_existed else "synthetic_generator"
+        ),
+        file_path=era5_cache if os.path.exists(era5_cache) else None,
+        method="1951-1980 annual means derived from daily/monthly series",
+        temporal_coverage="1950-2025",
+        note=(
+            "The fallback generator creates monthly midpoint values, not daily observations; "
+            "the code's ERA5 label does not establish that these values came from ERA5."
+            if era5_class == "SYNTHETIC" else
+            "Cache has no provenance sidecar; original upstream source cannot be verified."
+        ),
+    )
+
+    cave_sources = [
+        ("CAVE_KS_D18O", "clean_ks06a.csv"), ("CAVE_KS_D18O", "clean_ks08.csv"),
+        ("CAVE_TON_D18O", "clean_ton1.csv"), ("CAVE_TON_D18O", "clean_ton2.csv"),
+        ("CAVE_KS_D13C", "clean_d13c_ks06a.csv"), ("CAVE_KS_D13C", "clean_d13c_ks08.csv"),
+        ("CAVE_TON_D13C", "clean_d13c_ton1.csv"), ("CAVE_TON_D13C", "clean_d13c_ton2.csv"),
+    ]
+    for dataset_id, path in cave_sources:
+        if os.path.isfile(path):
+            provenance.record_source(
+                dataset_id, provenance_class="PROXY", source_kind="local_proxy_csv",
+                file_path=path, units="proxy_val (source-specific)",
+            )
+        else:
+            provenance.record_missing(dataset_id, reason=f"Required proxy file not found: {path}")
 
     ks_o  = load_cave_group([("clean_ks06a.csv", 1000.0), ("clean_ks08.csv", 1000.0)], step_yr)
     ton_o = load_cave_group([("clean_ton1.csv", 1.0), ("clean_ton2.csv", 1.0)], step_yr)
     ks_c  = load_cave_group([("clean_d13c_ks06a.csv", 1000.0), ("clean_d13c_ks08.csv", 1000.0)], step_yr)
     ton_c = load_cave_group([("clean_d13c_ton1.csv", 1.0), ("clean_d13c_ton2.csv", 1.0)], step_yr)
+    tr_path = "data/kyrg_treering_master.csv"
     tr_map = load_treerings()
+    if tr_map:
+        provenance.record_source(
+            "KYRGYZ_TREE_RINGS", provenance_class="PROXY",
+            source_kind="local_proxy_csv", file_path=tr_path,
+            units="treering_z",
+        )
+    else:
+        provenance.record_missing(
+            "KYRGYZ_TREE_RINGS", reason=f"Tree-ring file missing or empty: {tr_path}"
+        )
+
     guliya_map = load_guliya_ice()
+    guliya_candidates = [
+        "guliya_ice_2437_guliya2015_raw_d180_dex.txt",
+        "guliya_ice_2437_guliya2015_100yavgs_d180_dex.txt",
+        "guliya_ice_2437_guliya-d18o.txt",
+        "guliya_ice_2437_guliya1997.txt",
+    ]
+    guliya_file = next(
+        (os.path.join("data/external_sources", name) for name in guliya_candidates
+         if os.path.isfile(os.path.join("data/external_sources", name))), None
+    )
+    if guliya_map and guliya_file:
+        provenance.record_source(
+            "GULIYA_ICE_CORE", provenance_class="PROXY",
+            source_kind="local_proxy_text", file_path=guliya_file,
+            units="d18O anomaly (source units require verification)",
+        )
+    else:
+        provenance.record_missing(
+            "GULIYA_ICE_CORE", reason="No usable Guliya ice-core candidate file was loaded."
+        )
+
     solar_map = load_solar_tsi()
-    base_q = get_glofas_baseline(lat, lon)
+    solar_candidates = [
+        "solar_tsi_steinhilber2012-noaa.txt",
+        "solar_tsi_steinhilber2012.txt",
+        "solar_tsi_steinhilber2009tsi.txt",
+    ]
+    solar_file = next(
+        (os.path.join("data/external_sources", name) for name in solar_candidates
+         if os.path.isfile(os.path.join("data/external_sources", name))), None
+    )
+    if solar_map and solar_file:
+        provenance.record_source(
+            "SOLAR_TSI_STEINHILBER", provenance_class="RECONSTRUCTED",
+            source_kind="local_reconstruction_text", file_path=solar_file,
+            units="W/m2 anomaly (as interpreted by loader)",
+        )
+    else:
+        provenance.record_missing(
+            "SOLAR_TSI_STEINHILBER", reason="No usable solar TSI candidate file was loaded."
+        )
+
+    # GloFAS loader records the actual cache/synthetic/default path in this run.
+    base_q = get_glofas_baseline(lat, lon, provenance=provenance)
+    provenance.record_source(
+        "NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
+        source_kind="hard_coded_parameter_table",
+        method="piecewise linear interpolation",
+        temporal_coverage=f"{NATURAL_FORCING[0][0]} to {NATURAL_FORCING[-1][0]} CE",
+        note="Values are embedded in source code; no dataset citation or version metadata is attached.",
+    )
 
     ks_ok, ton_ok = sorted(ks_o.keys()), sorted(ton_o.keys())
     ks_ck, ton_ck = sorted(ks_c.keys()), sorted(ton_c.keys())
@@ -301,7 +455,11 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
     with open(out_html, "w", encoding="utf-8") as f:
         f.write(html)
 
-    print(f"\nEksport qilindi:\n  1. CSV:     {out_csv}\n  2. HTML:    {out_html}\n  3. GeoJSON: {out_geo} (QGIS uchun)")
+    safe_audit = f"results/PROVENANCE_{safe}_{start_ce}_{end_ce}_CE.json"
+    provenance.write_json(safe_audit)
+
+    print(f"\nEksport qilindi:\n  1. CSV:     {out_csv}\n  2. HTML:    {out_html}\n  3. GeoJSON: {out_geo} (QGIS uchun)\n  4. Audit:   {safe_audit}")
+    print(f"Audit: {provenance.summary()}")
     return out_html
 
 if __name__ == "__main__":

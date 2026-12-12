@@ -9,20 +9,136 @@ import urllib.request
 CACHE_FILE = "data/soil_cache.json"
 ctx = ssl._create_unverified_context()
 
-def _load_cache():
+def _load_cache(provenance=None):
+    """Load the soil cache and optionally record its read state."""
     os.makedirs("data", exist_ok=True)
-    if os.path.exists(CACHE_FILE):
-        try:
-            with open(CACHE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            return {}
-    return {}
 
-def _save_cache(cache):
-    os.makedirs("data", exist_ok=True)
-    with open(CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(cache, f, ensure_ascii=False, indent=2)
+    if not os.path.exists(CACHE_FILE):
+        if provenance is not None:
+            provenance.record(
+                "cache",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNKNOWN",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="missing",
+                method="json_cache_read",
+                parameters={"cache_path": CACHE_FILE, "record_count": 0},
+                note="Kesh fayli mavjud emas; bo'sh kesh bilan davom etiladi.",
+            )
+        return {}
+
+    try:
+        with open(CACHE_FILE, "r", encoding="utf-8") as cache_stream:
+            cache = json.load(cache_stream)
+
+        if not isinstance(cache, dict):
+            if provenance is not None:
+                provenance.record(
+                    "cache",
+                    dataset_id="soilgrids_bonitet",
+                    provenance_class="UNAVAILABLE",
+                    source_kind="local_cache",
+                    file_path=CACHE_FILE,
+                    status="invalid_structure",
+                    method="json_cache_read",
+                    parameters={"root_type": type(cache).__name__},
+                    note="Kesh JSON'i obyekt/dictionary shaklida emas.",
+                )
+            return {}
+
+        if provenance is not None:
+            provenance.record(
+                "cache",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNKNOWN",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="empty" if not cache else "loaded",
+                method="json_cache_read",
+                parameters={"record_count": len(cache), "cache_path": CACHE_FILE},
+                note=(
+                    "Kesh fayli to'g'ri o'qildi, ammo yozuvlar mavjud emas."
+                    if not cache else
+                    "Kesh fayli muvaffaqiyatli o'qildi."
+                ),
+            )
+        return cache
+    except json.JSONDecodeError as exc:
+        if provenance is not None:
+            provenance.record(
+                "cache",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNAVAILABLE",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="corrupt_json",
+                method="json_cache_read",
+                parameters={
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                    "line": exc.lineno,
+                    "column": exc.colno,
+                },
+                note="Kesh JSON'i buzilgan yoki to'liq yozilmagan; bo'sh kesh bilan davom etiladi.",
+            )
+        return {}
+    except OSError as exc:
+        if provenance is not None:
+            provenance.record(
+                "cache",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNAVAILABLE",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="read_error",
+                method="json_cache_read",
+                parameters={"error_type": type(exc).__name__, "error": str(exc)},
+                note="Kesh faylini o'qishda operatsion tizim xatosi yuz berdi.",
+            )
+        return {}
+
+def _save_cache(cache, provenance=None):
+    """Save the soil cache and optionally record the write outcome."""
+    try:
+        os.makedirs("data", exist_ok=True)
+        with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False, indent=2)
+
+        if provenance is not None:
+            provenance.record(
+                "cache",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNKNOWN",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="written",
+                method="json_cache_write",
+                parameters={
+                    "record_count": len(cache) if isinstance(cache, dict) else None,
+                    "file_size_bytes": os.path.getsize(CACHE_FILE),
+                    "cache_path": CACHE_FILE,
+                },
+                note="Kesh fayli muvaffaqiyatli yozildi; yozuvlar soni va fayl hajmi qayd etildi.",
+            )
+    except Exception as exc:
+        if provenance is not None:
+            provenance.record(
+                "cache",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="UNAVAILABLE",
+                source_kind="local_cache",
+                file_path=CACHE_FILE,
+                status="write_error",
+                method="json_cache_write",
+                parameters={
+                    "record_count": len(cache) if isinstance(cache, dict) else None,
+                    "error_type": type(exc).__name__,
+                    "error": str(exc),
+                },
+                note="Kesh faylini yozish muvaffaqiyatsiz tugadi.",
+            )
+        raise
 
 def _calc_bonitet(soc, clay, sand, ph):
     # O'zbekiston voha va tog'oldi tuproqlari uchun agro-bonitet (0-100)
@@ -90,16 +206,96 @@ def _fetch_openmeteo_fallback(lat, lon):
             "source": "Offline_Default", "updated_at": int(time.time()), "is_fallback": True
         }
 
-def _background_heal(key, lat, lon):
-    res = _fetch_isric_soilgrids(lat, lon)
-    if res:
-        cache = _load_cache()
-        cache[key] = res
-        _save_cache(cache)
+def _background_heal(key, lat, lon, provenance=None):
+    """Retry SoilGrids in the background and persist an audit of the outcome."""
+    audit = provenance
+    if audit is None:
+        from provenance_runtime import ProvenanceRun
+        audit = ProvenanceRun(
+            site_name=f"Background SoilGrids healing {key}",
+            latitude=lat,
+            longitude=lon,
+        )
 
-def get_soilgrids_profile(lat, lon):
+    res = _fetch_isric_soilgrids(lat, lon)
+    cache_updated = False
+    failure_reason = "SoilGrids so'rovi muvaffaqiyatsiz tugadi yoki yaroqli ma'lumot qaytarmadi."
+
+    if res:
+        try:
+            cache = _load_cache(audit)
+            cache[key] = res
+            _save_cache(cache, audit)
+            cache_updated = True
+        except Exception as exc:
+            failure_reason = f"SoilGrids javobi olindi, ammo keshni yozib bo'lmadi: {exc}"
+
+        audit.record_source(
+            "soilgrids_bonitet",
+            provenance_class="OBSERVED" if (
+                res.get("source") == "ISRIC_SoilGrids_v2" and not res.get("is_fallback")
+            ) else "UNKNOWN",
+            source_kind="remote_api",
+            source_ref="ISRIC SoilGrids v2.0",
+            status="background_request_succeeded",
+            method="background_cache_refresh",
+            file_path=CACHE_FILE if cache_updated else None,
+            parameters={
+                "cache_key": key,
+                "latitude": lat,
+                "longitude": lon,
+                "returned_source": res.get("source"),
+                "is_fallback": bool(res.get("is_fallback")),
+                "score": res.get("score"),
+            },
+            note="Fon rejimidagi SoilGrids qayta so'rovi natijasi.",
+        )
+    else:
+        audit.record_missing(
+            "soilgrids_bonitet",
+            reason=failure_reason,
+        )
+
+    audit.record(
+        "cache_update",
+        dataset_id="soilgrids_bonitet",
+        provenance_class="OBSERVED" if cache_updated else "UNAVAILABLE",
+        source_kind="local_cache",
+        file_path=CACHE_FILE if cache_updated else None,
+        status="updated" if cache_updated else "not_updated",
+        method="background_cache_refresh",
+        parameters={
+            "cache_key": key,
+            "latitude": lat,
+            "longitude": lon,
+            "cache_updated": cache_updated,
+            "request_succeeded": bool(res),
+            "returned_source": res.get("source") if res else None,
+        },
+        note=(
+            "Fon rejimida kesh muvaffaqiyatli yangilandi."
+            if cache_updated else
+            "Fon rejimidagi so'rovdan keyin kesh yangilanmadi."
+        ),
+    )
+
+    # The HTTP response may already have been serialized before this thread ends.
+    # Persist a separate completion record so the background result is not lost.
+    try:
+        os.makedirs("results", exist_ok=True)
+        safe_key = key.replace("-", "m").replace(".", "_")
+        audit_path = os.path.join(
+            "results",
+            f"PROVENANCE_SOIL_HEAL_{safe_key}_{time.time_ns()}.json",
+        )
+        audit.write_json(audit_path)
+    except Exception:
+        # Audit persistence must not crash the daemon thread.
+        pass
+
+def get_soilgrids_profile(lat, lon, provenance=None):
     key = f"{lat:.3f}_{lon:.3f}"
-    cache = _load_cache()
+    cache = _load_cache(provenance)
     now = int(time.time())
 
     # 1. Agar keshda haqiqiy ISRIC ma'lumoti bo'lsa (30 kungacha yangi hisoblanadi)
@@ -109,14 +305,14 @@ def get_soilgrids_profile(lat, lon):
             return rec["score"]
         # Agar oldin fallback yozilgan bo'lsa, fonda ISRIC ni qayta tekshirib yangilaydi
         if rec.get("is_fallback"):
-            threading.Thread(target=_background_heal, args=(key, lat, lon), daemon=True).start()
+            threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
             return rec["score"]
 
     # 2. ISRIC SoilGrids v2.0 dan olishga urinish
     live = _fetch_isric_soilgrids(lat, lon)
     if live:
         cache[key] = live
-        _save_cache(cache)
+        _save_cache(cache, provenance)
         return live["score"]
 
     # 3. Keshdagi yaqin nuqtalardan IDW interpolyatsiya (Spatial Self-Healing)
@@ -126,21 +322,52 @@ def get_soilgrids_profile(lat, lon):
             olat, olon = map(float, k_old.split("_"))
             d = math.hypot((lat - olat) * 111.0, (lon - olon) * 85.0)
             if d < 120.0:
-                valid_neighbors.append((1.0 / max(d, 0.5), r_old["score"]))
+                weight = 1.0 / max(d, 0.5)
+                valid_neighbors.append((weight, r_old["score"], k_old, d))
 
     if valid_neighbors:
-        idw_score = round(sum(w * s for w, s in valid_neighbors) / sum(w for w, _ in valid_neighbors), 1)
+        idw_score = round(sum(w * s for w, s, _, _ in valid_neighbors) / sum(w for w, _, _, _ in valid_neighbors), 1)
+        if provenance is not None:
+            provenance.record(
+                "interpolation",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="RECONSTRUCTED",
+                status="interpolation_used",
+                method="inverse_distance_weighting",
+                source_kind="local_soil_cache",
+                parameters={
+                    "target": {"latitude": lat, "longitude": lon},
+                    "distance_metric": "approximate_euclidean_km",
+                    "distance_formula": "hypot((delta_lat)*111, (delta_lon)*85)",
+                    "maximum_neighbor_distance_km": 120.0,
+                    "weight_formula": "1 / max(distance_km, 0.5)",
+                    "neighbors": [
+                        {
+                            "cache_key": key,
+                            "latitude": float(key.split("_")[0]),
+                            "longitude": float(key.split("_")[1]),
+                            "distance_km": round(distance, 6),
+                            "weight": round(weight, 9),
+                            "source_score": score,
+                        }
+                        for weight, score, key, distance in valid_neighbors
+                    ],
+                    "neighbor_count": len(valid_neighbors),
+                    "result_score": idw_score,
+                },
+                note="IDW qiymati faqat fallback bo'lmagan lokal kesh nuqtalaridan hisoblandi.",
+            )
         fb = {"score": idw_score, "source": "Spatial_IDW_Heal", "updated_at": now, "is_fallback": True}
         cache[key] = fb
-        _save_cache(cache)
-        threading.Thread(target=_background_heal, args=(key, lat, lon), daemon=True).start()
+        _save_cache(cache, provenance)
+        threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
         return idw_score
 
     # 4. Muqobil GeoModel + fonda o'zini yangilash
     fb = _fetch_openmeteo_fallback(lat, lon)
     cache[key] = fb
-    _save_cache(cache)
-    threading.Thread(target=_background_heal, args=(key, lat, lon), daemon=True).start()
+    _save_cache(cache, provenance)
+    threading.Thread(target=_background_heal, args=(key, lat, lon, provenance), daemon=True).start()
     return fb["score"]
 
 if __name__ == "__main__":
@@ -157,6 +384,10 @@ if __name__ == "__main__":
         print(f"  ✓ {name:12s}: Bonitet = {sc} / 100 | Manba: {c.get('source')} | Gumus(SOC)={c.get('soc')} g/kg, Loy={c.get('clay')}%, pH={c.get('ph')}")
 
 def _uzpaleo_offline_urlopen(url, *args, **kwargs):
+    # Real API is the default. Synthetic responses are allowed only by explicit opt-in.
+    if os.environ.get("UZPALEO_ENABLE_SYNTHETIC_OFFLINE") != "1":
+        return urllib.request.urlopen(url, *args, **kwargs)
+
     import io, json, os
     os.makedirs("data", exist_ok=True)
     u = str(url or "")
