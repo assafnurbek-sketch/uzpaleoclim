@@ -109,6 +109,9 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
         daily = payload.get("daily") or {}
         hourly = payload.get("hourly") or {}
         dates = daily.get("time") or []
+        for variable in DAILY_VARS:
+            if len(daily.get(variable) or []) != len(dates):
+                raise RuntimeError(f"Daily variable length mismatch: {variable} for {site['site_id']}")
         hourly_dates = hourly.get("time") or []
         dew = hourly.get("dew_point_2m") or []
         wind = hourly.get("wind_speed_10m") or []
@@ -124,6 +127,8 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
 
         for index, day_text in enumerate(dates):
             bucket = hourly_by_day.get(day_text, {"dew": [], "wind": []})
+            dew_valid_count = sum(value is not None for value in bucket["dew"])
+            wind_valid_count = sum(value is not None for value in bucket["wind"])
             dew_mean = _mean(bucket["dew"])
             wind_mean = _mean(bucket["wind"])
             tmax = _number(daily["temperature_2m_max"][index])
@@ -134,7 +139,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
             local_eto = None
             if (tmax is not None and tmin is not None and dew_mean is not None
                     and wind_mean is not None and radiation is not None
-                    and len(bucket["dew"]) >= 20 and len(bucket["wind"]) >= 20):
+                    and dew_valid_count >= 20 and wind_valid_count >= 20):
                 local_eto = calculate_fao56_eto(
                     day=date.fromisoformat(day_text),
                     latitude_deg=site["latitude"],
@@ -161,8 +166,8 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float]:
                 "shortwave_radiation_mj_m2_day": radiation,
                 "provider_eto_fao56_mm_day": provider_eto,
                 "local_fao56_eto_mm_day": local_eto,
-                "hourly_dewpoint_count": len(bucket["dew"]),
-                "hourly_wind_count": len(bucket["wind"]),
+                "hourly_dewpoint_valid_count": dew_valid_count,
+                "hourly_wind_valid_count": wind_valid_count,
             })
         time.sleep(0.25)
     if api_elevation_m is None:
@@ -185,10 +190,19 @@ def main() -> int:
     for site in SITES:
         rows, api_elevation_m = fetch_site(site, args.start, args.end)
         all_rows.extend(rows)
-        site_meta.append({**site, "api_dem_elevation_m": api_elevation_m})
+        site_meta.append({
+            **site,
+            "api_dem_elevation_m": api_elevation_m,
+            "published_to_api_dem_elevation_difference_m": (
+                api_elevation_m - site["published_elevation_m"]
+                if site["published_elevation_m"] is not None else None
+            ),
+        })
 
+    if not all_rows:
+        raise RuntimeError("ERA5 acquisition returned no daily observations.")
     output = args.output_dir / "uzpac_era5_daily_sites_1950_2025.csv"
-    fields = list(all_rows[0]) if all_rows else []
+    fields = list(all_rows[0])
     with output.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
