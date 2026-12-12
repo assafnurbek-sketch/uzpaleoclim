@@ -250,7 +250,7 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
               "PASS" if uncertainty_linked == len(observations) and observations
               else "NOT VERIFIED",
               f"{uncertainty_linked}/{len(observations)} matched observations linked to a unique NOAA chronology uncertainty; column_present={uncertainty_column_found}."),
-        Check("raw_value_preservation", "PASS" if matched == len(observations) else "FAIL",
+        Check("raw_value_preservation", "PASS" if matched == len(clean_rows) and matched == len(observations) else "FAIL",
               "Matched isotope values are retained unchanged; no centering or normalization is applied."),
     ]
     return observations, checks
