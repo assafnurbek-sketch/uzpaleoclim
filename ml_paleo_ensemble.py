@@ -421,7 +421,7 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
 <style>body{{font-family:system-ui,sans-serif;background:#f8fafc;margin:24px}}.wrap{{max-width:1080px;margin:auto;background:#fff;padding:22px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07)}}table{{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}}th,td{{border:1px solid #e2e8f0;padding:8px;text-align:center}}th{{background:#f1f5f9}}</style></head>
 <body><div class="wrap">
 <h2>{label} ({lat}°N, {lon}°E) — UzPaleoClim Top-3 ML Ansambl Hisoboti ({start_ce}–{end_ce} CE)</h2>
-<p style="color:#475569;font-size:13px">Algoritmlar: <b>Random Forest</b> + <b>Gradient Boosting</b> + <b>Gaussian Process</b> | Kalibratsiya ({metrics['train_years']}): Harorat MAE = <b>{metrics['mae_T']} °C</b>, Yog'in MAE = <b>{metrics['mae_P']} mm</b></p>
+<p style="color:#475569;font-size:13px">Algoritmlar: <b>Random Forest</b> + <b>Gradient Boosting</b> + <b>Gaussian Process</b> | Kalibratsiya ({metrics['train_years']}): Harorat MAE = <b>{metrics['validation_mae_T']} °C</b>, Yog'in MAE = <b>{metrics['validation_mae_P']} mm</b></p>
 <table><thead><tr>
   <th>Yil (CE)</th><th>RF T</th><th>GBR T</th><th>GPR T</th>
   <th>Ansambl T (±σ)</th><th>Real his qil. T</th><th>Ansambl Yog'in</th><th>Daryo oqimi</th><th>Eng mos ekin</th>
