@@ -1,5 +1,8 @@
 import csv
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+require_scientific_formula_use("multi_step_forecast.py", ["SCEN-001","GHG-005"])
+
 with open("real_input_template.csv", "r", newline="") as f:
     rows = sorted(csv.DictReader(f), key=lambda r: float(r["age_bp"]), reverse=True)
 
