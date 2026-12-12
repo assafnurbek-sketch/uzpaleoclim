@@ -502,7 +502,7 @@
       "units": "ET0 mm day−1; Rn,G MJ m−2 day−1; T °C; u2 m s−1; es,ea,Δ,γ kPa-based FAO-56 units",
       "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Implements the standardized FAO-56 daily grass-reference equation with explicit temperature, dewpoint, wind-height, radiation, latitude and elevation inputs. Missing inputs fail closed. It is not crop ETc, actual ET, a catchment water balance, or a locally validated station product; ERA5 inputs remain gridded model reanalysis."
+      "finding": "Implements the standardized FAO-56 daily grass-reference equation with explicit temperature, mean relative humidity, wind-height, radiation, latitude and elevation inputs. Missing inputs fail closed. It is not crop ETc, actual ET, a catchment water balance, or a locally validated station product; ERA5 inputs remain gridded model reanalysis."
     },
     {
       "id": "AGRO-004",
