@@ -1,0 +1,117 @@
+import io
+import json
+import urllib.error
+import unittest
+from http.server import HTTPServer
+
+import app_web
+from app_web import (
+    ANALYSIS_LOCK,
+    UnifiedPaleoHandler,
+    classify_analysis_exception,
+)
+from uzpac.api.errors import APIError
+
+
+class FakeHandler:
+    def __init__(self, path):
+        self.path = path
+        self.status = None
+        self.headers = {}
+        self.body = io.BytesIO()
+        self.wfile = self.body
+        self.errors = []
+
+    def send_response(self, status):
+        self.status = status
+
+    def send_header(self, name, value):
+        self.headers[name] = value
+
+    def end_headers(self):
+        pass
+
+    def send_error(self, status, message=None):
+        self.status = status
+        self.errors.append(message or "")
+
+
+class RenderRouteRegressionTests(unittest.TestCase):
+    def test_sidebar_script_route_ignores_cache_query(self):
+        handler = FakeHandler("/uzp_sidebar.js?v=1797020347")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        self.assertIn("javascript", handler.headers["Content-Type"])
+        self.assertGreater(len(handler.body.getvalue()), 1000)
+
+    def test_site_registry_json_has_an_explicit_get_route(self):
+        handler = FakeHandler("/data/master_220_sites.json?v=1797071456115")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        self.assertIn("application/json", handler.headers["Content-Type"])
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(len(payload["sites"]), 220)
+
+    def test_health_route_reports_running_version(self):
+        handler = FakeHandler("/healthz")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["version"], "1.1.1")
+
+    def test_unknown_get_route_returns_404_instead_of_empty_response(self):
+        handler = FakeHandler("/this-route-does-not-exist")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 404)
+
+    def test_open_analysis_uses_initialized_window_state(self):
+        self.assertIn("window.__uzpacAnalysisInitialized", app_web.HTML_PAGE)
+        self.assertNotIn("if (!initializedAnalysis)", app_web.HTML_PAGE)
+
+    def test_server_uses_threaded_http_server(self):
+        self.assertTrue(issubclass(app_web.ThreadingHTTPServer, HTTPServer))
+
+    def test_analysis_lock_rejects_a_second_concurrent_analysis(self):
+        handler = FakeHandler("/api/run_all")
+        handler._send_api_error = lambda error: setattr(handler, "captured_error", error)
+        self.assertTrue(ANALYSIS_LOCK.acquire(blocking=False))
+        try:
+            self.assertFalse(UnifiedPaleoHandler._acquire_analysis_lock(handler))
+            self.assertIsInstance(handler.captured_error, APIError)
+            self.assertEqual(handler.captured_error.status, 503)
+            self.assertEqual(handler.captured_error.code, "analysis_busy")
+        finally:
+            ANALYSIS_LOCK.release()
+
+
+class AnalysisErrorClassificationTests(unittest.TestCase):
+    def test_proxy_coverage_failure_is_a_scientific_input_error(self):
+        error = classify_analysis_exception(
+            ValueError("ML training blocked: proxy coverage is insufficient.")
+        )
+        self.assertEqual(error.status, 422)
+        self.assertEqual(error.code, "scientific_input_unavailable")
+
+    def test_unknown_site_selection_is_a_client_error(self):
+        error = classify_analysis_exception(
+            ValueError("Unknown archaeological site IDs: site_9")
+        )
+        self.assertEqual(error.status, 400)
+        self.assertEqual(error.code, "invalid_request")
+
+    def test_upstream_timeout_is_service_unavailable(self):
+        error = classify_analysis_exception(
+            urllib.error.URLError("timed out")
+        )
+        self.assertEqual(error.status, 503)
+        self.assertEqual(error.code, "upstream_data_unavailable")
+
+    def test_unexpected_error_remains_an_internal_server_error(self):
+        error = classify_analysis_exception(RuntimeError("unexpected numerical bug"))
+        self.assertEqual(error.status, 500)
+        self.assertEqual(error.code, "internal_analysis_error")
+
+
+if __name__ == "__main__":
+    unittest.main()

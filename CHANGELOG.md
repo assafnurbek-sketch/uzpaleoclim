@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.1 — 2026-12-12
+
+Render/API stability hotfix on the 1.1.0 engineering baseline.
+
+- Fix the cache-busted sidebar script route and explicitly serve the 220-site
+  registry JSON requested by the frontend.
+- Add a `/healthz` endpoint reporting application version.
+- Fix the undeclared frontend analysis-initialization variable.
+- Switch to a threaded HTTP server so synchronous analysis does not block
+  static assets and health checks.
+- Serialize expensive analysis requests to protect shared result files; return
+  a structured HTTP 503 when another analysis is already running.
+- Log unexpected calculation failures with tracebacks and distinguish known
+  scientific-input/coverage and upstream-data failures from internal errors.
+- Return explicit 404 responses for unknown paths.
+- Add regression tests for routing, initialization, concurrency and API error
+  classification.
+
+This patch improves service stability and diagnosis. It does not complete the
+scientific validation or asynchronous workflow items listed in 1.1.0.
+
 ## 1.1.0 — 2026-12-12
 
 This release is a software-engineering and data-integrity baseline. It does
