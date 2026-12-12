@@ -545,14 +545,19 @@ def _pm_safe_era5_daily(url, lat, lon):
             )
         with open(sidecar, "r", encoding="utf-8") as fp:
             metadata = json.load(fp)
+        digest = hashlib.sha256()
+        with open(cpath, "rb") as fp:
+            for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                digest.update(chunk)
         if (
             metadata.get("source") != "Open-Meteo Archive API"
             or metadata.get("model") != "ERA5-Seamless"
             or metadata.get("url") != url
             or metadata.get("latitude") != float(lat)
             or metadata.get("longitude") != float(lon)
+            or metadata.get("daily_json_sha256") != digest.hexdigest()
         ):
-            raise RuntimeError("Daily climate cache provenance does not match the requested provider, model, URL and coordinates.")
+            raise RuntimeError("Daily climate cache provenance or content hash does not match the requested provider, model, URL and coordinates.")
         with open(cpath, "r", encoding="utf-8") as fp:
             cached = json.load(fp)
         if not isinstance(cached, dict) or not cached.get("time"):
@@ -573,6 +578,10 @@ def _pm_safe_era5_daily(url, lat, lon):
         raise RuntimeError("Archive API daily variables have inconsistent or empty lengths.")
     with open(cpath, "w", encoding="utf-8") as fp:
         json.dump(daily, fp)
+    digest = hashlib.sha256()
+    with open(cpath, "rb") as fp:
+        for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+            digest.update(chunk)
     with open(sidecar, "w", encoding="utf-8") as fp:
         json.dump({
             "source": "Open-Meteo Archive API",
@@ -581,6 +590,7 @@ def _pm_safe_era5_daily(url, lat, lon):
             "latitude": float(lat),
             "longitude": float(lon),
             "temporal_coverage": [daily["time"][0], daily["time"][-1]],
+            "daily_json_sha256": digest.hexdigest(),
             "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
             "variables": list(required),
         }, fp, indent=2)
