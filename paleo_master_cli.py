@@ -16,6 +16,9 @@ from uzpac.science.shared_proxy_methods import (
     compute_proxy_weights as compute_weights,
     haversine_km,
     interpolate_forcing,
+    interpolate_proxy as interp_val,
+    require_proxy_value,
+    block_unverified_forcing,
 )
 
 
@@ -208,22 +211,6 @@ def load_cave_group(sources, step_yr):
             bins[b].append(val - mean_v)
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
-def interp_val(d_map, sorted_k, y):
-    """Linearly interpolate only inside proxy coverage; never extrapolate."""
-    if not d_map or not sorted_k:
-        raise ValueError("Cannot interpolate: proxy series is empty.")
-    if y in d_map:
-        return d_map[y]
-    if y < sorted_k[0] or y > sorted_k[-1]:
-        raise ValueError(
-            f"Requested year {y} is outside proxy coverage "
-            f"{sorted_k[0]}..{sorted_k[-1]}; extrapolation is disabled."
-        )
-    for i in range(len(sorted_k) - 1):
-        y1, y2 = sorted_k[i], sorted_k[i + 1]
-        if y1 <= y <= y2:
-            return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    raise ValueError(f"No interpolation interval found for year {y}.")
 
 def load_treerings():
     tr = {}
@@ -237,6 +224,17 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
+    )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The embedded volcanic/solar forcing table has UNKNOWN provenance, "
+            "no verified primary citation, calibration or uncertainty. It is "
+            "disabled until its source and calibration are established."
+        ),
     )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
 
@@ -341,14 +339,6 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
 
     # GloFAS loader records the actual cache/synthetic/default path in this run.
     base_q = get_glofas_baseline(lat, lon, provenance=provenance)
-    provenance.record_source(
-        "NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
-        source_kind="hard_coded_parameter_table",
-        method="piecewise linear interpolation",
-        temporal_coverage=f"{NATURAL_FORCING[0][0]} to {NATURAL_FORCING[-1][0]} CE",
-        note="Values are embedded in source code; no dataset citation or version metadata is attached.",
-    )
-
     ks_ok, ton_ok = sorted(ks_o.keys()), sorted(ton_o.keys())
     ks_ck, ton_ck = sorted(ks_c.keys()), sorted(ton_c.keys())
     ref_o = (w_ks + 0.5 * w_iss) * interp_val(ks_o, ks_ok, 1950) + (w_ton + 0.5 * w_iss) * interp_val(ton_o, ton_ok, 1950)
@@ -365,18 +355,21 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
 
         half = max(1, step_yr // 2)
         tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-        tr_z = round(sum(tr_vals) / len(tr_vals), 3) if tr_vals else None
+        tr_z = require_proxy_value(
+            round(sum(tr_vals) / len(tr_vals), 3) if tr_vals else None,
+            "KYRGYZ_TREE_RINGS", y,
+        )
 
         volc_aod, _ = interp_forcing(y)
-        solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-        gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
+        solar_tsi = interp_series(solar_map, y)
+        gul_anom = interp_series(guliya_map, y)
 
         dv = d18o - ref_o
         dt_volc = -1.65 * (volc_aod - 0.02)
         dt_sol = 0.35 * solar_tsi
         dt_gul = 0.12 * gul_anom
-        tr_t_adj = (0.28 * tr_z) if tr_z is not None else 0.0
-        tr_p_adj = (22.0 * tr_z * (base_p / 594.1)) if tr_z is not None else 0.0
+        tr_t_adj = 0.28 * tr_z
+        tr_p_adj = 22.0 * tr_z * (base_p / 594.1)
 
         air_t = round(base_t + dv * 0.75 + dt_volc + dt_sol + dt_gul + tr_t_adj, 2)
         feels_t = round(base_app + dv * 0.85 + dt_volc * 1.15 + dt_sol + dt_gul + tr_t_adj * 1.1, 2)

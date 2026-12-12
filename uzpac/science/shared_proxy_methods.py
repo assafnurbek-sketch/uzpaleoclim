@@ -27,6 +27,33 @@ LEGACY_FORCING_PROFILE = (
     (1650, 0.12, -0.95), (1815, 0.48, -0.45), (1950, 0.02, 0.20),
 )
 
+
+def interpolate_proxy(values: dict[float, float], sorted_years: list[float], year: float) -> float:
+    """Interpolate a proxy value only within verified series coverage.
+
+    Missing/empty series, invalid year ordering, incomplete key maps and
+    out-of-coverage requests fail closed; no edge clamping or zero fallback.
+    """
+    if not values or not sorted_years:
+        raise ValueError("Cannot interpolate: proxy series is empty.")
+    if any(right <= left for left, right in zip(sorted_years, sorted_years[1:])):
+        raise ValueError("Proxy years must be strictly increasing.")
+    if any(key not in values for key in sorted_years):
+        raise ValueError("Proxy year index contains keys absent from the value map.")
+    if year < sorted_years[0] or year > sorted_years[-1]:
+        raise ValueError(
+            f"Requested year {year} is outside proxy coverage "
+            f"{sorted_years[0]}..{sorted_years[-1]}; extrapolation is disabled."
+        )
+    if year in values:
+        return values[year]
+    for left, right in zip(sorted_years, sorted_years[1:]):
+        if left <= year <= right:
+            fraction = (year - left) / (right - left)
+            return values[left] + fraction * (values[right] - values[left])
+    raise ValueError(f"No interpolation interval found for year {year}.")
+
+
 def interpolate_forcing(year: float, profile: tuple[tuple[int, float, float], ...]) -> tuple[float, float]:
     """Linearly interpolate within profile coverage; never extrapolate."""
     if len(profile) < 2:
@@ -68,3 +95,36 @@ def compute_proxy_weights(lat: float, lon: float) -> tuple[float, float, float]:
     raw = [1.0 / distances[0] ** 1.5, 1.0 / distances[1] ** 1.5, 0.65 / distances[2] ** 1.5]
     total = sum(raw)
     return tuple(round(value / total, 3) for value in raw)
+
+
+def require_proxy_value(value: float | None, dataset_id: str, year: int) -> float:
+    """Require an observed proxy value; never convert missing data to neutral zero."""
+    if value is None or not math.isfinite(float(value)):
+        raise ValueError(
+            f"Required proxy {dataset_id} has no valid value for year {year}; "
+            "the scientific calculation is blocked rather than substituting zero."
+        )
+    return float(value)
+
+
+def block_unverified_forcing(
+    provenance,
+    dataset_id: str,
+    audit_path: str,
+    *,
+    note: str,
+) -> None:
+    """Persist an explicit UNKNOWN-forcing block and stop the scientific run."""
+    provenance.record(
+        "calculation_blocked",
+        dataset_id=dataset_id,
+        provenance_class="UNKNOWN",
+        source_kind="hard_coded_parameter_table",
+        status="blocked_unverified",
+        note=note,
+    )
+    provenance.write_json(audit_path)
+    raise RuntimeError(
+        f"Scientific calculation blocked: {dataset_id} is UNKNOWN and is not "
+        f"permitted to influence model outputs. Provenance audit: {audit_path}"
+    )
