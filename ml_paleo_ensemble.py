@@ -8,6 +8,7 @@ from paleo_master_cli import (
     compute_weights, get_era5_full, load_cave_group,
     interp_val, load_treerings, interp_forcing
 )
+from provenance_runtime import ProvenanceRun
 from integrate_all_external_sources import (
     load_guliya_ice, load_solar_tsi, get_glofas_baseline, evaluate_crops, interp_series
 )
@@ -323,6 +324,39 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
     return (means, stds), models_t, models_app, models_p, metrics
 
 def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
+    provenance = ProvenanceRun(
+        site_name=label, latitude=lat, longitude=lon,
+        start_year=start_ce, end_year=end_ce,
+    )
+    proxy_files = [
+        "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
+        "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",
+        "clean_d13c_ton1.csv", "clean_d13c_ton2.csv",
+    ]
+    for path in proxy_files:
+        if os.path.isfile(path):
+            provenance.record_source(
+                path, provenance_class="PROXY", source_kind="local_proxy_csv",
+                file_path=path, units="proxy_val (source-specific)",
+                note="Raw units and chronology require source-specific verification.",
+            )
+        else:
+            provenance.record_missing(path, reason="Required local proxy file is absent.")
+    tree_path = "data/kyrg_treering_master.csv"
+    if os.path.isfile(tree_path):
+        provenance.record_source(
+            "KYRGYZ_TREE_RINGS", provenance_class="PROXY",
+            source_kind="local_proxy_csv", file_path=tree_path, units="treering_z",
+        )
+    else:
+        provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
+    provenance.record_source(
+        "LEGACY_NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
+        source_kind="hard_coded_parameter_table",
+        method="linear interpolation via master engine",
+        temporal_coverage="-200..1950 CE",
+        note="Primary source, calibration and uncertainty are not established.",
+    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     ks_o  = load_cave_group([("clean_ks06a.csv", 1000.0), ("clean_ks08.csv", 1000.0)], max(1, step_yr))
     ton_o = load_cave_group([("clean_ton1.csv", 1.0), ("clean_ton2.csv", 1.0)], max(1, step_yr))
@@ -345,6 +379,14 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
     scaler, m_t, m_app, m_p, metrics = train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map)
 
     target_years = list(range(start_ce, end_ce + 1, step_yr))
+    for target_year in target_years:
+        provenance.record_interpolation(
+            "LEGACY_NATURAL_FORCING_TABLE",
+            method="linear interpolation via master engine",
+            target_year=target_year, bounds=None,
+            provenance_class="UNKNOWN",
+            note="The legacy feature builder does not expose interpolation bounds.",
+        )
     X_pred_raw = [build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr) for y in target_years]
     X_pred = standardize_transform(X_pred_raw, scaler[0], scaler[1])
 
@@ -408,6 +450,16 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
         w.writeheader()
         w.writerows(records)
 
+    provenance.record(
+        "output", dataset_id="ML_RECONSTRUCTION_CSV",
+        provenance_class="DERIVED", source_kind="local_file",
+        file_path=out_csv, status="written",
+        method="legacy custom Python ensemble",
+        units="mixed; see CSV column definitions",
+        parameters={"validation_method": metrics.get("validation_method"),
+                    "validation_mae_T": metrics.get("validation_mae_T"),
+                    "validation_mae_P": metrics.get("validation_mae_P")},
+    )
     out_html = f"results/ML_TOP3_{safe}_{start_ce}_{end_ce}_CE.html"
     tr_html = "".join(
         f"<tr><td><b>{r['year_CE']} CE</b></td>"
@@ -429,7 +481,15 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
 </div></body></html>"""
     with open(out_html, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"\nSaqlandi: {out_csv} va {out_html}")
+    provenance.record(
+        "output", dataset_id="ML_RECONSTRUCTION_HTML",
+        provenance_class="DERIVED", source_kind="local_file",
+        file_path=out_html, status="written",
+        method="HTML report rendering",
+    )
+    audit_path = f"results/PROVENANCE_ML_{safe}_{start_ce}_{end_ce}_CE.json"
+    provenance.write_json(audit_path)
+    print(f"\nSaqlandi: {out_csv}, {out_html} va provenance: {audit_path}")
     return out_html
 
 if __name__ == "__main__":
