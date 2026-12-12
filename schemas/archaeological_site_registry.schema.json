@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uzpac:schema:archaeological-site-registry:1.0.0",
+  "title": "UzPaC Archaeological Site Registry",
+  "type": "object",
+  "required": [
+    "count",
+    "sites"
+  ],
+  "properties": {
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "site_id",
+          "name",
+          "lat",
+          "lon",
+          "region",
+          "geo_unit",
+          "period_start_ce",
+          "period_end_ce"
+        ],
+        "properties": {
+          "site_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lon": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "region": {
+            "type": "string"
+          },
+          "geo_unit": {
+            "type": "string"
+          },
+          "period_start_ce": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "period_end_ce": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "const": ""
+              }
+            ]
+          },
+          "has_ml_csv": {
+            "type": "boolean"
+          },
+          "ml_file": {
+            "type": "string"
+          },
+          "ml_rows": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

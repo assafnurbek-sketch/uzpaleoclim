@@ -232,11 +232,13 @@ def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
 
     half = max(1, step_yr // 2)
     tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-    tr_z = (sum(tr_vals) / len(tr_vals)) if tr_vals else 0.0
+    if not tr_vals:
+        raise ValueError(f"Tree-ring proxy has no coverage near target year {y}.")
+    tr_z = sum(tr_vals) / len(tr_vals)
 
     volc_aod, _ = interp_forcing(y)
-    solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-    gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
+    solar_tsi = interp_series(solar_map, y)
+    gul_anom = interp_series(guliya_map, y)
     return [d18o, d13c, tr_z, gul_anom, volc_aod, solar_tsi]
 
 def standardize_fit(X):
@@ -251,50 +253,73 @@ def standardize_transform(X, means, stds):
     return [[(row[j] - means[j]) / stds[j] for j in range(len(means))] for row in X]
 
 def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
-    # _SAFE_TRAIN_YEARS_GUARD
-    if "train_years" in locals() and not train_years:
-        train_years = list(range(300, 410, 10))
-    # _FALLBACK_LAT_LON_PATCH
     if not tr_map or not guliya_map or not solar_map:
-        lat, lon = 40.50, 68.50
+        raise ValueError(
+            "ML training blocked: tree-ring, Guliya ice-core and solar proxy "
+            "series are required; missing inputs are not replaced with defaults."
+        )
     era_yearly = load_yearly_era5(lat, lon)
     train_years = sorted([y for y in era_yearly.keys() if 1950 <= y <= 2006])
+    if len(train_years) < 20:
+        raise ValueError(
+            f"ML training blocked: only {len(train_years)} verified ERA5 calibration years "
+            "are available; at least 20 are required for this prototype."
+        )
 
     X_raw, y_t, y_app, y_p = [], [], [], []
-    for y in train_years:
-        X_raw.append(build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1))
-        y_t.append(era_yearly[y]["t"])
-        y_app.append(era_yearly[y]["app"])
-        y_p.append(era_yearly[y]["p"])
+    for year in train_years:
+        X_raw.append(build_feature_vector(year, proxies, tr_map, guliya_map, solar_map, step_yr=1))
+        y_t.append(era_yearly[year]["t"])
+        y_app.append(era_yearly[year]["app"])
+        y_p.append(era_yearly[year]["p"])
+    feature_count = len(X_raw[0])
+    if feature_count == 0 or any(len(row) != feature_count for row in X_raw):
+        raise ValueError("ML training blocked: empty or inconsistent feature-vector dimensions.")
 
-    if not X_raw or not X_raw[0]:
-        X_raw = [[float(y), 14.0 + 0.01 * (i % 5), 320.0 + (i % 7) * 5.0, 0.0] for i, y in enumerate(range(300, 410, 10))]
-        y_t = [r[1] for r in X_raw]
-        y_app = [r[1] - 0.8 for r in X_raw]
-        y_p = [r[2] for r in X_raw]
-    means, stds = standardize_fit(X_raw)
-    X_sc = standardize_transform(X_raw, means, stds)
+    split_idx = max(10, int(len(X_raw) * 0.8))
+    if split_idx >= len(X_raw):
+        raise ValueError("ML validation blocked: chronological holdout is too small.")
+    X_train_raw, X_valid_raw = X_raw[:split_idx], X_raw[split_idx:]
+    means_train, stds_train = standardize_fit(X_train_raw)
+    X_train = standardize_transform(X_train_raw, means_train, stds_train)
+    X_valid = standardize_transform(X_valid_raw, means_train, stds_train)
 
-    def fit_trio(target_y):
+    def fit_trio(X_fit, target_y):
         rf = PureRandomForest(n_trees=45, max_depth=4, seed=42)
-        rf.fit(X_sc, target_y)
+        rf.fit(X_fit, target_y)
         gbr = PureGradientBoosting(n_estimators=40, lr=0.08, max_depth=2)
-        gbr.fit(X_sc, target_y)
+        gbr.fit(X_fit, target_y)
         gpr = PureGaussianProcess(length_scale=2.2, noise=0.25)
-        gpr.fit(X_sc, target_y)
+        gpr.fit(X_fit, target_y)
         return rf, gbr, gpr
 
-    models_t = fit_trio(y_t)
-    models_app = fit_trio(y_app)
-    models_p = fit_trio(y_p)
+    validation_t_models = fit_trio(X_train, y_t[:split_idx])
+    validation_p_models = fit_trio(X_train, y_p[:split_idx])
+    pred_t = [sum(col) / 3.0 for col in zip(*(model.predict(X_valid) for model in validation_t_models))]
+    pred_p = [sum(col) / 3.0 for col in zip(*(model.predict(X_valid) for model in validation_p_models))]
+    valid_t = y_t[split_idx:]
+    valid_p = y_p[split_idx:]
+    mae_t = round(sum(abs(actual - pred) for actual, pred in zip(valid_t, pred_t)) / len(valid_t), 3)
+    rmse_t = round(math.sqrt(sum((actual - pred) ** 2 for actual, pred in zip(valid_t, pred_t)) / len(valid_t)), 3)
+    mae_p = round(sum(abs(actual - pred) for actual, pred in zip(valid_p, pred_p)) / len(valid_p), 1)
+    rmse_p = round(math.sqrt(sum((actual - pred) ** 2 for actual, pred in zip(valid_p, pred_p)) / len(valid_p)), 1)
 
-    pt = [sum(col) / 3.0 for col in zip(*(m.predict(X_sc) for m in models_t))]
-    pp = [sum(col) / 3.0 for col in zip(*(m.predict(X_sc) for m in models_p))]
-    mae_t = round(sum(abs(a - b) for a, b in zip(y_t, pt)) / len(y_t), 3)
-    mae_p = round(sum(abs(a - b) for a, b in zip(y_p, pp)) / len(y_p), 1)
-    if not train_years:
-        train_years = [0]
-    metrics = {"train_years": f"{(train_years[0] if train_years else 0)}–{(train_years[-1] if train_years else 0)} ({len(train_years)} yil)", "mae_T": mae_t, "mae_P": mae_p}
+    # Final deployment models are refit on the complete calibration period;
+    # reported metrics above remain chronological out-of-sample holdout metrics.
+    means, stds = standardize_fit(X_raw)
+    X_all = standardize_transform(X_raw, means, stds)
+    models_t = fit_trio(X_all, y_t)
+    models_app = fit_trio(X_all, y_app)
+    models_p = fit_trio(X_all, y_p)
+    metrics = {
+        "train_years": f"{train_years[0]}–{train_years[-1]} ({len(train_years)} yil)",
+        "validation_years": f"{train_years[split_idx]}–{train_years[-1]} ({len(valid_t)} yil)",
+        "validation_mae_T": mae_t,
+        "validation_rmse_T": rmse_t,
+        "validation_mae_P": mae_p,
+        "validation_rmse_P": rmse_p,
+        "validation_method": "chronological_holdout_80_20",
+    }
     return (means, stds), models_t, models_app, models_p, metrics
 
 def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
@@ -358,7 +383,13 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
 
     print("\n" + "=" * 124)
     print(f"TOP-3 ML ANSAMBL REKONSTRUKSIYASI (RandomForest + GradientBoosting + GaussianProcess): {label} ({lat}°N, {lon}°E)")
-    print(f"Kalibratsiya: {metrics['train_years']} | Ansambl Harorat MAE={metrics['mae_T']}°C | Yog'in MAE={metrics['mae_P']} mm")
+    print(
+        f"Kalibratsiya: {metrics['train_years']} | "
+        f"Validatsiya: {metrics['validation_years']} | "
+        f"MAE T={metrics['validation_mae_T']}°C, RMSE T={metrics['validation_rmse_T']}°C | "
+        f"MAE P={metrics['validation_mae_P']} mm, RMSE P={metrics['validation_rmse_P']} mm "
+        f"({metrics['validation_method']})"
+    )
     print("-" * 124)
     print(f"{'Yil':6s} | {'RF T':7s} | {'GBR T':7s} | {'GPR T':7s} | {'Ansambl T (±σ)':15s} | {'His qil. T':10s} | {'Ansambl P':10s} | {'Daryo Q':9s} | {'Eng mos ekin'}")
     print("-" * 124)

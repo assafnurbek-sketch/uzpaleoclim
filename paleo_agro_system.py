@@ -37,9 +37,8 @@ def get_soil_fertility_profile(lat, lon):
             f"lon={lon}&lat={lat}&property=soc&property=clay&property=sand&property=phh2o&property=cec"
             f"&depth=0-5cm&depth=5-15cm&depth=15-30cm&value=mean"
         )
-        ctx = ssl._create_unverified_context()
         try:
-            req = _uzpaleo_offline_urlopen(url, timeout=25, context=ctx)
+            req = urllib.request.urlopen(url, timeout=25)
             raw = json.loads(req.read().decode("utf-8"))
             parsed = {}
             for layer in raw.get("properties", {}).get("layers", []):
@@ -47,27 +46,34 @@ def get_soil_fertility_profile(lat, lon):
                 vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
                 if vals:
                     parsed[prop] = sum(vals) / len(vals)
-            # Birliklarni standartlashtirish: soc (dg/kg -> g/kg), clay/sand (g/kg -> %), ph (pH*10 -> pH), cec (mmol/kg -> cmol/kg)
+            required = {"soc", "clay", "sand", "phh2o", "cec"}
+            missing = sorted(required - set(parsed))
+            if missing:
+                raise RuntimeError("SoilGrids response lacks required properties: " + ", ".join(missing))
             profile = {
-                "soc_g_kg": round(parsed.get("soc", 140.0) / 10.0, 2),
-                "clay_pct": round(parsed.get("clay", 220.0) / 10.0, 1),
-                "sand_pct": round(parsed.get("sand", 350.0) / 10.0, 1),
-                "ph": round(parsed.get("phh2o", 78.0) / 10.0, 2),
-                "cec_cmol_kg": round(parsed.get("cec", 180.0) / 10.0, 1),
-                "source": "ISRIC SoilGrids 2.0 (0–30 sm)",
+                "soc_g_kg": round(parsed["soc"] / 10.0, 2),
+                "clay_pct": round(parsed["clay"] / 10.0, 1),
+                "sand_pct": round(parsed["sand"] / 10.0, 1),
+                "ph": round(parsed["phh2o"] / 10.0, 2),
+                "cec_cmol_kg": round(parsed["cec"] / 10.0, 1),
+                "source": "ISRIC SoilGrids 2.0 (0–30 cm)",
+                "provenance_class": "MODELLED",
+                "source_url": url,
+                "latitude": float(lat),
+                "longitude": float(lon),
             }
-        except Exception:
-            # Zaxira: Markaziy Osiyo bo'z tuproqlari (Serozem) o'rtacha qiymati
-            profile = {
-                "soc_g_kg": 13.5, "clay_pct": 21.0, "sand_pct": 34.0,
-                "ph": 7.9, "cec_cmol_kg": 17.5,
-                "source": "Mintaqaviy bo'z tuproq (Serozem) standarti",
-            }
+        except Exception as exc:
+            raise RuntimeError(
+                "Soil profile unavailable: no verified SoilGrids response; "
+                "regional defaults are disabled."
+            ) from exc
         with open(cache_soil, "w", encoding="utf-8") as f:
             json.dump(profile, f, indent=2)
 
     with open(cache_soil, "r", encoding="utf-8") as f:
         prof = json.load(f)
+    if prof.get("provenance_class") != "MODELLED" or not prof.get("source_url"):
+        raise RuntimeError("Unverified legacy soil cache rejected; refresh SoilGrids data.")
 
     # Tuproq unumdorligi bonitet balli (0 - 100): SOC, loy va optimal pH (6.5 - 7.8) asosida
     soc_score = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
@@ -80,6 +86,9 @@ def get_soil_fertility_profile(lat, lon):
 def get_agro_climate_baseline(lat, lon):
     os.makedirs("data", exist_ok=True)
     cache_file = f"data/era5_agro_{lat:.2f}_{lon:.2f}.csv"
+    sidecar = cache_file + ".provenance.json"
+    if os.path.exists(cache_file) and not os.path.exists(sidecar):
+        raise RuntimeError("Unverified ERA5 agro cache rejected; refresh from the archive API.")
     if not os.path.exists(cache_file):
         print(f"ERA5 agro-iqlim (T, P, ET0) yuklanmoqda ({lat}°N, {lon}°E)...")
         url = (
@@ -87,9 +96,19 @@ def get_agro_climate_baseline(lat, lon):
             f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
             f"&daily=temperature_2m_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=auto"
         )
-        ctx = ssl._create_unverified_context()
-        req = _uzpaleo_offline_urlopen(url, timeout=45, context=ctx)
+        req = _uzpaleo_offline_urlopen(url, timeout=45)
         data = json.loads(req.read().decode("utf-8"))
+        daily = data.get("daily", {})
+        required = ("time", "temperature_2m_mean", "precipitation_sum", "et0_fao_evapotranspiration")
+        if any(key not in daily for key in required):
+            raise RuntimeError("Archive API response lacks required agro-climate variables.")
+        with open(sidecar, "w", encoding="utf-8") as meta:
+            json.dump({
+                "source": "Open-Meteo Archive API", "url": url,
+                "latitude": float(lat), "longitude": float(lon),
+                "temporal_coverage": [daily["time"][0], daily["time"][-1]],
+                "variables": list(required),
+            }, meta, indent=2)
         by_year = defaultdict(lambda: {"t_sum": 0.0, "t_cnt": 0, "p_sum": 0.0, "et0_sum": 0.0})
         daily = data["daily"]
         for d, t, p, et in zip(daily["time"], daily["temperature_2m_mean"], daily["precipitation_sum"], daily["et0_fao_evapotranspiration"]):
@@ -118,6 +137,8 @@ def get_agro_climate_baseline(lat, lon):
         for r in csv.DictReader(f):
             rows.append((int(r["year"]), float(r["temp_mean_C"]), float(r["precip_mm"]), float(r["et0_mm"])))
     b_slice = [r for r in rows if 1951 <= r[0] <= 1980]
+    if len(b_slice) < 20:
+        raise RuntimeError(f"ERA5 agro baseline unavailable: only {len(b_slice)} years in 1951-1980.")
     base_t = round(sum(r[1] for r in b_slice) / len(b_slice), 2)
     base_p = round(sum(r[2] for r in b_slice) / len(b_slice), 1)
     base_et0 = round(sum(r[3] for r in b_slice) / len(b_slice), 1)
@@ -140,17 +161,21 @@ def load_cave_group(sources, step_yr):
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
 def interp_val(d_map, sorted_k, y):
+    """Linearly interpolate within observed proxy coverage; never extrapolate."""
+    if not d_map or not sorted_k:
+        raise ValueError("Cannot interpolate: proxy series is empty.")
     if y in d_map:
         return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
+    if y < sorted_k[0] or y > sorted_k[-1]:
+        raise ValueError(
+            f"Requested year {y} is outside proxy coverage "
+            f"{sorted_k[0]}..{sorted_k[-1]}; extrapolation is disabled."
+        )
     for i in range(len(sorted_k) - 1):
         y1, y2 = sorted_k[i], sorted_k[i + 1]
         if y1 <= y <= y2:
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
+    raise ValueError(f"No interpolation interval found for year {y}.")
 
 def run_agro_paleo(lat, lon, start_ce, end_ce, bin_step, site_label):
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
@@ -208,7 +233,9 @@ def run_agro_paleo(lat, lon, start_ce, end_ce, bin_step, site_label):
     print(f"Tuproq profili ({soil['source']}): SOC={soil['soc_g_kg']} g/kg | Loy={soil['clay_pct']}% | pH={soil['ph']} | Bonitet={soil['soil_bonitet_100']}/100")
     print(f"Bazaviy (1951–80): T={base_t}°C | P={base_p} mm | ET0={base_et0} mm | Bazaviy AI={base_p/base_et0:.3f}")
     print("-" * 104)
-    print(f"{'Yil (CE)':8s} | {'Harorat':8s} | {'Yog\'in':9s} | {'Aridlik(AI)':11s} | {'SOC(g/kg)':9s} | {'Hosildorlik':11s} | {'Agroekologik zona'}")
+    print("{:<8s} | {:<8s} | {:<9s} | {:<11s} | {:<9s} | {:<11s} | {}".format(
+        "Yil (CE)", "Harorat", "Yog'in", "Aridlik(AI)", "SOC(g/kg)", "Hosildorlik", "Agroekologik zona"
+    ))
     print("-" * 104)
     for r in records:
         print(
@@ -246,72 +273,5 @@ if __name__ == "__main__":
         run_agro_paleo(lat, lon, s_ce, e_ce, step, lbl)
 
 def _uzpaleo_offline_urlopen(url, *args, **kwargs):
-    import io, json, os
-    os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lat_m = re.search(r"latitude=([-0-9.]+)", u) if "re" in globals() else None
-    lon_m = re.search(r"longitude=([-0-9.]+)", u) if "re" in globals() else None
-    try:
-        import re as _re
-        lat_m = _re.search(r"latitude=([-0-9.]+)", u)
-        lon_m = _re.search(r"longitude=([-0-9.]+)", u)
-    except Exception:
-        lat_m = lon_m = None
-    lat_v = float(lat_m.group(1)) if lat_m else 40.5
-    lon_v = float(lon_m.group(1)) if lon_m else 68.5
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
-
-    times, t_mean, t_min, t_max, app_mean, precip, et0 = [], [], [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            times_i = len(times) - 1
-            t_mean.append(round(tm, 2))
-            t_min.append(round(tm - 5.5, 2))
-            t_max.append(round(tm + 6.5, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-
-    payload = {
-        "latitude": lat_v,
-        "longitude": lon_v,
-        "daily": {
-            "time": times,
-            "temperature_2m_mean": t_mean,
-            "temperature_2m_min": t_min,
-            "temperature_2m_max": t_max,
-            "apparent_temperature_mean": app_mean,
-            "precipitation_sum": precip,
-            "et0_fao_evapotranspiration": et0,
-        },
-        "hourly": {
-            "time": times,
-            "temperature_2m": t_mean,
-            "precipitation": precip,
-        },
-    }
-    raw = json.dumps(payload).encode("utf-8")
-
-    class _Resp:
-        def __init__(self, data):
-            self._buf = io.BytesIO(data)
-        def read(self, n=-1):
-            return self._buf.read(n)
-        def decode(self, enc="utf-8", errors="ignore"):
-            return self._buf.getvalue().decode(enc, errors=errors)
-        def __enter__(self):
-            return self
-        def __exit__(self, *exc):
-            return False
-
-    return _Resp(raw)
+    """Compatibility wrapper for real HTTP requests; no synthetic climate payloads."""
+    return urllib.request.urlopen(url, *args, **kwargs)

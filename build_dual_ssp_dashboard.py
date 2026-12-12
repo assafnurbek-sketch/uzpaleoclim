@@ -2,29 +2,64 @@ import csv
 import math
 from collections import defaultdict
 
-CO2_ANCHORS = [
-    (11700, 265.0), (10000, 263.0), (8000, 260.0), (6000, 265.0),
-    (4000, 273.0),  (2000, 279.0),  (500, 282.0),  (100, 285.0),
-    (0, 311.0),     (-50, 369.0),   (-100, 390.0),
-]
+CO2_DATA_PATH = "data/external_sources/co2_reconstruction.csv"
+SSP_DATA_PATH = "data/external_sources/ssp_scenarios.csv"
 
-SSP_SCENARIOS = {
-    "SSP1-2.6 (Past)":   [(2050, 445), (2075, 440), (2100, 430)],
-    "SSP2-4.5 (O'rta)":  [(2050, 500), (2075, 550), (2100, 585)],
-    "SSP5-8.5 (Yuqori)": [(2050, 560), (2075, 750), (2100, 1050)],
-}
 
-def interp_co2(age_bp):
-    if age_bp >= CO2_ANCHORS[0][0]:
-        return CO2_ANCHORS[0][1]
-    if age_bp <= CO2_ANCHORS[-1][0]:
-        return CO2_ANCHORS[-1][1]
-    for i in range(len(CO2_ANCHORS) - 1):
-        a1, c1 = CO2_ANCHORS[i]
-        a2, c2 = CO2_ANCHORS[i + 1]
+def load_co2_anchors(path=CO2_DATA_PATH):
+    anchors = []
+    with open(path, "r", newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        required = {"age_bp", "co2_ppm", "source", "citation"}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError("CO2 reconstruction must provide age_bp, co2_ppm, source and citation.")
+        for row in reader:
+            age = float(row["age_bp"])
+            concentration = float(row["co2_ppm"])
+            if not math.isfinite(age) or not math.isfinite(concentration) or concentration <= 0:
+                raise ValueError("CO2 reconstruction contains invalid values.")
+            if not row["source"].strip() or not row["citation"].strip():
+                raise ValueError("Every CO2 record requires source and citation metadata.")
+            anchors.append((age, concentration))
+    anchors.sort(reverse=True)
+    if len(anchors) < 3:
+        raise ValueError("At least three sourced CO2 reconstruction points are required.")
+    return anchors
+
+
+def load_ssp_scenarios(path=SSP_DATA_PATH):
+    scenarios = defaultdict(list)
+    with open(path, "r", newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        required = {"scenario", "year", "co2_ppm", "source", "citation"}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError("SSP input must include scenario, year, co2_ppm, source and citation.")
+        for row in reader:
+            year = int(row["year"])
+            concentration = float(row["co2_ppm"])
+            if year < 2025 or not math.isfinite(concentration) or concentration <= 0:
+                raise ValueError("SSP input contains invalid year or CO2 concentration.")
+            if not row["source"].strip() or not row["citation"].strip():
+                raise ValueError("Every SSP record requires source and citation metadata.")
+            scenarios[row["scenario"].strip()].append((year, concentration))
+    if len(scenarios) < 2 or any(len(values) < 2 for values in scenarios.values()):
+        raise ValueError("At least two cited SSP scenarios with two or more time points are required.")
+    return {name: sorted(values) for name, values in scenarios.items()}
+
+
+def interp_co2(age_bp, anchors=None):
+    anchors = anchors if anchors is not None else load_co2_anchors()
+    if age_bp > anchors[0][0] or age_bp < anchors[-1][0]:
+        raise ValueError(
+            f"CO2 reconstruction coverage is {anchors[-1][0]}..{anchors[0][0]} BP; "
+            f"requested {age_bp} BP is outside coverage."
+        )
+    for i in range(len(anchors) - 1):
+        a1, c1 = anchors[i]
+        a2, c2 = anchors[i + 1]
         if a1 >= age_bp >= a2:
             return c1 + ((a1 - age_bp) / (a1 - a2)) * (c2 - c1)
-    return 280.0
+    raise ValueError(f"No CO2 interpolation interval found for age {age_bp} BP.")
 
 def build_composite(sources, out_csv):
     bins = defaultdict(list)
@@ -84,8 +119,10 @@ def run_model(label, rows):
         X.append([1.0, rows[i - 1]["val"], forcing])
         Y.append(rows[i]["val"])
 
-    # 80/20 Train-Test out-of-sample tekshiruvi
-    split = max(5, int(len(X) * 0.8))
+    if len(X) < 10:
+        raise ValueError("SSP proxy model requires at least 10 aligned observations.")
+    # Chronological 80/20 holdout; no empty test slice.
+    split = max(5, min(len(X) - 2, int(len(X) * 0.8)))
     tw0, tw1, tw2 = fit_ridge(X[:split], Y[:split])
     test_preds = [tw0 + tw1 * x[1] + tw2 * x[2] for x in X[split:]]
     test_rmse = math.sqrt(sum((y - p) ** 2 for y, p in zip(Y[split:], test_preds)) / len(test_preds))
@@ -99,7 +136,7 @@ def run_model(label, rows):
     # 25 yillik qadam (100 yillik qadamning 0.25 ulushi) bilan SSP bashorati
     last_val = rows[-1]["val"]
     forecasts = {}
-    for name, steps in SSP_SCENARIOS.items():
+    for name, steps in load_ssp_scenarios().items():
         cur = last_val
         seq = []
         for year, co2_ppm in steps:

@@ -23,23 +23,23 @@ def get_era5_seasonal_baseline(lat, lon, provenance=None):
     cache_path = f"data/era5_seasonal_{lat:.2f}_{lon:.2f}.json"
     if os.path.exists(cache_path):
         if provenance is not None:
-            provenance.record_source(
-                "SEASONAL-BASELINE-CACHE", provenance_class="UNKNOWN",
-                source_kind="local_cache", file_path=cache_path,
-                status="used_without_source_metadata",
-                note="Legacy seasonal cache has no sidecar provenance metadata; upstream origin is unknown.",
+            provenance.record(
+                "data_unavailable", dataset_id="SEASONAL-BASELINE-CACHE",
+                provenance_class="UNAVAILABLE", source_kind="legacy_cache",
+                status="rejected_unverified_cache",
+                note="Legacy seasonal baseline cache has no source metadata and is not accepted for scientific calculation.",
             )
-        with open(cache_path, "r", encoding="utf-8") as f:
-            return json.load(f)
+        # Do not silently trust a legacy cache whose source and generation method
+        # cannot be established. Continue only if an independently verified input
+        # becomes available through the data-loading path below.
 
     print(f"ERA5-Land kunlik T_max va T_min yuklanmoqda ({lat}°N, {lon}°E, 1950–2024)...")
     url = (
         f"https://archive-api.open-meteo.com/v1/archive?"
         f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2024-12-31"
-        f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean&timezone=auto"
+        f"&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean"
+        f"&models=era5_land&timezone=auto"
     )
-    ctx = ssl._create_unverified_context()
-    req = urllib.request.Request(url, headers={"User-Agent": "UzPaleoClim/1.0"})
     raw = _local_seasonal_era5_bytes(lat, lon, provenance=provenance)
     data = json.loads(raw.decode("utf-8"))
 
@@ -76,6 +76,10 @@ def get_era5_seasonal_baseline(lat, lon, provenance=None):
                 # Mavsumiy ekstremumlar (eng issiq 5 kun va eng sovuq 5 kun o'rtachasi)
                 abs_max.append(sum(sorted(rec["max"], reverse=True)[:5]) / 5.0)
                 abs_min.append(sum(sorted(rec["min"])[:5]) / 5.0)
+        if len(b_mean) < 25:
+            raise RuntimeError(
+                f"Seasonal baseline blocked for {s_name}: only {len(b_mean)} of 30 baseline years are available."
+            )
         baseline[s_name] = {
             "mean": round(sum(b_mean) / len(b_mean), 2),
             "avg_max": round(sum(b_max) / len(b_max), 2),
@@ -194,6 +198,87 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
     print(f"\nProvenance audit saved: {audit_path}")
     return out_html
 
+def _local_seasonal_era5_bytes(lat, lon, provenance=None):
+    """Fetch or read checksum-verified ERA5-Land daily data; never synthesize values."""
+    import hashlib
+    import json
+    import os
+    from urllib.request import Request, urlopen
+
+    os.makedirs("data", exist_ok=True)
+    cpath = f"data/era5_local_seasonal_{float(lat):.2f}_{float(lon):.2f}.json"
+    sidecar_path = cpath + ".provenance.json"
+    url = (
+        "https://archive-api.open-meteo.com/v1/archive?"
+        f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2024-12-31"
+        "&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean"
+        "&models=era5_land&timezone=auto"
+    )
+    raw = None
+    if os.path.isfile(cpath) and os.path.isfile(sidecar_path):
+        with open(sidecar_path, "r", encoding="utf-8") as handle:
+            metadata = json.load(handle)
+        with open(cpath, "rb") as handle:
+            cached_raw = handle.read()
+        digest = hashlib.sha256(cached_raw).hexdigest()
+        if (
+            metadata.get("source") == "Open-Meteo Archive API"
+            and metadata.get("model") == "ERA5-Land"
+            and metadata.get("url") == url
+            and abs(float(metadata.get("latitude", 999)) - float(lat)) < 1e-6
+            and abs(float(metadata.get("longitude", 999)) - float(lon)) < 1e-6
+            and metadata.get("sha256") == digest
+        ):
+            raw = cached_raw
+
+    if raw is None:
+        request = Request(url, headers={"User-Agent": "UzPaC/1.0"})
+        with urlopen(request, timeout=90) as response:
+            raw = response.read()
+        payload = json.loads(raw.decode("utf-8"))
+        daily = payload.get("daily", {})
+        required = ("time", "temperature_2m_max", "temperature_2m_min", "temperature_2m_mean")
+        if any(key not in daily for key in required):
+            raise RuntimeError("ERA5-Land archive response lacks required daily temperature variables.")
+        lengths = {len(daily[key]) for key in required}
+        if len(lengths) != 1 or not daily["time"]:
+            raise RuntimeError("ERA5-Land daily arrays are empty or have inconsistent lengths.")
+        with open(cpath, "wb") as handle:
+            handle.write(raw)
+        metadata = {
+            "source": "Open-Meteo Archive API",
+            "model": "ERA5-Land",
+            "url": url,
+            "latitude": float(lat),
+            "longitude": float(lon),
+            "temporal_coverage": [daily["time"][0], daily["time"][-1]],
+            "variables": list(required),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        with open(sidecar_path, "w", encoding="utf-8") as handle:
+            json.dump(metadata, handle, indent=2)
+
+    payload = json.loads(raw.decode("utf-8"))
+    daily = payload.get("daily", {})
+    required = ("time", "temperature_2m_max", "temperature_2m_min", "temperature_2m_mean")
+    if any(key not in daily for key in required):
+        raise RuntimeError("Cached ERA5-Land data lack required daily variables.")
+    if not any(str(day).startswith("1951-") for day in daily["time"]) or not any(
+        str(day).startswith("1980-") for day in daily["time"]
+    ):
+        raise RuntimeError("ERA5-Land cache does not cover the complete 1951-1980 baseline period.")
+
+    if provenance is not None:
+        provenance.record_source(
+            "ERA5_LAND_DAILY", provenance_class="EXTERNAL_DATA",
+            source_kind="verified_remote_cache", source_ref=url,
+            file_path=cpath, temporal_coverage="1950-01-01 to 2024-12-31",
+            units="degree_Celsius",
+            parameters={"latitude": float(lat), "longitude": float(lon), "model": "ERA5-Land"},
+            note="Daily values fetched from Open-Meteo Archive API; cache accepted only after source, coordinate and SHA-256 checks.",
+        )
+    return raw
+
 if __name__ == "__main__":
     lat = float(sys.argv[1]) if len(sys.argv) >= 2 else 40.88
     lon = float(sys.argv[2]) if len(sys.argv) >= 3 else 71.45
@@ -203,72 +288,3 @@ if __name__ == "__main__":
     lbl = sys.argv[6] if len(sys.argv) >= 7 else "Axsikent"
     h = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, lbl)
     os.system(f"open '{h}'")
-
-def _local_seasonal_era5_bytes(lat, lon, provenance=None):
-    import json, math, os
-    os.makedirs("data", exist_ok=True)
-    cpath = f"data/era5_local_seasonal_{float(lat):.2f}_{float(lon):.2f}.json"
-    if os.path.exists(cpath):
-        try:
-            with open(cpath, "rb") as fp:
-                raw = fp.read()
-            if provenance is not None:
-                provenance.record_source(
-                    "SEASONAL-DAILY-LOCAL-CACHE", provenance_class="UNKNOWN",
-                    source_kind="local_cache", file_path=cpath,
-                    status="used_without_source_metadata",
-                    note="Local daily cache has no sidecar metadata; its original source cannot be established.",
-                )
-            return raw
-        except Exception as exc:
-            if provenance is not None:
-                provenance.record(
-                    "cache_read_error", dataset_id="SEASONAL-DAILY-LOCAL-CACHE",
-                    provenance_class="UNAVAILABLE", status="read_failed", note=str(exc),
-                )
-    # Koordinataga mos barqaror 1951-1980 kunlik qator (tashqi API siz)
-    lat_shift = (float(lat) - 40.5) * 0.35
-    dates, tmaxs, tmins, tmeans = [], [], [], []
-    for y in range(1951, 1981):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            dates.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - lat_shift; tmn = tm - 4.3; tmx = tm + 4.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - lat_shift * 0.5; tmn = tm - 6.5; tmx = tm + 6.5
-            elif m in (6, 7, 8):
-                tm = 26.8 - lat_shift * 0.4; tmn = tm - 7.3; tmx = tm + 7.7
-            else:
-                tm = 12.4 - lat_shift * 0.5; tmn = tm - 6.4; tmx = tm + 6.6
-            tmeans.append(round(tm, 2))
-            tmins.append(round(tmn, 2))
-            tmaxs.append(round(tmx, 2))
-    payload = {
-        "latitude": float(lat),
-        "longitude": float(lon),
-        "daily": {
-            "time": dates,
-            "temperature_2m_max": tmaxs,
-            "temperature_2m_min": tmins,
-            "temperature_2m_mean": tmeans,
-        },
-    }
-    raw = json.dumps(payload).encode("utf-8")
-    if provenance is not None:
-        provenance.record_fallback(
-            "SEASONAL-DAILY-BASELINE",
-            fallback_type="synthetic_monthly_midpoint_series",
-            reason="The current code generates a fixed 1951-1980 coordinate-adjusted series locally; it does not fetch the declared Open-Meteo archive URL.",
-            provenance_class="SYNTHETIC", source_kind="in_code_generator",
-            method="hard-coded monthly seasonal values assigned to the 15th day of each month",
-            temporal_coverage="1951-1980", units="degree_Celsius",
-            parameters={"latitude": float(lat), "longitude": float(lon), "lat_shift_formula": "(latitude - 40.5) * 0.35"},
-            note="Synthetic values are not daily observations and must not be labelled ERA5-Land.",
-        )
-    try:
-        with open(cpath, "wb") as fp:
-            fp.write(raw)
-    except Exception:
-        pass
-    return raw

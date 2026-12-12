@@ -1,0 +1,23 @@
+name: scientific-validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - work/scientific-foundation-registry
+
+jobs:
+  python-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Python sources
+        run: python -m compileall -q audit_site_registry.py paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py integrate_all_external_sources.py seasonal_paleo.py provenance_runtime.py tests
+      - name: Run scientific regression tests
+        run: python -m unittest discover -s tests -v

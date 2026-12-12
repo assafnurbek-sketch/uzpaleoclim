@@ -26,9 +26,14 @@ NATURAL_FORCING = [
 ]
 
 def interp_forcing(yr):
-    if yr <= NATURAL_FORCING[0][0]:
+    if yr < NATURAL_FORCING[0][0] or yr > NATURAL_FORCING[-1][0]:
+        raise ValueError(
+            f"Natural-forcing table covers {NATURAL_FORCING[0][0]}..{NATURAL_FORCING[-1][0]} CE; "
+            f"requested {yr} is outside coverage."
+        )
+    if yr == NATURAL_FORCING[0][0]:
         return NATURAL_FORCING[0][1:]
-    if yr >= NATURAL_FORCING[-1][0]:
+    if yr == NATURAL_FORCING[-1][0]:
         return NATURAL_FORCING[-1][1:]
     for i in range(len(NATURAL_FORCING) - 1):
         y1, v1, s1 = NATURAL_FORCING[i]
@@ -62,73 +67,50 @@ def get_soil_profile(lat, lon, provenance=None):
             f"lon={lon}&lat={lat}&property=soc&property=clay&property=phh2o"
             f"&depth=0-5cm&depth=5-15cm&depth=15-30cm&value=mean"
         )
-        ctx = ssl._create_unverified_context()
         try:
-            raw = json.loads(urllib.request.urlopen(url, timeout=20, context=ctx).read().decode("utf-8"))
+            raw = json.loads(urllib.request.urlopen(url, timeout=20).read().decode("utf-8"))
             parsed = {}
             for layer in raw.get("properties", {}).get("layers", []):
                 vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
                 if vals:
                     parsed[layer["name"]] = sum(vals) / len(vals)
-            defaults = {"soc": 135.0, "clay": 210.0, "phh2o": 78.0}
-            missing = [key for key in defaults if key not in parsed]
+            required = {"soc", "clay", "phh2o"}
+            missing = sorted(required - set(parsed))
+            if missing:
+                raise RuntimeError("SoilGrids response lacks required properties: " + ", ".join(missing))
             prof = {
-                "soc_g_kg": round(parsed.get("soc", defaults["soc"]) / 10.0, 2),
-                "clay_pct": round(parsed.get("clay", defaults["clay"]) / 10.0, 1),
-                "ph": round(parsed.get("phh2o", defaults["phh2o"]) / 10.0, 2),
+                "soc_g_kg": round(parsed["soc"] / 10.0, 2),
+                "clay_pct": round(parsed["clay"] / 10.0, 1),
+                "ph": round(parsed["phh2o"] / 10.0, 2),
+                "provenance_class": "MODELLED",
+                "source_url": url,
+                "latitude": float(lat),
+                "longitude": float(lon),
             }
             if provenance is not None:
                 provenance.record_source(
                     "SOILGRIDS_PROFILE",
-                    provenance_class="OBSERVED",
+                    provenance_class="MODELLED",
                     source_kind="remote_api",
                     source_ref="ISRIC SoilGrids v2.0 properties/query",
                     temporal_coverage="Soil property layers; depth intervals 0-5, 5-15, 15-30 cm",
                     file_path=cache_soil,
                     parameters={"latitude": lat, "longitude": lon, "available_layers": sorted(parsed)},
                     units="SOC and clay: g/kg and g/kg-derived; pH: SoilGrids scale",
-                    note="API response parsed and cached; see any field-level defaults recorded separately.",
+                    note="SoilGrids is a spatial prediction product, not an in-situ observation.",
                 )
-                if missing:
-                    provenance.record_fallback(
-                        "SOILGRIDS_PROFILE",
-                        fallback_type="per_property_hardcoded_default",
-                        reason="SoilGrids response omitted usable values for: " + ", ".join(missing),
-                        provenance_class="SYNTHETIC",
-                        source_kind="hardcoded_constant",
-                        file_path=cache_soil,
-                        parameters={"default_raw_values": {key: defaults[key] for key in missing}},
-                        note="Only missing properties use defaults; other properties came from the API.",
-                    )
         except Exception as exc:
-            prof = {"soc_g_kg": 13.5, "clay_pct": 21.0, "ph": 7.9}
             if provenance is not None:
-                provenance.record_fallback(
-                    "SOILGRIDS_PROFILE",
-                    fallback_type="hardcoded_profile_defaults",
-                    reason=f"SoilGrids request or parsing failed: {type(exc).__name__}.",
-                    provenance_class="SYNTHETIC",
-                    source_kind="hardcoded_constant",
-                    file_path=cache_soil,
-                    parameters={
-                        "latitude": lat, "longitude": lon,
-                        "returned_defaults": prof,
-                    },
-                    note="Profile values are code defaults, not SoilGrids observations.",
-                )
+                provenance.record_missing("SOILGRIDS_PROFILE", reason=f"Verified SoilGrids profile unavailable: {type(exc).__name__}.")
+            raise RuntimeError("Soil profile unavailable; synthetic defaults are disabled.") from exc
         with open(cache_soil, "w", encoding="utf-8") as f:
             json.dump(prof, f, indent=2)
-    elif provenance is not None:
-        provenance.record_source(
-            "SOILGRIDS_PROFILE",
-            provenance_class="UNKNOWN",
-            source_kind="local_cache",
-            file_path=cache_soil,
-            parameters={"latitude": lat, "longitude": lon},
-            note="Existing cache has no provenance sidecar; it may contain API values or previously generated defaults.",
-        )
     with open(cache_soil, "r", encoding="utf-8") as f:
         prof = json.load(f)
+    if prof.get("provenance_class") != "MODELLED" or not prof.get("source_url"):
+        if provenance is not None:
+            provenance.record_missing("SOILGRIDS_PROFILE", reason="Legacy soil cache has no verifiable source metadata.")
+        raise RuntimeError("Unverified legacy soil cache rejected; refresh SoilGrids data.")
     soc_s = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
     clay_s = max(0.0, (1.0 - abs(prof["clay_pct"] - 25.0) / 35.0) * 30.0)
     ph_s = max(0.0, 1.0 - abs(prof["ph"] - 7.3) / 2.5) * 25.0
@@ -138,6 +120,12 @@ def get_soil_profile(lat, lon, provenance=None):
 def get_era5_full(lat, lon):
     os.makedirs("data", exist_ok=True)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
+    daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
+    if os.path.exists(cache_file) and not os.path.exists(daily_cache + ".provenance.json"):
+        raise RuntimeError(
+            "Legacy ERA5 master CSV has no verified provenance; it is not accepted. "
+            "Replace it with a fresh archive download before analysis."
+        )
     if not os.path.exists(cache_file):
         print(f"ERA5 (Harorat, His qilinadigan T, Yog'in, ET0) yuklanmoqda ({lat}°N, {lon}°E)...")
         url = (
@@ -145,7 +133,6 @@ def get_era5_full(lat, lon):
             f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
             f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=auto"
         )
-        ctx = ssl._create_unverified_context()
         d = _pm_safe_era5_daily(url, lat, lon)
         by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "et0": 0.0, "c": 0})
         for dt_s, t, app, p, et in zip(d["time"], d["temperature_2m_mean"], d["apparent_temperature_mean"], d["precipitation_sum"], d["et0_fao_evapotranspiration"]):
@@ -176,12 +163,17 @@ def get_era5_full(lat, lon):
         for r in csv.DictReader(f):
             rows.append((int(r["year"]), float(r["temp_C"]), float(r["feels_C"]), float(r["precip_mm"]), float(r["et0_mm"])))
     b = [r for r in rows if 1951 <= r[0] <= 1980]
+    if len(b) < 20:
+        raise RuntimeError(
+            f"ERA5 baseline unavailable: only {len(b)} years in 1951-1980; "
+            "no numeric defaults are permitted."
+        )
     n = len(b)
     return (
-        (round(sum(r[1] for r in b) / n, 2) if n else 12.0) if n else 12.0,
-        (round(sum(r[2] for r in b) / n, 2) if n else 10.5) if n else 10.5,
-        (round(sum(r[3] for r in b) / n, 1) if n else 1.0),
-        (round(sum(r[4] for r in b) / n, 1) if n else 2.5),
+        round(sum(r[1] for r in b) / n, 2),
+        round(sum(r[2] for r in b) / n, 2),
+        round(sum(r[3] for r in b) / n, 1),
+        round(sum(r[4] for r in b) / n, 1),
     )
 
 def load_cave_group(sources, step_yr):
@@ -201,17 +193,21 @@ def load_cave_group(sources, step_yr):
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
 def interp_val(d_map, sorted_k, y):
+    """Linearly interpolate only inside proxy coverage; never extrapolate."""
+    if not d_map or not sorted_k:
+        raise ValueError("Cannot interpolate: proxy series is empty.")
     if y in d_map:
         return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
+    if y < sorted_k[0] or y > sorted_k[-1]:
+        raise ValueError(
+            f"Requested year {y} is outside proxy coverage "
+            f"{sorted_k[0]}..{sorted_k[-1]}; extrapolation is disabled."
+        )
     for i in range(len(sorted_k) - 1):
         y1, y2 = sorted_k[i], sorted_k[i + 1]
         if y1 <= y <= y2:
             return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
+    raise ValueError(f"No interpolation interval found for year {y}.")
 
 def load_treerings():
     tr = {}
@@ -401,7 +397,9 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
     print(f"YAKUNIY PALEOIQLIM + AGRO + BIOKLIMAT HISOBOTI: {label} ({lat}°N, {lon}°E) | {start_ce}–{end_ce} CE")
     print(f"Tuproq boniteti: {soil['bonitet']}/100 (SOC={soil['soc_g_kg']} g/kg, pH={soil['ph']}) | Bazaviy: T={base_t}°C, His={base_app}°C, P={base_p} mm")
     print("-" * 116)
-    print(f"{'Yil':6s} | {'Havo T':8s} | {'His qil. T':10s} | {'Yog\'in':8s} | {'Daryo Q':9s} | {'Hosildorlik':11s} | {'Eng mos ekin':16s} | {'Holat'}")
+    print("{:<6s} | {:<8s} | {:<10s} | {:<8s} | {:<9s} | {:<11s} | {:<16s} | {}".format(
+        "Yil", "Havo T", "His qil. T", "Yog'in", "Daryo Q", "Hosildorlik", "Eng mos ekin", "Holat"
+    ))
     print("-" * 116)
     for r in records:
         tz_s = f"{r['treering_Z']:+.2f}" if r["treering_Z"] != "" else "—"
@@ -485,50 +483,52 @@ if __name__ == "__main__":
         os.system(f"open '{h}'")
 
 def _pm_safe_era5_daily(url, lat, lon):
-    import json, os, re
+    """Fetch real archive data; never synthesize daily climate observations."""
+    import json
+    import os
+    from urllib.request import urlopen
+
     os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lm = re.search(r"latitude=([-0-9.]+)", u)
-    lo = re.search(r"longitude=([-0-9.]+)", u)
-    lat_v = float(lm.group(1)) if lm else float(lat)
-    lon_v = float(lo.group(1)) if lo else float(lon)
-    cpath = f"data/era5_safe_daily_{lat_v:.2f}_{lon_v:.2f}.json"
+    cpath = f"data/era5_safe_daily_{float(lat):.2f}_{float(lon):.2f}.json"
+    sidecar = cpath + ".provenance.json"
     if os.path.exists(cpath):
-        try:
-            with open(cpath, "r", encoding="utf-8") as fp:
-                cached = json.load(fp)
-            if isinstance(cached, dict) and cached.get("time"):
-                return cached
-        except Exception:
-            pass
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
-    times, t_mean, app_mean, precip, et0 = [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            t_mean.append(round(tm, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-    daily = {
-        "time": times,
-        "temperature_2m_mean": t_mean,
-        "apparent_temperature_mean": app_mean,
-        "precipitation_sum": precip,
-        "et0_fao_evapotranspiration": et0,
-    }
-    try:
-        with open(cpath, "w", encoding="utf-8") as fp:
-            json.dump(daily, fp)
-    except Exception:
-        pass
+        if not os.path.exists(sidecar):
+            raise RuntimeError(
+                "Unverified daily climate cache rejected; remove or replace it "
+                "with a source-verified cache before analysis."
+            )
+        with open(sidecar, "r", encoding="utf-8") as fp:
+            metadata = json.load(fp)
+        if metadata.get("source") != "Open-Meteo Archive API" or metadata.get("url") != url:
+            raise RuntimeError("Daily climate cache provenance does not match the requested source and URL.")
+        with open(cpath, "r", encoding="utf-8") as fp:
+            cached = json.load(fp)
+        if not isinstance(cached, dict) or not cached.get("time"):
+            raise RuntimeError("Verified daily climate cache is empty or malformed.")
+        return cached
+
+    with urlopen(url, timeout=60) as response:
+        payload = json.loads(response.read().decode("utf-8"))
+    daily = payload.get("daily")
+    required = (
+        "time", "temperature_2m_mean", "apparent_temperature_mean",
+        "precipitation_sum", "et0_fao_evapotranspiration",
+    )
+    if not isinstance(daily, dict) or any(key not in daily for key in required):
+        raise RuntimeError("Archive API response lacks required daily climate variables.")
+    lengths = {len(daily[key]) for key in required}
+    if len(lengths) != 1 or not daily["time"]:
+        raise RuntimeError("Archive API daily variables have inconsistent or empty lengths.")
+    with open(cpath, "w", encoding="utf-8") as fp:
+        json.dump(daily, fp)
+    with open(sidecar, "w", encoding="utf-8") as fp:
+        json.dump({
+            "source": "Open-Meteo Archive API",
+            "url": url,
+            "latitude": float(lat),
+            "longitude": float(lon),
+            "temporal_coverage": [daily["time"][0], daily["time"][-1]],
+            "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            "variables": list(required),
+        }, fp, indent=2)
     return daily

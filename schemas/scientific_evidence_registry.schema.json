@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uzpac:schema:scientific-evidence-registry:1.0.0",
+  "title": "UzPaC Scientific Evidence Registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_id",
+    "status",
+    "policy",
+    "evidence_classes",
+    "required_dataset_fields",
+    "required_method_fields",
+    "modules",
+    "references"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "registry_id": {
+      "type": "string",
+      "const": "uzpac_scientific_evidence_registry"
+    },
+    "status": {
+      "type": "string"
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "gap_filling_enabled",
+        "synthetic_data_allowed_in_scientific_calibration",
+        "extrapolation_default",
+        "unknown_provenance_default",
+        "confidence_rule"
+      ],
+      "properties": {
+        "gap_filling_enabled": {
+          "type": "boolean"
+        },
+        "synthetic_data_allowed_in_scientific_calibration": {
+          "type": "boolean"
+        },
+        "extrapolation_default": {
+          "type": "string"
+        },
+        "unknown_provenance_default": {
+          "type": "string"
+        },
+        "confidence_rule": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence_classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "required_dataset_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "required_method_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "modules": {
+      "type": "array",
+      "minItems": 15,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "required_evidence",
+          "methods",
+          "validation",
+          "known_blockers",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^M[0-9]{2}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required_evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "validation": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "known_blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "url",
+          "use_for"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "doi": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "use_for": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^M[0-9]{2}$"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
