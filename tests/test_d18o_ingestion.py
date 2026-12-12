@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from uzpac.science.d18o_ingestion import SOURCES, ingest_source
+from uzpac.science.d18o_ingestion import SOURCES, audit_all, ingest_source
 
 
 NOAA_FIXTURE = """# NOAA test fixture
@@ -62,6 +62,17 @@ class D18OIngestionTests(unittest.TestCase):
         _, checks = ingest_source(self.root, self.spec)
         duplicate_check = next(check for check in checks if check.name == "duplicate_clean_ages")
         self.assertEqual(duplicate_check.status, "NOT VERIFIED")
+
+    def test_repository_clean_series_match_their_noaa_sources(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        report = audit_all(repository_root)
+        self.assertEqual(len(report['datasets']), 4)
+        for dataset in report['datasets']:
+            statuses = {item['name']: item['status'] for item in dataset['checks']}
+            with self.subTest(source=dataset['source']['source_id']):
+                self.assertEqual(statuses['age_units'], 'PASS')
+                self.assertEqual(statuses['clean_to_noaa_match'], 'PASS')
+                self.assertGreater(dataset['observation_count'], 0)
 
     def test_missing_isotope_is_not_replaced_with_zero(self):
         observations, checks = ingest_source(self.root, self.spec)
