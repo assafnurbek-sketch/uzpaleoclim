@@ -54,7 +54,7 @@ class SyntheticCacheCleanupTests(unittest.TestCase):
             self.assertIsInstance(daily.get("river_discharge"), list, path.name)
             self.assertGreater(len(daily["time"]), 0, path.name)
             self.assertEqual(
-                len(daily["time"]), len(daily["river_discharge"), path.name
+                len(daily["time"]), len(daily["river_discharge"]), path.name
             )
 
     def test_offline_urlopen_helpers_never_generate_fake_payloads(self):
