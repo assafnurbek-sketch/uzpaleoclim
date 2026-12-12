@@ -22,10 +22,15 @@ has been implemented or scientifically validated.
 - Added JSON Schemas for run manifests and module contracts.
 
 ## A3 — Module decoupling
-- Added a new `uzpac/` package boundary for future domain and API services.
-- Existing monolith and parallel engines remain intact to preserve behavior.
-- Consolidation is intentionally deferred until golden-output and characterization
-  tests exist; no legacy engine is silently selected as canonical.
+- Added a shared scientific utility module for proxy-site coordinates, inverse-
+  distance weights, and strict within-coverage linear forcing interpolation.
+- Both the master and multi-proxy engines now call the same implementation.
+- The legacy forcing table was verified to contain the same 21 values in both
+  engines and is stored once. It remains UNKNOWN evidence: its primary source,
+  calibration and uncertainty are not established.
+- The duplicated reconstruction engines, proxy-composite equations, climate
+  response coefficients, output schemas and data adapters are still not merged.
+  No single engine is declared scientifically canonical.
 
 ## A4 — Scientific method and data-path integrity
 - Unified runtime provenance vocabulary with the evidence registry, including
@@ -47,8 +52,14 @@ has been implemented or scientifically validated.
   the missing source. Legacy empirical bonitet scoring remains unvalidated.
 - The comparison export represents unavailable soil scores as blank/— rather
   than a numeric fallback.
-- GHG inventory harmonization and other unverified caches remain blockers; no
-  synthetic provenance was fabricated for existing source files.
+- GHG integration no longer averages OWID, PRIMAP and EDGAR values into an
+  unsupported "consensus" or applies fixed SSP multipliers to create 2100
+  estimates. The script now runs only when invoked (no import-time file I/O),
+  keeps source series separate, converts PRIMAP only when the row identifies a
+  Gg CO2-equivalent aggregate, and labels EDGAR values as raw with unverified
+  units. Cross-inventory harmonization and SSP downscaling are explicitly
+  withheld pending metadata and a defensible method.
+- No synthetic provenance was fabricated for existing source files.
 
 ## A5 — M01–M15 module contracts
 - Added a 15-module contract registry derived from the existing evidence registry.
@@ -76,17 +87,22 @@ has been implemented or scientifically validated.
 ## A8 — Reproducible pipeline and run manifests
 - Added a serializable run-manifest contract carrying site, period, code version,
   method, parameters, inputs, outputs, and unavailable events.
-- This is a foundation only; current ML and seasonal workflows do not yet emit
-  one unified manifest for each API run.
-- A DAG scheduler is not introduced until input/output dependencies are explicit.
+- Master and seasonal workflows already emit runtime provenance audits.
+- ML and multi-proxy workflows now also emit per-run provenance JSON files,
+  including observed local proxy-file hashes, missing-file events, output hashes,
+  and UNKNOWN classification for the embedded forcing table.
+- These are not yet one unified manifest across every API request: adapters for
+  all external sources, comparison orchestration, all caches, and API-level
+  aggregation remain to be instrumented. A DAG scheduler is deferred until
+  input/output dependencies are explicit.
 
 ## A9 — End-to-end scientific validation and release readiness
 - Added automated contract tests, regression tests, schema validation, compile
   checks for the supported runtime set, and Ruff checks for the new package.
-- GitHub Actions passed on the work branch after the SoilGrids fail-closed
-  regression tests: 49 unit/regression tests, 2 JSON registry/schema
-  validations, and Ruff checks. These are software checks, not independent
-  scientific validation.
+- GitHub Actions passed on the work branch after the shared-proxy and GHG
+  fail-closed changes: 55 unit/regression tests, 2 JSON registry/schema
+  validations, Ruff checks, and the supported-runtime compile step. These are
+  software checks, not independent scientific validation.
 - Full end-to-end report generation, independent proxy/chronology validation,
   pseudoproxy experiments, leave-one-site-out validation, uncertainty coverage,
   and deployment smoke tests remain release blockers.
@@ -103,7 +119,7 @@ must pass before release. Main merge and deployment require separate approval.
 
 The latest completed full validation associated with the current work branch
 reported:
-- 45 unit/regression tests passed.
+- 55 unit/regression tests passed.
 - 2 scientific registries validated against JSON Schema.
 - Ruff checks passed for the new domain/API package and contract-validation code.
 - Supported runtime and new package compile step passed.
@@ -118,12 +134,12 @@ script `fix_river_snap.py` and does not claim all 100 Python files are executabl
 |---|---|---|
 | A1 | Foundation complete | Dependency lock and full legacy-artifact hygiene after usage/lineage review. |
 | A2 | Foundation complete | Migrate every existing data adapter to typed dataset contracts. |
-| A3 | Partial | Move legacy engines behind services/adapters and remove duplicated implementations after characterization tests. |
-| A4 | Partial | SoilGrids fallback/TLS path hardened; empirical bonitet score remains unvalidated. GHG harmonization and proxy-method issues still require source-backed resolution. |
+| A3 | Partial | Shared proxy weighting and forcing interpolation centralized; full engine/composite equation and adapter consolidation still outstanding. |
+| A4 | Partial | SoilGrids fallback/TLS hardened and unsupported GHG consensus/SSP extrapolation removed. Empirical bonitet, EDGAR units, cross-inventory harmonization and proxy-method calibration still require source-backed resolution. |
 | A5 | Specification complete, implementation not complete | Implement and validate M01–M15; contracts deliberately remain `specification_only`. |
 | A6 | Foundation complete | Expand compile/lint/type/security gates to the complete supported source inventory; fix or formally quarantine legacy syntax failures. |
 | A7 | Partial | Replace synchronous request execution with bounded jobs, add deployment security controls, and finish frontend/API integration tests. |
-| A8 | Contract foundation complete | Instrument all input adapters and ML/seasonal pipelines; emit one complete, hash-linked manifest per run. |
+| A8 | Partial | Master, seasonal, ML and multi-proxy emit runtime audit JSON; instrument all adapters, comparisons, caches and API orchestration for one complete manifest per run. |
 | A9 | Not complete | End-to-end reproducibility, independent scientific validation, uncertainty calibration, and deployment smoke tests. |
 
 **Overall:** this branch delivers a substantial A1–A9 foundation and several high-priority fixes, but it does not honestly qualify as a completed A1–A9 programme or a release candidate. Do not mark the remaining phases complete until their closure conditions pass.
