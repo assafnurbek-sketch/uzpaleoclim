@@ -205,7 +205,13 @@ if __name__ == "__main__":
     os.system(f"open '{h}'")
 
 def _local_seasonal_era5_bytes(lat, lon, provenance=None):
-    import json, math, os
+    """Return a cached daily series or fail closed when no verifiable data exist.
+
+    This function intentionally does not generate synthetic monthly midpoints:
+    those values are not daily observations and cannot establish an ERA5 baseline.
+    """
+    import os
+
     os.makedirs("data", exist_ok=True)
     cpath = f"data/era5_local_seasonal_{float(lat):.2f}_{float(lon):.2f}.json"
     if os.path.exists(cpath):
@@ -226,49 +232,17 @@ def _local_seasonal_era5_bytes(lat, lon, provenance=None):
                     "cache_read_error", dataset_id="SEASONAL-DAILY-LOCAL-CACHE",
                     provenance_class="UNAVAILABLE", status="read_failed", note=str(exc),
                 )
-    # Koordinataga mos barqaror 1951-1980 kunlik qator (tashqi API siz)
-    lat_shift = (float(lat) - 40.5) * 0.35
-    dates, tmaxs, tmins, tmeans = [], [], [], []
-    for y in range(1951, 1981):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            dates.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - lat_shift; tmn = tm - 4.3; tmx = tm + 4.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - lat_shift * 0.5; tmn = tm - 6.5; tmx = tm + 6.5
-            elif m in (6, 7, 8):
-                tm = 26.8 - lat_shift * 0.4; tmn = tm - 7.3; tmx = tm + 7.7
-            else:
-                tm = 12.4 - lat_shift * 0.5; tmn = tm - 6.4; tmx = tm + 6.6
-            tmeans.append(round(tm, 2))
-            tmins.append(round(tmn, 2))
-            tmaxs.append(round(tmx, 2))
-    payload = {
-        "latitude": float(lat),
-        "longitude": float(lon),
-        "daily": {
-            "time": dates,
-            "temperature_2m_max": tmaxs,
-            "temperature_2m_min": tmins,
-            "temperature_2m_mean": tmeans,
-        },
-    }
-    raw = json.dumps(payload).encode("utf-8")
+
+    reason = (
+        "No local daily climate cache is available. Synthetic monthly midpoint "
+        "values are disabled; retrieve and provenance-tag an authoritative daily "
+        "dataset before calculating the seasonal baseline."
+    )
     if provenance is not None:
-        provenance.record_fallback(
-            "SEASONAL-DAILY-BASELINE",
-            fallback_type="synthetic_monthly_midpoint_series",
-            reason="The current code generates a fixed 1951-1980 coordinate-adjusted series locally; it does not fetch the declared Open-Meteo archive URL.",
-            provenance_class="SYNTHETIC", source_kind="in_code_generator",
-            method="hard-coded monthly seasonal values assigned to the 15th day of each month",
-            temporal_coverage="1951-1980", units="degree_Celsius",
-            parameters={"latitude": float(lat), "longitude": float(lon), "lat_shift_formula": "(latitude - 40.5) * 0.35"},
-            note="Synthetic values are not daily observations and must not be labelled ERA5-Land.",
+        provenance.record(
+            "data_unavailable", dataset_id="SEASONAL-DAILY-BASELINE",
+            provenance_class="UNAVAILABLE", source_kind="none",
+            status="blocked", temporal_coverage="1951-1980",
+            units="degree_Celsius", note=reason,
         )
-    try:
-        with open(cpath, "wb") as fp:
-            fp.write(raw)
-    except Exception:
-        pass
-    return raw
+    raise RuntimeError(reason)
