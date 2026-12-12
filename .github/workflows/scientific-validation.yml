@@ -72,9 +72,13 @@ jobs:
         run: |
           python scripts/fetch_pages2k_reference_series.py \
             --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration/pages2k_reference"
-      - name: Run reproducible instrumental tree-ring calibration experiment
+      - name: Run reproducible instrumental raw-RWL sensitivity experiment
         run: |
           python scripts/run_phase3_tree_ring_calibration.py \
+            --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration"
+      - name: Calibrate all PAGES2k v2.0.0 Kyrgyz proxy series against ERA5
+        run: |
+          python scripts/run_phase3_pages2k_calibration.py \
             --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration"
       - name: Upload phase 3 calibration data and results
         uses: actions/upload-artifact@v4
@@ -90,7 +94,9 @@ jobs:
             tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
             tests/test_formula_registry.py tests/test_calibration_audit.py \
             tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
+            tests/test_phase3_pages2k_calibration.py \
             uzpac/science/temporal_validation.py scripts/audit_phase1_data.py \
             scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
+            scripts/run_phase3_pages2k_calibration.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
             scripts/validate_calibration_audit.py
