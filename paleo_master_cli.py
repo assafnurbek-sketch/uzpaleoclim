@@ -53,7 +53,7 @@ def compute_weights(lat, lon):
     s = w1 + w2 + w3
     return round(w1 / s, 3), round(w2 / s, 3), round(w3 / s, 3)
 
-def get_soil_profile(lat, lon):
+def get_soil_profile(lat, lon, provenance=None):
     os.makedirs("data", exist_ok=True)
     cache_soil = f"data/soilgrids_{lat:.2f}_{lon:.2f}.json"
     if not os.path.exists(cache_soil):
@@ -70,15 +70,63 @@ def get_soil_profile(lat, lon):
                 vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
                 if vals:
                     parsed[layer["name"]] = sum(vals) / len(vals)
+            defaults = {"soc": 135.0, "clay": 210.0, "phh2o": 78.0}
+            missing = [key for key in defaults if key not in parsed]
             prof = {
-                "soc_g_kg": round(parsed.get("soc", 135.0) / 10.0, 2),
-                "clay_pct": round(parsed.get("clay", 210.0) / 10.0, 1),
-                "ph": round(parsed.get("phh2o", 78.0) / 10.0, 2),
+                "soc_g_kg": round(parsed.get("soc", defaults["soc"]) / 10.0, 2),
+                "clay_pct": round(parsed.get("clay", defaults["clay"]) / 10.0, 1),
+                "ph": round(parsed.get("phh2o", defaults["phh2o"]) / 10.0, 2),
             }
-        except Exception:
+            if provenance is not None:
+                provenance.record_source(
+                    "SOILGRIDS_PROFILE",
+                    provenance_class="OBSERVED",
+                    source_kind="remote_api",
+                    source_ref="ISRIC SoilGrids v2.0 properties/query",
+                    temporal_coverage="Soil property layers; depth intervals 0-5, 5-15, 15-30 cm",
+                    file_path=cache_soil,
+                    parameters={"latitude": lat, "longitude": lon, "available_layers": sorted(parsed)},
+                    units="SOC and clay: g/kg and g/kg-derived; pH: SoilGrids scale",
+                    note="API response parsed and cached; see any field-level defaults recorded separately.",
+                )
+                if missing:
+                    provenance.record_fallback(
+                        "SOILGRIDS_PROFILE",
+                        fallback_type="per_property_hardcoded_default",
+                        reason="SoilGrids response omitted usable values for: " + ", ".join(missing),
+                        provenance_class="SYNTHETIC",
+                        source_kind="hardcoded_constant",
+                        file_path=cache_soil,
+                        parameters={"default_raw_values": {key: defaults[key] for key in missing}},
+                        note="Only missing properties use defaults; other properties came from the API.",
+                    )
+        except Exception as exc:
             prof = {"soc_g_kg": 13.5, "clay_pct": 21.0, "ph": 7.9}
+            if provenance is not None:
+                provenance.record_fallback(
+                    "SOILGRIDS_PROFILE",
+                    fallback_type="hardcoded_profile_defaults",
+                    reason=f"SoilGrids request or parsing failed: {type(exc).__name__}.",
+                    provenance_class="SYNTHETIC",
+                    source_kind="hardcoded_constant",
+                    file_path=cache_soil,
+                    parameters={
+                        "latitude": lat, "longitude": lon,
+                        "returned_defaults": prof,
+                    },
+                    note="Profile values are code defaults, not SoilGrids observations.",
+                )
         with open(cache_soil, "w", encoding="utf-8") as f:
             json.dump(prof, f, indent=2)
+    elif provenance is not None:
+        provenance.record_source(
+            "SOILGRIDS_PROFILE",
+            provenance_class="UNKNOWN",
+            source_kind="local_cache",
+            file_path=cache_soil,
+            parameters={"latitude": lat, "longitude": lon},
+            note="Existing cache has no provenance sidecar; it may contain API values or previously generated defaults.",
+        )
     with open(cache_soil, "r", encoding="utf-8") as f:
         prof = json.load(f)
     soc_s = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
@@ -180,17 +228,7 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
     )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
 
-    soil_cache = f"data/soilgrids_{lat:.2f}_{lon:.2f}.json"
-    soil = get_soil_profile(lat, lon)
-    provenance.record_source(
-        "SOILGRIDS_PROFILE", provenance_class="UNKNOWN",
-        source_kind="local_cache_or_hidden_api_fallback",
-        file_path=soil_cache if os.path.exists(soil_cache) else None,
-        note=(
-            "get_soil_profile does not expose whether SoilGrids API succeeded; "
-            "it can silently use hard-coded defaults after an exception."
-        ),
-    )
+    soil = get_soil_profile(lat, lon, provenance=provenance)
 
     era5_cache = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
     safe_daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
