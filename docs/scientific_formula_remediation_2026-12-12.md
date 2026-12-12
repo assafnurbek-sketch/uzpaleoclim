@@ -8,7 +8,7 @@
 
 ## 1. Executive result
 
-The existing Phase-2 audit registered 36 formula/method families. The registry does not contain a formula with status SCIENTIFICALLY_VERIFIED. The key deficiencies are not algebra mistakes that can be repaired by substituting constants: they are missing proxy-specific calibration, incompatible proxy construction, chronology uncertainty, dimensional mismatches, unverified forcing provenance, and non-independent evaluation.
+The Phase-2 audit registered 36 formula/method families. This integrated pass adds 8 Phase-3/Phase-4 method records (calibration-only tree-ring detrending, EPS chronology, OLS calibration, blocked validation, Ebisuzaki/BH significance, RE/CE, CRPS and PAGES2k-to-grid mapping), bringing the registry to 44. The registry does not contain a formula with status SCIENTIFICALLY_VERIFIED. The key deficiencies are not algebra mistakes that can be repaired by substituting constants: they are missing proxy-specific calibration, incompatible proxy construction, chronology uncertainty, dimensional mismatches, unverified forcing provenance, and non-independent evaluation.
 
 This remediation therefore does two things:
 
@@ -89,7 +89,7 @@ Until these evidence requirements are met, the correct remediation is to block q
 
 ## 5. Validation status
 
-- Static formula registry: 36 formula/method groups already recorded in main.
+- Static formula registry: 44 formula/method groups in this branch (36 Phase-2 families plus 8 Phase-3/Phase-4 extensions).
 - Runtime gate: implemented on the entrypoints listed above.
 - Import-time write: removed from module import path.
 - Source data changes: none.
