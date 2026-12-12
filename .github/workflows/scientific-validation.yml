@@ -66,4 +66,5 @@ jobs:
         run: |
           python -m ruff check \
             uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
-            tests/test_phase1_data_audit.py scripts/audit_phase1_data.py scripts/validate_contracts.py
+            tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
+            uzpac/science/temporal_validation.py scripts/audit_phase1_data.py scripts/validate_contracts.py
