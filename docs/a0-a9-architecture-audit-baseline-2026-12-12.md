@@ -17,7 +17,7 @@ No merge to `main`, no production deployment, and no fabricated scientific prove
 - 100 Python files: 95 at repository root and 5 under `tests/`.
 - Python source size: approximately 766 KB.
 - 749 files under `data/`: 482 JSON, 238 CSV, 27 TXT, 1 XLSX, and 1 DS_Store.
-- 185 tracked files under `results/`.
+- 184 tracked files under `results/` (recursive tree count at audit time).
 - 1 GitHub Actions workflow.
 - 5 test files on `main`.
 - `app_web.py` is approximately 186 KB.
@@ -378,3 +378,55 @@ Important data flow:
 **A0 inventory and first-pass architecture/security/scientific risk audit: complete.** The 100-file inventory and findings above are documented. This is not a claim that every script has been dynamically executed or every scientific formula independently validated. Full execution/behavior characterization is deferred to A1–A9 under controlled fixtures and CI.
 
 **No production code was changed during A0.** The only changes on the work branch are audit documentation and inventory artifacts. No main merge or Render deployment was performed.
+
+
+## A0 confirmed duplicate-function and coupling map
+
+The following duplicate implementations were confirmed by source inspection. They are not necessarily byte-identical; they represent overlapping logic that currently has no shared tested contract.
+
+| Repeated responsibility | Files / functions | Why this matters |
+|---|---|---|
+| Geographic distance and inverse-distance proxy weighting | `paleo_master_cli.py::haversine_km/compute_weights`; `paleo_agro_system.py::haversine_km/compute_spatial_weights`; `paleo_query.py::haversine_km/compute_spatial_weights`; `paleo_feels_like_system.py::haversine_km/compute_spatial_weights`; `multi_proxy_paleo_engine.py::haversine_km/compute_weights` | Distance exponent, proxy list, and weights can diverge by entry point. |
+| Cave isotope loading and centering/binning | `paleo_master_cli.py::load_cave_group`; `paleo_agro_system.py::load_cave_group`; `multi_proxy_paleo_engine.py::load_cave_group`; `paleo_query.py::load_cave_group`; `paleo_feels_like_system.py::load_cave_group`; `site_paleo_analyzer.py::load_cave_group` | Age conversion, empty-series behavior, bin rounding, and normalization may differ. |
+| Proxy interpolation | `paleo_master_cli.py::interp_val`; `paleo_agro_system.py::interp_val`; `multi_proxy_paleo_engine.py::interp_val`; `paleo_query.py::interp_val`; `paleo_feels_like_system.py::interp_val`; `integrate_all_external_sources.py::interp_series` | Some implementations reject extrapolation; older implementations return edge values or zero. |
+| Tree-ring loader and binning | `paleo_master_cli.py::load_treerings`; `multi_proxy_paleo_engine.py::load_treering_master`; `update_engine_with_treerings.py::load_treering_master` | Duplicate loaders create different missing-data and coverage semantics. |
+| URL compatibility wrappers | `download_kyrg_taj_rwl.py`, `download_open_sources.py`, `fetch_ca_treerings.py`, `fetch_uzb_archaeology.py`, `calibrate_uzb_meteo.py`, `fix_compare.py`, `fix_river_snap.py`, and older analysis engines | Similar wrapper code obscures TLS configuration and source acquisition policy. |
+| Report/SVG plotting helpers | `reconstruct_historical_era.py::make_pts`, `site_paleo_analyzer.py::pts`, `paleo_query.py::pts`, `paleo_feels_like_system.py::pts`, plus forecast plotters | Repeated chart code can drift in axis, missing-data, and unit presentation. |
+
+### Primary runtime import graph (confirmed source imports)
+
+```text
+app_web.py
+├── uzpaleoclim.py                 (site presets / CLI)
+├── ml_paleo_ensemble.py
+│   ├── paleo_master_cli.py
+│   │   ├── integrate_all_external_sources.py
+│   │   └── provenance_runtime.py
+│   └── integrate_all_external_sources.py
+├── seasonal_paleo.py
+│   ├── paleo_master_cli.py
+│   ├── integrate_all_external_sources.py
+│   └── provenance_runtime.py
+├── compare_sites.py
+│   ├── ml_paleo_ensemble.py
+│   ├── seasonal_paleo.py
+│   └── soil_self_healing.py
+└── provenance_runtime.py
+```
+
+This is the principal application graph, not a complete dependency graph for every maintenance and research script. The other 91 Python files include independent command scripts, report builders, data fetchers, patchers, and parallel analytical engines; they must not be imported by the web runtime without a reviewed contract.
+
+## Additional runtime behavior findings
+
+- `app_web.py` instantiates `HTTPServer` (single-threaded server). Long-running analysis requests can block other incoming requests; no job queue or request-level execution budget is present.
+- The API performs ML, seasonal, and soil work synchronously in request handlers, then reads generated files back from disk. This couples HTTP request lifetime to scientific computation and local filesystem state.
+- Feedback POST accepts JSON and writes to a shared JSON file without locking or atomic replacement. Concurrent submissions can race and lose updates; malformed JSON or a corrupt file is not handled with a stable error response.
+- Several output HTML reports interpolate site labels and data-derived values into HTML strings. The feedback renderer is a confirmed stored-XSS path; other report templates need context-aware escaping as part of A7.
+- `integrate_all_external_sources.py` writes `data/integrated_external_proxies.json` during import and prints load summaries. This behavior is directly exercised by importing it in the current test suite.
+- `integrate_all_ghg_sources.py` has no function boundary around its source reads, consensus calculation, and output writes; importing it requires all expected source files and mutates `results/`.
+- Root-relative paths such as `data/...`, `results/...`, and bare proxy filenames depend on process working directory. Some newer routes use `Path(__file__)`, so path handling is inconsistent.
+- `app_web.py` contains the UI document and route implementation in one source file. Static frontend assets are partly externalized under `frontend/`, but the main UI and API remain coupled.
+
+## A0 completeness boundary
+
+The inventory covers all 100 tracked Python files and records preliminary responsibility families. The runtime import graph, duplicate logic, major import-time side effects, security issues, and scientific risk patterns are documented above. This is a static source audit: no claim is made that every one-off patch script has been executed safely, or that every numerical formula has been independently validated against peer-reviewed literature. Those questions require isolated fixtures, scientific source review, and regression comparisons in later phases.
