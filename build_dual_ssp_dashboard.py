@@ -1,4 +1,8 @@
 import csv
+
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+require_scientific_formula_use(["HOL-001", "GHG-005", "GHG-006"])
 import math
 from collections import defaultdict
 
