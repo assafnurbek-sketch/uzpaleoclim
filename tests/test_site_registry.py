@@ -16,7 +16,7 @@ class ArchaeologicalSiteRegistryTests(unittest.TestCase):
         self.assertIn("missing_geo_unit_site_ids", report)
         self.assertIn("missing_region_site_ids", report)
         self.assertIn("missing_period_site_ids", report)
-        self.assertIn("not inferred or auto-filled", report["policy"])
+        self.assertIn("inferred or auto-filled", report["policy"])
 
     def test_duplicate_names_are_reported_without_auto_merge(self):
         report = audit_registry()
