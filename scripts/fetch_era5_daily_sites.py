@@ -38,7 +38,7 @@ DAILY_VARS = (
     "precipitation_sum",
     "shortwave_radiation_sum",
 )
-HOURLY_VARS = ("dew_point_2m", "wind_speed_10m")
+HOURLY_VARS = ("relative_humidity_2m", "wind_speed_10m")
 
 
 def _chunks(start: date, end: date):
@@ -124,23 +124,23 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
             if len(daily.get(variable) or []) != len(dates):
                 raise RuntimeError(f"Daily variable length mismatch: {variable} for {site['site_id']}")
         hourly_dates = hourly.get("time") or []
-        dew = hourly.get("dew_point_2m") or []
+        humidity = hourly.get("relative_humidity_2m") or []
         wind = hourly.get("wind_speed_10m") or []
-        if not dates or len(hourly_dates) != len(dew) or len(dew) != len(wind):
+        if not dates or len(hourly_dates) != len(humidity) or len(humidity) != len(wind):
             raise RuntimeError(f"Unexpected ERA5 response schema for {site['site_id']} {left}:{right}")
 
         hourly_by_day: dict[str, dict[str, list]] = {}
-        for timestamp, dew_value, wind_value in zip(hourly_dates, dew, wind):
+        for timestamp, humidity_value, wind_value in zip(hourly_dates, humidity, wind):
             day_key = timestamp[:10]
-            bucket = hourly_by_day.setdefault(day_key, {"dew": [], "wind": []})
-            bucket["dew"].append(_number(dew_value))
+            bucket = hourly_by_day.setdefault(day_key, {"humidity": [], "wind": []})
+            bucket["humidity"].append(_number(humidity_value))
             bucket["wind"].append(_number(wind_value))
 
         for index, day_text in enumerate(dates):
             bucket = hourly_by_day.get(day_text, {"dew": [], "wind": []})
-            dew_valid_count = sum(value is not None for value in bucket["dew"])
+            humidity_valid_count = sum(value is not None for value in bucket["humidity"])
             wind_valid_count = sum(value is not None for value in bucket["wind"])
-            dew_mean = _mean(bucket["dew"])
+            humidity_mean = _mean(bucket["humidity"])
             wind_mean = _mean(bucket["wind"])
             tmax = _number(daily["temperature_2m_max"][index])
             tmin = _number(daily["temperature_2m_min"][index])
@@ -149,14 +149,14 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
             local_eto = None
             if (tmax is not None and tmin is not None and dew_mean is not None
                     and wind_mean is not None and radiation is not None
-                    and dew_valid_count >= 20 and wind_valid_count >= 20):
+                    and humidity_valid_count >= 20 and wind_valid_count >= 20):
                 local_eto = calculate_fao56_eto(
                     day=date.fromisoformat(day_text),
                     latitude_deg=site["latitude"],
                     elevation_m=api_elevation_m,
                     tmin_c=tmin,
                     tmax_c=tmax,
-                    dewpoint_mean_c=dew_mean,
+                    relative_humidity_mean_pct=humidity_mean,
                     wind_speed_m_s=wind_mean,
                     wind_measurement_height_m=10.0,
                     solar_radiation_mj_m2_day=radiation,
@@ -172,12 +172,12 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
                 "model": "ERA5",
                 "tmin_c": tmin,
                 "tmax_c": tmax,
-                "dewpoint_mean_c_from_hourly": dew_mean,
+                "relative_humidity_2m_mean_pct_from_hourly": humidity_mean,
                 "wind_speed_10m_mean_ms_from_hourly": wind_mean,
                 "precipitation_mm_day": precipitation,
                 "shortwave_radiation_mj_m2_day": radiation,
                 "local_fao56_eto_mm_day": local_eto,
-                "hourly_dewpoint_valid_count": dew_valid_count,
+                "hourly_relative_humidity_valid_count": humidity_valid_count,
                 "hourly_wind_valid_count": wind_valid_count,
             })
         time.sleep(0.25)
@@ -232,7 +232,7 @@ def main() -> int:
         "source_model": "ERA5",
         "source_resolution": "0.25 degree (~25 km)",
         "time_coverage": {"start": args.start.isoformat(), "end": args.end.isoformat()},
-        "temporal_resolution": "daily; dew point and wind are daily means of hourly ERA5 values",
+        "temporal_resolution": "daily; relative humidity and wind are daily means of hourly ERA5 values",
         "timezone": "UTC",
         "sites": site_meta,
         "daily_variables": list(DAILY_VARS),
@@ -240,13 +240,13 @@ def main() -> int:
         "hourly_variables_aggregated_to_daily_mean": list(HOURLY_VARS),
         "units": {
             "temperature": "degree_C",
-            "dewpoint": "degree_C",
+            "relative_humidity": "percent",
             "wind": "m s-1",
             "precipitation": "mm day-1",
             "shortwave_radiation": "MJ m-2 day-1",
             "eto": "mm day-1",
         },
-        "method": "Local daily FAO-56 Penman-Monteith ET0 computed from daily Tmin/Tmax, hourly-mean dew point, hourly-mean 10 m wind converted to 2 m, daily shortwave radiation, site latitude and elevation. Provider ET0 is not requested: Open-Meteo documents ET0 for ERA5-Seamless/ERA5-Land rather than pure ERA5; mixing products would break the single-model target.",
+        "method": "Local daily FAO-56 Penman-Monteith ET0 computed from daily Tmin/Tmax, hourly-mean relative humidity, hourly-mean 10 m wind converted to 2 m, daily shortwave radiation, site latitude and elevation. Provider ET0 is not requested: Open-Meteo documents ET0 for ERA5-Seamless/ERA5-Land rather than pure ERA5; mixing products would break the single-model target.",
         "limitations": [
             "ERA5 is gridded model reanalysis, not a station observation.",
             "A grid cell is not a cave microclimate or archaeological-site weather station.",
