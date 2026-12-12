@@ -7,8 +7,10 @@ has been implemented or scientifically validated.
 
 ## A1 — Project standards and repository hygiene
 - Added `pyproject.toml`, Python >=3.11 declaration, package discovery, Ruff baseline.
-- Added development-only dependency manifest.
-- CI will use Python 3.11 and explicit validation steps.
+- Added development-only dependency manifest and repository ignore rules.
+- Replaced the malformed README with verified setup, test, scientific-status, and
+  release-safety guidance.
+- CI uses Python 3.11 and explicit validation steps.
 - Tracked legacy/generated artifacts are not deleted in bulk because some may be
   inputs to historical analyses. Cleanup requires lineage and call-site review.
 
@@ -29,6 +31,12 @@ has been implemented or scientifically validated.
 - Unified runtime provenance vocabulary with the evidence registry, including
   EXTERNAL_DATA, DERIVED, and SYNTHETIC_TEST.
 - Legacy SYNTHETIC remains accepted only for backwards-compatible audit records.
+- Corrected the ML HTML report to use the metric keys actually returned by the
+  training/validation routine.
+- Comparison now rejects unknown site IDs, empty results, duplicate years, and
+  mismatched ML/seasonal year coverage; seasonal averages use their own row count.
+- Site selectors and comparison defaults now use stable `site_id` values while
+  retaining old `site_N` aliases for saved selections.
 - No empirical coefficient, proxy chronology, or reconstruction formula was
   changed without source/calibration evidence.
 - Fallbacks and unverified caches remain blockers; no synthetic provenance was
@@ -47,11 +55,15 @@ has been implemented or scientifically validated.
   and lints the new package. Legacy patchers are not executed by CI.
 
 ## A7 — API and frontend hardening
-- Added a typed API error taxonomy separating request errors (400), unavailable
-  scientific inputs (422), upstream outages (503), and internal failures (500).
-- The existing HTTP layer is not yet fully migrated to this taxonomy.
-- Remaining blockers include path containment in downloads, feedback safe DOM
-  rendering, request bounds, and synchronous long-running API operations.
+- Added bounded request parsing for coordinates, periods, step size, and site count.
+- Wired typed API error handling into `/api/run_all` and `/api/compare`, so
+  untyped internal exceptions are no longer misreported as client 400 errors.
+- Secured result downloads with resolved-path containment and CSV/HTML allowlisting.
+- Replaced feedback `innerHTML` interpolation with DOM construction and
+  `textContent`, including for previously stored feedback records.
+- Added feedback payload size/type checks and atomic JSON replacement.
+- Remaining blockers: synchronous long-running API operations, no job queue,
+  no rate limiting/authentication policy, and no deployment-level request timeout.
 
 ## A8 — Reproducible pipeline and run manifests
 - Added a serializable run-manifest contract carrying site, period, code version,
@@ -61,7 +73,11 @@ has been implemented or scientifically validated.
 - A DAG scheduler is not introduced until input/output dependencies are explicit.
 
 ## A9 — End-to-end scientific validation and release readiness
-- Added automated contract tests and schema validation.
+- Added automated contract tests, regression tests, schema validation, compile
+  checks for the supported runtime set, and Ruff checks for the new package.
+- GitHub Actions passed on the work branch: 45 unit/regression tests, 2 JSON
+  registry/schema validations, and Ruff checks. These are software checks, not
+  independent scientific validation.
 - Full end-to-end report generation, independent proxy/chronology validation,
   pseudoproxy experiments, leave-one-site-out validation, uncertainty coverage,
   and deployment smoke tests remain release blockers.
@@ -72,3 +88,16 @@ A1–A9 infrastructure foundations are committed on the work branch. This does
 **not** mean all fifteen modules are implemented or scientifically validated.
 Production code migration, end-to-end tests, and remaining API security fixes
 must pass before release. Main merge and deployment require separate approval.
+
+
+## Verified CI run
+
+The latest completed full validation associated with the current work branch
+reported:
+- 45 unit/regression tests passed.
+- 2 scientific registries validated against JSON Schema.
+- Ruff checks passed for the new domain/API package and contract-validation code.
+- Supported runtime and new package compile step passed.
+
+The CI compile step deliberately excludes the known-corrupt legacy maintenance
+script `fix_river_snap.py` and does not claim all 100 Python files are executable.
