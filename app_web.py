@@ -2229,25 +2229,84 @@ function exportAllResultsPdf() {
   }
 
   let cmpBlock = "";
+  let cmpChartBlock = "";
   if (hasCmp) {
     const cmpRows = lastCompareData.summary.map(r => `
       <tr>
-        <td><b>${translateSiteName(r.name)}</b></td>
+        <td><b>${translateSiteName(r.name)}</b><br><small>${r.lat}°N, ${r.lon}°E</small></td>
         <td>${uzpFmtScore(r.soil_score)}/100</td>
         <td>${r.avg_T_C}°C</td>
+        <td>${r.avg_Feels_C}°C</td>
         <td>${r.qish_min_C}° / ${r.qish_mean_C}°</td>
+        <td>${r.bahor_mean_C}°C</td>
         <td>${r.yoz_mean_C}° / ${r.yoz_max_C}°</td>
+        <td>${r.kuz_mean_C}°C</td>
         <td>${r.avg_P_mm} mm</td>
         <td>${r.avg_River_Q} m³/s</td>
         <td>${translateCrop(r.best_crop)}</td>
       </tr>
     `).join("");
 
+    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteName, series]) =>
+      (series.years || []).map((year, i) => `
+        <tr>
+          <td>${translateSiteName(siteName)}</td><td>${year} CE</td>
+          <td>${series.T?.[i] ?? "—"}°C</td>
+          <td>${series.Feels?.[i] ?? "—"}°C</td>
+          <td>${series.P?.[i] ?? "—"} mm</td>
+          <td>${series.Q?.[i] ?? "—"} m³/s</td>
+          <td>${series.QishMin?.[i] ?? "—"}°C</td>
+          <td>${series.BahorMean?.[i] ?? "—"}°C</td>
+          <td>${series.YozMax?.[i] ?? "—"}°C</td>
+          <td>${series.KuzMean?.[i] ?? "—"}°C</td>
+        </tr>
+      `)
+    ).join("");
+
+    const cmpChartDefinitions = [
+      ["cmpTempSvg", document.getElementById("cmpLeftTitle")?.innerText || (isEn ? "Comparison metric 1" : "Solishtirma ko‘rsatkich 1")],
+      ["cmpPrecipSvg", document.getElementById("cmpRightTitle")?.innerText || (isEn ? "Comparison metric 2" : "Solishtirma ko‘rsatkich 2")]
+    ];
+    const cmpChartCards = cmpChartDefinitions.map(([id, title]) => {
+      const svg = document.getElementById(id);
+      return svg && svg.querySelector("path, polyline, line, circle")
+        ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
+        : "";
+    }).filter(Boolean);
+    cmpChartBlock = cmpChartCards.length
+      ? `<h3>${isEn ? "Selected comparative diagrams" : "Tanlangan solishtirma diagrammalar"}</h3><div class="report-charts">${cmpChartCards.join("")}</div>`
+      : `<p>${isEn ? "No comparative chart data were available at export time." : "Eksport vaqtida solishtirma diagramma ma’lumotlari mavjud emas edi."}</p>`;
+
     cmpBlock = `
       <h2>2. ${isEn ? "Cross-Oasis Comparison" : "Vohalararo Qiyosiy Tahlil"} (${lastCompareData.start}–${lastCompareData.end} CE)</h2>
-      <table>
-        <thead><tr><th>Site</th><th>Soil</th><th>Mean T</th><th>Winter</th><th>Summer</th><th>Precip</th><th>River Q</th><th>Crop</th></tr></thead>
+      <h3>${isEn ? "Summary by archaeological site" : "Arxeologik yodgorliklar bo‘yicha umumiy jadval"}</h3>
+      <table class="wide-table">
+        <thead><tr>
+          <th>${isEn ? "Site / coordinates" : "Yodgorlik / koordinatalar"}</th>
+          <th>${isEn ? "Soil score" : "Tuproq boniteti"}</th>
+          <th>${isEn ? "Mean T" : "O‘rtacha T"}</th>
+          <th>${isEn ? "Feels-like T" : "His qilinadigan T"}</th>
+          <th>${isEn ? "Winter min / mean" : "Qish min / o‘rt"}</th>
+          <th>${isEn ? "Spring mean" : "Bahor o‘rt"}</th>
+          <th>${isEn ? "Summer mean / max" : "Yoz o‘rt / max"}</th>
+          <th>${isEn ? "Autumn mean" : "Kuz o‘rt"}</th>
+          <th>${isEn ? "Annual precipitation" : "Yillik yog‘in"}</th>
+          <th>${isEn ? "River discharge" : "Daryo oqimi"}</th>
+          <th>${isEn ? "Dominant crop" : "Dominant ekin"}</th>
+        </tr></thead>
         <tbody>${cmpRows}</tbody>
+      </table>
+      ${cmpChartBlock}
+      <h3>${isEn ? "Complete annual comparison series" : "To‘liq yillik solishtirma qatorlar"}</h3>
+      <p>${isEn ? "Values are the same annual series used to draw the two selected comparison charts." : "Qiymatlar tanlangan ikkita solishtirma diagrammani chizishda ishlatilgan yillik qatorlarning o‘zidir."}</p>
+      <table class="wide-table">
+        <thead><tr>
+          <th>${isEn ? "Site" : "Yodgorlik"}</th><th>CE</th><th>T (°C)</th><th>${isEn ? "Feels-like T (°C)" : "His T (°C)"}</th>
+          <th>${isEn ? "Precip. (mm)" : "Yog‘in (mm)"}</th><th>Q (m³/s)</th><th>${isEn ? "Winter min (°C)" : "Qish min (°C)"}</th>
+          <th>${isEn ? "Spring mean (°C)" : "Bahor o‘rt (°C)"}</th><th>${isEn ? "Summer max (°C)" : "Yoz max (°C)"}</th>
+          <th>${isEn ? "Autumn mean (°C)" : "Kuz o‘rt (°C)"}</th>
+        </tr></thead>
+        <tbody>${seriesRows || `<tr><td colspan="10">${isEn ? "No annual series supplied." : "Yillik qatorlar taqdim etilmagan."}</td></tr>`}</tbody>
       </table>
     `;
   }
@@ -2268,6 +2327,9 @@ function exportAllResultsPdf() {
     .report-charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
     .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
+    .wide-table { font-size: 8.5px; }
+    .wide-table th, .wide-table td { padding: 3px 4px; overflow-wrap: anywhere; }
+    .wide-table tr { break-inside: avoid; page-break-inside: avoid; }
     th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }
     th { background: #f1f5f9; }
     .no-print { margin-bottom: 12px; }
