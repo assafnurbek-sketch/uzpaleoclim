@@ -46,7 +46,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertIsNotNone(rows[0]["local_fao56_eto_mm_day"])
         self.assertEqual(rows[0]["provider_eto_fao56_mm_day"], 6.0)
-        self.assertEqual(rows[0]["hourly_dewpoint_count"], 24)
+        self.assertEqual(rows[0]["hourly_dewpoint_valid_count"], 24)
 
     def test_fetch_site_rejects_missing_dem_elevation(self):
         payload = {
