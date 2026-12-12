@@ -16,12 +16,30 @@ from scripts.run_phase3_tree_ring_calibration import (
 
 
 class Phase3CalibrationPipelineTests(unittest.TestCase):
-    def test_log_linear_detrending_returns_unit_mean_index(self):
-        values = {year: 10.0 * math.exp(-0.01 * year) * (1 + 0.05 * math.sin(year))
-                  for year in range(1900, 1960)}
-        index = standardize_core(values)
-        self.assertEqual(len(index), 60)
-        self.assertAlmostEqual(sum(index.values()) / len(index), 1.0, places=10)
+    def test_log_linear_detrending_uses_calibration_years_only(self):
+        values = {
+            year: 10.0 * math.exp(-0.01 * year) * (1 + 0.05 * math.sin(year))
+            for year in range(1959, 2006)
+        }
+        index = standardize_core(values, 1959, 1980)
+        self.assertEqual(len(index), 47)
+        self.assertAlmostEqual(
+            sum(index[year] for year in range(1959, 1981)) / 22, 1.0, places=10
+        )
+
+    def test_validation_values_cannot_change_training_detrending(self):
+        original = {
+            year: 10.0 * math.exp(-0.01 * year) * (1 + 0.05 * math.sin(year))
+            for year in range(1959, 2006)
+        }
+        altered = dict(original)
+        for year in range(1981, 2006):
+            altered[year] *= 100.0
+        first = standardize_core(original, 1959, 1980)
+        second = standardize_core(altered, 1959, 1980)
+        for year in range(1959, 1981):
+            self.assertAlmostEqual(first[year], second[year], places=12)
+        self.assertNotAlmostEqual(first[1981], second[1981], places=6)
 
     def test_short_core_is_rejected(self):
         self.assertEqual(standardize_core({year: 1.0 for year in range(10)}), {})

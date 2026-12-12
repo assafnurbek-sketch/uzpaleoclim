@@ -140,13 +140,21 @@ def parse_rwl(path: Path) -> tuple[dict[str, dict[int, float]], dict[str, str]]:
     return dict(series), metadata
 
 
-def standardize_core(values: dict[int, float]) -> dict[int, float]:
-    """Log-linear individual detrending; suitable only for annual/high-frequency tests."""
+def standardize_core(
+    values: dict[int, float],
+    fit_start: int = START_YEAR,
+    fit_end: int = CALIBRATION_END,
+) -> dict[int, float]:
+    """Fit each core's log-linear detrending curve using calibration years only."""
     ordered = sorted(values.items())
-    if len(ordered) < 30:
+    fit_values = [
+        (year, width) for year, width in ordered
+        if fit_start <= year <= fit_end and width > 0
+    ]
+    if len(ordered) < 30 or len(fit_values) < MIN_TRAIN:
         return {}
-    xs = [float(year) for year, _ in ordered]
-    ys = [math.log(width) for _, width in ordered]
+    xs = [float(year) for year, _ in fit_values]
+    ys = [math.log(width) for _, width in fit_values]
     xbar = statistics.mean(xs)
     ybar = statistics.mean(ys)
     denominator = sum((x - xbar) ** 2 for x in xs)
@@ -154,9 +162,14 @@ def standardize_core(values: dict[int, float]) -> dict[int, float]:
         return {}
     slope = sum((x - xbar) * (y - ybar) for x, y in zip(xs, ys)) / denominator
     intercept = ybar - slope * xbar
-    residuals = {year: math.exp(log_width - (intercept + slope * year))
-                 for (year, _), log_width in zip(ordered, ys)}
-    mean_index = statistics.mean(residuals.values())
+    residuals = {
+        year: width / math.exp(intercept + slope * year)
+        for year, width in ordered if width > 0
+    }
+    fit_residuals = [
+        residuals[year] for year, _ in fit_values if year in residuals
+    ]
+    mean_index = statistics.mean(fit_residuals) if fit_residuals else 0.0
     if not math.isfinite(mean_index) or mean_index <= 0:
         return {}
     return {year: value / mean_index for year, value in residuals.items()}
@@ -180,7 +193,7 @@ def build_chronology(site: dict[str, Any], root: Path) -> dict[str, Any]:
         overlap = sum(START_YEAR <= year <= VALIDATION_END for year in values)
         if len(values) < 30 or overlap < 20:
             continue
-        index = standardize_core(values)
+        index = standardize_core(values, START_YEAR, CALIBRATION_END)
         if index:
             standardized[core] = index
 
@@ -891,9 +904,11 @@ def main() -> int:
         "method": {
             "proxy": "NOAA ITRDB raw ring-width measurements from KYRG012-KYRG015",
             "proxy_standardization": (
-                "Individual log-linear detrending of each raw core, then annual "
-                "median chronology; chronology scaling is estimated from calibration "
-                "years only. This is a transparent exploratory high-frequency index, "
+                "Individual log-linear detrending of each raw core is fitted only on "
+                "1959-1980 calibration years, then applied to validation years; annual "
+                "median chronology and final scaling use calibration years only. "
+                "Validation proxy observations never influence detrending or scaling. "
+                "This is a transparent exploratory high-frequency index, "
                 "not the published RCS chronology."
             ),
             "climate_targets": {
