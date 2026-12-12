@@ -34,11 +34,11 @@ Random splitting alone is not appropriate for serially correlated climate data. 
 - leave-one-site-out / spatial block cross-validation;
 - independent proxy comparison.
 
-Current code establishes a chronological final-20% holdout as an initial baseline. It is not a completed blocked-CV programme. Report exact training / validation years and sample counts.
+The ML ensemble now reports a chronological final-20% holdout and compares it with two simple benchmarks on the same validation years: (1) the mean of the training-period target (climatology), and (2) rolling one-step persistence (the previous year's observed target). Persistence is reported only when annual observations are consecutive across the training/validation boundary; otherwise it is explicitly unavailable. This rolling one-step hindcast is not a multi-year forecast. Beating either baseline is not guaranteed; the report records the measured comparison rather than claiming skill in advance. This remains an initial holdout, not a completed blocked-CV programme. Report exact training / validation years and sample counts.
 
 ## Metrics
 
-For every target, report MAE, RMSE, bias, R², sample count and validation period. Where appropriate, calculate reduction of error (RE), coefficient of efficiency (CE), and prediction-interval coverage and width. Separate in-sample fit from out-of-sample validation; never report one undefined “accuracy” score.
+For every target, report MAE, RMSE, bias, R², sample count and validation period. The current ML holdout reports MAE, RMSE, bias, R² and sample count for temperature and precipitation, plus MAE/RMSE for climatology and MAE for one-step persistence. R² is undefined (null) when the validation target is constant. Where appropriate, calculate reduction of error (RE), coefficient of efficiency (CE), and prediction-interval coverage and width. Separate in-sample fit from out-of-sample validation; never report one undefined “accuracy” score.
 
 ## Uncertainty and extrapolation
 
