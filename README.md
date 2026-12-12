@@ -1,5 +1,7 @@
 # UzPaC — Uzbekistan Paleoclimate Research Platform
 
+**Version:** 1.1.0 — engineering baseline; not independently scientifically validated.
+
 UzPaC is an open-source research prototype for organizing archaeological site
 metadata, instrumental climate inputs, proxy records, and exploratory
 paleoclimate/agroecological analyses for Uzbekistan and Central Asia.
