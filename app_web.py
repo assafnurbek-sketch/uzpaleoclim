@@ -2162,6 +2162,23 @@ function exportAllResultsPdf() {
   const botHtml = localizeBotHtmlForReport(document.getElementById("botOutputBox")?.innerHTML || "", currentLang);
   const anomHtml = document.getElementById("anomalyListBox")?.innerHTML || "";
 
+  // Capture the three site-analysis SVG charts so the exported report preserves
+  // the visual evidence shown in the analysis dashboard.
+  const chartDefinitions = [
+    ["tempChart", isEn ? "Temperature and feels-like temperature" : "Havo harorati va his qilinadigan harorat"],
+    ["precipChart", isEn ? "Precipitation and river discharge" : "Yog‘ingarchilik va daryo oqimi"],
+    ["seasonChart", isEn ? "Seasonal temperature extremes" : "Fasllar bo‘yicha harorat ekstremumlari"]
+  ];
+  const chartCards = chartDefinitions.map(([id, title]) => {
+    const svg = document.getElementById(id);
+    return svg && svg.querySelector("path, polyline, line, circle")
+      ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
+      : "";
+  }).filter(Boolean);
+  const chartBlock = hasSite && chartCards.length
+    ? `<h2>${isEn ? "Site Analysis Diagrams" : "Tahlil diagrammalari"}</h2><div class="report-charts">${chartCards.join("")}</div>`
+    : "";
+
   let siteBlock = "";
   if (hasSite) {
     const ml = lastAnalysisData.ml_records;
@@ -2173,6 +2190,9 @@ function exportAllResultsPdf() {
     const mlRows = ml.map(r => `
       <tr>
         <td>${r.year_CE} CE</td>
+        <td>${r.RF_T_C.toFixed(2)}°C</td>
+        <td>${r.GBR_T_C.toFixed(2)}°C</td>
+        <td>${r.GPR_T_C.toFixed(2)}°C</td>
         <td><b>${r.Ensemble_T_C.toFixed(2)} ±${r.Uncertainty_C.toFixed(2)}°C</b></td>
         <td>${r.Ensemble_Feels_C.toFixed(2)}°C</td>
         <td>${r.Ensemble_P_mm.toFixed(1)} mm</td>
@@ -2197,7 +2217,7 @@ function exportAllResultsPdf() {
       <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
       <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
       <table>
-        <thead><tr><th>CE</th><th>Ensemble T (±σ)</th><th>Feels-Like</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
+        <thead><tr><th>CE</th><th>Random Forest T</th><th>Gradient Boosting T</th><th>Gaussian Process T</th><th>Ensemble T (±σ)</th><th>Feels-Like T</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
         <tbody>${mlRows}</tbody>
       </table>
       <h3>${isEn ? "4-Season Extremes (Min / Mean / Max °C)" : "4 Fasl Ekstremumlari (Min / O‘rt / Max °C)"}</h3>
@@ -2209,25 +2229,125 @@ function exportAllResultsPdf() {
   }
 
   let cmpBlock = "";
+  let cmpChartBlock = "";
   if (hasCmp) {
     const cmpRows = lastCompareData.summary.map(r => `
       <tr>
-        <td><b>${translateSiteName(r.name)}</b></td>
+        <td><b>${translateSiteName(r.name)}</b><br><small>${r.lat}°N, ${r.lon}°E</small></td>
         <td>${uzpFmtScore(r.soil_score)}/100</td>
         <td>${r.avg_T_C}°C</td>
+        <td>${r.avg_Feels_C}°C</td>
         <td>${r.qish_min_C}° / ${r.qish_mean_C}°</td>
+        <td>${r.bahor_mean_C}°C</td>
         <td>${r.yoz_mean_C}° / ${r.yoz_max_C}°</td>
+        <td>${r.kuz_mean_C}°C</td>
         <td>${r.avg_P_mm} mm</td>
         <td>${r.avg_River_Q} m³/s</td>
         <td>${translateCrop(r.best_crop)}</td>
       </tr>
     `).join("");
 
+    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteName, series]) =>
+      (series.years || []).map((year, i) => `
+        <tr>
+          <td>${translateSiteName(siteName)}</td><td>${year} CE</td>
+          <td>${series.T?.[i] ?? "—"}°C</td>
+          <td>${series.Feels?.[i] ?? "—"}°C</td>
+          <td>${series.P?.[i] ?? "—"} mm</td>
+          <td>${series.Q?.[i] ?? "—"} m³/s</td>
+          <td>${series.QishMin?.[i] ?? "—"}°C</td>
+          <td>${series.BahorMean?.[i] ?? "—"}°C</td>
+          <td>${series.YozMax?.[i] ?? "—"}°C</td>
+          <td>${series.KuzMean?.[i] ?? "—"}°C</td>
+        </tr>
+      `)
+    ).join("");
+
+    // Descriptive comparison only: derive rankings and ranges from the actual
+    // summary rows; do not infer causes from these modelled/site-level values.
+    const comparisonMetrics = [
+      ["avg_T_C", isEn ? "Mean annual temperature" : "O‘rtacha yillik harorat", "°C"],
+      ["avg_P_mm", isEn ? "Annual precipitation" : "Yillik yog‘ingarchilik", " mm"],
+      ["avg_River_Q", isEn ? "River discharge" : "Daryo oqimi", " m³/s"],
+      ["soil_score", isEn ? "Soil suitability score" : "Tuproq boniteti", "/100"]
+    ];
+    const comparisonFindings = comparisonMetrics.map(([key, label, unit]) => {
+      const valid = lastCompareData.summary
+        .filter(row => Number.isFinite(Number(row[key])))
+        .map(row => ({ name: translateSiteName(row.name), value: Number(row[key]) }));
+      if (!valid.length) return "";
+      const low = valid.reduce((a, b) => b.value < a.value ? b : a);
+      const high = valid.reduce((a, b) => b.value > a.value ? b : a);
+      const spread = high.value - low.value;
+      const decimals = key === "avg_P_mm" || key === "avg_River_Q" ? 1 : 2;
+      return `<li><b>${label}:</b> ${isEn ? "lowest" : "eng past"} — ${low.name} (${low.value.toFixed(decimals)}${unit}); ${isEn ? "highest" : "eng yuqori"} — ${high.name} (${high.value.toFixed(decimals)}${unit}); ${isEn ? "range" : "tafovut"} — ${spread.toFixed(decimals)}${unit}.</li>`;
+    }).filter(Boolean).join("");
+    const cropCounts = {};
+    lastCompareData.summary.forEach(row => {
+      const crop = translateCrop(row.best_crop || "");
+      if (crop && crop !== "—") cropCounts[crop] = (cropCounts[crop] || 0) + 1;
+    });
+    const dominantCropEntry = Object.entries(cropCounts).sort((a, b) => b[1] - a[1])[0];
+    const cropFinding = dominantCropEntry
+      ? `<li><b>${isEn ? "Most frequent recommended crop" : "Eng ko‘p tavsiya qilingan ekin"}:</b> ${dominantCropEntry[0]} (${dominantCropEntry[1]}/${lastCompareData.summary.length} ${isEn ? "sites" : "yodgorlik"}).</li>`
+      : "";
+    const cmpInterpretation = `
+      <h3>${isEn ? "Descriptive comparative interpretation" : "Solishtirma natijalarning tavsifiy talqini"}</h3>
+      <p>${isEn
+        ? "The findings below summarize differences among the selected sites using the reported summary values. They are descriptive rankings, not evidence of causal relationships; temperature, precipitation and river-flow values are model outputs and should be interpreted with their data and model limitations."
+        : "Quyidagi xulosalar tanlangan yodgorliklar bo‘yicha hisobotdagi umumlashtirilgan qiymatlardan hisoblangan tavsifiy taqqoslashdir. Ular sabab-oqibat munosabatini isbotlamaydi; harorat, yog‘ingarchilik va daryo oqimi qiymatlari model natijalari bo‘lib, ma’lumotlar hamda model cheklovlari bilan birga talqin qilinishi kerak."}</p>
+      <ul>${comparisonFindings}${cropFinding}</ul>
+    `;
+
+    const cmpChartDefinitions = [
+      ["cmpTempSvg", document.getElementById("cmpLeftTitle")?.innerText || (isEn ? "Comparison metric 1" : "Solishtirma ko‘rsatkich 1")],
+      ["cmpPrecipSvg", document.getElementById("cmpRightTitle")?.innerText || (isEn ? "Comparison metric 2" : "Solishtirma ko‘rsatkich 2")]
+    ];
+    const cmpChartCards = cmpChartDefinitions.map(([id, title]) => {
+      const svg = document.getElementById(id);
+      return svg && svg.querySelector("path, polyline, line, circle")
+        ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
+        : "";
+    }).filter(Boolean);
+    cmpChartBlock = cmpChartCards.length
+      ? `<h3>${isEn ? "Selected comparative diagrams" : "Tanlangan solishtirma diagrammalar"}</h3><div class="report-charts">${cmpChartCards.join("")}</div>`
+      : `<p>${isEn ? "No comparative chart data were available at export time." : "Eksport vaqtida solishtirma diagramma ma’lumotlari mavjud emas edi."}</p>`;
+
     cmpBlock = `
       <h2>2. ${isEn ? "Cross-Oasis Comparison" : "Vohalararo Qiyosiy Tahlil"} (${lastCompareData.start}–${lastCompareData.end} CE)</h2>
-      <table>
-        <thead><tr><th>Site</th><th>Soil</th><th>Mean T</th><th>Winter</th><th>Summer</th><th>Precip</th><th>River Q</th><th>Crop</th></tr></thead>
+      <p>${isEn ? "Source files:" : "Natijalarning manba fayllari:"}
+        <a href="/download?file=${encodeURIComponent(lastCompareData.csv || "")}">${isEn ? "Download comparison CSV" : "Solishtirma CSV faylini yuklab olish"}</a> |
+        <a href="/download?file=${encodeURIComponent(lastCompareData.html || "")}" target="_blank">${isEn ? "Open comparison HTML report" : "Solishtirma HTML hisobotini ochish"}</a>
+      </p>
+      <h3>${isEn ? "Summary by archaeological site" : "Arxeologik yodgorliklar bo‘yicha umumiy jadval"}</h3>
+      <table class="wide-table">
+        <thead><tr>
+          <th>${isEn ? "Site / coordinates" : "Yodgorlik / koordinatalar"}</th>
+          <th>${isEn ? "Soil score" : "Tuproq boniteti"}</th>
+          <th>${isEn ? "Mean T" : "O‘rtacha T"}</th>
+          <th>${isEn ? "Feels-like T" : "His qilinadigan T"}</th>
+          <th>${isEn ? "Winter min / mean" : "Qish min / o‘rt"}</th>
+          <th>${isEn ? "Spring mean" : "Bahor o‘rt"}</th>
+          <th>${isEn ? "Summer mean / max" : "Yoz o‘rt / max"}</th>
+          <th>${isEn ? "Autumn mean" : "Kuz o‘rt"}</th>
+          <th>${isEn ? "Annual precipitation" : "Yillik yog‘in"}</th>
+          <th>${isEn ? "River discharge" : "Daryo oqimi"}</th>
+          <th>${isEn ? "Dominant crop" : "Dominant ekin"}</th>
+        </tr></thead>
         <tbody>${cmpRows}</tbody>
+      </table>
+      ${cmpInterpretation}
+      ${cmpChartBlock}
+      <h3>${isEn ? "Complete annual comparison series" : "To‘liq yillik solishtirma qatorlar"}</h3>
+      <p>${isEn ? "Values are the same annual series used to draw the two selected comparison charts." : "Qiymatlar tanlangan ikkita solishtirma diagrammani chizishda ishlatilgan yillik qatorlarning o‘zidir."}</p>
+      <table class="wide-table">
+        <thead><tr>
+          <th>${isEn ? "Site" : "Yodgorlik"}</th><th>CE</th><th>T (°C)</th><th>${isEn ? "Feels-like T (°C)" : "His T (°C)"}</th>
+          <th>${isEn ? "Precip. (mm)" : "Yog‘in (mm)"}</th><th>Q (m³/s)</th><th>${isEn ? "Winter min (°C)" : "Qish min (°C)"}</th>
+          <th>${isEn ? "Spring mean (°C)" : "Bahor o‘rt (°C)"}</th><th>${isEn ? "Summer max (°C)" : "Yoz max (°C)"}</th>
+          <th>${isEn ? "Autumn mean (°C)" : "Kuz o‘rt (°C)"}</th>
+        </tr></thead>
+        <tbody>${seriesRows || `<tr><td colspan="10">${isEn ? "No annual series supplied." : "Yillik qatorlar taqdim etilmagan."}</td></tr>`}</tbody>
       </table>
     `;
   }
@@ -2245,6 +2365,12 @@ function exportAllResultsPdf() {
     h2 { font-size: 14px; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
     h3 { font-size: 12.5px; margin: 12px 0 6px 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .report-charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
+    .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
+    .wide-table { font-size: 8.5px; }
+    .wide-table th, .wide-table td { padding: 3px 4px; overflow-wrap: anywhere; }
+    .wide-table tr { break-inside: avoid; page-break-inside: avoid; }
     th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }
     th { background: #f1f5f9; }
     .no-print { margin-bottom: 12px; }
@@ -2254,10 +2380,45 @@ function exportAllResultsPdf() {
     <h1>UzPaC — ${isEn ? "Analytical Report" : "Tahliliy Hisobot"}</h1>
     <div style="color:#64748b; margin-bottom:10px;">${new Date().toLocaleString()}</div>
     ${siteBlock}
+    ${chartBlock}
     ${cmpBlock}
-    <h2>3. ${isEn ? "Anomalies & Bot Analysis" : "Anomaliyalar va Bot Tahlili"}</h2>
+    <h2>3. ${isEn ? "Anomaly detection" : "Anomaliyalarni aniqlash"}</h2>
+    <p>${isEn
+      ? "Anomalies are flagged using the thresholds implemented in the platform for the selected period. These flags identify statistical extremes in the available model outputs; they do not by themselves establish historical events or causes. Explanations shown with an anomaly are interpretations/hypotheses and require independent proxy, chronology and documentary evidence."
+      : "Anomaliyalar platformada belgilangan chegaralar asosida tanlangan davr uchun ajratiladi. Ular mavjud model natijalaridagi statistik ekstremumlarni ko‘rsatadi, ammo o‘z-o‘zidan tarixiy voqea yoki uning sababini isbotlamaydi. Anomaliya yonidagi izohlar ehtimoliy talqin/gipoteza bo‘lib, mustaqil proksi, xronologik va yozma dalillar bilan tekshirilishi lozim."}</p>
     <div>${anomHtml}</div>
+    <h2>4. ${isEn ? "Automated analytical commentary and literature links" : "Avtomatlashtirilgan tahliliy izoh va ilmiy adabiyot havolalari"}</h2>
+    <p>${isEn
+      ? "This section reproduces the platform bot output available at export time. It is an automated interpretation and literature-discovery aid, not a peer-reviewed conclusion or independent validation of the model."
+      : "Ushbu bo‘lim eksport vaqtida platforma botida mavjud bo‘lgan natijani aks ettiradi. Bu avtomatlashtirilgan talqin va adabiyotlarni izlash vositasi bo‘lib, taqrizdan o‘tgan ilmiy xulosa yoki modelning mustaqil validatsiyasi hisoblanmaydi."}</p>
     <div style="margin-top:10px;">${botHtml}</div>
+
+    <h2>5. ${isEn ? "Data sources, provenance and reproducibility" : "Ma’lumot manbalari, kelib chiqishi va takrorlanuvchanlik"}</h2>
+    <p>${isEn
+      ? "This register is based on the analysis modules’ code paths. It documents declared inputs and known fallbacks; it is not proof that every remote source or optional local file was active in this specific run. Per-run file hashes, retrieval timestamps and dataset versions are not yet retained."
+      : "Ushbu reyestr tahlil modullaridagi kod yo‘llari asosida tuzilgan. Unda kirish ma’lumotlari va ma’lum zaxira qiymatlar qayd etiladi; bu barcha masofaviy manbalar yoki ixtiyoriy lokal fayllar aynan shu ishga tushirishda ishlatilganining isboti emas. Har bir ishga tushirish uchun fayl xeshi, yuklab olish vaqti va dataset versiyasi hozircha saqlanmaydi."}</p>
+    <table class="wide-table">
+      <thead><tr><th>${isEn ? "Input" : "Kirish ma’lumoti"}</th><th>${isEn ? "Role" : "Vazifasi"}</th><th>${isEn ? "Provenance / limitation" : "Kelib chiqishi / cheklov"}</th><th>${isEn ? "Reference" : "Manba"}</th></tr></thead>
+      <tbody>
+        <tr><td>Kesang / Tonnel’naya cave proxy CSVs: <code>clean_ks06a.csv</code>, <code>clean_ks08.csv</code>, <code>clean_ton1.csv</code>, <code>clean_ton2.csv</code>, <code>clean_d13c_*.csv</code></td><td>Required δ¹⁸O / δ¹³C ML features.</td><td>Local files are read; original publication, DOI, file version and checksum are not recorded. Exact dataset-to-file mapping needs confirmation.</td><td><a href="https://www.ncei.noaa.gov/products/paleoclimatology/speleothem">NOAA Speleothem Archive</a></td></tr>
+        <tr><td>ERA5 / Open-Meteo archive API; <code>data/era5_master_*.csv</code></td><td>1950–2025 annual calibration/training baseline: T, apparent T, precipitation, ET₀.</td><td>Reanalysis and derived aggregates, not direct measurements at the archaeological site.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land">Copernicus ERA5-Land</a></td></tr>
+        <tr><td>Seasonal cache: <code>data/era5_local_seasonal_*.json</code></td><td>Four-season temperature baseline.</td><td><b>Critical:</b> if cache is absent, current code creates a synthetic monthly 1951–1980 series. It must not be described as ERA5 observations.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">API documentation</a> (does not validate synthetic fallback).</td></tr>
+        <tr><td>GloFAS / Open-Meteo Flood API; <code>data/external_sources/glofas_*.json</code></td><td>Baseline river discharge used to scale modelled annual flow.</td><td>API/cache when available; on retrieval failure or empty data, code may substitute fixed 45.0 m³/s. Not a site measurement.</td><td><a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Flood API</a>; <a href="https://www.globalfloods.eu/">Copernicus GloFAS</a></td></tr>
+        <tr><td>ISRIC SoilGrids API; <code>data/soilgrids_*.json</code></td><td>SOC, clay and pH inputs for derived soil score.</td><td>Remote profile/cache when available; fixed SOC/clay/pH defaults are substituted on API failure.</td><td><a href="https://rest.isric.org/">ISRIC SoilGrids REST API</a>; <a href="https://soilgrids.org/">SoilGrids</a></td></tr>
+        <tr><td>Optional files: <code>data/kyrg_treering_master.csv</code>, <code>data/external_sources/guliya_ice_*.txt</code>, <code>data/external_sources/solar_tsi_*.txt</code></td><td>Tree-ring, Guliya ice-core and solar inputs, if files exist.</td><td>Optional local inputs; runtime presence and exact versions are not captured.</td><td><a href="https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring">NOAA ITRDB</a>; <a href="https://www.ncei.noaa.gov/access/paleo-search/study/14116">Guliya study record</a>; <a href="https://www.ncei.noaa.gov/products/paleoclimatology/solar-variability">NOAA Solar Variability</a></td></tr>
+        <tr><td><code>NATURAL_FORCING</code> in <code>paleo_master_cli.py</code></td><td>Interpolated volcanic-aerosol and solar-forcing values.</td><td>Hard-coded model table, not a downloaded observational dataset; no independently traceable dataset citation is attached in code.</td><td>Underlying source metadata not specified in repository.</td></tr>
+      </tbody>
+    </table>
+    <h3>${isEn ? "Processing and interpretation notes" : "Qayta ishlash va talqin qaydlari"}</h3>
+    <ul>
+      <li>${isEn ? "RF, Gradient Boosting and Gaussian Process outputs are model estimates, not direct ancient measurements." : "RF, Gradient Boosting va Gaussian Process natijalari model baholari, qadimgi bevosita o‘lchovlar emas."}</li>
+      <li>${isEn ? "Cave proxy series are binned to the requested time step and interpolated between available points; endpoint values may be held outside the source range." : "G‘or proksi qatorlari tanlangan vaqt qadamiga guruhlanadi va mavjud nuqtalar orasida interpolatsiya qilinadi; diapazondan tashqarida chekka qiymat saqlanishi mumkin."}</li>
+      <li>${isEn ? "River discharge is scaled from a baseline using modelled precipitation; it is not an independent ancient gauge reconstruction." : "Daryo oqimi tayanch qiymatni modellashtirilgan yog‘in bilan masshtablash orqali hosil qilinadi; bu qadimgi gidrologik postning mustaqil rekonstruksiyasi emas."}</li>
+      <li>${isEn ? "Crop suitability is calculated by an internal temperature/water formula; the current calculation does not directly load FAO EcoCrop." : "Ekin mosligi ichki harorat/suv formulasi bilan hisoblanadi; amaldagi hisoblash FAO EcoCrop bazasini bevosita yuklamaydi."}</li>
+    </ul>
+    <p><b>${isEn ? "Reproducibility limitation:" : "Takrorlanuvchanlik cheklovi:"}</b> ${isEn
+      ? "A fully auditable report still requires a per-run provenance manifest: resolved filenames, SHA-256 hashes, source URLs/DOIs, retrieval timestamps, dataset versions, cache/fallback flags, code commit and model parameters. Until then, this section is a code-audited source map, not proof that each listed source was active in this run."
+      : "To‘liq audit uchun har bir ishga tushirishga tegishli provenance manifesti zarur: fayl nomlari, SHA-256 xeshlari, URL/DOI, yuklab olish vaqti, dataset versiyasi, kesh/zaxira qiymat bayroqlari, kod commit’i va model parametrlari. Ungacha ushbu bo‘lim kod asosida tekshirilgan manbalar xaritasi bo‘lib, barcha manbalar aynan shu ishga tushirishda ishlatilganining isboti emas."}</p>
   </body></html>`);
   win.document.close();
   win.focus();
