@@ -18,8 +18,8 @@
     "no_source_data_modified": true,
     "unverified_formula_scientific_use": "blocked_or_exploratory_only",
     "do_not_claim_full_scientific_validation": true,
-    "runtime_enforcement": "AUDIT_CLASSIFICATION_ONLY_NOT_ENFORCED_BY_THIS_PR",
-    "execution_policy_semantics": "Governance recommendation; does not itself block function execution."
+    "runtime_enforcement": "Implemented by uzpac/science/formula_policy.py for the reconstruction, calibration, hydrology/agro, GHG, and legacy forecast entry points listed in docs/phase2_runtime_enforcement_implementation_2026-12-12.md. Other low-level helpers and unlisted scripts remain outside the gate.",
+    "execution_policy_semantics": "Runtime gate permits scientific reconstruction only when status is SCIENTIFICALLY_VERIFIED and execution_policy is ALLOW_FOR_SCIENTIFIC_RECONSTRUCTION; audit classifications alone are not sufficient."
   },
   "formula_count": 36,
   "formulas": [
