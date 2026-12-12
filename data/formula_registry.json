@@ -62,7 +62,7 @@
       "units": "Δδ18O: ‰; k_T: °C/‰; output: °C",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No archive/site/season-specific calibration fit, uncertainty or independent validation supports the constants. δ18O also reflects precipitation isotope composition, moisture source, amount effect, seasonality, recharge and cave processes."
+      "finding": "No site- and season-specific transfer calibration supports the listed coefficients. Cheng et al. (2016, Scientific Reports 6:36975, doi:10.1038/srep36975) interpret Ton and Kesang δ18O primarily as precipitation-isotope / supra-regional circulation signals; the caves have different dominant precipitation seasons (Ton winter, Kesang summer). It is not a direct local thermometer."
     },
     {
       "id": "ISO-002",
@@ -72,7 +72,7 @@
       "units": "mm yr−1 per ‰",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Fixed regional multipliers have no demonstrated calibration or uncertainty. Sign and sensitivity cannot be assumed universal; amount effect, source, seasonality and temperature covary."
+      "finding": "No archive-specific quantitative precipitation transfer function supports the listed coefficients. Cheng et al. (2016) find coherent supra-regional δ18O variability but distinguish it from local hydroclimatic behavior expressed by δ13C and trace elements; precipitation amount, source and seasonality cannot be collapsed into a universal mm/‰ coefficient."
     },
     {
       "id": "ISO-003",
@@ -82,7 +82,7 @@
       "units": "Mixed proxy ‰ values; coefficients dimensionless",
       "status": "INVALID_PROXY_CONSTRUCTION",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Not a lake archive or an observed lake proxy. It mixes different isotope systems and archives without a forward model or calibration; it must not be used as Issyk-Kul evidence."
+      "finding": "Invalid proxy construction: the expression mixes Kesang δ18O, Ton δ18O and Kesang δ13C into a synthetic lake_p. These are cave archives, not a lake record. Published work finds the δ18O series broadly coherent at supra-regional scales while δ13C/trace-element records encode distinct local hydroclimatic behavior; the caves also represent different seasonal precipitation regimes (Cheng et al., 2016, doi:10.1038/srep36975)."
     },
     {
       "id": "ISO-004",
@@ -92,7 +92,7 @@
       "units": "Dimensionless",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Normalization is mathematically correct, but distance is not proxy skill, representativeness, archive sensitivity or chronology quality. Exponent and lake multiplier are unsupported."
+      "finding": "Geographic distance alone is not a proxy-skill or physical transfer weight. It ignores the documented winter-precipitation regime at Ton versus spring/summer regime at Kesang, cave elevation, moisture source, circulation and local cave processes. The exponent 1.5 and 0.65 multiplier have no archive-specific validation."
     },
     {
       "id": "ISO-005",
