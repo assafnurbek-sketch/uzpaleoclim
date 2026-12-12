@@ -303,7 +303,7 @@
       "id": "OPEN-METEO-HISTORICAL-ERA5",
       "title": "Open-Meteo Historical Weather API — ERA5",
       "url": "https://open-meteo.com/en/docs/historical-weather-api",
-      "role": "Open, gridded daily/hourly ERA5 reanalysis inputs for climate context at Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave; API retrieval and local FAO-56 ET0 computation are reproducible in CI.",
+      "role": "Open, gridded daily ERA5 reanalysis inputs for climate context at Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave; API retrieval and local FAO-56 ET0 computation are reproducible in CI.",
       "limitation": "0.25° reanalysis is modelled, not a local station or cave microclimate. It cannot provide measured precipitation δ18O, drip-water isotope, modern carbonate, or archaeological-context proxy calibration. Open-Meteo data require CC BY 4.0 attribution and non-commercial use under its free API terms."
     },
     {
