@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_phase1_data import build_report, inspect_csv, inspect_file, inspect_json, render_markdown
+from scripts.audit_phase1_data import _era5_findings, build_report, inspect_csv, inspect_file, inspect_json, render_markdown
 
 
 class PhaseOneDataAuditTests(unittest.TestCase):
@@ -99,6 +99,15 @@ class PhaseOneDataAuditTests(unittest.TestCase):
         result = inspect_text(path)
         self.assertEqual(result["metadata"]["Site_Name"], "Test Ridge")
         self.assertEqual(result["metadata"]["DOI"], "10.0000/example")
+
+    def test_era5_cadence_counts_are_separated_by_cache_group(self):
+        files = [
+            {"path": "data/era5_safe_daily_a.json", "flags": ["temporal_axis_not_daily"], "low_cardinality_numeric_arrays": [], "time_axes": {}},
+            {"path": "data/era5_local_seasonal_b.json", "flags": ["temporal_axis_not_daily"], "low_cardinality_numeric_arrays": [], "time_axes": {}},
+        ]
+        findings = {item["dataset_group"]: item for item in _era5_findings(files)}
+        self.assertEqual(findings["era5_safe_daily_json"]["non_daily_time_axis_files"], 1)
+        self.assertEqual(findings["era5_local_seasonal_json"]["non_daily_time_axis_files"], 1)
 
     def test_report_contains_file_inventory(self):
         (self.data / "sample.csv").write_text("year,value\n1,10\n", encoding="utf-8")
