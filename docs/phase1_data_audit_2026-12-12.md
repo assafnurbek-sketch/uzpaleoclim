@@ -17,7 +17,7 @@ Ushbu bosqich UzPaC ishlatishi mumkin bo‘lgan ma’lumotlarning kelib chiqishi
 
 ## 2. Repository inventarizatsiyasi
 
-Git tree bo‘yicha data/ ichida 750 ta fayl (jami 223 163 723 bayt) mavjud. CI auditida barcha 750 fayl parse qilindi; 0 ta parse xatosi va 449 ta NOT_VERIFIED fayl aniqlandi (219 ta header-only CSV + 230 ta oylik qatorni daily deb nomlagan legacy JSON). 721 ta CSV/JSON faylda mos provenance sidecar topilmadi:
+Git tree bo‘yicha data/ ichida 750 ta fayl (jami 223 169 139 bayt) mavjud. CI auditida barcha 750 fayl parse qilindi; 0 ta parse xatosi va 449 ta NOT_VERIFIED fayl aniqlandi (219 ta header-only CSV + 230 ta oylik qatorni daily deb nomlagan legacy JSON). 721 ta CSV/JSON faylda mos provenance sidecar topilmadi:
 
 | Format | Fayllar |
 |---|---:|
