@@ -11,8 +11,7 @@ class ERA5AcquisitionTests(unittest.TestCase):
         self.assertEqual(chunks[0], (date(1950, 3, 1), date(1959, 12, 31)))
         self.assertEqual(chunks[1], (date(1960, 1, 1), date(1961, 2, 1)))
 
-    def test_fetch_site_calculates_local_eto_from_complete_daily_inputs(self):
-        times = [f"2020-07-15T{hour:02d}:00" for hour in range(24)]
+    def test_fetch_site_calculates_local_eto_from_daily_fao56_inputs(self):
         payload = {
             "elevation": 510,
             "latitude": 40.125,
@@ -23,11 +22,8 @@ class ERA5AcquisitionTests(unittest.TestCase):
                 "temperature_2m_min": [20.0],
                 "precipitation_sum": [0.0],
                 "shortwave_radiation_sum": [24.0],
-            },
-            "hourly": {
-                "time": times,
-                "relative_humidity_2m": [45.0] * 24,
-                "wind_speed_10m": [2.5] * 24,
+                "relative_humidity_2m_mean": [45.0],
+                "wind_speed_10m_mean": [2.5],
             },
         }
         site = {
@@ -48,14 +44,22 @@ class ERA5AcquisitionTests(unittest.TestCase):
         self.assertEqual(grid_longitude, 70.125)
         self.assertEqual(len(rows), 1)
         self.assertIsNotNone(rows[0]["local_fao56_eto_mm_day"])
-        self.assertEqual(rows[0]["hourly_relative_humidity_valid_count"], 24)
+        self.assertEqual(rows[0]["relative_humidity_2m_mean_pct"], 45.0)
+        self.assertEqual(rows[0]["wind_speed_10m_mean_ms"], 2.5)
 
     def test_fetch_site_rejects_missing_dem_elevation(self):
         payload = {
             "latitude": 40.125,
             "longitude": 70.125,
-            "daily": {"time": []},
-            "hourly": {"time": [], "relative_humidity_2m": [], "wind_speed_10m": []},
+            "daily": {
+                "time": ["2020-07-15"],
+                "temperature_2m_max": [35.0],
+                "temperature_2m_min": [20.0],
+                "precipitation_sum": [0.0],
+                "shortwave_radiation_sum": [24.0],
+                "relative_humidity_2m_mean": [45.0],
+                "wind_speed_10m_mean": [2.5],
+            },
         }
         site = {
             "site_id": "TEST",
