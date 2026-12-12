@@ -17,6 +17,7 @@ from uzpac.science.shared_proxy_methods import (
     haversine_km,
     interpolate_forcing,
     interpolate_proxy as interp_val,
+    require_proxy_value,
 )
 
 
@@ -350,18 +351,21 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
 
         half = max(1, step_yr // 2)
         tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-        tr_z = round(sum(tr_vals) / len(tr_vals), 3) if tr_vals else None
+        tr_z = require_proxy_value(
+            round(sum(tr_vals) / len(tr_vals), 3) if tr_vals else None,
+            "KYRGYZ_TREE_RINGS", y,
+        )
 
         volc_aod, _ = interp_forcing(y)
-        solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-        gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
+        solar_tsi = interp_series(solar_map, y)
+        gul_anom = interp_series(guliya_map, y)
 
         dv = d18o - ref_o
         dt_volc = -1.65 * (volc_aod - 0.02)
         dt_sol = 0.35 * solar_tsi
         dt_gul = 0.12 * gul_anom
-        tr_t_adj = (0.28 * tr_z) if tr_z is not None else 0.0
-        tr_p_adj = (22.0 * tr_z * (base_p / 594.1)) if tr_z is not None else 0.0
+        tr_t_adj = 0.28 * tr_z
+        tr_p_adj = 22.0 * tr_z * (base_p / 594.1)
 
         air_t = round(base_t + dv * 0.75 + dt_volc + dt_sol + dt_gul + tr_t_adj, 2)
         feels_t = round(base_app + dv * 0.85 + dt_volc * 1.15 + dt_sol + dt_gul + tr_t_adj * 1.1, 2)
