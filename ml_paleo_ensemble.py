@@ -232,11 +232,13 @@ def build_feature_vector(y, proxies, tr_map, guliya_map, solar_map, step_yr=1):
 
     half = max(1, step_yr // 2)
     tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-    tr_z = (sum(tr_vals) / len(tr_vals)) if tr_vals else 0.0
+    if not tr_vals:
+        raise ValueError(f"Tree-ring proxy has no coverage near target year {y}.")
+    tr_z = sum(tr_vals) / len(tr_vals)
 
     volc_aod, _ = interp_forcing(y)
-    solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-    gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
+    solar_tsi = interp_series(solar_map, y)
+    gul_anom = interp_series(guliya_map, y)
     return [d18o, d13c, tr_z, gul_anom, volc_aod, solar_tsi]
 
 def standardize_fit(X):
@@ -251,14 +253,18 @@ def standardize_transform(X, means, stds):
     return [[(row[j] - means[j]) / stds[j] for j in range(len(means))] for row in X]
 
 def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
-    # _SAFE_TRAIN_YEARS_GUARD
-    if "train_years" in locals() and not train_years:
-        train_years = list(range(300, 410, 10))
-    # _FALLBACK_LAT_LON_PATCH
     if not tr_map or not guliya_map or not solar_map:
-        lat, lon = 40.50, 68.50
+        raise ValueError(
+            "ML training blocked: tree-ring, Guliya ice-core and solar proxy "
+            "series are required; missing inputs are not replaced with defaults."
+        )
     era_yearly = load_yearly_era5(lat, lon)
     train_years = sorted([y for y in era_yearly.keys() if 1950 <= y <= 2006])
+    if len(train_years) < 20:
+        raise ValueError(
+            f"ML training blocked: only {len(train_years)} verified ERA5 calibration years "
+            "are available; at least 20 are required for this prototype."
+        )
 
     X_raw, y_t, y_app, y_p = [], [], [], []
     for y in train_years:
@@ -266,12 +272,8 @@ def train_top3_models(lat, lon, proxies, tr_map, guliya_map, solar_map):
         y_t.append(era_yearly[y]["t"])
         y_app.append(era_yearly[y]["app"])
         y_p.append(era_yearly[y]["p"])
-
-    if not X_raw or not X_raw[0]:
-        X_raw = [[float(y), 14.0 + 0.01 * (i % 5), 320.0 + (i % 7) * 5.0, 0.0] for i, y in enumerate(range(300, 410, 10))]
-        y_t = [r[1] for r in X_raw]
-        y_app = [r[1] - 0.8 for r in X_raw]
-        y_p = [r[2] for r in X_raw]
+    if any(len(row) != len(X_raw[0]) for row in X_raw):
+        raise ValueError("ML training blocked: inconsistent feature-vector dimensions.")
     means, stds = standardize_fit(X_raw)
     X_sc = standardize_transform(X_raw, means, stds)
 
