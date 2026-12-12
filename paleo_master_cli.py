@@ -291,16 +291,8 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
             "SOLAR_TSI_STEINHILBER", reason="No usable solar TSI candidate file was loaded."
         )
 
-    base_q = get_glofas_baseline(lat, lon)
-    provenance.record_source(
-        "GLOFAS_RIVER_BASELINE", provenance_class="UNKNOWN",
-        source_kind="external_loader_return_value",
-        note=(
-            f"Returned baseline={base_q}; upstream loader can return hard-coded 45.0 "
-            "when the API/cache is unavailable or contains no valid discharge values, "
-            "so this run cannot distinguish a real 45.0 from fallback."
-        ),
-    )
+    # GloFAS loader records the actual cache/synthetic/default path in this run.
+    base_q = get_glofas_baseline(lat, lon, provenance=provenance)
     provenance.record_source(
         "NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
         source_kind="hard_coded_parameter_table",
