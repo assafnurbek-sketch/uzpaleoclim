@@ -3,6 +3,7 @@ import json
 import urllib.error
 import unittest
 from http.server import HTTPServer
+from unittest.mock import patch
 
 import app_web
 from app_web import (
@@ -35,6 +36,16 @@ class FakeHandler:
         self.status = status
         self.errors.append(message or "")
 
+    def _send_api_error(self, error):
+        status, payload = app_web.error_payload(error)
+        self.send_response(status)
+        body = json.dumps(payload).encode("utf-8")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.wfile.write(body)
+
+    def _acquire_analysis_lock(self):
+        return UnifiedPaleoHandler._acquire_analysis_lock(self)
+
 
 class RenderRouteRegressionTests(unittest.TestCase):
     def test_sidebar_script_route_ignores_cache_query(self):
@@ -51,6 +62,86 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn("application/json", handler.headers["Content-Type"])
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(len(payload["sites"]), 220)
+        self.assertIn("has_ml_csv", payload["sites"][0])
+        self.assertIn("ml_file", payload["sites"][0])
+
+    def test_compare_presets_expose_only_canonical_ids_and_review_data(self):
+        presets, options = app_web.load_presets_and_options()
+        self.assertEqual(len(presets), 220)
+        self.assertIn("uzpac_site_001", presets)
+        self.assertNotIn("site_0", presets)
+        self.assertIn("uzpac_site_001", options)
+        self.assertEqual(presets["uzpac_site_001"]["geography"]["status"], "candidate")
+        self.assertEqual(
+            presets["uzpac_site_001"]["occupation_chronology"]["status"],
+            "unresolved",
+        )
+
+    def test_canonical_site_registry_api_serves_ids_and_review_metadata(self):
+        handler = FakeHandler("/api/site_registry")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(len(payload["sites"]), 220)
+        self.assertEqual(payload["sites"][0]["site_id"], "uzpac_site_001")
+        self.assertEqual(payload["sites"][0]["legacy_master_site_id"], 1)
+        self.assertEqual(payload["sites"][0]["geography"]["status"], "candidate")
+        self.assertEqual(
+            payload["sites"][0]["occupation_chronology"],
+            {"status": "unresolved", "phases": []},
+        )
+        self.assertTrue(payload["regions"]["regions"])
+
+    def test_root_page_uses_canonical_registry_and_separate_occupation_filter(self):
+        self.assertIn('fetch("/api/site_registry")', app_web.HTML_PAGE)
+        self.assertIn('id="cmpOccupationConvention"', app_web.HTML_PAGE)
+        self.assertIn('id="cmpOccupationStart"', app_web.HTML_PAGE)
+        self.assertIn('id="cmpOccupationEnd"', app_web.HTML_PAGE)
+
+    def test_compare_period_filter_fails_closed_for_unresolved_chronology(self):
+        handler = FakeHandler(
+            "/api/compare?sites=uzpac_site_001,uzpac_site_002"
+            "&start=300&end=400&step=10"
+            "&occupation_convention=BCE&occupation_start=100&occupation_end=50"
+        )
+        with patch.object(app_web, "run_multi_site_comparison") as compare:
+            UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 422)
+        self.assertEqual(payload["error"], "scientific_input_unavailable")
+        self.assertIn("Occupation chronology is unresolved", payload["message"])
+        compare.assert_not_called()
+
+    def test_compare_period_filter_accepts_documented_phases_in_partial_chronology(self):
+        site = {
+            "site_id": "uzpac_site_001",
+            "occupation_chronology": {
+                "status": "needs_review",
+                "phases": [{
+                    "status": "documented",
+                    "date_range": {
+                        "convention": "BCE",
+                        "start": 100,
+                        "end": 50,
+                    },
+                }],
+            },
+        }
+        handler = FakeHandler(
+            "/api/compare?sites=uzpac_site_001"
+            "&start=300&end=400&step=10"
+            "&occupation_convention=BCE&occupation_start=100&occupation_end=50"
+        )
+        with (
+            patch.object(app_web, "load_site_registry", return_value=([site], {})),
+            patch.object(
+                app_web, "run_multi_site_comparison",
+                return_value=("<p>ok</p>", "csv", [], {}),
+            ) as compare,
+        ):
+            UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        compare.assert_called_once_with(["uzpac_site_001"], 300, 400, 10)
 
     def test_health_route_reports_running_version(self):
         handler = FakeHandler("/healthz")

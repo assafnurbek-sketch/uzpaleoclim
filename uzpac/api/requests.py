@@ -5,6 +5,7 @@ import math
 from typing import Mapping, Sequence
 
 from .errors import RequestValidationError
+from uzpac.site_registry import DATE_CONVENTIONS, interval_to_astronomical
 
 
 def _value(query: Mapping[str, Sequence[str]], key: str, default: str) -> str:
@@ -57,4 +58,45 @@ def parse_compare_query(query: Mapping[str, Sequence[str]]) -> dict[str, object]
         "end": [_value(query, "end", "400")],
         "step": [_value(query, "step", "10")],
     })
-    return {"sites": sites, "start": base["start"], "end": base["end"], "step": base["step"]}
+    occupation_values = {
+        "convention": _value(query, "occupation_convention", "").strip(),
+        "start": _value(query, "occupation_start", "").strip(),
+        "end": _value(query, "occupation_end", "").strip(),
+    }
+    occupation_filter = None
+    if any(occupation_values.values()):
+        if not all(occupation_values.values()):
+            raise RequestValidationError(
+                "Occupation filter requires a date convention, start year, and end year."
+            )
+        convention = occupation_values["convention"]
+        if convention not in DATE_CONVENTIONS:
+            raise RequestValidationError("Unsupported occupation date convention.")
+        try:
+            occupation_start = float(occupation_values["start"])
+            occupation_end = float(occupation_values["end"])
+            bp_reference_year = int(_value(query, "occupation_bp_reference_year", "1950"))
+            interval_to_astronomical(
+                occupation_start,
+                occupation_end,
+                convention,
+                bp_reference_year=bp_reference_year,
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise RequestValidationError(f"Invalid occupation-period filter: {exc}") from exc
+        if convention in {"BCE", "CE"}:
+            occupation_start = int(occupation_start)
+            occupation_end = int(occupation_end)
+        occupation_filter = {
+            "convention": convention,
+            "start": occupation_start,
+            "end": occupation_end,
+            "bp_reference_year": bp_reference_year,
+        }
+    return {
+        "sites": sites,
+        "start": base["start"],
+        "end": base["end"],
+        "step": base["step"],
+        "occupation_filter": occupation_filter,
+    }

@@ -7,19 +7,20 @@
     "source": "Core",
     "site_id": "uzpac_site_001",
     "country_code": "UZ",
-    "region_id": "fergana_valley",
+    "region_id": null,
     "candidate_region_ids": [
       "fergana_valley"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -30,19 +31,20 @@
     "source": "Core",
     "site_id": "uzpac_site_002",
     "country_code": "UZ",
-    "region_id": "tashkent_oasis",
+    "region_id": null,
     "candidate_region_ids": [
       "tashkent_oasis"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -53,19 +55,20 @@
     "source": "Core",
     "site_id": "uzpac_site_003",
     "country_code": "UZ",
-    "region_id": "ustrushana",
+    "region_id": null,
     "candidate_region_ids": [
       "ustrushana"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -76,19 +79,20 @@
     "source": "Core",
     "site_id": "uzpac_site_004",
     "country_code": "UZ",
-    "region_id": "samarkand_zarafshan",
+    "region_id": null,
     "candidate_region_ids": [
       "samarkand_zarafshan"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -99,19 +103,20 @@
     "source": "Core",
     "site_id": "uzpac_site_005",
     "country_code": "UZ",
-    "region_id": "bukhara_lower_zarafshan",
+    "region_id": null,
     "candidate_region_ids": [
       "bukhara_lower_zarafshan"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -122,19 +127,20 @@
     "source": "Core",
     "site_id": "uzpac_site_006",
     "country_code": "UZ",
-    "region_id": "surkhandarya_north_bactria",
+    "region_id": null,
     "candidate_region_ids": [
       "surkhandarya_north_bactria"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -145,19 +151,20 @@
     "source": "Core",
     "site_id": "uzpac_site_007",
     "country_code": "UZ",
-    "region_id": "surkhandarya_north_bactria",
+    "region_id": null,
     "candidate_region_ids": [
       "surkhandarya_north_bactria"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -168,19 +175,20 @@
     "source": "Core",
     "site_id": "uzpac_site_008",
     "country_code": "UZ",
-    "region_id": "khorezm_lower_amudarya",
+    "region_id": null,
     "candidate_region_ids": [
       "khorezm_lower_amudarya"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution"
+      "reference": "UzPaC core site record; explicit regional attribution",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
+      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
     }
   },
   {
@@ -2076,15 +2084,16 @@
     "candidate_region_ids": [
       "samarkand_zarafshan"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "UNESCO Tentative List: Koktepa, Early Urbanization Centre of Zarafshan Valley"
+      "reference": "UNESCO Tentative List: Koktepa, Early Urbanization Centre of Zarafshan Valley",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Manba nomi bor, ammo tekshiriladigan to‘liq bibliografik havola yo‘q; tasnif ko‘rib chiqish uchun qoldirildi.",
+      "en": "A source title is present but no verifiable full citation is supplied; classification remains under review."
     }
   },
   {
@@ -3927,19 +3936,20 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_167",
     "country_code": "KZ",
-    "region_id": "lower_syrdarya_tagisken",
+    "region_id": null,
     "candidate_region_ids": [
       "lower_syrdarya_tagisken"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "geographic_identification",
-      "reference": "Tagisken archaeological site, Kyzylorda Region, Kazakhstan"
+      "reference": "Tagisken archaeological site, Kyzylorda Region, Kazakhstan",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Qozog‘iston hududidagi yodgorlik; O‘zbekiston vohalari tasnifiga kiritilmaydi.",
-      "en": "A site in Kazakhstan; excluded from Uzbekistan oasis classification."
+      "uz": "Eski yozuv Tagiskenni Qozog‘istonga joylashtiradi, ammo manba to‘liq tekshirilmagan; nomzod tasnifi tasdiqlanmagan.",
+      "en": "The legacy record places Tagisken in Kazakhstan, but its source is not fully verified; the candidate classification is unconfirmed."
     }
   },
   {
@@ -5150,19 +5160,20 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_220",
     "country_code": "UZ",
-    "region_id": "qashqadaryo",
+    "region_id": null,
     "candidate_region_ids": [
       "qashqadaryo"
     ],
-    "classification_status": "verified",
-    "classification_confidence": "high",
+    "classification_status": "needs_review",
+    "classification_confidence": "unresolved",
     "classification_source": {
       "type": "curated_or_scholarly",
-      "reference": "Историческая география Южного Согда и Тохаристана; IFEAC study of Saryk-tepa in Yakkabag"
+      "reference": "Историческая география Южного Согда и Тохаристана; IFEAC study of Saryk-tepa in Yakkabag",
+      "citation_status": "unverified"
     },
     "classification_note": {
-      "uz": "Hududiy mansublik mavjud yozuv va ko‘rsatilgan manba asosida tasdiqlangan.",
-      "en": "Regional attribution is supported by the existing record and the cited source."
+      "uz": "Eski yozuvda tadqiqot nomlari bor, ammo tekshiriladigan to‘liq bibliografik havola yo‘q; tasnif ko‘rib chiqish uchun qoldirildi.",
+      "en": "The legacy record names studies but lacks verifiable full citations; classification remains under review."
     }
   }
 ]
