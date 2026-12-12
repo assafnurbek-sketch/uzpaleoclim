@@ -386,42 +386,12 @@ def fetch_tien_shan_station(output_dir: Path) -> dict[str, Any]:
 
 
 def parse_ghcn_dly(text: str) -> dict[tuple[int, int, int], dict[str, float]]:
+    """Parse NOAA GHCN-Daily .dly fixed-width records.
+
+    Layout: station(11), year(4), month(2), element(4), then 31 groups
+    of value(5), measurement flag(1), quality flag(1), source flag(1).
+    """
     values: dict[tuple[int, int, int], dict[str, float]] = defaultdict(dict)
-    for line in text.splitlines():
-        if len(line) < 21:
-            continue
-        try:
-            year = int(line[11:15])
-        except ValueError:
-            continue
-        element = line[15:19]
-        if element not in {"TMAX", "TMIN", "PRCP"}:
-            continue
-        for day in range(1, 32):
-            offset = 21 + (day - 1) * 8
-            field = line[offset:offset + 8]
-            if len(field) < 8:
-                continue
-            try:
-                raw_value = int(field[0:5])
-            except ValueError:
-                continue
-            qflag = field[6:7]
-            if raw_value == -9999 or qflag.strip():
-                continue
-            month = int(line[15:17]) if False else 0
-            # Month is encoded by the DLY line's element block after year.
-            # The fixed-width record is station(11), year(4), element(4);
-            # month is represented in the element's final two digits only in
-            # some archives, so use the station file's 4-char element token.
-            # Standard GHCN-Daily DLY records encode year+element and each
-            # line's month in positions 15:17 of the element token.
-            break
-    # Correct parser: standard record is station(11), year(4), element(4),
-    # followed by daily groups; the 4-char element is TMAX/TMIN/PRCP and
-    # the month is in the two characters immediately following the year.
-    # GHCN-Daily's actual layout is station(11), year(4), month(2), element(4).
-    values.clear()
     for line in text.splitlines():
         if len(line) < 21:
             continue
@@ -456,14 +426,18 @@ def monthly_climate_from_daily(
         by_month[(year, month)].append(values)
     result: dict[str, dict[str, float | None]] = {}
     for (year, month), records in by_month.items():
+        days_in_month = 31 if month in {1, 3, 5, 7, 8, 10, 12} else 30
+        if month == 2:
+            days_in_month = 29 if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0) else 28
+        minimum_days = 0.8 * days_in_month
         temps = [
             (record["TMAX"] + record["TMIN"]) / 2
             for record in records if "TMAX" in record and "TMIN" in record
         ]
         precip = [record["PRCP"] for record in records if "PRCP" in record]
         result[f"{year:04d}-{month:02d}"] = {
-            "temperature_mean_c": statistics.mean(temps) if len(temps) >= 0.8 * 28 else None,
-            "precipitation_sum_mm": sum(precip) if len(precip) >= 0.8 * 28 else None,
+            "temperature_mean_c": statistics.mean(temps) if len(temps) >= minimum_days else None,
+            "precipitation_sum_mm": sum(precip) if len(precip) >= minimum_days else None,
             "temperature_days": len(temps),
             "precipitation_days": len(precip),
         }
@@ -671,9 +645,9 @@ def fit_and_validate(
         if year in proxy
     ]
     folds = [
-        (1965, 1966, 1970),
-        (1970, 1971, 1975),
-        (1975, 1976, 1980),
+        (1968, 1969, 1972),
+        (1972, 1973, 1976),
+        (1976, 1977, 1980),
     ]
     candidate_results = []
     for candidate in target_candidates:
@@ -795,14 +769,22 @@ def main() -> int:
     site_chronologies = {
         site["id"]: build_chronology(site, root) for site in SITES
     }
-    locations = [
-        {**site, "id": site["id"]} for site in SITES
-    ] + [{
+    station_manifest = fetch_tien_shan_station(raw_dir)
+    station_location = {
         "id": STATION["id"], "name": STATION["name"], "lat": STATION["lat"],
         "lon": STATION["lon"], "elevation_m": STATION["elevation_m"],
-    }]
+    }
+    if station_manifest.get("status") == "DOWNLOADED":
+        station_metadata = station_manifest["station"]
+        station_location.update({
+            "lat": station_metadata["latitude"],
+            "lon": station_metadata["longitude"],
+            "elevation_m": station_metadata["elevation_m"],
+        })
+    locations = [
+        {**site, "id": site["id"]} for site in SITES
+    ] + [station_location]
     climate, manifest = fetch_reanalysis(locations, raw_dir)
-    manifest["station_observations"] = fetch_tien_shan_station(raw_dir)
 
     # Convert daily model data into pre-defined seasonal targets.
     seasonal: dict[str, dict[str, dict[int, dict[str, float | None]]]] = {
@@ -815,7 +797,6 @@ def main() -> int:
             )
 
     station_targets: dict[int, dict[str, float | None]] = {}
-    station_manifest = manifest["station_observations"]
     if station_manifest.get("status") == "DOWNLOADED":
         monthly = monthly_climate_from_daily(station_manifest["daily_values"])
         station_targets = station_seasonal_targets(
@@ -823,6 +804,7 @@ def main() -> int:
         )
         # Do not place raw daily station values in JSON output.
         station_manifest.pop("daily_values", None)
+    manifest["station_observations"] = station_manifest
 
     results: dict[str, Any] = {
         "schema_version": "1.0.0",

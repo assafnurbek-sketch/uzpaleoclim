@@ -51,7 +51,7 @@ age_CE\tcore_a_raw\tcore_b_raw
             for day in range(1, 32):
                 value = values.get(day, -9999)
                 qflag = " " if day != 2 else "Q"
-                fields.append(f"{value:5d}  {qflag} ")
+                fields.append(f"{value:5d} {qflag} ")
             return f"KG000036982{year:04d}{month:02d}{element}" + "".join(fields)
 
         text = "\n".join([
@@ -102,9 +102,16 @@ age_CE\tcore_a_raw\tcore_b_raw
     def test_proxy_chronology_requires_sufficient_training_overlap(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            data = ["# Site_Name: test", "age_CE\tcore_a_raw"]
+            data = [
+                "# Site_Name: test",
+                "age_CE\tcore_a_raw\tcore_b_raw\tcore_c_raw\tcore_d_raw\tcore_e_raw",
+            ]
             for year in range(1900, 2006):
-                data.append(f"{year}\t{1.0 + (year - 1900) * 0.001:.4f}")
+                base = 1.0 + (year - 1900) * 0.001
+                data.append(
+                    f"{year}\t{base:.4f}\t{base * 1.01:.4f}\t{base * 0.99:.4f}"
+                    f"\t{base * 1.02:.4f}\t{base * 0.98:.4f}"
+                )
             (root / "rwl.txt").write_text("\n".join(data), encoding="utf-8")
             site = {
                 "id": "TEST", "path": "rwl.txt",
