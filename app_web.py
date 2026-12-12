@@ -2279,6 +2279,10 @@ function exportAllResultsPdf() {
 
     cmpBlock = `
       <h2>2. ${isEn ? "Cross-Oasis Comparison" : "Vohalararo Qiyosiy Tahlil"} (${lastCompareData.start}–${lastCompareData.end} CE)</h2>
+      <p>${isEn ? "Source files:" : "Natijalarning manba fayllari:"}
+        <a href="/download?file=${encodeURIComponent(lastCompareData.csv || "")}">${isEn ? "Download comparison CSV" : "Solishtirma CSV faylini yuklab olish"}</a> |
+        <a href="/download?file=${encodeURIComponent(lastCompareData.html || "")}" target="_blank">${isEn ? "Open comparison HTML report" : "Solishtirma HTML hisobotini ochish"}</a>
+      </p>
       <h3>${isEn ? "Summary by archaeological site" : "Arxeologik yodgorliklar bo‘yicha umumiy jadval"}</h3>
       <table class="wide-table">
         <thead><tr>
