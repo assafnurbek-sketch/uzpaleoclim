@@ -39,7 +39,7 @@ jobs:
             app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
             paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
             integrate_all_external_sources.py seasonal_paleo.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/phase7_pseudoproxy_experiments.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
       - name: Audit NOAA δ18O source preservation and chronology links
@@ -106,6 +106,20 @@ jobs:
           path: ${{ runner.temp }}/phase3-instrumental-calibration
           if-no-files-found: error
           retention-days: 90
+      - name: Run Phase-7 controlled synthetic pseudoproxy suite
+        run: |
+          python scripts/phase7_pseudoproxy_experiments.py \
+            --suite --bootstrap-replicates 40 \
+            --output-dir "$RUNNER_TEMP/phase7-pseudoproxy"
+      - name: Upload Phase-7 pseudoproxy experiment matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase7-pseudoproxy-experiments
+          path: |
+            ${{ runner.temp }}/phase7-pseudoproxy/phase7_ppe_suite.json
+            ${{ runner.temp }}/phase7-pseudoproxy/phase7_ppe_suite.csv
+          if-no-files-found: error
+          retention-days: 90
       - name: Upload phase 4 independent back-test report
         uses: actions/upload-artifact@v4
         with:
@@ -120,9 +134,10 @@ jobs:
             tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
             tests/test_formula_registry.py tests/test_calibration_audit.py \
             tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
-            tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py \
+            tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py tests/test_phase7_pseudoproxy_experiments.py \
             uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/run_phase4_independent_backtest.py scripts/audit_phase1_data.py \
             scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
             scripts/run_phase3_pages2k_calibration.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
-            scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py
+            scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py \
+            scripts/phase7_pseudoproxy_experiments.py
