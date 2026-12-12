@@ -54,12 +54,6 @@ def calculate_catchment_water_balance(
     means increasing catchment storage and therefore reduces runoff. If
     runoff_mm_day is supplied, it is checked against the balance residual.
     """
-    flux_names = (
-        "precipitation_mm_day", "snowmelt_mm_day", "glacier_melt_mm_day",
-        "groundwater_inflow_mm_day", "return_flow_mm_day",
-        "interbasin_import_mm_day", "actual_et_mm_day", "abstraction_mm_day",
-        "interbasin_export_mm_day",
-    )
     fluxes = {
         "precipitation_mm_day": precipitation_mm_day,
         "snowmelt_mm_day": snowmelt_mm_day,
