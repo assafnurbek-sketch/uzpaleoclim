@@ -16,6 +16,7 @@ from uzpac.science.shared_proxy_methods import (
     compute_proxy_weights as compute_weights,
     haversine_km,
     interpolate_forcing,
+    interpolate_proxy as interp_val,
 )
 
 
@@ -208,22 +209,6 @@ def load_cave_group(sources, step_yr):
             bins[b].append(val - mean_v)
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
-def interp_val(d_map, sorted_k, y):
-    """Linearly interpolate only inside proxy coverage; never extrapolate."""
-    if not d_map or not sorted_k:
-        raise ValueError("Cannot interpolate: proxy series is empty.")
-    if y in d_map:
-        return d_map[y]
-    if y < sorted_k[0] or y > sorted_k[-1]:
-        raise ValueError(
-            f"Requested year {y} is outside proxy coverage "
-            f"{sorted_k[0]}..{sorted_k[-1]}; extrapolation is disabled."
-        )
-    for i in range(len(sorted_k) - 1):
-        y1, y2 = sorted_k[i], sorted_k[i + 1]
-        if y1 <= y <= y2:
-            return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    raise ValueError(f"No interpolation interval found for year {y}.")
 
 def load_treerings():
     tr = {}
