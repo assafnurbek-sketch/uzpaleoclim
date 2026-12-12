@@ -55,6 +55,8 @@ def interp_ghg(age_bp):
 
 # IPCC Radiatsion majburlash (Radiative Forcing, W/m^2) va CO2-ekvivalent formulasi
 def calc_forcing_and_co2e(co2, ch4, n2o):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use(["GHG-001", "GHG-002"])
     co2_0, ch4_0, n2o_0 = 280.0, 722.0, 270.0
     rf_co2 = 5.35 * math.log(co2 / co2_0)
     rf_ch4 = 0.036 * (math.sqrt(max(ch4, 1.0)) - math.sqrt(ch4_0))
@@ -64,6 +66,8 @@ def calc_forcing_and_co2e(co2, ch4, n2o):
     return rf_co2, rf_ch4, rf_n2o, rf_total, co2e
 
 def fit_multigas_model(csv_path):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use(["GHG-001", "GHG-002"])
     rows = []
     with open(csv_path, "r", newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
