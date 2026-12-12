@@ -37,7 +37,7 @@ jobs:
         run: |
           python -m compileall -q \
             app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
-            paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
+            paleo_master_cli.py multi_proxy_paleo_engine.py paleo_agro_system.py ml_paleo_ensemble.py \
             integrate_all_external_sources.py seasonal_paleo.py paleo_query.py \
             paleo_feels_like_system.py site_paleo_analyzer.py reconstruct_historical_era.py \
             core_calibration_220.py build_and_calibrate_220.py calibrate_and_export.py \
