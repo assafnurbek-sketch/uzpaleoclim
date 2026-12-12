@@ -966,7 +966,7 @@ initUzpSidebarAndInfo();
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
-    <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
+    <div style="display:grid; grid-template-columns: 1.2fr 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
         <select id="cmpRegionFilter" aria-label="Filter sites by region" onchange="renderCompareSiteOptions()"></select>
@@ -1632,10 +1632,14 @@ function renderCompareSiteOptions() {
     if (filter === "all") return true;
     return site.region_id === filter || (site.candidate_region_ids || []).includes(filter);
   });
-  select.innerHTML = entries.map(([key, site]) => {
+  select.innerHTML = "";
+  entries.forEach(([key, site]) => {
     const status = site.classification_status === "verified" ? (currentLang === "en" ? "verified" : "tasdiqlangan") : (currentLang === "en" ? "needs review" : "tekshiruv kerak");
-    return `<option value="${key}">${site.name} — ${status}</option>`;
-  }).join("");
+    const option = document.createElement("option");
+    option.value = key;
+    option.textContent = site.name + " — " + status;
+    select.appendChild(option);
+  });
   if (entries.some(([key]) => key === previous)) select.value = previous;
 }
 
