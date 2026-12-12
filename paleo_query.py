@@ -7,6 +7,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
 # Tayanch paleoiqlim g'orlari koordinatalari
 CAVES = {
     "ks":  {"name": "Kesang Cave",      "lat": 42.87, "lon": 81.75},
@@ -101,6 +103,7 @@ def interp_val(d_map, sorted_k, y):
     return 0.0
 
 def run_query(lat, lon, start_ce, end_ce, bin_step, site_label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-004", "ISO-007"])
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
     base_t, base_p = get_local_era5_baseline(lat, lon)
 
