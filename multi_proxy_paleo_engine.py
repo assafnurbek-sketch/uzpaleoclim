@@ -15,6 +15,7 @@ from uzpac.science.shared_proxy_methods import (
     haversine_km,
     interpolate_forcing,
     interpolate_proxy as interp_val,
+    require_proxy_value,
 )
 
 
@@ -191,10 +192,10 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         dt_volc = -1.65 * (volc_aod - 0.02)
         dt_solar = 0.45 * (solar_tsi - 0.20)
 
-        tr_z = get_treering_bin(tr_map, y, bin_step)
+        tr_z = require_proxy_value(get_treering_bin(tr_map, y, bin_step), "KYRGYZ_TREE_RINGS", y)
         # Daraxt halqasi (694-2006 CE) mavjud bo'lsa, namlik va yozgi o'sish signalini kuchaytiradi
-        tr_t_adj = (0.28 * tr_z) if tr_z is not None else 0.0
-        tr_p_adj = (22.0 * tr_z * (base_p / 594.1)) if tr_z is not None else 0.0
+        tr_t_adj = 0.28 * tr_z
+        tr_p_adj = 22.0 * tr_z * (base_p / 594.1)
 
         air_t = round(base_t + dv * 0.78 + dt_volc + dt_solar + tr_t_adj, 2)
         feels_t = round(base_app + dv * 0.88 + dt_volc * 1.15 + dt_solar + tr_t_adj * 1.1, 2)
