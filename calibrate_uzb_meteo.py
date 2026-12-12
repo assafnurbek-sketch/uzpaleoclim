@@ -5,6 +5,9 @@ import math
 import os
 import urllib.request
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+require_scientific_formula_use("calibrate_uzb_meteo.py", ["CAL-004","GHG-004"])
+
 METEO_CSV = "data/uzb_meteo_1950_2025.csv"
 
 # 1. 1950-2025 O'zbekiston harorat va yog'ingarchilik ma'lumotlarini olish (Open-Meteo ERA5)
