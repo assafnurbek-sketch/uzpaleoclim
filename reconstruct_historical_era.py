@@ -3,6 +3,10 @@ import sys
 import math
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-007"])
+
 # Kalibratsiya parametrlari (ERA5 1951-1980 bazasi va d18O sezgirligi)
 BASE_TEMP_C = 13.06
 BASE_PRECIP_MM = 594.1
