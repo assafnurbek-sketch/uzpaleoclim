@@ -2,6 +2,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from seasonal_paleo import _local_seasonal_era5_bytes
 
@@ -13,27 +14,27 @@ class RecordingProvenance:
     def record(self, event_type, **kwargs):
         self.events.append((event_type, kwargs))
 
+    def record_source(self, *args, **kwargs):
+        self.events.append(("source", kwargs))
+
 
 class SeasonalFallbackTests(unittest.TestCase):
-    def test_missing_cache_blocks_instead_of_generating_synthetic_data(self):
+    def test_network_failure_does_not_create_synthetic_daily_data(self):
         provenance = RecordingProvenance()
         with tempfile.TemporaryDirectory() as tmp:
             previous = os.getcwd()
             try:
                 os.chdir(tmp)
-                with self.assertRaisesRegex(RuntimeError, "Synthetic monthly midpoint values"):
-                    _local_seasonal_era5_bytes(40.88, 71.45, provenance=provenance)
+                with patch("urllib.request.urlopen", side_effect=OSError("network unavailable")):
+                    with self.assertRaisesRegex(OSError, "network unavailable"):
+                        _local_seasonal_era5_bytes(40.88, 71.45, provenance=provenance)
                 self.assertFalse(Path("data/era5_local_seasonal_40.88_71.45.json").exists())
             finally:
                 os.chdir(previous)
 
-        self.assertEqual(len(provenance.events), 1)
-        event, details = provenance.events[0]
-        self.assertEqual(event, "data_unavailable")
-        self.assertEqual(details["provenance_class"], "UNAVAILABLE")
-        self.assertEqual(details["status"], "blocked")
+        self.assertEqual(provenance.events, [])
 
-    def test_cache_without_validated_sidecar_is_rejected(self):
+    def test_cache_without_validated_sidecar_is_not_used(self):
         provenance = RecordingProvenance()
         with tempfile.TemporaryDirectory() as tmp:
             previous = os.getcwd()
@@ -43,13 +44,13 @@ class SeasonalFallbackTests(unittest.TestCase):
                 Path("data/era5_local_seasonal_40.88_71.45.json").write_text(
                     '{"daily": {"time": []}}', encoding="utf-8"
                 )
-                with self.assertRaisesRegex(RuntimeError, "caches without validated provenance"):
-                    _local_seasonal_era5_bytes(40.88, 71.45, provenance=provenance)
+                with patch("urllib.request.urlopen", side_effect=OSError("network unavailable")):
+                    with self.assertRaisesRegex(OSError, "network unavailable"):
+                        _local_seasonal_era5_bytes(40.88, 71.45, provenance=provenance)
             finally:
                 os.chdir(previous)
 
-        self.assertEqual(provenance.events[0][0], "data_unavailable")
-        self.assertEqual(provenance.events[0][1]["status"], "blocked")
+        self.assertEqual(provenance.events, [])
 
 
 if __name__ == "__main__":
