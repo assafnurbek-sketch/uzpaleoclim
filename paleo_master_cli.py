@@ -136,6 +136,9 @@ def _read_verified_era5_master(cache_file, sidecar, expected_url, lat, lon):
             or metadata.get("url") != expected_url
             or metadata.get("latitude") != float(lat)
             or metadata.get("longitude") != float(lon)
+            or not metadata.get("retrieved_utc")
+            or not metadata.get("temporal_coverage")
+            or metadata.get("derived_from") != "daily archive variables aggregated to annual values"
             or metadata.get("csv_sha256") != digest.hexdigest()
         ):
             return None
@@ -552,12 +555,28 @@ def _pm_safe_era5_daily(url, lat, lon):
                 and metadata.get("url") == url
                 and metadata.get("latitude") == float(lat)
                 and metadata.get("longitude") == float(lon)
+                and metadata.get("retrieved_utc")
+                and metadata.get("variables")
                 and metadata.get("daily_json_sha256") == digest.hexdigest()
             )
             if cache_matches:
                 with open(cpath, "r", encoding="utf-8") as fp:
                     cached = json.load(fp)
-                if isinstance(cached, dict) and cached.get("time"):
+                required_cached = (
+                    "time", "temperature_2m_mean", "apparent_temperature_mean",
+                    "precipitation_sum", "et0_fao_evapotranspiration",
+                )
+                lengths = {
+                    len(cached[key]) for key in required_cached
+                    if isinstance(cached, dict) and isinstance(cached.get(key), list)
+                } if isinstance(cached, dict) else set()
+                if (
+                    isinstance(cached, dict)
+                    and all(isinstance(cached.get(key), list) for key in required_cached)
+                    and len(lengths) == 1
+                    and cached["time"]
+                    and metadata.get("temporal_coverage") == [cached["time"][0], cached["time"][-1]]
+                ):
                     return cached
         except (OSError, ValueError, TypeError):
             pass
