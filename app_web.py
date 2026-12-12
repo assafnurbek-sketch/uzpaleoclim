@@ -14,6 +14,7 @@ from seasonal_paleo import run_seasonal_paleo
 from compare_sites import run_multi_site_comparison
 from soil_self_healing import get_soilgrids_profile
 from provenance_runtime import ProvenanceRun
+from uzpac.api.security import resolve_result_download
 
 
 def load_presets_and_options():
@@ -3276,14 +3277,9 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/download":
             qs = urllib.parse.parse_qs(parsed.query)
             requested = qs.get("file", [""])[0]
-            results_root = Path("results").resolve()
-            candidate = (Path.cwd() / requested).resolve()
             try:
-                candidate.relative_to(results_root)
-                allowed_extension = candidate.suffix.lower() in {".csv", ".html"}
-                if not allowed_extension or not candidate.is_file():
-                    raise ValueError("download target is not an allowed result file")
-            except (ValueError, OSError):
+                candidate = resolve_result_download(requested, "results")
+            except (FileNotFoundError, OSError):
                 self.send_response(404)
                 self.end_headers()
                 return
