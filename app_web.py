@@ -3053,6 +3053,30 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
+    def _send_json_response(self, payload, status=200):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_api_error(self, endpoint, exc):
+        if isinstance(exc, (ValueError, TypeError)):
+            status, code = 400, "invalid_request"
+            message = str(exc) or "The request parameters are invalid."
+        elif isinstance(exc, RuntimeError):
+            status, code = 503, "scientific_data_unavailable"
+            message = str(exc) or "Required verified scientific data are unavailable."
+        else:
+            status, code = 500, "analysis_failed"
+            message = "The analysis could not be completed. Check the server log for details."
+        print(f"[API ERROR] {endpoint}: {type(exc).__name__}: {exc}")
+        self._send_json_response({
+            "ok": False,
+            "error": {"code": code, "message": message},
+        }, status=status)
+
     def do_GET(self):
         # UZP_SIDEBAR_ROUTE_START
         _uzp_path = self.path.split("?", 1)[0]
@@ -3168,77 +3192,79 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             return
 
         elif parsed.path == "/api/run_all":
-            qs = urllib.parse.parse_qs(parsed.query)
-            name = qs.get("name", ["Axsikent"])[0]
-            lat = float(qs.get("lat", [40.88])[0])
-            lon = float(qs.get("lon", [71.45])[0])
-            s_ce = int(qs.get("start", [300])[0])
-            e_ce = int(qs.get("end", [400])[0])
-            step = max(1, int(qs.get("step", [10])[0]))
+            try:
+                qs = urllib.parse.parse_qs(parsed.query)
+                name = qs.get("name", ["Axsikent"])[0]
+                lat = float(qs.get("lat", [40.88])[0])
+                lon = float(qs.get("lon", [71.45])[0])
+                s_ce = int(qs.get("start", [300])[0])
+                e_ce = int(qs.get("end", [400])[0])
+                step = max(1, int(qs.get("step", [10])[0]))
+                if s_ce > e_ce:
+                    raise ValueError("Start year must not exceed end year.")
 
-            ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
-            ml_csv = ml_html.replace(".html", ".csv")
-            season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
-            season_csv = season_html.replace(".html", ".csv")
-            soil_provenance = ProvenanceRun(
-                site_name=name,
-                latitude=lat,
-                longitude=lon,
-                start_year=s_ce,
-                end_year=e_ce,
-            )
-            soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
+                ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
+                ml_csv = ml_html.replace(".html", ".csv")
+                season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
+                season_csv = season_html.replace(".html", ".csv")
+                soil_provenance = ProvenanceRun(
+                    site_name=name,
+                    latitude=lat,
+                    longitude=lon,
+                    start_year=s_ce,
+                    end_year=e_ce,
+                )
+                soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
 
-            with open(ml_csv, "r", encoding="utf-8") as f:
-                ml_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "RF_T_C": float(r["RF_T_C"]),
-                    "GBR_T_C": float(r["GBR_T_C"]),
-                    "GPR_T_C": float(r["GPR_T_C"]),
-                    "Ensemble_T_C": float(r["Ensemble_T_C"]),
-                    "Uncertainty_C": float(r["Uncertainty_C"]),
-                    "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
-                    "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
-                    "River_Q_m3s": float(r["River_Q_m3s"]),
-                    "Best_Crop": r["Best_Crop"],
-                } for r in csv.DictReader(f)]
+                with open(ml_csv, "r", encoding="utf-8") as f:
+                    ml_records = [{
+                        "year_CE": int(r["year_CE"]),
+                        "RF_T_C": float(r["RF_T_C"]),
+                        "GBR_T_C": float(r["GBR_T_C"]),
+                        "GPR_T_C": float(r["GPR_T_C"]),
+                        "Ensemble_T_C": float(r["Ensemble_T_C"]),
+                        "Uncertainty_C": float(r["Uncertainty_C"]),
+                        "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
+                        "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
+                        "River_Q_m3s": float(r["River_Q_m3s"]),
+                        "Best_Crop": r["Best_Crop"],
+                    } for r in csv.DictReader(f)]
 
-            with open(season_csv, "r", encoding="utf-8") as f:
-                season_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
-                    "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
-                    "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
-                    "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
-                } for r in csv.DictReader(f)]
+                with open(season_csv, "r", encoding="utf-8") as f:
+                    season_records = [{
+                        "year_CE": int(r["year_CE"]),
+                        "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
+                        "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
+                        "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
+                        "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
+                    } for r in csv.DictReader(f)]
 
-            payload = json.dumps({
-                "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
-                "soil_score": soil_score,
-                "soil_provenance": soil_provenance.to_dict(),
-                "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
-                "ml_records": ml_records, "season_records": season_records
-            }, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(payload)
+                self._send_json_response({
+                    "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
+                    "soil_score": soil_score,
+                    "soil_provenance": soil_provenance.to_dict(),
+                    "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
+                    "ml_records": ml_records, "season_records": season_records,
+                })
+            except Exception as exc:
+                self._send_api_error("/api/run_all", exc)
         elif parsed.path == "/api/compare":
-            qs = urllib.parse.parse_qs(parsed.query)
-            keys = qs.get("sites", ["axsikent,qanqa,chilhujra,afrosiyob,poykent"])[0].split(",")
-            s_ce = int(qs.get("start", [300])[0])
-            e_ce = int(qs.get("end", [400])[0])
-            step = max(1, int(qs.get("step", [10])[0]))
-            out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
-            payload = json.dumps({
-                "start": s_ce, "end": e_ce,
-                "html": out_html, "csv": out_csv,
-                "summary": summary, "series": series
-            }, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(payload)
+            try:
+                qs = urllib.parse.parse_qs(parsed.query)
+                keys = qs.get("sites", ["axsikent,qanqa,chilhujra,afrosiyob,poykent"])[0].split(",")
+                s_ce = int(qs.get("start", [300])[0])
+                e_ce = int(qs.get("end", [400])[0])
+                step = max(1, int(qs.get("step", [10])[0]))
+                if s_ce > e_ce:
+                    raise ValueError("Start year must not exceed end year.")
+                out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
+                self._send_json_response({
+                    "start": s_ce, "end": e_ce,
+                    "html": out_html, "csv": out_csv,
+                    "summary": summary, "series": series,
+                })
+            except Exception as exc:
+                self._send_api_error("/api/compare", exc)
         elif parsed.path == "/api/feedback":
             os.makedirs("data", exist_ok=True)
             fb_path = "data/suggestions.json"
