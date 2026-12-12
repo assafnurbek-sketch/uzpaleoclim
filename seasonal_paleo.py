@@ -103,6 +103,8 @@ def get_era5_seasonal_baseline(lat, lon, provenance=None):
     return baseline
 
 def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("seasonal_paleo.py.run_seasonal_paleo", ["ISO-001","ISO-002","ISO-004","TR-003","TREE-004","FOR-001"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
