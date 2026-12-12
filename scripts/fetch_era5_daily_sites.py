@@ -27,10 +27,10 @@ START = date(1950, 1, 1)
 END = date(2025, 12, 31)
 CHUNK_YEARS = 10
 SITES = (
-    {"site_id": "AXSIKENT", "name": "Axsikent", "latitude": 40.88, "longitude": 71.45, "published_elevation_m": None},
+    {"site_id": "AXSIKENT", "name": "Axsikent", "latitude": 40.88, "longitude": 71.45, "published_elevation_m": None, "coordinate_source": "data/master_220_sites.json"},
     {"site_id": "QANQA", "name": "Qanqa", "latitude": 40.87, "longitude": 69.00, "published_elevation_m": None},
-    {"site_id": "KESANG_CAVE", "name": "Kesang Cave", "latitude": 42.8667, "longitude": 81.75, "published_elevation_m": 2000.0},
-    {"site_id": "TONNELNAYA_CAVE", "name": "Tonnel'naya Cave", "latitude": 38.4, "longitude": 67.23, "published_elevation_m": 3226.0},
+    {"site_id": "KESANG_CAVE", "name": "Kesang Cave", "latitude": 42.8667, "longitude": 81.75, "published_elevation_m": 2000.0, "coordinate_source": "data/dataset_registry.json (NOAA study 21350)"},
+    {"site_id": "TONNELNAYA_CAVE", "name": "Tonnel'naya Cave", "latitude": 38.4, "longitude": 67.23, "published_elevation_m": 3226.0, "coordinate_source": "data/dataset_registry.json (NOAA study 21350)"},
 )
 DAILY_VARS = (
     "temperature_2m_max",
