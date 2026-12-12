@@ -34,7 +34,7 @@ Muhim guruhlar:
 |---|---:|---|
 | era5_master_*.csv | 225 | 219 ta fayl faqat sarlavhadan iborat; 6 tasida qo‘shimcha mazmun bor |
 | era5_safe_daily_*.json | 215 | Barcha 215 faylda 912 ta oylik sana va 4 noyob sonli qiymat; kunlik emas |
-| era5_local_master_*.json | 3 | Tekshirilgan namunada uzoq qator va atigi 4 noyob sonli qiymat |
+| era5_local_master_*.json | 3 | Barcha 3 faylda 912 oylik sana va 4 noyob sonli qiymat |
 | era5_local_seasonal_*.json | 12 | Barcha 12 faylda daily.time ichida 360 oylik sana (1951–1980), 4 noyob qiymat |
 | era5_seasonal_*.json | 17 | Mavsumiy qatorlar; manba/provenance tekshiruvi zarur |
 | data/treerings/*.txt | 14 | NOAA daraxt halqasi xom manbalari |
@@ -107,7 +107,7 @@ Bu ma’lumotlar model mahsuloti sifatida qaralishi kerak; ularni mahalliy gidro
 
 ## 7. Arxeologik saytlar reyestri
 
-data/master_220_sites.json da 220 sayt bor. Dataset registry 18 yozuvdan iborat; 4 ta yo‘l topilmadi: UZPAC-CLIMATE-DAILY uchun era5_archive_daily_*.json va hali import qilinmagan uchta nomzod forcing manbasi (eVolv2k, NASA GISS SAOD, GloSSAC). Auditda barcha 220 yozuv uchun region, period_start_ce, period_end_ce va geo_unit maydonlari bo‘sh ekanligi aniqlangan. Quyidagi besh nom ikki martadan uchraydi:
+data/master_220_sites.json da 220 sayt bor. Dataset registry 20 yozuvdan iborat; audit davomida uchta hali import qilinmagan nomzod forcing manbasi topilmadi (eVolv2k, NASA GISS SAOD, GloSSAC). ERA5 legacy keshlarining holati registryda NOT_VERIFIED deb belgilandi. Auditda barcha 220 yozuv uchun region, period_start_ce, period_end_ce va geo_unit maydonlari bo‘sh ekanligi aniqlangan. Quyidagi besh nom ikki martadan uchraydi:
 
 - Devatepa
 - Jiydamozortepa
@@ -124,6 +124,10 @@ Axsikent va Qanqa arxeobotanik qoldiqlari inson tanlovi, xo‘jalik faoliyati, s
 - scripts/audit_phase1_data.py: data/ ichidagi har bir faylni o‘qib, hajm, SHA-256, format, parse holati, qatorlar, takrorlar, JSON massivlarining xilma-xilligi, vaqt qadami va provenance sidecar mavjudligini inventarizatsiya qiladi.
 - tests/test_phase1_data_audit.py: bo‘sh CSV, buzilgan JSON, past xilma-xillikli qator, oylik vaqt o‘qi, metadata ajratish, SHA-256 va read-only xatti-harakat uchun testlar.
 - CI: to‘liq inventarizatsiya JSON/Markdown hisobotini yaratadi va phase1-data-audit artifact sifatida saqlaydi.
+- uzpac/science/temporal_validation.py: kunlik qator faqat ketma-ket bir kunlik sanalar bo‘lsa qabul qilinadi.
+- paleo_master_cli.py va seasonal_paleo.py: mavjud daily nomli ERA5 keshlarining vaqt qadami tekshiriladi; oylik yoki uzilgan qator rad etilib, yangidan manbadan olinadi.
+- ml_paleo_ensemble.py: yillik ERA5 CSV mavjud bo‘lsa ham, o‘qishdan oldin har safar provenance/SHA-256 tekshiruv darvozasi chaqiriladi.
+- data/dataset_registry.json: eski safe_daily, local_seasonal va local_master keshlar NOT_VERIFIED deb belgilandi; asl fayllar saqlandi.
 - Hech bir manba fayli, natija fayli yoki kesh o‘zgartirilmaydi/o‘chirilmaydi.
 - Avtomatik skript hech qachon ilmiy VERIFIED maqomini bermaydi.
 
