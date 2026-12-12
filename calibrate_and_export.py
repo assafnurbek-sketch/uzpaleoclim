@@ -34,6 +34,8 @@ def interp_co2(age_bp):
     return 280.0
 
 def load_and_fit(csv_path):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("calibrate_and_export.py.load_and_fit", ["CAL-003","GHG-005"])
     rows = []
     with open(csv_path, "r", newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
