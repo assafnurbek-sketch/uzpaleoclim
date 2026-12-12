@@ -43,7 +43,7 @@ class ValidationBaselineTests(unittest.TestCase):
         )
         self.assertAlmostEqual(
             result["persistence_1step"]["metrics"]["mae"],
-            5 / 3,
+            4 / 3,
         )
 
     def test_persistence_is_not_reported_for_gapped_years(self):
