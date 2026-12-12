@@ -93,3 +93,50 @@ def evaluate_chronological_baselines(
         )
 
     return result
+
+
+def trailing_proxy_mean(
+    values: dict[int, float],
+    target_year: int,
+    radius: int = 1,
+) -> float:
+    """Average proxy observations at or before target_year; never look ahead."""
+    if radius < 0:
+        raise ValueError("radius must be zero or greater.")
+    selected = [
+        float(values[year])
+        for year in range(target_year - radius, target_year + 1)
+        if year in values
+    ]
+    if not selected:
+        raise ValueError(
+            f"No tree-ring observations at or before target year {target_year} "
+            f"within trailing radius {radius}."
+        )
+    if any(not math.isfinite(value) for value in selected):
+        raise ValueError("Proxy window must contain only finite numeric values.")
+    return sum(selected) / len(selected)
+
+
+def asof_proxy_value(values: dict[float, float], target_year: float) -> float:
+    """Return the latest proxy observation at or before target_year.
+
+    This is a causal last-observation-carried-forward lookup for chronological
+    validation features. It deliberately does not interpolate toward a future
+    endpoint. It is not a substitute for archive-specific age modelling, and
+    callers must retain responsibility for assessing observation age/gaps.
+    """
+    if not values:
+        raise ValueError("Cannot build an as-of proxy feature from an empty series.")
+    eligible_years = [year for year in values if year <= target_year]
+    if not eligible_years:
+        raise ValueError(
+            f"No proxy observation exists at or before target year {target_year}."
+        )
+    source_year = max(eligible_years)
+    value = float(values[source_year])
+    if not math.isfinite(value):
+        raise ValueError(
+            f"Proxy observation at year {source_year} is not finite."
+        )
+    return value
