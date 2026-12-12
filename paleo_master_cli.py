@@ -224,7 +224,7 @@ def load_treerings():
     return tr
 
 def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
-    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "TR-002", "FOR-001", "HYD-001", "HYD-002", "AGRO-001", "AGRO-002", "SOIL-001"])
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "ISO-005", "ISO-006", "TR-001", "TR-002", "FOR-001", "HYD-001", "HYD-002", "AGRO-001", "AGRO-002", "SOIL-001", "ML-001", "ML-002", "TREE-004"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
