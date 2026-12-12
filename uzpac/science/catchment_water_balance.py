@@ -41,6 +41,7 @@ def calculate_catchment_water_balance(
     groundwater_inflow_mm_day: float,
     return_flow_mm_day: float,
     interbasin_import_mm_day: float,
+    groundwater_outflow_mm_day: float,
     actual_et_mm_day: float,
     storage_change_mm_day: float,
     abstraction_mm_day: float,
@@ -62,6 +63,7 @@ def calculate_catchment_water_balance(
         "groundwater_inflow_mm_day": groundwater_inflow_mm_day,
         "return_flow_mm_day": return_flow_mm_day,
         "interbasin_import_mm_day": interbasin_import_mm_day,
+        "groundwater_outflow_mm_day": groundwater_outflow_mm_day,
         "actual_et_mm_day": actual_et_mm_day,
         "abstraction_mm_day": abstraction_mm_day,
         "interbasin_export_mm_day": interbasin_export_mm_day,
@@ -80,7 +82,7 @@ def calculate_catchment_water_balance(
     )
     losses = sum(
         fluxes[name] for name in (
-            "actual_et_mm_day", "abstraction_mm_day", "interbasin_export_mm_day",
+            "actual_et_mm_day", "groundwater_outflow_mm_day", "abstraction_mm_day", "interbasin_export_mm_day",
         )
     )
     residual = inputs - losses - storage_change_mm_day
