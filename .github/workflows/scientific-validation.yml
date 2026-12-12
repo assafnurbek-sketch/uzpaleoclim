@@ -39,7 +39,7 @@ jobs:
             app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
             paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
             integrate_all_external_sources.py seasonal_paleo.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
       - name: Audit NOAA δ18O source preservation and chronology links
@@ -66,9 +66,14 @@ jobs:
         run: python scripts/validate_contracts.py
       - name: Validate phase 2 formula registry
         run: python scripts/validate_formula_registry.py
+      - name: Validate phase 3 instrumental calibration audit
+        run: python scripts/validate_calibration_audit.py
       - name: Lint new domain/API package and audit code
         run: |
           python -m ruff check \
             uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
             tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
-            tests/test_formula_registry.py uzpac/science/temporal_validation.py scripts/audit_phase1_data.py scripts/validate_contracts.py scripts/validate_formula_registry.py
+            tests/test_formula_registry.py tests/test_calibration_audit.py \
+            uzpac/science/temporal_validation.py scripts/audit_phase1_data.py \
+            scripts/validate_contracts.py scripts/validate_formula_registry.py \
+            scripts/validate_calibration_audit.py

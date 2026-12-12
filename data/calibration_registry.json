@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "audit_date": "2026-12-12",
+  "repository": "assafnurbek-sketch/uzpaleoclim",
+  "base_branch": "main",
+  "base_commit": "d1e9bb1762bb7eddaf894c20acfffb10b969f49f",
+  "purpose": "Read-only inventory of modern instrumental/proxy overlap and calibration readiness. This registry does not fit or validate a climate transfer function.",
+  "policy": {
+    "calibration_performed": false,
+    "independent_validation_performed": false,
+    "scientifically_calibrated_models": 0,
+    "source_data_modified": false,
+    "result_data_modified": false,
+    "no_coefficients_replaced": true,
+    "no_synthetic_observations_created": true,
+    "eligibility_rule": "A dataset is eligible only after source/provenance, units, temporal cadence, spatial match, chronology and uncertainty are independently verified.",
+    "status_semantics": "Audit classifications only; this registry is not a runtime execution gate."
+  },
+  "status_definitions": {
+    "NOT_ELIGIBLE": "Fails at least one prerequisite for scientific calibration.",
+    "POTENTIAL_OVERLAP_UNVERIFIED": "A nominal time overlap exists, but source, site match, chronology or quality is not sufficiently verified.",
+    "NO_MODERN_OVERLAP_ESTABLISHED": "The inspected record does not establish a modern instrumental overlap suitable for calibration.",
+    "INVENTORY_ONLY": "Present in the repository but not yet shown to be a valid instrumental target or proxy series."
+  },
+  "datasets": [
+    {
+      "id": "ERA5-LEGACY-DAILY",
+      "paths": [
+        "data/era5_safe_daily_*.json"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "215 files; 912 monthly mid-month dates from 1950-01-15 to 2025-12-15; four unique numeric values per climate variable; no provenance sidecars.",
+      "nominal_coverage": "1950-2025 monthly",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Files are monthly, not daily, despite daily naming.",
+        "Low value diversity is inconsistent with a demonstrated daily/interannual series.",
+        "No matching provenance sidecar; source request, product version and retrieval lineage are not established."
+      ]
+    },
+    {
+      "id": "ERA5-LOCAL-MASTER-LEGACY",
+      "paths": [
+        "data/era5_local_master_*.json"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "3 files; 912 monthly mid-month dates and four unique numeric values per climate variable; no provenance sidecars.",
+      "nominal_coverage": "1950-2025 monthly",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Monthly cadence cannot be treated as daily or as an independently verified annual instrumental series.",
+        "Four unique values across 912 records are not adequate evidence of a varying climate record.",
+        "No provenance sidecars."
+      ]
+    },
+    {
+      "id": "ERA5-LOCAL-SEASONAL-LEGACY",
+      "paths": [
+        "data/era5_local_seasonal_*.json"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "12 files; 360 monthly mid-month dates from 1951-01-15 to 1980-12-15; four unique numeric values per inspected climate variable.",
+      "nominal_coverage": "1951-1980 monthly",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Monthly mid-month dates are not daily observations.",
+        "Low value diversity and absent provenance prevent use as seasonal instrumental targets."
+      ]
+    },
+    {
+      "id": "ERA5-ANNUAL-MASTER-LEGACY",
+      "paths": [
+        "data/era5_master_*.csv"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "225 files; 219 are header-only; the remaining six have no matching provenance sidecar in the audited snapshot.",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "219 files contain no observations.",
+        "Remaining files lack matching provenance sidecars and SHA-256 lineage.",
+        "No station-level observed dataset is established by these files."
+      ]
+    },
+    {
+      "id": "ERA5-AXSIKENT-ANNUAL",
+      "paths": [
+        "data/axsikent_era5_1950_2025.csv"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "76 annual rows (1950-2025) with temp_mean_C and precip_mm; file content has no embedded source metadata.",
+      "nominal_coverage": "1950-2025 annual",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "No matching provenance sidecar or traceable retrieval metadata was found in the audited repository snapshot.",
+        "ERA5 reanalysis must not be described as direct station observations.",
+        "Spatial extraction, product/version, aggregation method and units need independently reproducible provenance."
+      ]
+    },
+    {
+      "id": "ERA5-QANQA-ANNUAL",
+      "paths": [
+        "data/qanqa_era5_1950_2025.csv"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "76 annual rows (1950-2025) with temp_mean_C and precip_mm; file content has no embedded source metadata.",
+      "nominal_coverage": "1950-2025 annual",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "No matching provenance sidecar or traceable retrieval metadata was found in the audited repository snapshot.",
+        "ERA5 reanalysis must not be described as direct station observations.",
+        "Spatial extraction, product/version, aggregation method and units need independently reproducible provenance."
+      ]
+    },
+    {
+      "id": "SPELEOTHEM-DELTA18O",
+      "paths": [
+        "clean_ks06a.csv",
+        "clean_ks08.csv",
+        "clean_ton1.csv",
+        "clean_ton2.csv"
+      ],
+      "role": "proxy_candidate",
+      "inspected_inventory": "6,443 cleaned values match NOAA source values; only 85 observations have unique exact-depth chronology-uncertainty links.",
+      "status": "NO_MODERN_OVERLAP_ESTABLISHED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Source-value matching is not instrumental climate calibration.",
+        "Only 85/6,443 observations have unique chronology-uncertainty links.",
+        "No matched modern cave-water/calcite/precipitation isotope monitoring series and site-season target are registered."
+      ]
+    },
+    {
+      "id": "SPELEOTHEM-DELTA13C",
+      "paths": [
+        "clean_d13c_ks06a.csv",
+        "clean_d13c_ks08.csv",
+        "clean_d13c_ton1.csv",
+        "clean_d13c_ton2.csv"
+      ],
+      "role": "proxy_candidate",
+      "inspected_inventory": "6,443 cleaned values match NOAA source values; only 84 observations have unique exact-depth chronology-uncertainty links.",
+      "status": "NO_MODERN_OVERLAP_ESTABLISHED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Source-value matching is not instrumental climate calibration.",
+        "Only 84/6,443 observations have unique chronology-uncertainty links.",
+        "No modern cave monitoring/soil/vegetation series or archive-specific seasonal calibration target is registered."
+      ]
+    },
+    {
+      "id": "TREE-RING-KYRG",
+      "paths": [
+        "data/kyrg_treering_master.csv",
+        "data/treerings/"
+      ],
+      "role": "proxy_candidate",
+      "inspected_inventory": "1,313 annual rows, 694-2006 CE; 326 years have only one site; six source files share one coordinate; four site records lack elevation.",
+      "nominal_overlap": "1950-2006 CE (57 calendar years)",
+      "status": "POTENTIAL_OVERLAP_UNVERIFIED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Nominal overlap is not verified site-by-site instrumental calibration.",
+        "Site coordinates/elevations and chronology metadata need source-level review.",
+        "No verified station/reanalysis pairing with documented species/site/season response is registered.",
+        "A pre-standardized treering_z series is not a substitute for raw chronology QC and detrending."
+      ]
+    },
+    {
+      "id": "INSTRUMENTAL-STATION-OBSERVATIONS",
+      "paths": [],
+      "role": "instrumental_target",
+      "status": "INVENTORY_ONLY",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "No traceable station-level observation series with station identifier, location, units, quality flags and provenance was identified in the inspected registry/tree."
+      ]
+    }
+  ],
+  "code_path_findings": [
+    {
+      "id": "CAL-PY-001",
+      "path": "calibrate_uzb_meteo.py",
+      "finding": "The fallback helper constructs a synthetic monthly 1950-2025 climate payload with repeated seasonal constants. The script then fits instrumental/CO2e and paleoproxy slopes without an independent chronological holdout.",
+      "disposition": "NOT_VALID_CALIBRATION; synthetic fallback and unverified inputs must not support scientific claims."
+    },
+    {
+      "id": "CAL-PY-002",
+      "path": "core_calibration_220.py",
+      "finding": "The loader reads legacy ERA5 CSVs without the provenance gate. The target for year y averages years y through y+9 (future information); reported corrected metrics include the same full series used to estimate bias.",
+      "disposition": "LEAKAGE_AND_UNVERIFIED_TARGET; output status 'calibrated' is not evidence of independent validation."
+    },
+    {
+      "id": "CAL-PY-003",
+      "path": "build_and_calibrate_220.py",
+      "finding": "When direct ML values are absent, it creates synthesized_1900_2025 predictions from reference data and fixed offsets/trends; decade targets use y through y+9. Metrics are then calculated against this constructed reference.",
+      "disposition": "SYNTHETIC_RECONSTRUCTION_NOT_INSTRUMENTAL_CALIBRATION."
+    },
+    {
+      "id": "CAL-PY-004",
+      "path": "calibrate_and_export.py",
+      "finding": "The ridge coefficients are fitted using all rows before a later split is applied to score the tail; the reported tail RMSE is therefore not an independent holdout. Fixed isotope transfer multipliers are also applied.",
+      "disposition": "TRAIN_TEST_LEAKAGE_AND_UNVERIFIED_TRANSFER_COEFFICIENTS."
+    }
+  ],
+  "minimum_requirements_before_calibration": [
+    "Traceable instrumental source, product/version, retrieval timestamp/query, spatial coordinates/grid cell, units and SHA-256 sidecar.",
+    "For station observations: station identifier, location/elevation, instrument/quality-control metadata, missingness and homogenization history.",
+    "For each proxy: archive/site identifier, measured variable and units, chronology with uncertainty, sample resolution, and archive/process metadata.",
+    "Explicit overlap interval and sample count after date/season alignment; no silent interpolation or extrapolation.",
+    "Pre-registered chronological calibration/validation split; validation data excluded from fitting, feature selection, normalization and model selection.",
+    "Season-specific target construction and physically justified candidate predictors; no universal δ18O-to-temperature/precipitation assumption.",
+    "Baseline comparison, residual diagnostics, uncertainty propagation and reproducible independent test report."
+  ]
+}

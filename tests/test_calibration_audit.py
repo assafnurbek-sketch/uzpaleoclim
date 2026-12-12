@@ -1,0 +1,74 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from scripts.validate_calibration_audit import validate_payload, validate_registry
+
+
+class CalibrationAuditTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = Path(__file__).resolve().parents[1] / "data" / "calibration_registry.json"
+        cls.payload = json.loads(path.read_text(encoding="utf-8"))
+
+    def test_registry_is_structurally_valid(self):
+        self.assertEqual(validate_registry(), [])
+
+    def test_no_dataset_is_marked_eligible_without_evidence(self):
+        for dataset in self.payload["datasets"]:
+            self.assertEqual(dataset["calibration_eligibility"], "BLOCKED")
+            self.assertNotEqual(dataset["status"], "CALIBRATED")
+
+    def test_critical_instrumental_and_proxy_candidates_are_inventoried(self):
+        ids = {item["id"] for item in self.payload["datasets"]}
+        for dataset_id in (
+            "ERA5-AXSIKENT-ANNUAL",
+            "ERA5-QANQA-ANNUAL",
+            "SPELEOTHEM-DELTA18O",
+            "SPELEOTHEM-DELTA13C",
+            "TREE-RING-KYRG",
+            "INSTRUMENTAL-STATION-OBSERVATIONS",
+        ):
+            self.assertIn(dataset_id, ids)
+
+    def test_legacy_calibration_leakage_paths_are_documented(self):
+        findings = {item["id"]: item for item in self.payload["code_path_findings"]}
+        self.assertIn("future information", findings["CAL-PY-002"]["finding"])
+        self.assertIn("independent holdout", findings["CAL-PY-004"]["finding"])
+        self.assertIn("synthesized_1900_2025", findings["CAL-PY-003"]["finding"])
+        self.assertIn("synthetic monthly", findings["CAL-PY-001"]["finding"])
+
+    def test_audit_cannot_claim_calibration_or_independent_validation(self):
+        altered = copy.deepcopy(self.payload)
+        altered["policy"]["calibration_performed"] = True
+        altered["policy"]["independent_validation_performed"] = True
+        altered["policy"]["scientifically_calibrated_models"] = 1
+        errors = validate_payload(altered)
+        self.assertTrue(any("calibration_performed" in error for error in errors))
+        self.assertTrue(any("independent_validation_performed" in error for error in errors))
+        self.assertTrue(any("scientifically_calibrated_models" in error for error in errors))
+
+    def test_dataset_cannot_be_promoted_without_a_new_evidence_review(self):
+        altered = copy.deepcopy(self.payload)
+        altered["datasets"][0]["calibration_eligibility"] = "ELIGIBLE"
+        errors = validate_payload(altered)
+        self.assertTrue(any("must remain BLOCKED" in error for error in errors))
+
+    def test_missing_critical_inventory_entry_fails(self):
+        altered = copy.deepcopy(self.payload)
+        altered["datasets"] = [
+            item for item in altered["datasets"] if item["id"] != "ERA5-AXSIKENT-ANNUAL"
+        ]
+        errors = validate_payload(altered)
+        self.assertTrue(any("ERA5-AXSIKENT-ANNUAL" in error for error in errors))
+
+    def test_source_and_result_preservation_are_mandatory(self):
+        altered = copy.deepcopy(self.payload)
+        altered["policy"]["source_data_modified"] = True
+        errors = validate_payload(altered)
+        self.assertTrue(any("source_data_modified" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

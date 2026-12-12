@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Validate the phase-3 instrumental-calibration audit registry (not a fitted model)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "data" / "calibration_registry.json"
+REQUIRED_DATASET_FIELDS = {"id", "paths", "role", "status", "calibration_eligibility", "reasons"}
+ALLOWED_STATUSES = {
+    "NOT_ELIGIBLE",
+    "POTENTIAL_OVERLAP_UNVERIFIED",
+    "NO_MODERN_OVERLAP_ESTABLISHED",
+    "INVENTORY_ONLY",
+}
+CRITICAL_DATASET_IDS = {
+    "ERA5-LEGACY-DAILY",
+    "ERA5-LOCAL-MASTER-LEGACY",
+    "ERA5-LOCAL-SEASONAL-LEGACY",
+    "ERA5-ANNUAL-MASTER-LEGACY",
+    "ERA5-AXSIKENT-ANNUAL",
+    "ERA5-QANQA-ANNUAL",
+    "SPELEOTHEM-DELTA18O",
+    "SPELEOTHEM-DELTA13C",
+    "TREE-RING-KYRG",
+    "INSTRUMENTAL-STATION-OBSERVATIONS",
+}
+CRITICAL_CODE_FINDINGS = {"CAL-PY-001", "CAL-PY-002", "CAL-PY-003", "CAL-PY-004"}
+
+
+def validate_payload(payload: dict[str, Any]) -> list[str]:
+    errors: list[str] = []
+    if payload.get("schema_version") != "1.0.0":
+        errors.append("schema_version must be 1.0.0")
+    if payload.get("base_branch") != "main" or not payload.get("base_commit"):
+        errors.append("audit base branch and commit must be recorded")
+
+    policy = payload.get("policy")
+    if not isinstance(policy, dict):
+        errors.append("policy must be an object")
+        policy = {}
+    for key in (
+        "calibration_performed",
+        "independent_validation_performed",
+        "source_data_modified",
+        "result_data_modified",
+    ):
+        if policy.get(key) is not False:
+            errors.append(f"policy.{key} must be false for this audit-only change")
+    if policy.get("no_coefficients_replaced") is not True:
+        errors.append("policy.no_coefficients_replaced must be true")
+    if policy.get("scientifically_calibrated_models") != 0:
+        errors.append("audit-only registry must not claim calibrated models")
+
+    datasets = payload.get("datasets")
+    if not isinstance(datasets, list) or not datasets:
+        return errors + ["datasets must be a non-empty list"]
+    ids: set[str] = set()
+    for index, item in enumerate(datasets):
+        prefix = f"datasets[{index}]"
+        if not isinstance(item, dict):
+            errors.append(f"{prefix} must be an object")
+            continue
+        missing = REQUIRED_DATASET_FIELDS - item.keys()
+        if missing:
+            errors.append(f"{prefix} missing fields: {sorted(missing)}")
+            continue
+        dataset_id = item.get("id")
+        if not isinstance(dataset_id, str) or not dataset_id:
+            errors.append(f"{prefix}.id must be non-empty text")
+        elif dataset_id in ids:
+            errors.append(f"duplicate dataset id: {dataset_id}")
+        else:
+            ids.add(dataset_id)
+        if item.get("status") not in ALLOWED_STATUSES:
+            errors.append(f"{prefix}.status is not recognized")
+        if item.get("calibration_eligibility") != "BLOCKED":
+            errors.append(f"{prefix} must remain BLOCKED until evidence review")
+        if not isinstance(item.get("paths"), list):
+            errors.append(f"{prefix}.paths must be a list")
+        if not isinstance(item.get("reasons"), list) or not item["reasons"]:
+            errors.append(f"{prefix}.reasons must be a non-empty list")
+
+    missing_ids = CRITICAL_DATASET_IDS - ids
+    if missing_ids:
+        errors.append(f"critical dataset records missing: {sorted(missing_ids)}")
+
+    findings = payload.get("code_path_findings")
+    if not isinstance(findings, list):
+        errors.append("code_path_findings must be a list")
+        findings = []
+    finding_ids = {item.get("id") for item in findings if isinstance(item, dict)}
+    if CRITICAL_CODE_FINDINGS - finding_ids:
+        errors.append(
+            f"critical calibration code findings missing: {sorted(CRITICAL_CODE_FINDINGS - finding_ids)}"
+        )
+    for item in findings:
+        if not isinstance(item, dict) or not item.get("path") or not item.get("finding") or not item.get("disposition"):
+            errors.append("each code_path_finding requires id, path, finding and disposition")
+
+    requirements = payload.get("minimum_requirements_before_calibration")
+    if not isinstance(requirements, list) or len(requirements) < 6:
+        errors.append("minimum calibration requirements must contain at least six controls")
+    return errors
+
+
+def validate_registry() -> list[str]:
+    try:
+        payload = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"Cannot read calibration registry: {exc}"]
+    return validate_payload(payload)
+
+
+def main() -> int:
+    errors = validate_registry()
+    if errors:
+        print("\n".join(errors))
+        return 1
+    payload = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    print(
+        f"Phase-3 calibration audit valid: {len(payload['datasets'])} dataset records, "
+        f"{len(payload['code_path_findings'])} code-path findings; no calibrated model claimed."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
