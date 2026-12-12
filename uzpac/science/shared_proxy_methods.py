@@ -35,7 +35,7 @@ def interpolate_forcing(year: float, profile: tuple[tuple[int, float, float], ..
     if any(b <= a for a, b in zip(years, years[1:])):
         raise ValueError("Forcing profile years must be strictly increasing.")
     if year < years[0] or year > years[-1]:
-        raise ValueError(f"Forcing profile coverage is {years[0]}..{years[-1]} CE; got {year}.")
+        raise ValueError(f"Requested year {year} is outside coverage {years[0]}..{years[-1]} CE.")
     for left, right in zip(profile, profile[1:]):
         y1, v1, s1 = left
         y2, v2, s2 = right
