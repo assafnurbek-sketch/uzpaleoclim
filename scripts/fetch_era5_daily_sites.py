@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Fetch reproducible daily ERA5 reanalysis inputs for UzPaC sites.
+
+The API data are MODELLED reanalysis, never station observations. The script
+stores original daily/hourly-derived fields, calculates local FAO-56 ET0 from
+daily aggregates, compares it with the provider's ET0 as a diagnostic, and
+writes a provenance/checksum manifest. It never overwrites legacy CSV files.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import time
+from datetime import date, datetime
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+
+from uzpac.science.fao56 import calculate_fao56_eto
+
+
+API = "https://archive-api.open-meteo.com/v1/archive"
+START = date(1950, 1, 1)
+END = date(2025, 12, 31)
+CHUNK_YEARS = 10
+SITES = (
+    {"site_id": "AXSIKENT", "name": "Axsikent", "latitude": 40.88, "longitude": 71.45, "elevation_m": 500.0},
+    {"site_id": "QANQA", "name": "Qanqa", "latitude": 40.87, "longitude": 69.00, "elevation_m": 300.0},
+    {"site_id": "KESANG_CAVE", "name": "Kesang Cave", "latitude": 42.8667, "longitude": 81.75, "elevation_m": 2000.0},
+    {"site_id": "TONNELNAYA_CAVE", "name": "Tonnel'naya Cave", "latitude": 38.4, "longitude": 67.23, "elevation_m": 3226.0},
+)
+DAILY_VARS = (
+    "temperature_2m_max",
+    "temperature_2m_min",
+    "precipitation_sum",
+    "shortwave_radiation_sum",
+    "et0_fao_evapotranspiration",
+)
+HOURLY_VARS = ("dew_point_2m", "wind_speed_10m")
+
+
+def _chunks(start: date, end: date):
+    year = start.year
+    while year <= end.year:
+        left = date(year, 1, 1) if year > start.year else start
+        right = date(min(year + CHUNK_YEARS - 1, end.year), 12, 31)
+        if right > end:
+            right = end
+        yield left, right
+        year += CHUNK_YEARS
+
+
+def _fetch_json(url: str, retries: int = 4) -> dict:
+    request = Request(url, headers={"User-Agent": "UzPaC-scientific-data/1.0"})
+    for attempt in range(retries):
+        try:
+            with urlopen(request, timeout=90) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except (HTTPError, URLError, TimeoutError) as exc:
+            if attempt + 1 == retries:
+                raise RuntimeError(f"Open-Meteo request failed: {exc}") from exc
+            time.sleep(2 ** attempt)
+    raise RuntimeError("Unreachable retry state")
+
+
+def _mean(values: list[float | None]) -> float | None:
+    valid = [float(value) for value in values if value is not None]
+    return sum(valid) / len(valid) if valid else None
+
+
+def _number(value):
+    if value is None:
+        return None
+    result = float(value)
+    return result if result == result and abs(result) != float("inf") else None
+
+
+def fetch_site(site: dict) -> list[dict]:
+    rows: list[dict] = []
+    for left, right in _chunks(START, END):
+        params = {
+            "latitude": site["latitude"],
+            "longitude": site["longitude"],
+            "start_date": left.isoformat(),
+            "end_date": right.isoformat(),
+            "daily": ",".join(DAILY_VARS),
+            "hourly": ",".join(HOURLY_VARS),
+            "models": "era5",
+            "timezone": "UTC",
+            "wind_speed_unit": "ms",
+        }
+        url = API + "?" + urlencode(params)
+        payload = _fetch_json(url)
+        if payload.get("error"):
+            raise RuntimeError(f"{site['site_id']} API error: {payload.get('reason')}")
+        daily = payload.get("daily") or {}
+        hourly = payload.get("hourly") or {}
+        dates = daily.get("time") or []
+        hourly_dates = hourly.get("time") or []
+        dew = hourly.get("dew_point_2m") or []
+        wind = hourly.get("wind_speed_10m") or []
+        if not dates or len(hourly_dates) != len(dew) or len(dew) != len(wind):
+            raise RuntimeError(f"Unexpected ERA5 response schema for {site['site_id']} {left}:{right}")
+
+        hourly_by_day: dict[str, dict[str, list]] = {}
+        for timestamp, dew_value, wind_value in zip(hourly_dates, dew, wind):
+            day_key = timestamp[:10]
+            bucket = hourly_by_day.setdefault(day_key, {"dew": [], "wind": []})
+            bucket["dew"].append(_number(dew_value))
+            bucket["wind"].append(_number(wind_value))
+
+        for index, day_text in enumerate(dates):
+            bucket = hourly_by_day.get(day_text, {"dew": [], "wind": []})
+            dew_mean = _mean(bucket["dew"])
+            wind_mean = _mean(bucket["wind"])
+            tmax = _number(daily["temperature_2m_max"][index])
+            tmin = _number(daily["temperature_2m_min"][index])
+            radiation = _number(daily["shortwave_radiation_sum"][index])
+            provider_eto = _number(daily["et0_fao_evapotranspiration"][index])
+            precipitation = _number(daily["precipitation_sum"][index])
+            local_eto = None
+            if (tmax is not None and tmin is not None and dew_mean is not None
+                    and wind_mean is not None and radiation is not None
+                    and len(bucket["dew"]) >= 20 and len(bucket["wind"]) >= 20):
+                local_eto = calculate_fao56_eto(
+                    day=date.fromisoformat(day_text),
+                    latitude_deg=site["latitude"],
+                    elevation_m=site["elevation_m"],
+                    tmin_c=tmin,
+                    tmax_c=tmax,
+                    dewpoint_mean_c=dew_mean,
+                    wind_speed_m_s=wind_mean,
+                    wind_measurement_height_m=10.0,
+                    solar_radiation_mj_m2_day=radiation,
+                ).eto_mm_day
+            rows.append({
+                "date": day_text,
+                "site_id": site["site_id"],
+                "latitude": site["latitude"],
+                "longitude": site["longitude"],
+                "site_elevation_m": site["elevation_m"],
+                "model": "ERA5",
+                "tmin_c": tmin,
+                "tmax_c": tmax,
+                "dewpoint_mean_c_from_hourly": dew_mean,
+                "wind_speed_10m_mean_ms_from_hourly": wind_mean,
+                "precipitation_mm_day": precipitation,
+                "shortwave_radiation_mj_m2_day": radiation,
+                "provider_eto_fao56_mm_day": provider_eto,
+                "local_fao56_eto_mm_day": local_eto,
+                "hourly_dewpoint_count": len(bucket["dew"]),
+                "hourly_wind_count": len(bucket["wind"]),
+            })
+        time.sleep(0.25)
+    return rows
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--start", type=date.fromisoformat, default=START)
+    parser.add_argument("--end", type=date.fromisoformat, default=END)
+    args = parser.parse_args()
+    if args.start > args.end:
+        parser.error("--start must not be after --end")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+
+    all_rows = []
+    site_meta = []
+    for site in SITES:
+        original_start, original_end = START, END
+        globals()["START"], globals()["END"] = args.start, args.end
+        rows = fetch_site(site)
+        globals()["START"], globals()["END"] = original_start, original_end
+        all_rows.extend(rows)
+        site_meta.append(site)
+
+    output = args.output_dir / "uzpac_era5_daily_sites_1950_2025.csv"
+    fields = list(all_rows[0]) if all_rows else []
+    with output.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(all_rows)
+    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    manifest = {
+        "dataset_id": "UZPAC-ERA5-DAILY-SITES",
+        "provenance_class": "MODELLED",
+        "provider": "Open-Meteo Historical Weather API",
+        "api": API,
+        "api_documentation": "https://open-meteo.com/en/docs/historical-weather-api",
+        "source_model": "ERA5",
+        "source_resolution": "0.25 degree (~25 km)",
+        "time_coverage": {"start": args.start.isoformat(), "end": args.end.isoformat()},
+        "temporal_resolution": "daily; dew point and wind are daily means of hourly ERA5 values",
+        "timezone": "UTC",
+        "sites": site_meta,
+        "daily_variables": list(DAILY_VARS),
+        "hourly_variables_aggregated_to_daily_mean": list(HOURLY_VARS),
+        "units": {
+            "temperature": "degree_C",
+            "dewpoint": "degree_C",
+            "wind": "m s-1",
+            "precipitation": "mm day-1",
+            "shortwave_radiation": "MJ m-2 day-1",
+            "eto": "mm day-1",
+        },
+        "method": "Local daily FAO-56 Penman-Monteith ET0 computed from daily Tmin/Tmax, hourly-mean dew point, hourly-mean 10 m wind converted to 2 m, daily shortwave radiation, site latitude and elevation. Provider ET0 retained only as a cross-implementation diagnostic.",
+        "limitations": [
+            "ERA5 is gridded model reanalysis, not a station observation.",
+            "A grid cell is not a cave microclimate or archaeological-site weather station.",
+            "This dataset does not calibrate speleothem delta18O or delta13C because precipitation isotope and cave drip-water monitoring are absent.",
+            "The local FAO-56 calculation uses daily aggregates; differences from provider ET0 may arise from temporal aggregation and implementation details.",
+            "Site elevations are explicit metadata inputs and must be checked against a high-resolution DEM before final scientific use.",
+        ],
+        "retrieved_at_utc": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "row_count": len(all_rows),
+        "csv_file": output.name,
+        "csv_sha256": digest,
+        "attribution": "Weather data by Open-Meteo.com, CC BY 4.0; ERA5 produced by ECMWF/Copernicus.",
+    }
+    manifest_path = args.output_dir / "uzpac_era5_daily_sites_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "rows": len(all_rows),
+        "sites": len(site_meta),
+        "csv": str(output),
+        "sha256": digest,
+        "manifest": str(manifest_path),
+    }, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
