@@ -279,6 +279,74 @@
         "No matching provenance sidecar is present",
         "Do not use for annual interannual calibration or ML training"
       ]
+    },
+    {
+      "dataset_id": "UZPAC-KS06A-D13C",
+      "path": "clean_d13c_ks06a.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem_d13c",
+      "status": "source_preserving_NOAA_audit_pending",
+      "site": "Kesang KS06A",
+      "variables": [
+        "age_bp",
+        "proxy_val"
+      ],
+      "known_issues": [
+        "Audit source correspondence and chronology uncertainty separately from δ18O",
+        "δ13C reflects vegetation, soil carbon, hydrology, water stress, cave processes and diagenesis; it is not a direct temperature or precipitation measurement",
+        "Do not calibrate as a climate variable without site-specific physical interpretation and independent instrumental calibration"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-KS08-D13C",
+      "path": "clean_d13c_ks08.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem_d13c",
+      "status": "source_preserving_NOAA_audit_pending",
+      "site": "Kesang KS08",
+      "variables": [
+        "age_bp",
+        "proxy_val"
+      ],
+      "known_issues": [
+        "Audit source correspondence and chronology uncertainty separately from δ18O",
+        "δ13C reflects vegetation, soil carbon, hydrology, water stress, cave processes and diagenesis; it is not a direct temperature or precipitation measurement",
+        "Do not calibrate as a climate variable without site-specific physical interpretation and independent instrumental calibration"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-TON1-D13C",
+      "path": "clean_d13c_ton1.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem_d13c",
+      "status": "source_preserving_NOAA_audit_pending",
+      "site": "Tonnel'naya TON1",
+      "variables": [
+        "age_bp",
+        "proxy_val"
+      ],
+      "known_issues": [
+        "Audit source correspondence and chronology uncertainty separately from δ18O",
+        "δ13C reflects vegetation, soil carbon, hydrology, water stress, cave processes and diagenesis; it is not a direct temperature or precipitation measurement",
+        "Do not calibrate as a climate variable without site-specific physical interpretation and independent instrumental calibration"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-TON2-D13C",
+      "path": "clean_d13c_ton2.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem_d13c",
+      "status": "source_preserving_NOAA_audit_pending",
+      "site": "Tonnel'naya TON2",
+      "variables": [
+        "age_bp",
+        "proxy_val"
+      ],
+      "known_issues": [
+        "Audit source correspondence and chronology uncertainty separately from δ18O",
+        "δ13C reflects vegetation, soil carbon, hydrology, water stress, cave processes and diagenesis; it is not a direct temperature or precipitation measurement",
+        "Do not calibrate as a climate variable without site-specific physical interpretation and independent instrumental calibration"
+      ]
     }
   ]
 }
