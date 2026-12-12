@@ -2,9 +2,11 @@ import csv
 
 from uzpac.science.formula_policy import require_scientific_formula_use
 
-require_scientific_formula_use(["HOL-001", "GHG-005", "GHG-006", "CAL-003"])
 import math
 from collections import defaultdict
+
+
+require_scientific_formula_use(["HOL-001", "GHG-005", "GHG-006", "CAL-003"])
 
 CO2_DATA_PATH = "data/external_sources/co2_reconstruction.csv"
 SSP_DATA_PATH = "data/external_sources/ssp_scenarios.csv"
