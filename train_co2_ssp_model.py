@@ -1,6 +1,9 @@
 import csv
 import math
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+require_scientific_formula_use("train_co2_ssp_model.py", ["GHG-005","GHG-006"])
+
 # 1. Haqiqiy Golotsen va zamonaviy CO2 (ppm) tayanch nuqtalari (EPICA Dome C / Law Dome / Mauna Loa)
 CO2_ANCHORS = [
     (11700, 265.0),
