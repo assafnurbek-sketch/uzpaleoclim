@@ -1,4 +1,6 @@
-import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +37,40 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
     def test_empty_formula_list_fails_closed(self):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "IDs must be explicitly supplied"):
             require_scientific_formula_use([])
+
+    
+    def test_public_legacy_reconstruction_entrypoints_fail_closed(self):
+        from paleo_query import run_query
+        from paleo_agro_system import run_agro_paleo
+        from paleo_feels_like_system import run_feels_like_query
+        from integrate_all_external_sources import evaluate_crops
+
+        calls = (
+            lambda: run_query(40.0, 70.0, 300, 400, 10, "test"),
+            lambda: run_agro_paleo(40.0, 70.0, 300, 400, 10, "test"),
+            lambda: run_feels_like_query(40.0, 70.0, 300, 400, 10, "test"),
+            lambda: evaluate_crops(15.0, 300.0, 10.0, 10.0),
+        )
+        for call in calls:
+            with self.subTest(call=call):
+                with self.assertRaises(ScientificFormulaBlocked):
+                    call()
+
+    def test_importing_external_sources_does_not_write_cache(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            env = os.environ.copy()
+            env["PYTHONPATH"] = str(repo_root)
+            subprocess.run(
+                [sys.executable, "-c", "import integrate_all_external_sources"],
+                cwd=tmp,
+                env=env,
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            generated = Path(tmp) / "data" / "integrated_external_proxies.json"
+            self.assertFalse(generated.exists())
 
 
 if __name__ == "__main__":
