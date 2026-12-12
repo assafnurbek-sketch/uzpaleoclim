@@ -180,7 +180,7 @@ def interp_val(d_map, sorted_k, y):
     raise ValueError(f"No interpolation interval found for year {y}.")
 
 def run_agro_paleo(lat, lon, start_ce, end_ce, bin_step, site_label):
-    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-004", "SOIL-001", "AGRO-001", "AGRO-002"])
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-004", "ISO-005", "ISO-006", "SOIL-001", "AGRO-001", "AGRO-002"])
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
     soil = get_soil_fertility_profile(lat, lon)
     base_t, base_p, base_et0 = get_agro_climate_baseline(lat, lon)
