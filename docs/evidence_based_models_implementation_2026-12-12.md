@@ -76,7 +76,8 @@ The balance residual is calculated from explicit catchment-average fluxes:
 ```
 runoff = precipitation + snowmelt + glacier_melt
          + groundwater_inflow + return_flow + interbasin_import
-         - actual_ET - storage_change - abstraction - interbasin_export
+         - actual_ET - groundwater_outflow - storage_change
+         - abstraction - interbasin_export
 ```
 
 Positive storage change means increasing catchment storage and reduces runoff. If a separate runoff estimate is supplied, it must close the balance within an explicit caller-supplied tolerance derived from measurement precision; the code has no fixed tolerance. A negative residual is rejected; it is never clipped to an artificial minimum.
