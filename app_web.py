@@ -968,8 +968,11 @@ initUzpSidebarAndInfo();
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
     <div style="display:grid; grid-template-columns: 1.2fr 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
       <div>
-        <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
+        <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
         <select id="cmpRegionFilter" aria-label="Filter sites by region" onchange="renderCompareSiteOptions()"></select>
+      </div>
+      <div>
+        <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
         <select id="cmpSiteSelect">__OPTIONS_HTML__</select>
       </div>
       <div><button type="button" onclick="addSiteToCompare()" style="background:#334155;" data-t="btn_add">+ Ro'yxatga qo'shish</button></div>
@@ -1142,6 +1145,7 @@ const I18N = {
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
     cmp_d: "Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):",
+    lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
     lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
     btn_add: "+ Ro'yxatga qo'shish",
     btn_cmp: "Tanlanganlarni Solishtirish",
@@ -1240,6 +1244,7 @@ const I18N = {
     th_w: "Winter (Min / Mean / Max)", th_sp: "Spring (Min / Mean / Max)", th_su: "Summer (Min / Mean / Max)", th_au: "Autumn (Min / Mean / Max)",
     cmp_t: "Cross-Oasis Comparative Analysis (All Sites & All Climate/Agro Aspects)",
     cmp_d: "Select and add any archaeological site from the full list below (Start, End, and Step years are taken from the top panel):",
+    lbl_cmpregion: "Select oasis or historical region",
     lbl_cmpsel: "Select Archaeological Site (Full List)",
     btn_add: "+ Add to List",
     btn_cmp: "Compare Selected Sites",
