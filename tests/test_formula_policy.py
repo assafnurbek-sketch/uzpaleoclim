@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -6,12 +7,22 @@ import unittest
 from pathlib import Path
 
 from uzpac.science.formula_policy import (
+    REGISTRY_PATH,
     ScientificFormulaBlocked,
     require_scientific_formula_use,
 )
 
 
 class ScientificFormulaPolicyTests(unittest.TestCase):
+    def test_registry_includes_phase3_phase4_methods(self):
+        payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(payload["formula_count"], 44)
+        registered = {item["id"] for item in payload["formulas"]}
+        self.assertTrue({
+            "TR-004", "TR-005", "CAL-005", "VAL-001",
+            "VAL-002", "MET-003", "MET-004", "GEO-001",
+        }.issubset(registered))
+
     def test_unverified_isotope_transfer_is_blocked(self):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "ISO-001=UNVERIFIED"):
             require_scientific_formula_use(["ISO-001"])
