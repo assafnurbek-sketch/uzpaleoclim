@@ -7,6 +7,7 @@ from uzpac.science.shared_proxy_methods import (
     haversine_km,
     interpolate_forcing,
     interpolate_proxy,
+    require_proxy_value,
 )
 
 
@@ -48,6 +49,15 @@ class SharedProxyMethodsTests(unittest.TestCase):
             interpolate_proxy({100: 1.0, 200: 2.0}, [200, 100], 150)
         with self.assertRaisesRegex(ValueError, "absent"):
             interpolate_proxy({100: 1.0}, [100, 200], 100)
+
+
+    def test_require_proxy_value_accepts_valid_value(self):
+        self.assertEqual(require_proxy_value(1.25, "GULIYA_ICE_CORE", 500), 1.25)
+
+    def test_require_proxy_value_rejects_missing_or_nonfinite_value(self):
+        for value in (None, float("nan"), float("inf")):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "substituting zero"):
+                require_proxy_value(value, "GULIYA_ICE_CORE", 500)
 
     def test_proxy_weights_are_normalized(self):
         weights = compute_proxy_weights(40.88, 71.45)
