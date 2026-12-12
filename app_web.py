@@ -23,8 +23,11 @@ def load_presets_and_options():
         with open("data/uzb_archaeological_sites.json", "r", encoding="utf-8") as f:
             sites = json.load(f)
         for idx, s in enumerate(sites):
-            k = f"site_{idx}"
-            presets[k] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": s.get("site_id"), "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
+            k = str(s.get("site_id") or f"legacy_site_{idx}")
+            record = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": k, "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
+            presets[k] = record
+            # Keep legacy keys available to old links, but expose stable IDs in the UI.
+            presets[f"site_{idx}"] = record
             opts.append(f'<option value="{k}">{s["name"]} ({s["lat"]}°N, {s["lon"]}°E)</option>')
     else:
         for k, v in UZB_PRESETS.items():
@@ -3245,7 +3248,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
         elif parsed.path == "/api/compare":
             qs = urllib.parse.parse_qs(parsed.query)
-            keys = qs.get("sites", ["axsikent,qanqa,chilhujra,afrosiyob,poykent"])[0].split(",")
+            keys = qs.get("sites", ["uzpac_site_001,uzpac_site_002,uzpac_site_003,uzpac_site_004,uzpac_site_005"])[0].split(",")
             s_ce = int(qs.get("start", [300])[0])
             e_ce = int(qs.get("end", [400])[0])
             step = max(1, int(qs.get("step", [10])[0]))
