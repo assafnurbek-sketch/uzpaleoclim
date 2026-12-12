@@ -182,6 +182,8 @@ They are potential regional context and source-discovery resources, not assumed 
 | GHG/climate projections | CO2 logarithmic radiative forcing is implemented; temperature/scenario projections remain blocked | Verified emissions pathway, carbon-cycle response, atmospheric lifetime/uptake, radiative forcing, climate response and independent model comparison |
 | Cave isotope reconstruction | Remains blocked | Exact target-cave monitoring and proxy-system calibration described above |
 
+These new methods are callable library components. The existing public reconstruction routes are not silently switched over: their current request payloads do not contain all required soil, crop, catchment and forcing parameters. They remain fail-closed until typed API/UI input contracts and validated site data are added.
+
 No model is promoted to a validated paleoclimate reconstruction in this change.
 
 ## 9. Tests and reproducibility
