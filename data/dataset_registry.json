@@ -134,30 +134,38 @@
     },
     {
       "dataset_id": "UZPAC-CLIMATE-DAILY",
-      "path": "data/era5_archive_daily_*.json",
+      "path": "data/era5_safe_daily_*.json",
       "provenance_class": "MODELLED",
       "domain": "gridded_modern_climate_calibration",
-      "status": "source_metadata_recorded_on_new_cache",
+      "status": "NOT_VERIFIED: legacy cache files fail daily-cadence and value-diversity checks; newly fetched cache must pass daily-axis and checksum validation",
       "known_issues": [
-        "exact upstream model/product must be recorded and checked"
+        "215 tracked legacy files contain monthly dates from 1950-01-15 to 2025-12-15 (median 31-day step), despite daily filename",
+        "Each legacy numeric climate variable has only four unique values across 912 monthly records",
+        "No matching provenance sidecar is present for these legacy files",
+        "Legacy cache is not eligible for calibration or training; preserve original files",
+        "Newly fetched cache must pass strict daily time-axis validation and SHA-256 provenance checks"
       ]
     },
     {
       "dataset_id": "UZPAC-CLIMATE-ANNUAL",
       "path": "data/era5_master_*.csv",
       "provenance_class": "MODELLED",
-      "status": "Open-Meteo Archive API ERA5-Seamless; matching .provenance.json sidecar and CSV SHA-256 required",
+      "status": "NOT_VERIFIED for legacy cache files without a matching provenance sidecar and SHA-256; verified Open-Meteo ERA5-Seamless annual cache is required",
       "known_issues": [
-        "legacy CSV without matching .provenance.json is not accepted for ML training"
+        "219 of 225 tracked CSV files are header-only and contain no observations",
+        "The remaining 6 CSV files have no matching provenance sidecar in the audited repository snapshot",
+        "Legacy CSV without matching .provenance.json and matching SHA-256 is not accepted for scientific calculation or ML training"
       ]
     },
     {
       "dataset_id": "UZPAC-SEASONAL-BASELINE",
       "path": "data/era5_seasonal_*.json",
       "provenance_class": "MODELLED",
-      "status": "new Open-Meteo archive cache; source metadata required; gridded model output",
+      "status": "NOT_VERIFIED for tracked legacy summary caches; runtime rejects unverified cache and rebuilds only from source-verified daily ERA5-Land input",
       "known_issues": [
-        "legacy synthetic or unlabelled cache is rejected"
+        "17 tracked seasonal summary JSON files have no matching provenance sidecar",
+        "Legacy summary cache is not accepted for scientific calculation",
+        "Rebuilt baseline inherits the provenance of daily ERA5-Land input; temporal cadence must be daily"
       ]
     },
     {
@@ -242,6 +250,34 @@
       "known_issues": [
         "verify product grid, vertical levels, units and temporal aggregation",
         "merge with NASA Sato-Lacis only after overlap diagnostics"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-ERA5-LOCAL-SEASONAL-LEGACY",
+      "path": "data/era5_local_seasonal_*.json",
+      "provenance_class": "MODELLED",
+      "domain": "gridded_modern_climate_calibration",
+      "status": "NOT_VERIFIED",
+      "temporal_coverage": "1951-01-15 to 1980-12-15; 360 monthly values per file",
+      "known_issues": [
+        "All 12 files use a nested daily.time key but contain monthly mid-month dates with median 31-day steps",
+        "Each inspected numeric temperature variable has only four unique values across 360 records",
+        "No matching provenance sidecar is present",
+        "Do not use as daily instrumental observations or for seasonal calibration"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-ERA5-LOCAL-MASTER-LEGACY",
+      "path": "data/era5_local_master_*.json",
+      "provenance_class": "MODELLED",
+      "domain": "gridded_modern_climate_calibration",
+      "status": "NOT_VERIFIED",
+      "temporal_coverage": "1950-01-15 to 2025-12-15; 912 monthly values per file",
+      "known_issues": [
+        "All 3 files contain monthly mid-month dates, not daily observations",
+        "Each numeric climate variable has only four unique values across 912 records",
+        "No matching provenance sidecar is present",
+        "Do not use for annual interannual calibration or ML training"
       ]
     }
   ]
