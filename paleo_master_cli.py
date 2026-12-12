@@ -264,27 +264,25 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
     soil = get_soil_profile(lat, lon, provenance=provenance)
 
     era5_cache = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
-    safe_daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
-    era5_master_existed = os.path.exists(era5_cache)
-    safe_daily_existed = os.path.exists(safe_daily_cache)
     base_t, base_app, base_p, base_et0 = get_era5_full(lat, lon)
-    era5_class = (
-        "UNKNOWN" if era5_master_existed or safe_daily_existed else "SYNTHETIC"
-    )
+    with open(era5_cache + ".provenance.json", "r", encoding="utf-8") as fp:
+        era5_metadata = json.load(fp)
     provenance.record_source(
-        "ERA5_1951_1980_BASELINE", provenance_class=era5_class,
-        source_kind="local_cache" if era5_master_existed else (
-            "unverified_daily_cache" if safe_daily_existed else "synthetic_generator"
-        ),
-        file_path=era5_cache if os.path.exists(era5_cache) else None,
-        method="1951-1980 annual means derived from daily/monthly series",
-        temporal_coverage="1950-2025",
-        note=(
-            "The fallback generator creates monthly midpoint values, not daily observations; "
-            "the code's ERA5 label does not establish that these values came from ERA5."
-            if era5_class == "SYNTHETIC" else
-            "Cache has no provenance sidecar; original upstream source cannot be verified."
-        ),
+        "ERA5_1951_1980_BASELINE",
+        provenance_class="RECONSTRUCTED",
+        source_kind="open_meteo_archive_era5_model_annual_cache",
+        source_ref=era5_metadata["provider"],
+        file_path=era5_cache,
+        method="1951-1980 baseline calculated from daily archive variables; annual cache hash verified",
+        temporal_coverage=era5_metadata.get("temporal_coverage"),
+        version="ERA5 model via Open-Meteo Archive API",
+        units="temperature: °C; precipitation and ET0: mm/year",
+        parameters={
+            "model": era5_metadata.get("model"),
+            "url": era5_metadata.get("url"),
+            "csv_sha256": era5_metadata.get("csv_sha256"),
+        },
+        note="Provider/model and CSV content hash were checked by get_era5_full before use.",
     )
 
     cave_sources = [
