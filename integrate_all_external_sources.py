@@ -187,6 +187,8 @@ def get_glofas_baseline(lat, lon, provenance=None):
 
 # 4. FAO EcoCrop ekinlar mosligi (0-100 ball)
 def evaluate_crops(air_t, precip_mm, river_q, base_q):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("integrate_all_external_sources.py.evaluate_crops", ["HYD-003","AGRO-002"])
     # Sug'orish koeffitsienti (daryo oqimi yuqori bo'lsa sun'iy sug'orish yog'in yetishmovchiligini qoplaydi)
     irrig_bonus = min(35.0, (river_q / max(base_q, 1.0)) * 22.0)
 
