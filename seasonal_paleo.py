@@ -278,3 +278,13 @@ def _local_seasonal_era5_bytes(lat, lon, provenance=None):
             note="Daily values fetched from Open-Meteo Archive API; cache accepted only after source, coordinate and SHA-256 checks.",
         )
     return raw
+
+if __name__ == "__main__":
+    lat = float(sys.argv[1]) if len(sys.argv) >= 2 else 40.88
+    lon = float(sys.argv[2]) if len(sys.argv) >= 3 else 71.45
+    s_ce = int(sys.argv[3]) if len(sys.argv) >= 4 else 300
+    e_ce = int(sys.argv[4]) if len(sys.argv) >= 5 else 400
+    step = int(sys.argv[5]) if len(sys.argv) >= 6 else 10
+    lbl = sys.argv[6] if len(sys.argv) >= 7 else "Axsikent"
+    h = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, lbl)
+    os.system(f"open '{h}'")
