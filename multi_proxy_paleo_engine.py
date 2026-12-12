@@ -14,6 +14,9 @@ from uzpac.science.shared_proxy_methods import (
     compute_proxy_weights as compute_weights,
     haversine_km,
     interpolate_forcing,
+    interpolate_proxy as interp_val,
+    require_proxy_value,
+    block_unverified_forcing,
 )
 
 
@@ -35,18 +38,6 @@ def load_cave_group(sources, step_yr):
             bins[b].append(val - mean_v)
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
-def interp_val(d_map, sorted_k, y):
-    if y in d_map:
-        return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
-    for i in range(len(sorted_k) - 1):
-        y1, y2 = sorted_k[i], sorted_k[i + 1]
-        if y1 <= y <= y2:
-            return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
 
 def get_era5_base(lat, lon):
     cache_file = f"data/era5_feels_{lat:.2f}_{lon:.2f}.csv"
@@ -129,6 +120,17 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
     )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "LEGACY_NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_MULTIPROXY_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The embedded volcanic/solar forcing table has UNKNOWN provenance, "
+            "no verified primary citation, calibration or uncertainty. It is "
+            "disabled until its source and calibration are established."
+        ),
+    )
     proxy_files = [
         "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
         "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",
@@ -152,13 +154,6 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         )
     else:
         provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
-    provenance.record_source(
-        "LEGACY_NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
-        source_kind="hard_coded_parameter_table",
-        method="linear interpolation within embedded table",
-        temporal_coverage=f"{NATURAL_FORCING_EVENTS[0][0]}..{NATURAL_FORCING_EVENTS[-1][0]} CE",
-        note="Primary source, calibration and uncertainty are not established; not verified proxy evidence.",
-    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     base_t, base_app, base_p = get_era5_base(lat, lon)
 
@@ -202,10 +197,10 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         dt_volc = -1.65 * (volc_aod - 0.02)
         dt_solar = 0.45 * (solar_tsi - 0.20)
 
-        tr_z = get_treering_bin(tr_map, y, bin_step)
+        tr_z = require_proxy_value(get_treering_bin(tr_map, y, bin_step), "KYRGYZ_TREE_RINGS", y)
         # Daraxt halqasi (694-2006 CE) mavjud bo'lsa, namlik va yozgi o'sish signalini kuchaytiradi
-        tr_t_adj = (0.28 * tr_z) if tr_z is not None else 0.0
-        tr_p_adj = (22.0 * tr_z * (base_p / 594.1)) if tr_z is not None else 0.0
+        tr_t_adj = 0.28 * tr_z
+        tr_p_adj = 22.0 * tr_z * (base_p / 594.1)
 
         air_t = round(base_t + dv * 0.78 + dt_volc + dt_solar + tr_t_adj, 2)
         feels_t = round(base_app + dv * 0.88 + dt_volc * 1.15 + dt_solar + tr_t_adj * 1.1, 2)
