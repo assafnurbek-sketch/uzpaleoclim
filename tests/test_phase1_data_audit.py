@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_phase1_data import build_report, inspect_csv, inspect_json, render_markdown
+from scripts.audit_phase1_data import build_report, inspect_csv, inspect_file, inspect_json, render_markdown
 
 
 class PhaseOneDataAuditTests(unittest.TestCase):
@@ -56,6 +56,21 @@ class PhaseOneDataAuditTests(unittest.TestCase):
         )
         result = inspect_json(path)
         self.assertGreater(result["time_axes"]["time"]["median_step_days"], 1.5)
+
+    def test_local_seasonal_monthly_axis_is_flagged_not_daily(self):
+        path = self.data / "era5_local_seasonal_test.json"
+        path.write_text(
+            json.dumps({
+                "daily": {
+                    "time": ["1951-01-15", "1951-02-15", "1951-03-15"],
+                    "temperature_2m_mean": [1.0, 1.0, 1.0],
+                }
+            }),
+            encoding="utf-8",
+        )
+        result = inspect_file(path, self.data)
+        self.assertIn("temporal_axis_not_daily", result["flags"])
+        self.assertIn("long_numeric_arrays_with_at_most_four_values", result["flags"])
 
     def test_malformed_json_is_not_verified(self):
         path = self.data / "broken.json"
