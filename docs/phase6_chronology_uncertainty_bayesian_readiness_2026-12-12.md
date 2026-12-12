@@ -20,7 +20,7 @@ New module: `uzpac/science/chronology_uncertainty.py`.
 - Returns the marginal bounds `age ± reported 2σ`.
 - Converts BP bounds to ordered CE bounds when requested.
 - Keeps missing, unsupported, ambiguous, or unlinked uncertainty as missing; it never imputes, interpolates, or substitutes zero.
-- Rejects negative uncertainty, non-finite ages, negative BP ages, and intervals crossing 0 BP rather than silently clipping them.
+- Rejects negative uncertainty and non-finite ages. Negative BP ages are retained because BP is referenced to 1950; an interval may legitimately cross 0 BP.
 - Labels the interval as `reported_2sigma`; it does not claim an exact 95% probability or assume a Gaussian distribution.
 - Explicitly records that cross-depth covariance is not provided.
 
