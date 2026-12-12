@@ -36,7 +36,7 @@ jobs:
       - name: Compile supported runtime and new package
         run: |
           python -m compileall -q \
-            app_web.py compare_sites.py audit_site_registry.py \
+            app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
             paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
             integrate_all_external_sources.py seasonal_paleo.py \
             provenance_runtime.py soil_self_healing.py uzpac tests scripts/validate_contracts.py
