@@ -10,7 +10,7 @@ This branch establishes the 15-workstream evidence registry and removes several 
 
 ## Implemented in this branch
 
-- M01 — Site registry: the 220-site registry is represented in the evidence framework. Region, period and coordinate provenance still require record-level review; no missing values were invented.
+- M01 — Site registry: the 220-site registry has an explicit `geo_unit` field, JSON Schema and non-destructive audit script. Region, geo-unit and period gaps and duplicate names are reported, not inferred or auto-merged; record-level archaeological review remains open.
 - M02 — Instrumental baseline: seasonal daily climate now uses the Open-Meteo Archive API with explicit ERA5-Land model selection, source/coordinate metadata and SHA-256 cache validation. The master baseline rejects unverified legacy caches and numeric defaults.
 - M03 — Proxy data: the registry defines required metadata and chronology evidence. Source-by-source chronology, units and age-model audit remains open.
 - M04 — Proxy-system/multi-proxy reconstruction: registered as a required workstream; physical proxy-system calibration and independent validation remain open.
@@ -36,7 +36,7 @@ The following regression cases have been added:
 - unverified legacy soil cache rejection;
 - missing or unverified seasonal daily cache rejection.
 
-The first CI attempt failed during whole-repository compilation because several pre-existing, untouched files contain Python 3.11 syntax errors (including `fix_river_snap.py` and multiple f-strings). The workflow was narrowed to the audited modules and tests. The latest focused GitHub Actions run completed successfully: audited Python modules compiled and all regression tests passed. This does not certify the entire repository or the scientific validity of all model outputs.
+The first CI attempt failed during whole-repository compilation because several pre-existing, untouched files contain Python 3.11 syntax errors (including `fix_river_snap.py` and multiple f-strings). The workflow was narrowed to the audited modules and tests. The focused GitHub Actions run completed successfully for the initial fail-closed regression suite. After that run, the 220-site validator and its three additional tests were added; a new CI result for those latest additions has not yet been returned. This does not certify the entire repository or the scientific validity of all model outputs.
 
 ## Critical remaining blockers before data-gap filling
 
