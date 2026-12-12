@@ -2,11 +2,13 @@ import csv
 
 from uzpac.science.formula_policy import require_scientific_formula_use
 
-require_scientific_formula_use(["TR-001", "TR-002"])
 import glob
 import math
 import os
 from collections import defaultdict
+
+
+require_scientific_formula_use(["TR-001", "TR-002"])
 
 rwl_files = sorted(glob.glob("data/treerings/*-rwl-noaa.txt"))
 year_z_series = defaultdict(list)
