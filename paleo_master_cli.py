@@ -118,21 +118,41 @@ def get_soil_profile(lat, lon, provenance=None):
     return prof
 
 def get_era5_full(lat, lon):
+    """Load annual ERA5-model data only when its cache provenance matches its bytes."""
+    import hashlib
+
     os.makedirs("data", exist_ok=True)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
-    daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
-    if os.path.exists(cache_file) and not os.path.exists(daily_cache + ".provenance.json"):
-        raise RuntimeError(
-            "Legacy ERA5 master CSV has no verified provenance; it is not accepted. "
-            "Replace it with a fresh archive download before analysis."
-        )
-    if not os.path.exists(cache_file):
-        print(f"ERA5 (Harorat, His qilinadigan T, Yog'in, ET0) yuklanmoqda ({lat}°N, {lon}°E)...")
-        url = (
-            f"https://archive-api.open-meteo.com/v1/archive?"
-            f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
-            f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=auto"
-        )
+    master_sidecar = cache_file + ".provenance.json"
+    url = (
+        f"https://archive-api.open-meteo.com/v1/archive?"
+        f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
+        f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration"
+        f"&timezone=auto&models=era5"
+    )
+
+    cache_is_verified = False
+    if os.path.isfile(cache_file) and os.path.isfile(master_sidecar):
+        try:
+            with open(master_sidecar, "r", encoding="utf-8") as fp:
+                metadata = json.load(fp)
+            digest = hashlib.sha256()
+            with open(cache_file, "rb") as fp:
+                for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            cache_is_verified = (
+                metadata.get("provider") == "Open-Meteo Archive API"
+                and metadata.get("model") == "ERA5"
+                and metadata.get("url") == url
+                and metadata.get("latitude") == float(lat)
+                and metadata.get("longitude") == float(lon)
+                and metadata.get("csv_sha256") == digest.hexdigest()
+            )
+        except (OSError, ValueError, TypeError):
+            cache_is_verified = False
+
+    if not cache_is_verified:
+        print(f"Open-Meteo Archive API (ERA5 model) yuklanmoqda ({lat}°N, {lon}°E)...")
         d = _pm_safe_era5_daily(url, lat, lon)
         by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "et0": 0.0, "c": 0})
         for dt_s, t, app, p, et in zip(d["time"], d["temperature_2m_mean"], d["apparent_temperature_mean"], d["precipitation_sum"], d["et0_fao_evapotranspiration"]):
@@ -145,19 +165,36 @@ def get_era5_full(lat, lon):
                 by_y[yr]["p"] += float(p)
             if et is not None:
                 by_y[yr]["et0"] += float(et)
-        with open(cache_file, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["year", "temp_C", "feels_C", "precip_mm", "et0_mm"])
-            w.writeheader()
+        with open(cache_file, "w", newline="", encoding="utf-8") as fp:
+            writer = csv.DictWriter(fp, fieldnames=["year", "temp_C", "feels_C", "precip_mm", "et0_mm"])
+            writer.writeheader()
             for yr in sorted(by_y.keys()):
-                c = by_y[yr]["c"]
-                if c > 300:
-                    w.writerow({
+                count = by_y[yr]["c"]
+                if count > 300:
+                    writer.writerow({
                         "year": yr,
-                        "temp_C": round(by_y[yr]["t"] / c, 3),
-                        "feels_C": round(by_y[yr]["app"] / c, 3),
+                        "temp_C": round(by_y[yr]["t"] / count, 3),
+                        "feels_C": round(by_y[yr]["app"] / count, 3),
                         "precip_mm": round(by_y[yr]["p"], 1),
                         "et0_mm": round(by_y[yr]["et0"], 1),
                     })
+        digest = hashlib.sha256()
+        with open(cache_file, "rb") as fp:
+            for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                digest.update(chunk)
+        with open(master_sidecar, "w", encoding="utf-8") as fp:
+            json.dump({
+                "provider": "Open-Meteo Archive API",
+                "model": "ERA5",
+                "url": url,
+                "latitude": float(lat),
+                "longitude": float(lon),
+                "temporal_coverage": [min(by_y), max(by_y)] if by_y else None,
+                "derived_from": "daily archive variables aggregated to annual values",
+                "csv_sha256": digest.hexdigest(),
+                "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            }, fp, ensure_ascii=False, indent=2)
+
     rows = []
     with open(cache_file, "r", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -499,8 +536,14 @@ def _pm_safe_era5_daily(url, lat, lon):
             )
         with open(sidecar, "r", encoding="utf-8") as fp:
             metadata = json.load(fp)
-        if metadata.get("source") != "Open-Meteo Archive API" or metadata.get("url") != url:
-            raise RuntimeError("Daily climate cache provenance does not match the requested source and URL.")
+        if (
+            metadata.get("source") != "Open-Meteo Archive API"
+            or metadata.get("model") != "ERA5"
+            or metadata.get("url") != url
+            or metadata.get("latitude") != float(lat)
+            or metadata.get("longitude") != float(lon)
+        ):
+            raise RuntimeError("Daily climate cache provenance does not match the requested provider, model, URL and coordinates.")
         with open(cpath, "r", encoding="utf-8") as fp:
             cached = json.load(fp)
         if not isinstance(cached, dict) or not cached.get("time"):
@@ -524,6 +567,7 @@ def _pm_safe_era5_daily(url, lat, lon):
     with open(sidecar, "w", encoding="utf-8") as fp:
         json.dump({
             "source": "Open-Meteo Archive API",
+            "model": "ERA5",
             "url": url,
             "latitude": float(lat),
             "longitude": float(lon),
