@@ -3,7 +3,7 @@
   "audit_date": "2026-12-12",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
-  "base_commit": "234179a5de340323de2306d806f2af47b493cc68",
+  "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
   "purpose": "Static mathematical, dimensional, physical and methodological inventory. Status is not a scientific validation certificate.",
   "status_definitions": {
     "MATHEMATICALLY_VALID_WITH_REQUIREMENTS": "Algebra/dimensions correct under explicit assumptions; does not validate scientific interpretation.",
@@ -52,7 +52,7 @@
     "phase3_phase4_method_extensions": 8,
     "formula_inventory_note": "36 Phase-2 formula/method families plus 8 Phase-3/Phase-4 calibration, chronology, validation, metric and location-mapping methods; total 44."
   },
-  "formula_count": 44,
+  "formula_count": 45,
   "formulas": [
     {
       "id": "ISO-001",
@@ -493,6 +493,16 @@
       "status": "EXPLORATORY_MAPPING_HEURISTIC",
       "execution_policy": "RESTRICTED",
       "finding": "Explicitly prevents unsupported elevation downscaling and separates conflicting site metadata. The 20 km and 300 m cutoffs are project safeguards, not universal physical tolerances."
+    },
+    {
+      "id": "HYD-004",
+      "file": "uzpac/science/fao56.py; scripts/fetch_era5_daily_sites.py",
+      "symbol": "Daily reference evapotranspiration (FAO-56 Penman–Monteith)",
+      "expression": "ET0=[0.408Δ(Rn−G)+γ·900/(T+273)·u2·(es−ea)]/[Δ+γ(1+0.34u2)]",
+      "units": "ET0 mm day−1; Rn,G MJ m−2 day−1; T °C; u2 m s−1; es,ea,Δ,γ kPa-based FAO-56 units",
+      "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
+      "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
+      "finding": "Implements the standardized FAO-56 daily grass-reference equation with explicit temperature, dewpoint, wind-height, radiation, latitude and elevation inputs. Missing inputs fail closed. It is not crop ETc, actual ET, a catchment water balance, or a locally validated station product; ERA5 inputs remain gridded model reanalysis."
     }
   ]
 }
