@@ -538,32 +538,30 @@ def _pm_safe_era5_daily(url, lat, lon):
     os.makedirs("data", exist_ok=True)
     cpath = f"data/era5_safe_daily_{float(lat):.2f}_{float(lon):.2f}.json"
     sidecar = cpath + ".provenance.json"
-    if os.path.exists(cpath):
-        if not os.path.exists(sidecar):
-            raise RuntimeError(
-                "Unverified daily climate cache rejected; remove or replace it "
-                "with a source-verified cache before analysis."
+    if os.path.exists(cpath) and os.path.exists(sidecar):
+        try:
+            with open(sidecar, "r", encoding="utf-8") as fp:
+                metadata = json.load(fp)
+            digest = hashlib.sha256()
+            with open(cpath, "rb") as fp:
+                for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            cache_matches = (
+                metadata.get("source") == "Open-Meteo Archive API"
+                and metadata.get("model") == "ERA5-Seamless"
+                and metadata.get("url") == url
+                and metadata.get("latitude") == float(lat)
+                and metadata.get("longitude") == float(lon)
+                and metadata.get("daily_json_sha256") == digest.hexdigest()
             )
-        with open(sidecar, "r", encoding="utf-8") as fp:
-            metadata = json.load(fp)
-        digest = hashlib.sha256()
-        with open(cpath, "rb") as fp:
-            for chunk in iter(lambda: fp.read(1024 * 1024), b""):
-                digest.update(chunk)
-        if (
-            metadata.get("source") != "Open-Meteo Archive API"
-            or metadata.get("model") != "ERA5-Seamless"
-            or metadata.get("url") != url
-            or metadata.get("latitude") != float(lat)
-            or metadata.get("longitude") != float(lon)
-            or metadata.get("daily_json_sha256") != digest.hexdigest()
-        ):
-            raise RuntimeError("Daily climate cache provenance or content hash does not match the requested provider, model, URL and coordinates.")
-        with open(cpath, "r", encoding="utf-8") as fp:
-            cached = json.load(fp)
-        if not isinstance(cached, dict) or not cached.get("time"):
-            raise RuntimeError("Verified daily climate cache is empty or malformed.")
-        return cached
+            if cache_matches:
+                with open(cpath, "r", encoding="utf-8") as fp:
+                    cached = json.load(fp)
+                if isinstance(cached, dict) and cached.get("time"):
+                    return cached
+        except (OSError, ValueError, TypeError):
+            pass
+        print("Unverified or stale daily climate cache ignored; requesting a fresh archive response.")
 
     with urlopen(url, timeout=60) as response:
         payload = json.loads(response.read().decode("utf-8"))
