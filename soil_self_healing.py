@@ -106,10 +106,14 @@ def _background_heal(key, lat, lon, provenance=None):
     failure_reason = "SoilGrids so'rovi muvaffaqiyatsiz tugadi yoki yaroqli ma'lumot qaytarmadi."
 
     if res:
-        cache = _load_cache()
-        cache[key] = res
-        _save_cache(cache)
-        cache_updated = True
+        try:
+            cache = _load_cache()
+            cache[key] = res
+            _save_cache(cache)
+            cache_updated = True
+        except Exception as exc:
+            failure_reason = f"SoilGrids javobi olindi, ammo keshni yozib bo'lmadi: {exc}"
+
         audit.record_source(
             "soilgrids_bonitet",
             provenance_class="OBSERVED" if (
@@ -119,7 +123,7 @@ def _background_heal(key, lat, lon, provenance=None):
             source_ref="ISRIC SoilGrids v2.0",
             status="background_request_succeeded",
             method="background_cache_refresh",
-            file_path=CACHE_FILE,
+            file_path=CACHE_FILE if cache_updated else None,
             parameters={
                 "cache_key": key,
                 "latitude": lat,
