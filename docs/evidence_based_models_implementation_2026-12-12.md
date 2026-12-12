@@ -124,7 +124,7 @@ Implemented in `scripts/fetch_era5_daily_sites.py`.
 
 The script writes a CSV and a JSON manifest with requested coordinates, ERA5 grid-cell center coordinates, API DEM elevation, model/resolution, variables, units, retrieval timestamp, row count and SHA-256 checksum. The workflow uploads both as the `uzpac-era5-daily-sites` artifact. Existing `axsikent_era5_1950_2025.csv`, `qanqa_era5_1950_2025.csv` and legacy ERA5 files are not overwritten or re-labelled.
 
-Open-Meteo documents ERA5 at 0.25° resolution from 1940, with daily variables and hourly meteorology:
+Open-Meteo documents ERA5 at 0.25° resolution from 1940, with daily variables:
 https://open-meteo.com/en/docs/historical-weather-api
 
 **Interpretation limit:** ERA5 is gridded model reanalysis, not a local meteorological station, not an archaeological trench microenvironment, and not a cave microclimate. The local ET0 is derived from pure ERA5 inputs; independent validation against station observations and a separate reference implementation remains necessary. Site DEM elevation and published cave elevation are both recorded where available; discrepancies require review.
@@ -192,7 +192,7 @@ New tests cover:
 - FAO-56 root-zone depletion, stress coefficient, deep percolation and required soil/crop inputs.
 - Catchment mass-balance closure, storage sign convention and runoff-depth-to-discharge units.
 - CO2 forcing sign, doubling response and positive concentration guards.
-- ERA5 API chunking, response-schema checks, DEM elevation requirement, hourly completeness and local ET0 calculation.
+- ERA5 API chunking, response-schema checks, DEM elevation requirement, daily input completeness and local ET0 calculation.
 
 The existing scientific-validation workflow is extended to run the new tests and fetch the ERA5 data into a versioned CI artifact. The final CI result and artifact availability must be checked before declaring data acquisition successful.
 
