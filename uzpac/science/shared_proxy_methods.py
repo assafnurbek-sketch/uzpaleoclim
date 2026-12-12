@@ -105,3 +105,26 @@ def require_proxy_value(value: float | None, dataset_id: str, year: int) -> floa
             "the scientific calculation is blocked rather than substituting zero."
         )
     return float(value)
+
+
+def block_unverified_forcing(
+    provenance,
+    dataset_id: str,
+    audit_path: str,
+    *,
+    note: str,
+) -> None:
+    """Persist an explicit UNKNOWN-forcing block and stop the scientific run."""
+    provenance.record(
+        "calculation_blocked",
+        dataset_id=dataset_id,
+        provenance_class="UNKNOWN",
+        source_kind="hard_coded_parameter_table",
+        status="blocked_unverified",
+        note=note,
+    )
+    provenance.write_json(audit_path)
+    raise RuntimeError(
+        f"Scientific calculation blocked: {dataset_id} is UNKNOWN and is not "
+        f"permitted to influence model outputs. Provenance audit: {audit_path}"
+    )
