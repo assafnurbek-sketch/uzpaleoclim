@@ -1,3 +1,8 @@
+"""Legacy output disabled until registered formulas pass scientific validation."""
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+require_scientific_formula_use(["HOL-001"])
+
 import csv
 import subprocess
 from collections import defaultdict
