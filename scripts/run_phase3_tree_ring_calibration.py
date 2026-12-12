@@ -29,7 +29,7 @@ NOAA_DAILY_URL = "https://www.ncei.noaa.gov/pub/data/ghcn/daily/all/{station_id}
 START_YEAR = 1959
 CALIBRATION_END = 1980
 VALIDATION_END = 2005
-STATION_VALIDATION_END = 1996
+STATION_VALIDATION_END = 1995
 MIN_TRAIN = 18
 MIN_TEST = 12
 
@@ -915,7 +915,7 @@ def main() -> int:
                 "ERA5": "Daily 2-m mean temperature and precipitation; season aggregates.",
                 "ERA5-Land": "Daily 2-m mean temperature; season aggregates.",
                 "station": "NOAA GHCN-Daily Tien-Shan station WMO 36982 when present; "
-                           "station observations truncated at 1996 because of reported 1997 move."
+                           "station observations truncated at 1995 because literature places relocation in 1996/1997."
             },
             "model": "Single-predictor ordinary least squares: climate = intercept + slope * RWI_z.",
             "season_selection": "Selected using expanding-window blocked CV inside calibration period only.",

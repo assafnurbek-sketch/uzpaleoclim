@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import io
 import math
 import zipfile
 from datetime import datetime, timezone
@@ -110,6 +111,65 @@ def parse_noaa_paleo_text(text: str) -> tuple[dict[str, Any], dict[str, Any], li
     return metadata, variable_definitions, data
 
 
+def parse_lipd_bundle(path: Path) -> tuple[dict[str, Any], list[tuple[int, float]]]:
+    """Read LiPD JSON-LD/CSV and return its proxy series plus interpretation metadata."""
+    if not zipfile.is_zipfile(path):
+        raise ValueError(f"LiPD bundle is not a ZIP archive: {path.name}")
+    with zipfile.ZipFile(path) as archive:
+        jsonld_files = [name for name in archive.namelist() if name.lower().endswith(".jsonld")]
+        csv_files = [name for name in archive.namelist() if name.lower().endswith(".csv")]
+        if not jsonld_files or not csv_files:
+            raise ValueError(f"LiPD bundle lacks JSON-LD or CSV table: {path.name}")
+        payload = json.loads(archive.read(jsonld_files[0]).decode("utf-8"))
+        paleo_data = payload.get("paleoData") or []
+        if not paleo_data:
+            raise ValueError(f"LiPD bundle has no paleoData: {path.name}")
+        tables = paleo_data[0].get("paleoMeasurementTable") or []
+        if not tables:
+            raise ValueError(f"LiPD bundle has no paleoMeasurementTable: {path.name}")
+        columns = tables[0].get("columns") or []
+        variable_names = [str(column.get("variableName", "")).lower() for column in columns]
+        year_index = next((i for i, name in enumerate(variable_names) if name in {"year", "age"}), None)
+        proxy_index = next((i for i, name in enumerate(variable_names) if name not in {"year", "age"}), None)
+        if year_index is None or proxy_index is None:
+            raise ValueError(f"LiPD bundle lacks year/proxy column metadata: {path.name}")
+        csv_text = archive.read(csv_files[0]).decode("utf-8-sig", errors="replace")
+        rows = csv.reader(io.StringIO(csv_text))
+        data: list[tuple[int, float]] = []
+        for row in rows:
+            if len(row) <= max(year_index, proxy_index):
+                continue
+            year_value = _float_or_none(row[year_index])
+            proxy_value = _float_or_none(row[proxy_index])
+            if year_value is None or proxy_value is None:
+                continue
+            if abs(year_value - round(year_value)) > 1e-6 or proxy_value <= -9000:
+                continue
+            data.append((int(round(year_value)), proxy_value))
+        data.sort(key=lambda item: item[0])
+        if not data or len({year for year, _ in data}) != len(data):
+            raise ValueError(f"LiPD chronology is empty or has duplicate years: {path.name}")
+
+        proxy_column = columns[proxy_index]
+        coordinates = (
+            payload.get("geo", {}).get("geometry", {}).get("coordinates")
+        )
+        metadata = {
+            "jsonld_file": jsonld_files[0],
+            "csv_file": csv_files[0],
+            "proxy_variable": proxy_column.get("variableName"),
+            "climate_interpretation": proxy_column.get("climateInterpretation"),
+            "proxy_observation": proxy_column.get("proxyObservation"),
+            "proxy": proxy_column.get("proxy"),
+            "qc_notes": proxy_column.get("QCnotes"),
+            "coordinates_lon_lat_elevation": coordinates,
+            "data_processing_metadata_present": bool(
+                payload.get("dataProcessing") or paleo_data[0].get("dataProcessing")
+            ),
+        }
+    return metadata, data
+
+
 def read_raw_rwl_metadata(site_id: str) -> dict[str, Any]:
     """Read, but do not merge, the separate NOAA raw-RWL metadata record."""
     path = ROOT / "data" / "treerings" / f"{site_id.lower()}-rwl-noaa.txt"
@@ -178,6 +238,18 @@ def fetch_records(output_dir: Path) -> dict[str, Any]:
         pages_lat = _float_or_none(metadata.get("Northernmost_Latitude"))
         pages_lon = _float_or_none(metadata.get("Easternmost_Longitude"))
         pages_elevation = _float_or_none(metadata.get("Elevation"))
+        lpd_path = record_dir / record_files["lpd"]["filename"]
+        lipd_metadata, lipd_data = parse_lipd_bundle(lpd_path)
+        if len(lipd_data) != len(data) or any(
+            year_a != year_b or abs(value_a - value_b) > 1e-8
+            for (year_a, value_a), (year_b, value_b) in zip(data, lipd_data)
+        ):
+            raise ValueError(f"NOAA text and LiPD CSV proxy values differ for {site_id}")
+        lipd_climate = lipd_metadata.get("climate_interpretation") or {}
+        text_seasonality = variable_meta.get("seasonality")
+        lipd_seasonality = lipd_climate.get("seasonality")
+        if text_seasonality and lipd_seasonality and text_seasonality != lipd_seasonality:
+            raise ValueError(f"NOAA text and LiPD seasonality differ for {site_id}")
         raw_meta = read_raw_rwl_metadata(site_id)
         raw_elevation = raw_meta.get("elevation_m")
         raw_lat = raw_meta.get("latitude")
@@ -207,6 +279,16 @@ def fetch_records(output_dir: Path) -> dict[str, Any]:
             "files": record_files,
             "metadata": metadata,
             "variable_metadata": variable_meta,
+            "lipd_metadata": lipd_metadata,
+            "lipd_integrity": {
+                "status": "MATCH",
+                "noaa_text_and_lipd_csv_values_match": True,
+                "observation_count": len(data),
+                "seasonality_matches": (
+                    not text_seasonality or not lipd_seasonality
+                    or text_seasonality == lipd_seasonality
+                ),
+            },
             "actual_year_range": [min(years), max(years)],
             "observation_count": len(data),
             "raw_rwl_comparison": {
@@ -231,6 +313,7 @@ def fetch_records(output_dir: Path) -> dict[str, Any]:
                 "source_investigators": metadata.get("Investigators"),
                 "source_url": record_files["txt"]["url"],
                 "source_sha256": record_files["txt"]["sha256"],
+                "interp_direction": lipd_climate.get("interpDirection"),
             })
         print(
             f"Parsed PAGES2k {site_id}: {len(data)} values, "

@@ -263,6 +263,14 @@ def main() -> int:
                 "proxy_source": "PAGES2k temperature database v2.0.0",
                 "proxy_variable": metadata.get("proxy_variable"),
                 "proxy_seasonality": seasonality,
+                "proxy_interp_direction": (
+                    record.get("lipd_metadata", {}).get("climate_interpretation", {}).get("interpDirection")
+                ),
+                "proxy_preprocessing_status": (
+                    "Published standardized trsgi series; LiPD metadata does not expose a reproducible "
+                    "full-record detrending/standardization recipe. Holdout is independent for ERA5 "
+                    "target fitting/selection, but not a strict blind reconstruction of proxy preprocessing."
+                ),
                 "source_doi": metadata.get("DOI"),
                 "source_investigators": metadata.get("Investigators"),
                 "source_publication_title": metadata.get("Published_Title"),
@@ -325,7 +333,8 @@ def main() -> int:
         },
         "station_reanalysis_check": main_results.get("station_reanalysis_check", {}),
         "method": {
-            "proxy": "Published PAGES2k v2.0.0 annual standardized tree-ring growth index (trsgi).",
+            "proxy": "Published PAGES2k v2.0.0 standardized tree-ring growth index (trsgi), cross-checked against the LiPD CSV.",
+            "proxy_preprocessing": "LiPD metadata records proxy interpretation and QC notes but does not expose a reproducible full-record detrending/standardization recipe; PAGES2k fits are a secondary published-index benchmark, not a strict blind proxy-preprocessing test.",
             "proxy_sources_are_kept_separate": "PAGES2k series are not merged with same-code raw NOAA RWL files.",
             "seasonality": "Candidate climate windows are constrained by PAGES2k annual/summer seasonality metadata.",
             "climate": "ERA5 daily temperature and precipitation; annual and seasonal aggregates.",
