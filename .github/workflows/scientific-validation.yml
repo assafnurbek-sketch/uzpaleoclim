@@ -81,7 +81,7 @@ jobs:
       - name: Validate phase 2 formula registry
         run: python scripts/validate_formula_registry.py
       - name: Validate phase 3 instrumental calibration audit
-        run: python scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py
+        run: python scripts/validate_calibration_audit.py
       - name: Fetch fixed PAGES2k v2.0.0 Kyrgyz tree-ring reference series
         run: |
           python scripts/fetch_pages2k_reference_series.py \
@@ -125,4 +125,4 @@ jobs:
             scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
             scripts/run_phase3_pages2k_calibration.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
-            scripts/validate_calibration_audit.py
+            scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py
