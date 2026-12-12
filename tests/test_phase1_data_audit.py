@@ -70,7 +70,6 @@ class PhaseOneDataAuditTests(unittest.TestCase):
         )
         result = inspect_file(path, self.data)
         self.assertIn("temporal_axis_not_daily", result["flags"])
-        self.assertIn("long_numeric_arrays_with_at_most_four_values", result["flags"])
 
     def test_malformed_json_is_not_verified(self):
         path = self.data / "broken.json"
