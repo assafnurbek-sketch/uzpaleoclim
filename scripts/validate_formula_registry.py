@@ -85,7 +85,7 @@ def validate_registry() -> list[str]:
 def main() -> int:
     errors = validate_registry()
     if errors:
-        print("\\n".join(errors))
+        print("\n".join(errors))
         return 1
     payload = json.loads(REGISTRY.read_text(encoding="utf-8"))
     print(
