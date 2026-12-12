@@ -178,6 +178,8 @@ def interp_val(d_map, sorted_k, y):
     raise ValueError(f"No interpolation interval found for year {y}.")
 
 def run_agro_paleo(lat, lon, start_ce, end_ce, bin_step, site_label):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use("paleo_agro_system.py.run_agro_paleo", ["ISO-001","ISO-002","ISO-003","ISO-004","ISO-005","SOIL-001","AGRO-001","AGRO-002","HYD-001","HYD-002","HYD-003","TR-002"])
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
     soil = get_soil_fertility_profile(lat, lon)
     base_t, base_p, base_et0 = get_agro_climate_baseline(lat, lon)
