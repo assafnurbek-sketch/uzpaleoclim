@@ -97,7 +97,7 @@ def _background_heal(key, lat, lon):
         cache[key] = res
         _save_cache(cache)
 
-def get_soilgrids_profile(lat, lon):
+def get_soilgrids_profile(lat, lon, provenance=None):
     key = f"{lat:.3f}_{lon:.3f}"
     cache = _load_cache()
     now = int(time.time())
@@ -126,10 +126,41 @@ def get_soilgrids_profile(lat, lon):
             olat, olon = map(float, k_old.split("_"))
             d = math.hypot((lat - olat) * 111.0, (lon - olon) * 85.0)
             if d < 120.0:
-                valid_neighbors.append((1.0 / max(d, 0.5), r_old["score"]))
+                weight = 1.0 / max(d, 0.5)
+                valid_neighbors.append((weight, r_old["score"], k_old, d))
 
     if valid_neighbors:
-        idw_score = round(sum(w * s for w, s in valid_neighbors) / sum(w for w, _ in valid_neighbors), 1)
+        idw_score = round(sum(w * s for w, s, _, _ in valid_neighbors) / sum(w for w, _, _, _ in valid_neighbors), 1)
+        if provenance is not None:
+            provenance.record(
+                "interpolation",
+                dataset_id="soilgrids_bonitet",
+                provenance_class="RECONSTRUCTED",
+                status="interpolation_used",
+                method="inverse_distance_weighting",
+                source_kind="local_soil_cache",
+                parameters={
+                    "target": {"latitude": lat, "longitude": lon},
+                    "distance_metric": "approximate_euclidean_km",
+                    "distance_formula": "hypot((delta_lat)*111, (delta_lon)*85)",
+                    "maximum_neighbor_distance_km": 120.0,
+                    "weight_formula": "1 / max(distance_km, 0.5)",
+                    "neighbors": [
+                        {
+                            "cache_key": key,
+                            "latitude": float(key.split("_")[0]),
+                            "longitude": float(key.split("_")[1]),
+                            "distance_km": round(distance, 6),
+                            "weight": round(weight, 9),
+                            "source_score": score,
+                        }
+                        for weight, score, key, distance in valid_neighbors
+                    ],
+                    "neighbor_count": len(valid_neighbors),
+                    "result_score": idw_score,
+                },
+                note="IDW qiymati faqat fallback bo'lmagan lokal kesh nuqtalaridan hisoblandi.",
+            )
         fb = {"score": idw_score, "source": "Spatial_IDW_Heal", "updated_at": now, "is_fallback": True}
         cache[key] = fb
         _save_cache(cache)
