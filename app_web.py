@@ -5,7 +5,6 @@ import os
 import threading
 import urllib.parse
 import webbrowser
-from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from uzpaleoclim import UZB_PRESETS
