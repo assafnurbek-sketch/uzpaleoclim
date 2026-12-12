@@ -1,6 +1,26 @@
 import unittest
 
-from scripts.fetch_pages2k_reference_series import BASE_URL, RECORDS
+from scripts.fetch_pages2k_reference_series import (
+    BASE_URL,
+    RECORDS,
+    parse_noaa_paleo_text,
+)
+
+
+SAMPLE = """# Site_Name: Test Mountain
+# Northernmost_Latitude: 42.2
+# Easternmost_Longitude: 79.05
+# Elevation: 320
+# Investigators: Cook et al.
+# DOI: 10.1000/example
+##year\tYear AD, ,,AD, , tree, ,,N,
+##trsgi\t,,,NA,summer,tree,,,
+# Data:
+year           trsgi
+1959.0         0.91
+1960.0         nan
+1961.0         1.04
+"""
 
 
 class Pages2kReferenceInventoryTests(unittest.TestCase):
@@ -15,6 +35,18 @@ class Pages2kReferenceInventoryTests(unittest.TestCase):
     def test_record_file_stems_are_unique(self):
         self.assertEqual(len(set(RECORDS.values())), len(RECORDS))
         self.assertTrue(all(stem.startswith("Asi-KYRG") for stem in RECORDS.values()))
+
+    def test_noaa_paleo_parser_extracts_seasonality_and_skips_nan(self):
+        metadata, variables, data = parse_noaa_paleo_text(SAMPLE)
+        self.assertEqual(metadata["Site_Name"], "Test Mountain")
+        self.assertEqual(metadata["proxy_variable"], "trsgi")
+        self.assertEqual(variables["trsgi"]["seasonality"], "summer")
+        self.assertEqual(data, [(1959, 0.91), (1961, 1.04)])
+
+    def test_noaa_paleo_parser_rejects_duplicate_years(self):
+        duplicate = SAMPLE.replace("1961.0         1.04", "1959.0         1.04")
+        with self.assertRaisesRegex(ValueError, "duplicate years"):
+            parse_noaa_paleo_text(duplicate)
 
 
 if __name__ == "__main__":
