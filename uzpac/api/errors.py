@@ -31,5 +31,5 @@ class InternalAnalysisError(APIError):
         super().__init__(message, "internal_analysis_error", 500)
 
 
-def error_payload(error: APIError) -> tuple[int, dict[str, str]]:
-    return error.status, {"ok": "false", "error": error.code, "message": error.message}
+def error_payload(error: APIError) -> tuple[int, dict[str, object]]:
+    return error.status, {"ok": False, "error": error.code, "message": error.message}
