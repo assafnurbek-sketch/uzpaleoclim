@@ -27,8 +27,8 @@
 
 ### 2.3 Leave-one-site-out (LOSO)
 
-- Raw-RWL tarmog‘ida bir saytning barcha proxy qiymatlari kalibrlash fitidan chiqariladi.
-- Model qolgan saytlarning 1959–1980 yillardagi proxy–target juftliklarida o‘qitiladi.
+- Raw-RWL va PAGES2k tarmoqlarida bir saytning barcha proxy qiymatlari kalibrlash fitidan chiqariladi.
+- Har bir proksi oilasi ichida model qolgan saytlarning 1959–1980 yillardagi proxy–target juftliklarida o‘qitiladi.
 - Faqat chiqarib qoldirilgan saytning 1981–2005 yillardagi qiymatlari baholanadi.
 - Bu test fazoviy transferni tekshiradi; regional ERA5 targetlari mahalliy stansiya kuzatuvi deb talqin qilinmaydi.
 
@@ -42,7 +42,7 @@
 
 - Asosiy 1981–2005 holdout juftliklarida Ebisuzaki Fourier phase-randomized surrogate testi bajariladi.
 - Surrogate qatorlar har bir seriyaning periodogram/spektral quvvatini saqlab, o‘zaro faza mosligini tasodifiylashtiradi.
-- Har bir model uchun 199 takror, deterministik seed va ikki tomonlama empirik p-qiymat qayd etiladi.
+- Har bir model uchun 999 takror, deterministik seed va ikki tomonlama empirik p-qiymat qayd etiladi.
 - Bir nechta model sinovi uchun Benjamini–Hochberg FDR tuzatishi qo‘llanadi.
 - AR(1) asosidagi effective sample size faqat diagnostik qo‘shimcha ko‘rsatkich; u surrogate test o‘rnini bosmaydi.
 
