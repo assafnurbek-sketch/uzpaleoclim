@@ -63,6 +63,12 @@ class CalibrationAuditTests(unittest.TestCase):
         errors = validate_payload(altered)
         self.assertTrue(any("ERA5-AXSIKENT-ANNUAL" in error for error in errors))
 
+    def test_audit_cannot_claim_synthetic_observations_were_created(self):
+        altered = copy.deepcopy(self.payload)
+        altered["policy"]["no_synthetic_observations_created"] = False
+        errors = validate_payload(altered)
+        self.assertTrue(any("no_synthetic_observations_created" in error for error in errors))
+
     def test_source_and_result_preservation_are_mandatory(self):
         altered = copy.deepcopy(self.payload)
         altered["policy"]["source_data_modified"] = True

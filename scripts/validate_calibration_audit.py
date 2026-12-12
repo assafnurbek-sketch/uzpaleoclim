@@ -51,8 +51,10 @@ def validate_payload(payload: dict[str, Any]) -> list[str]:
             errors.append(f"policy.{key} must be false for this audit-only change")
     if policy.get("no_coefficients_replaced") is not True:
         errors.append("policy.no_coefficients_replaced must be true")
-    if policy.get("scientifically_calibrated_models") != 0:
-        errors.append("audit-only registry must not claim calibrated models")
+    if type(policy.get("scientifically_calibrated_models")) is not int or policy.get("scientifically_calibrated_models") != 0:
+        errors.append("policy.scientifically_calibrated_models must be integer 0 for an audit-only change")
+    if policy.get("no_synthetic_observations_created") is not True:
+        errors.append("policy.no_synthetic_observations_created must be true")
 
     datasets = payload.get("datasets")
     if not isinstance(datasets, list) or not datasets:
