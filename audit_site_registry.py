@@ -67,7 +67,7 @@ def audit_registry(path: Path = REGISTRY) -> dict:
         "missing_region_site_ids": missing_region,
         "missing_period_site_ids": missing_period,
         "duplicate_name_groups": duplicate_names,
-        "policy": "No region, geo-unit, chronology or duplicate-name values are inferred or auto-filled.",
+        "policy": "Missing region, geo-unit, chronology and duplicate-name values are not inferred or auto-filled.",
     }
 
 

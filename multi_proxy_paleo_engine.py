@@ -7,67 +7,19 @@ import sys
 import urllib.request
 from collections import defaultdict
 
-# 1. Tayanch tabiiy proksilar (G'orlar + Ko'l cho'kindilari)
-PROXIES = {
-    "ks":   {"name": "Kesang Cave (Speleotem)",      "lat": 42.87, "lon": 81.75, "type": "cave"},
-    "ton":  {"name": "Tonnel'naya Cave (Speleotem)", "lat": 38.40, "lon": 67.23, "type": "cave"},
-    "iss":  {"name": "Issiqko'l / Son-Ko'l (Ko'l)",  "lat": 42.45, "lon": 77.25, "type": "lake"},
-}
+from provenance_runtime import ProvenanceRun
 
-# 2. Tarixiy vulqon otilishlari va quyosh faolligi tayanchlari (eVolv2k & TSI bazasidan)
-# (yil_CE, vulqon_AOD_anomaliya, quyosh_TSI_anomaliya_Wm2)
-NATURAL_FORCING_EVENTS = [
-    (-200, 0.02,  0.10),
-    (1,    0.01,  0.25),   # Rim issiq davri boshlanishi
-    (150,  0.02,  0.30),
-    (250,  0.08, -0.20),   # III asr sovishi
-    (300,  0.03, -0.10),
-    (330,  0.02,  0.15),   # IV asr boshidagi iliqlashuv
-    (350,  0.11, -0.35),   # IV asr o'rtasidagi qurg'oqchilik / vulqon signali
-    (370,  0.07, -0.25),   # Xunlar migratsiyasi davri stressi
-    (400,  0.03, -0.05),
-    (450,  0.09, -0.30),
-    (536,  0.45, -0.85),   # 536–540 CE Kechki Antik Kichik Muzlik davri (LALIA)
-    (550,  0.22, -0.65),
-    (600,  0.04, -0.10),
-    (800,  0.02,  0.20),
-    (950,  0.01,  0.45),   # O'rta asr issiq davri (MCA)
-    (1100, 0.02,  0.40),
-    (1257, 0.55, -0.50),   # Samalas mega-vulqoni
-    (1450, 0.14, -0.75),   # Kichik muzlik davri (LIA)
-    (1650, 0.12, -0.95),   # Maunder minimumi
-    (1815, 0.48, -0.45),   # Tambora vulqoni
-    (1950, 0.02,  0.20),
-]
+from uzpac.science.shared_proxy_methods import (
+    PROXY_SITES as PROXIES,
+    LEGACY_FORCING_PROFILE as NATURAL_FORCING_EVENTS,
+    compute_proxy_weights as compute_weights,
+    haversine_km,
+    interpolate_forcing,
+)
 
-def interp_natural_forcing(yr):
-    if yr <= NATURAL_FORCING_EVENTS[0][0]:
-        return NATURAL_FORCING_EVENTS[0][1:]
-    if yr >= NATURAL_FORCING_EVENTS[-1][0]:
-        return NATURAL_FORCING_EVENTS[-1][1:]
-    for i in range(len(NATURAL_FORCING_EVENTS) - 1):
-        y1, v1, s1 = NATURAL_FORCING_EVENTS[i]
-        y2, v2, s2 = NATURAL_FORCING_EVENTS[i + 1]
-        if y1 <= yr <= y2:
-            t = (yr - y1) / (y2 - y1)
-            return round(v1 + t * (v2 - v1), 3), round(s1 + t * (s2 - s1), 3)
-    return 0.02, 0.0
 
-def haversine_km(lat1, lon1, lat2, lon2):
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-def compute_weights(lat, lon):
-    d_ks = max(haversine_km(lat, lon, PROXIES["ks"]["lat"], PROXIES["ks"]["lon"]), 1.0)
-    d_ton = max(haversine_km(lat, lon, PROXIES["ton"]["lat"], PROXIES["ton"]["lon"]), 1.0)
-    d_iss = max(haversine_km(lat, lon, PROXIES["iss"]["lat"], PROXIES["iss"]["lon"]), 1.0)
-    w1, w2, w3 = 1.0 / (d_ks ** 1.5), 1.0 / (d_ton ** 1.5), 0.65 / (d_iss ** 1.5)
-    s = w1 + w2 + w3
-    return round(w1 / s, 3), round(w2 / s, 3), round(w3 / s, 3)
-
+def interp_natural_forcing(year):
+    return interpolate_forcing(year, NATURAL_FORCING_EVENTS)
 def load_cave_group(sources, step_yr):
     bins = defaultdict(list)
     for fn, scale in sources:
@@ -175,6 +127,40 @@ def get_treering_bin(tr_map, y, step_yr):
     return round(sum(vals) / len(vals), 3) if vals else None
 
 def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
+    provenance = ProvenanceRun(
+        site_name=label, latitude=lat, longitude=lon,
+        start_year=start_ce, end_year=end_ce,
+    )
+    proxy_files = [
+        "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
+        "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",
+        "clean_d13c_ton1.csv", "clean_d13c_ton2.csv",
+    ]
+    for path in proxy_files:
+        if os.path.isfile(path):
+            provenance.record_source(
+                path, provenance_class="PROXY", source_kind="local_proxy_csv",
+                file_path=path, units="proxy_val (source-specific)",
+                note="Raw units and chronology require source-specific verification.",
+            )
+        else:
+            provenance.record_missing(path, reason="Required local proxy file is absent.")
+    tree_path = "data/kyrg_treering_master.csv"
+    if os.path.isfile(tree_path):
+        provenance.record_source(
+            "KYRGYZ_TREE_RINGS", provenance_class="PROXY",
+            source_kind="local_proxy_csv", file_path=tree_path,
+            units="treering_z",
+        )
+    else:
+        provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
+    provenance.record_source(
+        "LEGACY_NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
+        source_kind="hard_coded_parameter_table",
+        method="linear interpolation within embedded table",
+        temporal_coverage=f"{NATURAL_FORCING_EVENTS[0][0]}..{NATURAL_FORCING_EVENTS[-1][0]} CE",
+        note="Primary source, calibration and uncertainty are not established; not verified proxy evidence.",
+    )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     base_t, base_app, base_p = get_era5_base(lat, lon)
 
@@ -205,6 +191,13 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         composite_d13c = round((w_ks + 0.5 * w_iss) * vc_ks + (w_ton + 0.5 * w_iss) * vc_ton, 4)
 
         volc_aod, solar_tsi = interp_natural_forcing(y)
+        provenance.record_interpolation(
+            "LEGACY_NATURAL_FORCING_TABLE",
+            method="linear interpolation of embedded unverified table",
+            target_year=y, bounds=None,
+            provenance_class="UNKNOWN",
+            note="Interpolation bounds are not yet represented by the legacy engine.",
+        )
 
         # Fizik tuzatish: kuchli vulqon (AOD) haroratni pasaytiradi, quyosh TSI esa isitadi
         dv = composite_d18o - ref_o
@@ -256,7 +249,16 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         w = csv.DictWriter(f, fieldnames=records[0].keys())
         w.writeheader()
         w.writerows(records)
-    print(f"Saqlandi: {out_csv}")
+    provenance.record(
+        "output", dataset_id="MULTIPROXY_RESULT_CSV",
+        provenance_class="DERIVED", source_kind="local_file",
+        file_path=out_csv, status="written",
+        method="legacy multi-proxy reconstruction engine",
+        units="mixed; see CSV column definitions",
+    )
+    audit_path = f"results/PROVENANCE_MULTIPROXY_{safe}_{start_ce}_{end_ce}_CE.json"
+    provenance.write_json(audit_path)
+    print(f"Saqlandi: {out_csv} va provenance: {audit_path}")
 
 if __name__ == "__main__":
     if len(sys.argv) >= 5:

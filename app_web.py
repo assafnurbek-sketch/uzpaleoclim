@@ -13,6 +13,9 @@ from seasonal_paleo import run_seasonal_paleo
 from compare_sites import run_multi_site_comparison
 from soil_self_healing import get_soilgrids_profile
 from provenance_runtime import ProvenanceRun
+from uzpac.api.security import resolve_result_download
+from uzpac.api.requests import parse_analysis_query, parse_compare_query
+from uzpac.api.errors import APIError, InternalAnalysisError, error_payload
 
 
 def load_presets_and_options():
@@ -22,8 +25,11 @@ def load_presets_and_options():
         with open("data/uzb_archaeological_sites.json", "r", encoding="utf-8") as f:
             sites = json.load(f)
         for idx, s in enumerate(sites):
-            k = f"site_{idx}"
-            presets[k] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": s.get("site_id"), "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
+            k = str(s.get("site_id") or f"legacy_site_{idx}")
+            record = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": k, "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
+            presets[k] = record
+            # Keep legacy keys available to old links, but expose stable IDs in the UI.
+            presets[f"site_{idx}"] = record
             opts.append(f'<option value="{k}">{s["name"]} ({s["lat"]}°N, {s["lon"]}°E)</option>')
     else:
         for k, v in UZB_PRESETS.items():
@@ -2543,6 +2549,27 @@ function renderAnalysisData(data) {
   drawLineChart("seasonChart", sn.map(r => r.year_CE), sn.map(r => r.Yoz_max), sn.map(r => r.Qish_min), "#e11d48", "#0284c7", currentLang === "en" ? "Summer Max (°C)" : "Yoz Max (°C)", currentLang === "en" ? "Winter Min (°C)" : "Qish Min (°C)");
 }
 
+async function readApiJson(resp) {
+  const contentType = (resp.headers.get("content-type") || "").toLowerCase();
+  if (!contentType.includes("application/json")) {
+    throw new Error(`Server returned HTTP ${resp.status} with a non-JSON response.`);
+  }
+  let data;
+  try {
+    data = await resp.json();
+  } catch (e) {
+    throw new Error(`Server returned HTTP ${resp.status}, but its JSON response was incomplete or invalid.`);
+  }
+  if (!resp.ok || (data && data.ok === false)) {
+    const rawError = data && data.error;
+    const message = (typeof rawError === "string" ? data.message : rawError && rawError.message)
+      || (data && data.message)
+      || `Request failed with HTTP ${resp.status}.`;
+    throw new Error(message);
+  }
+  return data;
+}
+
 async function runAll() {
   const btn = document.getElementById("runBtn");
   btn.disabled = true; btn.innerText = currentLang === "en" ? "Computing..." : "Hisoblanmoqda...";
@@ -2553,12 +2580,12 @@ async function runAll() {
   });
   try {
     const resp = await fetch("/api/run_all?" + q.toString());
-    const data = await resp.json();
+    const data = await readApiJson(resp);
     renderAnalysisData(data);
     runFreeAiBot();
     refreshExportPanel();
   } catch (e) {
-    alert("Error: " + e);
+    alert("Error: " + (e && e.message ? e.message : e));
   } finally {
     btn.disabled = false; btn.innerText = tStr("btn_run");
   }
@@ -2677,10 +2704,10 @@ async function runCompare() {
   });
   try {
     const resp = await fetch("/api/compare?" + q.toString());
-    const data = await resp.json();
+    const data = await readApiJson(resp);
     renderCompareData(data);
   } catch (e) {
-    alert("Error: " + e);
+    alert("Error: " + (e && e.message ? e.message : e));
   } finally {
     btn.disabled = false; btn.innerText = tStr("btn_cmp");
   }
@@ -2688,23 +2715,42 @@ async function runCompare() {
 
 let lastFeedbackItems = null;
 function renderFeedbackItems(items) {
-  lastFeedbackItems = items;
+  lastFeedbackItems = Array.isArray(items) ? items : [];
   const boxes = [document.getElementById("fbList"), document.getElementById("wFbList")].filter(Boolean);
   if (!boxes.length) return;
-  if (!items.length) {
-    boxes.forEach(b => b.innerHTML = `<div style="font-size:12.5px; color:#64748b; font-style:italic;">${tStr("empty_fb")}</div>`);
-    return;
-  }
-  const htmlStr = items.map(it => `
-    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0f766e; border-radius:8px; padding:11px 14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
-        <div><b style="font-size:13px; color:#0f172a;">${it.author}</b> <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; margin-left:6px;">${it.category}</span></div>
-        <span style="font-size:11.5px; color:#64748b;">${it.created_at}</span>
-      </div>
-      <div style="font-size:13px; color:#334155; line-height:1.5; white-space:pre-wrap;">${it.text}</div>
-    </div>
-  `).join("");
-  boxes.forEach(b => b.innerHTML = htmlStr);
+  boxes.forEach(box => {
+    box.replaceChildren();
+    if (!lastFeedbackItems.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "font-size:12.5px;color:#64748b;font-style:italic;";
+      empty.textContent = tStr("empty_fb");
+      box.appendChild(empty);
+      return;
+    }
+    lastFeedbackItems.forEach(it => {
+      const card = document.createElement("div");
+      card.style.cssText = "background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0f766e;border-radius:8px;padding:11px 14px;";
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:6px;";
+      const identity = document.createElement("div");
+      const author = document.createElement("b");
+      author.style.cssText = "font-size:13px;color:#0f172a;";
+      author.textContent = String(it.author ?? "");
+      const category = document.createElement("span");
+      category.style.cssText = "font-size:11px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;margin-left:6px;";
+      category.textContent = String(it.category ?? "");
+      identity.append(author, category);
+      const created = document.createElement("span");
+      created.style.cssText = "font-size:11.5px;color:#64748b;";
+      created.textContent = String(it.created_at ?? "");
+      header.append(identity, created);
+      const body = document.createElement("div");
+      body.style.cssText = "font-size:13px;color:#334155;line-height:1.5;white-space:pre-wrap;";
+      body.textContent = String(it.text ?? "");
+      card.append(header, body);
+      box.appendChild(card);
+    });
+  });
 }
 
 async function loadFeedback() {
@@ -3043,7 +3089,7 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 })();
 </script>
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
-<script src="/uzp_i18n.js?v=1.0.0" defer></script>
+<script src="/uzp_i18n.js?v=1.1.0" defer></script>
 </body>
 </html>
 """
@@ -3052,6 +3098,16 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 class UnifiedPaleoHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
+
+    def _send_api_error(self, error):
+        status, payload = error_payload(error)
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         # UZP_SIDEBAR_ROUTE_START
@@ -3169,76 +3225,90 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
         elif parsed.path == "/api/run_all":
             qs = urllib.parse.parse_qs(parsed.query)
-            name = qs.get("name", ["Axsikent"])[0]
-            lat = float(qs.get("lat", [40.88])[0])
-            lon = float(qs.get("lon", [71.45])[0])
-            s_ce = int(qs.get("start", [300])[0])
-            e_ce = int(qs.get("end", [400])[0])
-            step = max(1, int(qs.get("step", [10])[0]))
-
-            ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
-            ml_csv = ml_html.replace(".html", ".csv")
-            season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
-            season_csv = season_html.replace(".html", ".csv")
-            soil_provenance = ProvenanceRun(
-                site_name=name,
-                latitude=lat,
-                longitude=lon,
-                start_year=s_ce,
-                end_year=e_ce,
-            )
-            soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
-
-            with open(ml_csv, "r", encoding="utf-8") as f:
-                ml_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "RF_T_C": float(r["RF_T_C"]),
-                    "GBR_T_C": float(r["GBR_T_C"]),
-                    "GPR_T_C": float(r["GPR_T_C"]),
-                    "Ensemble_T_C": float(r["Ensemble_T_C"]),
-                    "Uncertainty_C": float(r["Uncertainty_C"]),
-                    "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
-                    "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
-                    "River_Q_m3s": float(r["River_Q_m3s"]),
-                    "Best_Crop": r["Best_Crop"],
-                } for r in csv.DictReader(f)]
-
-            with open(season_csv, "r", encoding="utf-8") as f:
-                season_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
-                    "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
-                    "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
-                    "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
-                } for r in csv.DictReader(f)]
-
-            payload = json.dumps({
-                "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
-                "soil_score": soil_score,
-                "soil_provenance": soil_provenance.to_dict(),
-                "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
-                "ml_records": ml_records, "season_records": season_records
-            }, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(payload)
+            try:
+                request = parse_analysis_query(qs)
+            except APIError as error:
+                self._send_api_error(error)
+                return
+            try:
+                name = request["name"]
+                lat, lon = request["lat"], request["lon"]
+                s_ce, e_ce, step = request["start"], request["end"], request["step"]
+                ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
+                ml_csv = ml_html.replace(".html", ".csv")
+                season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
+                season_csv = season_html.replace(".html", ".csv")
+                soil_provenance = ProvenanceRun(
+                    site_name=name,
+                    latitude=lat,
+                    longitude=lon,
+                    start_year=s_ce,
+                    end_year=e_ce,
+                )
+                soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
+    
+                with open(ml_csv, "r", encoding="utf-8") as f:
+                    ml_records = [{
+                        "year_CE": int(r["year_CE"]),
+                        "RF_T_C": float(r["RF_T_C"]),
+                        "GBR_T_C": float(r["GBR_T_C"]),
+                        "GPR_T_C": float(r["GPR_T_C"]),
+                        "Ensemble_T_C": float(r["Ensemble_T_C"]),
+                        "Uncertainty_C": float(r["Uncertainty_C"]),
+                        "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
+                        "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
+                        "River_Q_m3s": float(r["River_Q_m3s"]),
+                        "Best_Crop": r["Best_Crop"],
+                    } for r in csv.DictReader(f)]
+    
+                with open(season_csv, "r", encoding="utf-8") as f:
+                    season_records = [{
+                        "year_CE": int(r["year_CE"]),
+                        "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
+                        "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
+                        "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
+                        "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
+                    } for r in csv.DictReader(f)]
+    
+                payload = json.dumps({
+                    "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
+                    "soil_score": soil_score,
+                    "soil_provenance": soil_provenance.to_dict(),
+                    "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
+                    "ml_records": ml_records, "season_records": season_records
+                }, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(payload)
+            except APIError as error:
+                self._send_api_error(error)
+            except Exception:
+                self._send_api_error(InternalAnalysisError())
         elif parsed.path == "/api/compare":
             qs = urllib.parse.parse_qs(parsed.query)
-            keys = qs.get("sites", ["axsikent,qanqa,chilhujra,afrosiyob,poykent"])[0].split(",")
-            s_ce = int(qs.get("start", [300])[0])
-            e_ce = int(qs.get("end", [400])[0])
-            step = max(1, int(qs.get("step", [10])[0]))
-            out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
-            payload = json.dumps({
-                "start": s_ce, "end": e_ce,
-                "html": out_html, "csv": out_csv,
-                "summary": summary, "series": series
-            }, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(payload)
+            try:
+                request = parse_compare_query(qs)
+            except APIError as error:
+                self._send_api_error(error)
+                return
+            try:
+                keys = request["sites"]
+                s_ce, e_ce, step = request["start"], request["end"], request["step"]
+                out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
+                payload = json.dumps({
+                    "start": s_ce, "end": e_ce,
+                    "html": out_html, "csv": out_csv,
+                    "summary": summary, "series": series
+                }, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(payload)
+            except APIError as error:
+                self._send_api_error(error)
+            except Exception:
+                self._send_api_error(InternalAnalysisError())
         elif parsed.path == "/api/feedback":
             os.makedirs("data", exist_ok=True)
             fb_path = "data/suggestions.json"
@@ -3252,38 +3322,62 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(items, ensure_ascii=False).encode("utf-8"))
         elif parsed.path == "/download":
             qs = urllib.parse.parse_qs(parsed.query)
-            fpath = qs.get("file", [""])[0]
-            if fpath.startswith("results/") and os.path.exists(fpath):
-                self.send_response(200)
-                ctype = "text/csv; charset=utf-8" if fpath.endswith(".csv") else "text/html; charset=utf-8"
-                self.send_header("Content-Type", ctype)
-                self.end_headers()
-                with open(fpath, "rb") as f:
-                    self.wfile.write(f.read())
-            else:
+            requested = qs.get("file", [""])[0]
+            try:
+                candidate = resolve_result_download(requested, "results")
+            except (FileNotFoundError, OSError):
                 self.send_response(404)
                 self.end_headers()
+                return
+            self.send_response(200)
+            ctype = "text/csv; charset=utf-8" if candidate.suffix.lower() == ".csv" else "text/html; charset=utf-8"
+            self.send_header("Content-Type", ctype)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            with candidate.open("rb") as stream:
+                self.wfile.write(stream.read())
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/api/feedback":
-            length = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if length <= 0 or length > 16_384:
+                    raise ValueError("feedback request size is invalid")
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                if not isinstance(body, dict):
+                    raise ValueError("feedback payload must be a JSON object")
+                text_value = str(body.get("text", "")).strip()
+                if not text_value:
+                    raise ValueError("feedback text is required")
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "error": "invalid_feedback"}).encode("utf-8"))
+                return
             os.makedirs("data", exist_ok=True)
-            fb_path = "data/suggestions.json"
+            fb_path = Path("data/suggestions.json")
             items = []
-            if os.path.exists(fb_path):
-                with open(fb_path, "r", encoding="utf-8") as f:
-                    items = json.load(f)
+            if fb_path.exists():
+                try:
+                    loaded = json.loads(fb_path.read_text(encoding="utf-8"))
+                    if isinstance(loaded, list):
+                        items = loaded
+                except (OSError, json.JSONDecodeError):
+                    self.send_response(503)
+                    self.end_headers()
+                    return
             entry = {
                 "author": str(body.get("author", "Anonim"))[:80],
                 "category": str(body.get("category", "Umumiy"))[:80],
-                "text": str(body.get("text", ""))[:1500],
+                "text": text_value[:1500],
                 "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
             }
             items.insert(0, entry)
-            with open(fb_path, "w", encoding="utf-8") as f:
-                json.dump(items, f, ensure_ascii=False, indent=2)
+            temp_path = fb_path.with_suffix(".json.tmp")
+            temp_path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+            os.replace(temp_path, fb_path)
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()

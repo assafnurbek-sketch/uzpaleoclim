@@ -5,11 +5,15 @@ on:
   push:
     branches:
       - main
-      - work/scientific-foundation-registry
+      - "work/**"
+
+permissions:
+  contents: read
 
 jobs:
   python-validation:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -17,7 +21,30 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile Python sources
-        run: python -m compileall -q audit_site_registry.py paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py integrate_all_external_sources.py seasonal_paleo.py provenance_runtime.py tests
-      - name: Run scientific regression tests
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Compile supported runtime and new package
+        run: |
+          python -m compileall -q \
+            app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
+            paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
+            integrate_all_external_sources.py seasonal_paleo.py \
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/validate_contracts.py
+      - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
+      - name: Check JavaScript syntax
+        run: python tests/check_js_syntax.py
+      - name: Validate scientific JSON contracts
+        run: python scripts/validate_contracts.py
+      - name: Lint new domain/API package and contract tests
+        run: python -m ruff check uzpac tests/test_domain_contracts.py tests/test_contract_registry.py scripts/validate_contracts.py

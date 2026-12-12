@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import math
 import os
@@ -112,11 +113,7 @@ def load_solar_tsi():
 
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
 def get_glofas_baseline(lat, lon, provenance=None):
-    """Return discharge only from a cache with an explicit, validated source record.
-
-    No synthetic payloads or numeric defaults are permitted in scientific runs.
-    """
-    import os
+    """Return discharge only from a source- and content-verified GloFAS cache."""
     target_json = os.path.join(EXT_DIR, f"glofas_{lat:.2f}_{lon:.2f}.json")
     sidecar = target_json + ".provenance.json"
     if not os.path.isfile(target_json) or not os.path.isfile(sidecar):
@@ -127,29 +124,64 @@ def get_glofas_baseline(lat, lon, provenance=None):
 
     with open(sidecar, "r", encoding="utf-8") as f:
         metadata = json.load(f)
+    required_metadata = (
+        "source_url", "product", "version", "retrieved_utc",
+        "latitude", "longitude", "units", "temporal_coverage", "file_sha256",
+    )
+    missing_metadata = [key for key in required_metadata if metadata.get(key) in (None, "")]
+    if missing_metadata:
+        raise RuntimeError(
+            "GloFAS cache rejected: provenance sidecar lacks required fields: "
+            + ", ".join(missing_metadata)
+        )
     if metadata.get("source") not in {"GloFAS", "GloFAS-ERA5"}:
         raise RuntimeError("GloFAS cache rejected: sidecar does not identify a recognized GloFAS source.")
+    if not str(metadata["source_url"]).startswith("https://"):
+        raise RuntimeError("GloFAS cache rejected: source_url must be an HTTPS source URL.")
+    if "glofas" not in str(metadata["product"]).lower():
+        raise RuntimeError("GloFAS cache rejected: product metadata does not identify GloFAS.")
     if metadata.get("units") not in {"m3/s", "m^3 s-1"}:
         raise RuntimeError("GloFAS cache rejected: discharge units are missing or unsupported.")
-    if metadata.get("latitude") is None or metadata.get("longitude") is None:
-        raise RuntimeError("GloFAS cache rejected: coordinate metadata is missing.")
     if abs(float(metadata["latitude"]) - float(lat)) > 0.05 or abs(float(metadata["longitude"]) - float(lon)) > 0.05:
-        raise RuntimeError("GloFAS cache rejected: coordinates do not match requested site.")
+        raise RuntimeError("GloFAS cache rejected: sidecar coordinates do not match requested site.")
+    coverage = metadata.get("temporal_coverage")
+    if not isinstance(coverage, list) or len(coverage) != 2 or not all(coverage):
+        raise RuntimeError("GloFAS cache rejected: temporal coverage must contain start and end dates.")
+
+    digest = hashlib.sha256()
+    with open(target_json, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if metadata.get("file_sha256") != digest.hexdigest():
+        raise RuntimeError("GloFAS cache rejected: file SHA-256 does not match provenance sidecar.")
 
     with open(target_json, "r", encoding="utf-8") as f:
         data = json.load(f)
+    if data.get("daily_units", {}).get("river_discharge") not in {"m³/s", "m3/s", "m^3 s-1"}:
+        raise RuntimeError("GloFAS cache rejected: JSON discharge units are missing or unsupported.")
+    if data.get("latitude") is None or data.get("longitude") is None:
+        raise RuntimeError("GloFAS cache rejected: JSON coordinate metadata is missing.")
+    if abs(float(data["latitude"]) - float(lat)) > 0.05 or abs(float(data["longitude"]) - float(lon)) > 0.05:
+        raise RuntimeError("GloFAS cache rejected: JSON coordinates do not match requested site.")
+
     daily = data.get("daily", {})
-    vals = [float(v) for v in daily.get("river_discharge", []) if v is not None]
+    times = daily.get("time", [])
+    discharge = daily.get("river_discharge", [])
+    if not times or len(times) != len(discharge):
+        raise RuntimeError("GloFAS cache rejected: daily dates and discharge arrays are empty or inconsistent.")
+    if coverage != [times[0], times[-1]]:
+        raise RuntimeError("GloFAS cache rejected: temporal coverage does not match daily date range.")
+    vals = [float(v) for v in discharge if v is not None]
     if not vals or any(not math.isfinite(v) or v < 0 for v in vals):
         raise RuntimeError("GloFAS cache rejected: no valid non-negative daily discharge values.")
     if provenance is not None:
         provenance.record_source(
             "GLOFAS-RIVER-DISCHARGE", provenance_class="EXTERNAL_DATA",
-            source_kind="verified_local_cache", source_ref=metadata.get("source"),
-            file_path=target_json, units="m3/s",
-            temporal_coverage=metadata.get("temporal_coverage"),
-            parameters={"latitude": lat, "longitude": lon},
-            note="Cache accepted only after source, units and coordinate metadata validation.",
+            source_kind="verified_local_cache", source_ref=metadata["source_url"],
+            file_path=target_json, version=str(metadata["version"]), units="m3/s",
+            temporal_coverage=coverage,
+            parameters={"latitude": lat, "longitude": lon, "product": metadata["product"]},
+            note="Source URL, product/version, coordinates, temporal coverage and file SHA-256 validated.",
         )
     return round(sum(vals) / len(vals), 2)
 

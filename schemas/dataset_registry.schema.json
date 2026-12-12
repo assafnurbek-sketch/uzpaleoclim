@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uzpac:schemas:dataset_registry.schema.json",
+  "title": "UzPaC Dataset Registry",
+  "type": "object",
+  "required": [
+    "registry_version",
+    "provenance_classes",
+    "datasets"
+  ],
+  "properties": {
+    "registry_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "provenance_classes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "OBSERVED",
+          "PROXY",
+          "RECONSTRUCTED",
+          "MODELLED",
+          "SCENARIO",
+          "SYNTHETIC",
+          "SYNTHETIC_TEST",
+          "UNAVAILABLE"
+        ]
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dataset"
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "dataset": {
+      "type": "object",
+      "required": [
+        "dataset_id",
+        "path",
+        "provenance_class",
+        "status"
+      ],
+      "properties": {
+        "dataset_id": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9._-]+$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance_class": {
+          "enum": [
+            "OBSERVED",
+            "PROXY",
+            "RECONSTRUCTED",
+            "MODELLED",
+            "SCENARIO",
+            "SYNTHETIC",
+            "SYNTHETIC_TEST",
+            "UNAVAILABLE"
+          ]
+        },
+        "domain": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "citation": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "known_issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

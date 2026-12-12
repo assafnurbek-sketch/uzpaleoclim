@@ -1,1 +1,26 @@
+# Python bytecode and test/lint artifacts
 __pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system noise
+.DS_Store
+.idea/
+.vscode/
+
+# Runtime-only outputs; tracked historical result files remain tracked
+logs/
+*.log
+data/cache/
+results/generated/

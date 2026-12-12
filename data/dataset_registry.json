@@ -1,0 +1,248 @@
+{
+  "registry_version": "0.1.0",
+  "updated_at": "2026-12-12",
+  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated.",
+  "provenance_classes": [
+    "OBSERVED",
+    "PROXY",
+    "RECONSTRUCTED",
+    "MODELLED",
+    "SCENARIO",
+    "SYNTHETIC"
+  ],
+  "datasets": [
+    {
+      "dataset_id": "UZPAC-SITES-220",
+      "path": "data/master_220_sites.json",
+      "provenance_class": "OBSERVED",
+      "domain": "archaeological_site_registry",
+      "status": "inventory_present_quality_review_required",
+      "variables": [
+        "site_id",
+        "name",
+        "lat",
+        "lon",
+        "region"
+      ],
+      "known_issues": [
+        "region fields empty in inspected version",
+        "repeated names need identity review"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-KS06A-D18O",
+      "path": "clean_ks06a.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": [
+        "age unit and BP reference year need verification",
+        "proxy units and original publication need citation"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-KS08-D18O",
+      "path": "clean_ks08.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": [
+        "age unit and BP reference year need verification",
+        "proxy units and original publication need citation"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-TON1-PROXY",
+      "path": "clean_ton1.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": [
+        "age convention, proxy units and original publication need verification"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-TON2-PROXY",
+      "path": "clean_ton2.csv",
+      "provenance_class": "PROXY",
+      "domain": "speleothem",
+      "status": "source_metadata_review_required",
+      "known_issues": [
+        "age convention, proxy units and original publication need verification"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-TREE-RING-KYRG",
+      "path": "data/kyrg_treering_master.csv",
+      "provenance_class": "PROXY",
+      "domain": "dendroclimatology",
+      "status": "source_metadata_review_required",
+      "variables": [
+        "year_CE",
+        "treering_z"
+      ],
+      "known_issues": [
+        "species, site, chronology, detrending and source citation need verification"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-GULIYA-ICE",
+      "path": "data/external_sources/guliya_ice_2437_guliya-d18o.txt",
+      "provenance_class": "PROXY",
+      "domain": "ice_core",
+      "status": "NOAA_metadata_parser_added_source_decadal_AD_1000_1990",
+      "known_issues": [
+        "Record is decadal d18O, not annual temperature",
+        "Use source-specific NOAA DATA section parser; other Guliya variants remain disabled pending independent chronology review",
+        "Verify exact age-interval convention and d18O interpretation before calibration"
+      ],
+      "temporal_coverage": "1000-1990 CE; decadal mean d18O",
+      "source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/12894",
+      "citation": "Thompson, L.G. et al. (2004). Guliya, China Ice Core Oxygen Isotope Data. IGBP PAGES/WDC Paleo Data Contribution Series #2004-057; original reference Thompson et al. (1997), Science 276, 1821-1825."
+    },
+    {
+      "dataset_id": "UZPAC-SOLAR-TSI",
+      "path": "data/external_sources/solar_tsi_steinhilber2012-noaa.txt",
+      "provenance_class": "PROXY",
+      "domain": "solar_forcing",
+      "status": "NOAA_named_column_and_cal_BP_parser_added",
+      "known_issues": [
+        "Use the named sixth TSI column, not 1.PC",
+        "TSI is a difference relative to PMOD 1986 minimum (1365.57 W/m2), not absolute irradiance",
+        "22-year temporal averages; do not treat as annual observations",
+        "Chronology uses cal yr BP and BP reference epoch must be retained as 1950"
+      ],
+      "temporal_coverage": "9389 to -27 cal yr BP; approximately 7439 BCE to 1977 CE; 22-year means",
+      "source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/12894",
+      "doi": "10.25921/ytyh-f437",
+      "variables": [
+        "age_calBP",
+        "TSI_anomaly_W_m2",
+        "TSI_uncertainty_W_m2"
+      ],
+      "citation": "Steinhilber, F. et al. (2012). 9,400 years of cosmic radiation and solar activity from ice cores and tree rings. PNAS 109(16), 5967-5971. DOI: 10.1073/pnas.1118965109. NOAA dataset DOI: 10.25921/ytyh-f437."
+    },
+    {
+      "dataset_id": "UZPAC-VOLCANIC-FORCING",
+      "path": "paleo_master_cli.py:NATURAL_FORCING",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_forcing",
+      "status": "reference_and_units_required",
+      "known_issues": [
+        "sparse curated points need source citations, units and interpolation justification"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-CLIMATE-DAILY",
+      "path": "data/era5_archive_daily_*.json",
+      "provenance_class": "MODELLED",
+      "domain": "gridded_modern_climate_calibration",
+      "status": "source_metadata_recorded_on_new_cache",
+      "known_issues": [
+        "exact upstream model/product must be recorded and checked"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-CLIMATE-ANNUAL",
+      "path": "data/era5_master_*.csv",
+      "provenance_class": "MODELLED",
+      "status": "Open-Meteo Archive API ERA5-Seamless; matching .provenance.json sidecar and CSV SHA-256 required",
+      "known_issues": [
+        "legacy CSV without matching .provenance.json is not accepted for ML training"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-SEASONAL-BASELINE",
+      "path": "data/era5_seasonal_*.json",
+      "provenance_class": "MODELLED",
+      "status": "new Open-Meteo archive cache; source metadata required; gridded model output",
+      "known_issues": [
+        "legacy synthetic or unlabelled cache is rejected"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-HYDROLOGY",
+      "path": "data/external_sources/glofas_*.json",
+      "provenance_class": "MODELLED",
+      "status": "source URL, product/version, coordinates, units, coverage and SHA-256 sidecar required",
+      "known_issues": [
+        "modelled discharge is not equivalent to a local river-gauge observation"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-SOIL",
+      "path": "data/soil_cache.json",
+      "provenance_class": "MODELLED",
+      "status": "source_specific_metadata_required",
+      "known_issues": [
+        "SoilGrids, IDW and elevation heuristic must not be conflated",
+        "modern soil is not a direct ancient-soil observation"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-ANOMALIES-220",
+      "path": "results/all_sites_3stage_anomalies.csv",
+      "provenance_class": "MODELLED",
+      "status": "invalid_or_stale_pending_regeneration",
+      "known_issues": [
+        "previous audit found zero ML records and empty Stage1-Stage3 outputs"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-EVOLV2K-V3",
+      "path": "data/external_sources/evolv2k_v3_*",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_stratospheric_aerosol",
+      "status": "candidate_source_not_yet_ingested",
+      "source_url": "https://doi.org/10.26050/WDCC/eVolv2k_v3",
+      "temporal_coverage": "500 BCE to 1900 CE",
+      "variables": [
+        "volcanic_sulfur_injection",
+        "stratospheric_aerosol_optical_depth"
+      ],
+      "license": "CC BY 4.0",
+      "citation": "Toohey, M. and Sigl, M. (2019), eVolv2k version 3, WDCC, doi:10.26050/WDCC/eVolv2k_v3",
+      "known_issues": [
+        "download source files and verify monthly/annual time resolution before integration",
+        "harmonise with modern Sato/GloSSAC AOD series over overlap period"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-NASA-GISS-SAOD",
+      "path": "data/external_sources/tau.line_2012.12.txt",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_stratospheric_aerosol",
+      "status": "candidate_source_not_yet_ingested",
+      "source_url": "https://data.giss.nasa.gov/modelforce/strataer/original_GISS_data/",
+      "temporal_coverage": "1850-2012 monthly",
+      "variables": [
+        "aerosol_optical_depth_550nm_global",
+        "aerosol_optical_depth_550nm_northern_hemisphere",
+        "aerosol_optical_depth_550nm_southern_hemisphere"
+      ],
+      "citation": "Sato, M. et al. (1993), Stratospheric aerosol optical depth, 1850-1990, JGR 98, 22987-22994; NASA GISS updates through 2012",
+      "known_issues": [
+        "monthly global/hemispheric data; must aggregate with a documented rule",
+        "background aerosol floor and historical interpolation assumptions must be preserved"
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-GLOSSAC-V224",
+      "path": "data/external_sources/glossac_v2_24_*",
+      "provenance_class": "MODELLED",
+      "domain": "volcanic_stratospheric_aerosol",
+      "status": "candidate_source_not_yet_ingested",
+      "source_url": "https://data.giss.nasa.gov/modelforce/strataer/",
+      "temporal_coverage": "1979-2025",
+      "variables": [
+        "stratospheric_aerosol_optical_depth",
+        "effective_particle_radius"
+      ],
+      "citation": "GloSSAC v2.24 as listed by NASA GISS; source-specific documentation must be retained",
+      "known_issues": [
+        "verify product grid, vertical levels, units and temporal aggregation",
+        "merge with NASA Sato-Lacis only after overlap diagnostics"
+      ]
+    }
+  ]
+}

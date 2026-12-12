@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uzpac:schema:run-manifest:1.0.0",
+  "title": "UzPaC Scientific Run Manifest",
+  "type": "object",
+  "required": ["schema_version", "run_id", "started_at_utc", "site", "period", "code_version", "method", "parameters", "inputs", "outputs", "unavailable_events"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "started_at_utc": {"type": "string", "format": "date-time"},
+    "site": {
+      "type": "object",
+      "required": ["site_id", "site_name", "latitude", "longitude"],
+      "properties": {
+        "site_id": {"type": "string", "minLength": 1},
+        "site_name": {"type": "string", "minLength": 1},
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180}
+      },
+      "additionalProperties": false
+    },
+    "period": {
+      "type": "object",
+      "required": ["start_year", "end_year"],
+      "properties": {"start_year": {"type": "integer"}, "end_year": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "code_version": {"type": "string", "minLength": 1},
+    "method": {"type": "object"},
+    "parameters": {"type": "object"},
+    "inputs": {"type": "array", "items": {"type": "object"}},
+    "outputs": {"type": "array", "items": {"type": "object"}},
+    "unavailable_events": {"type": "array", "items": {"type": "object"}}
+  },
+  "additionalProperties": false
+}

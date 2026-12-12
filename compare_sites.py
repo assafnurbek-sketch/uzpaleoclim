@@ -12,21 +12,39 @@ def load_all_presets():
     presets = {}
     if os.path.exists("data/uzb_archaeological_sites.json"):
         with open("data/uzb_archaeological_sites.json", "r", encoding="utf-8") as f:
-            for idx, s in enumerate(json.load(f)):
-                presets[f"site_{idx}"] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"]}
+            sites = json.load(f)
+        for idx, site in enumerate(sites):
+            site_id = str(site.get("site_id") or f"legacy_site_{idx}")
+            record = {
+                "site_id": site_id,
+                "name": site["name"],
+                "lat": site["lat"],
+                "lon": site["lon"],
+                "region_id": site.get("region_id"),
+            }
+            presets[site_id] = record
+            # Backwards compatibility for older saved selections; the UI now
+            # emits stable site_id values only.
+            presets[f"site_{idx}"] = record
     else:
-        for k, v in UZB_PRESETS.items():
-            presets[k] = v
+        for key, value in UZB_PRESETS.items():
+            presets[key] = value
     return presets
 
 def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
     presets = load_all_presets()
+    requested_keys = list(dict.fromkeys(site_keys))
+    if not requested_keys:
+        raise ValueError("At least one archaeological site must be selected.")
+    unknown_keys = [key for key in requested_keys if key not in presets]
+    if unknown_keys:
+        raise ValueError(f"Unknown archaeological site IDs: {', '.join(unknown_keys)}")
+    if start_ce > end_ce or step_yr < 1:
+        raise ValueError("Invalid comparison period or step.")
     summary_rows = []
     series_data = {}
 
-    for k in site_keys:
-        if k not in presets:
-            continue
+    for k in requested_keys:
         p = presets[k]
         lat, lon, label = p["lat"], p["lon"], p["name"]
 
@@ -41,17 +59,28 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
         with open(sn_csv, "r", encoding="utf-8") as f:
             sn_rows = list(csv.DictReader(f))
 
-        n = len(ml_rows)
-        avg_t = round(sum(float(r["Ensemble_T_C"]) for r in ml_rows) / n, 2)
-        avg_feels = round(sum(float(r["Ensemble_Feels_C"]) for r in ml_rows) / n, 2)
-        avg_p = round(sum(float(r["Ensemble_P_mm"]) for r in ml_rows) / n, 1)
-        avg_q = round(sum(float(r["River_Q_m3s"]) for r in ml_rows) / n, 1)
+        if not ml_rows or not sn_rows:
+            raise RuntimeError(f"Comparison blocked for {k}: ML or seasonal output is empty.")
+        ml_by_year = {int(row["year_CE"]): row for row in ml_rows}
+        sn_by_year = {int(row["year_CE"]): row for row in sn_rows}
+        if len(ml_by_year) != len(ml_rows) or len(sn_by_year) != len(sn_rows):
+            raise RuntimeError(f"Comparison blocked for {k}: duplicate year values in output.")
+        if set(ml_by_year) != set(sn_by_year):
+            raise RuntimeError(f"Comparison blocked for {k}: ML and seasonal year coverage differs.")
+        aligned_years = sorted(ml_by_year)
+        ml_rows = [ml_by_year[year] for year in aligned_years]
+        sn_rows = [sn_by_year[year] for year in aligned_years]
+        n_ml, n_seasonal = len(ml_rows), len(sn_rows)
+        avg_t = round(sum(float(r["Ensemble_T_C"]) for r in ml_rows) / n_ml, 2)
+        avg_feels = round(sum(float(r["Ensemble_Feels_C"]) for r in ml_rows) / n_ml, 2)
+        avg_p = round(sum(float(r["Ensemble_P_mm"]) for r in ml_rows) / n_ml, 1)
+        avg_q = round(sum(float(r["River_Q_m3s"]) for r in ml_rows) / n_ml, 1)
         qish_min = round(min(float(r["Qish_min"]) for r in sn_rows), 1)
-        qish_mean = round(sum(float(r["Qish_mean"]) for r in sn_rows) / n, 1)
-        bahor_mean = round(sum(float(r["Bahor_mean"]) for r in sn_rows) / n, 1)
-        yoz_mean = round(sum(float(r["Yoz_mean"]) for r in sn_rows) / n, 1)
+        qish_mean = round(sum(float(r["Qish_mean"]) for r in sn_rows) / n_seasonal, 1)
+        bahor_mean = round(sum(float(r["Bahor_mean"]) for r in sn_rows) / n_seasonal, 1)
+        yoz_mean = round(sum(float(r["Yoz_mean"]) for r in sn_rows) / n_seasonal, 1)
         yoz_max = round(max(float(r["Yoz_max"]) for r in sn_rows), 1)
-        kuz_mean = round(sum(float(r["Kuz_mean"]) for r in sn_rows) / n, 1)
+        kuz_mean = round(sum(float(r["Kuz_mean"]) for r in sn_rows) / n_seasonal, 1)
         best_crop = ml_rows[0]["Best_Crop"]
 
         summary_rows.append({
@@ -59,7 +88,7 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
             "name": label,
             "lat": lat,
             "lon": lon,
-            "soil_score": soil,
+            "soil_score": soil if soil is not None else "",
             "avg_T_C": avg_t,
             "avg_Feels_C": avg_feels,
             "qish_min_C": qish_min,
@@ -84,6 +113,8 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
             "KuzMean": [float(r["Kuz_mean"]) for r in sn_rows],
         }
 
+    if not summary_rows:
+        raise RuntimeError("Comparison produced no site summaries; no report was written.")
     os.makedirs("results", exist_ok=True)
     out_csv = f"results/COMPARE_{len(summary_rows)}sites_{start_ce}_{end_ce}_CE.csv"
     with open(out_csv, "w", newline="", encoding="utf-8") as f:
@@ -94,7 +125,7 @@ def run_multi_site_comparison(site_keys, start_ce=300, end_ce=400, step_yr=10):
     out_html = f"results/COMPARE_{len(summary_rows)}sites_{start_ce}_{end_ce}_CE.html"
     tr_html = "".join(
         f"<tr><td><b>{r['name']}</b><br><small>{r['lat']}°N, {r['lon']}°E</small></td>"
-        f"<td><b>{r['soil_score']}</b>/100</td>"
+        f"<td><b>{r['soil_score'] or '—'}</b>{'/100' if r['soil_score'] != '' else ''}</td>"
         f"<td><b>{r['avg_T_C']}°C</b></td><td>{r['avg_Feels_C']}°C</td>"
         f"<td>{r['qish_min_C']}° / {r['qish_mean_C']}°</td>"
         f"<td>{r['bahor_mean_C']}°C</td>"
