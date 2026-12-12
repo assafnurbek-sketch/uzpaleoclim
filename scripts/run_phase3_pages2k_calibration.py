@@ -137,7 +137,19 @@ def map_pages2k_climate_locations(
         if latitude is None or longitude is None:
             raise ValueError(f"PAGES2k site {site_id} has no usable coordinates")
 
-        if site_id in PICEA_REUSE_IDS and site_id in main_locations:
+        raw_comparison = record.get("raw_rwl_comparison", {})
+        raw_metadata = raw_comparison.get("metadata", {})
+        pages_elevation = _number(metadata.get("Elevation"))
+        raw_elevation = _number(raw_metadata.get("elevation_m"))
+        elevation_difference = (
+            pages_elevation - raw_elevation
+            if pages_elevation is not None and raw_elevation is not None else None
+        )
+        elevation_match = (
+            elevation_difference is not None and abs(elevation_difference) <= 300
+        )
+
+        if site_id in PICEA_REUSE_IDS and site_id in main_locations and elevation_match:
             main_location = main_locations[site_id]
             grid_lat = _number(main_location.get("grid_latitude"))
             grid_lon = _number(main_location.get("grid_longitude"))
@@ -151,7 +163,8 @@ def map_pages2k_climate_locations(
                     "climate_location_id": site_id,
                     "mapping": "reused raw-RWL experiment ERA5 grid target",
                     "distance_proxy_coordinate_to_grid_km": distance,
-                    "elevation_downscaling": "disabled; regional grid anomaly",
+                    "elevation_difference_pages2k_minus_raw_m": elevation_difference,
+                    "elevation_downscaling": "reused only because source elevations agree within 300 m",
                 }
                 continue
 
@@ -165,8 +178,11 @@ def map_pages2k_climate_locations(
         }
         mapping_audit[site_id] = {
             "climate_location_id": location_id,
-            "mapping": "new ERA5 grid query",
-            "elevation_downscaling": "disabled; PAGES2k/raw-RWL elevation metadata conflict",
+            "mapping": "new ERA5 native-grid query; no elevation downscaling",
+            "elevation_difference_pages2k_minus_raw_m": elevation_difference,
+            "elevation_metadata_match": elevation_match,
+            "raw_rwl_metadata_conflicts": raw_comparison.get("conflicts", []),
+            "elevation_downscaling": "disabled; source elevations missing or conflict",
         }
 
     return site_to_location, list(new_locations.values()), mapping_audit
