@@ -215,7 +215,7 @@ def inspect_file(path: Path, data_root: Path) -> dict[str, Any]:
         flags.append("long_numeric_arrays_with_at_most_four_values")
     if relative.startswith("data/era5_master_") and content.get("header_only"):
         flags.append("legacy_era5_master_header_only")
-    if relative.startswith("data/era5_safe_daily_") and suffix == ".json":
+    if relative.startswith(("data/era5_safe_daily_", "data/era5_local_seasonal_")) and suffix == ".json":
         time_axes = content.get("time_axes", {})
         if time_axes:
             cadence = next(iter(time_axes.values())).get("median_step_days")
@@ -363,6 +363,7 @@ def _summarize_site_registry(root: Path) -> dict[str, Any] | None:
 def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     safe_daily = [item for item in files if item["path"].startswith("data/era5_safe_daily_")]
+    local_seasonal = [item for item in files if item["path"].startswith("data/era5_local_seasonal_")]
     master = [item for item in files if item["path"].startswith("data/era5_master_") and item["path"].endswith(".csv")]
     local_master = [item for item in files if item["path"].startswith("data/era5_local_master_")]
 
@@ -378,7 +379,7 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
         })
 
     low_cardinality = []
-    for item in safe_daily + local_master:
+    for item in safe_daily + local_master + local_seasonal:
         if item.get("low_cardinality_numeric_arrays"):
             low_cardinality.append({
                 "path": item["path"],
@@ -386,7 +387,7 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
             })
     non_daily = [
         {"path": item["path"], "time_axes": item.get("time_axes", {})}
-        for item in safe_daily
+        for item in safe_daily + local_seasonal
         if "temporal_axis_not_daily" in item.get("flags", [])
     ]
     if safe_daily:
@@ -399,6 +400,19 @@ def _era5_findings(files: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "non_daily_examples": non_daily[:10],
             "status": "NOT_VERIFIED" if low_cardinality or non_daily else "PARTIALLY_VERIFIED",
             "interpretation": "A filename is not evidence of daily cadence. Inspect actual time axis and data resolution before use.",
+        })
+    if local_seasonal:
+        local_seasonal_low = [item for item in local_seasonal if item.get("low_cardinality_numeric_arrays")]
+        local_seasonal_non_daily = [item for item in local_seasonal if "temporal_axis_not_daily" in item.get("flags", [])]
+        findings.append({
+            "dataset_group": "era5_local_seasonal_json",
+            "file_count": len(local_seasonal),
+            "low_cardinality_files": len(local_seasonal_low),
+            "non_daily_time_axis_files": len(local_seasonal_non_daily),
+            "examples": [{"path": item["path"], "arrays": item["low_cardinality_numeric_arrays"]} for item in local_seasonal_low[:20]],
+            "non_daily_examples": [{"path": item["path"], "time_axes": item.get("time_axes", {})} for item in local_seasonal_non_daily[:10]],
+            "status": "NOT_VERIFIED" if local_seasonal_low or local_seasonal_non_daily else "PARTIALLY_VERIFIED",
+            "interpretation": "These files carry a daily-named nested axis but monthly date steps and low-cardinality values; do not treat them as daily instrumental observations.",
         })
     if local_master:
         findings.append({
