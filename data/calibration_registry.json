@@ -235,7 +235,7 @@
         "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_manifest.json"
       ],
       "role": "gridded_reanalysis_reference_and_ET0_method_validation",
-      "inspected_inventory": "A reproducible API pipeline is implemented to fetch daily ERA5 weather variables and hourly dewpoint/wind for four explicit sites, calculate daily FAO-56 ET0, write SHA-256 provenance metadata. CI execution and the artifact must complete before rows are available.",
+      "inspected_inventory": "A reproducible API pipeline is implemented to fetch daily ERA5 weather variables and hourly relative humidity/wind for four explicit sites, calculate daily FAO-56 ET0, write SHA-256 provenance metadata. CI execution and the artifact must complete before rows are available.",
       "nominal_coverage": "1950-01-01 to 2025-12-31",
       "status": "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED",
       "calibration_eligibility": "BLOCKED",
