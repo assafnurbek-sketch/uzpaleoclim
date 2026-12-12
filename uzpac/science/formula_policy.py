@@ -45,16 +45,37 @@ def require_scientific_formula_use(
         ) from exc
 
     records = payload.get("formulas")
-    if not isinstance(records, list):
+    if (
+        payload.get("schema_version") != "1.0.0"
+        or not isinstance(records, list)
+        or not records
+        or payload.get("formula_count") != len(records)
+    ):
         raise ScientificFormulaBlocked(
-            "Scientific reconstruction blocked: formula registry has no valid formula list."
+            "Scientific reconstruction blocked: formula registry schema or formula count is invalid."
         )
 
-    by_id = {
-        record.get("id"): record
-        for record in records
-        if isinstance(record, dict) and isinstance(record.get("id"), str)
-    }
+    by_id = {}
+    for record in records:
+        if not isinstance(record, dict):
+            raise ScientificFormulaBlocked(
+                "Scientific reconstruction blocked: formula registry contains a non-object record."
+            )
+        formula_id = record.get("id")
+        status = record.get("status")
+        if not isinstance(formula_id, str) or not formula_id.strip():
+            raise ScientificFormulaBlocked(
+                "Scientific reconstruction blocked: formula registry contains a missing formula ID."
+            )
+        if formula_id in by_id:
+            raise ScientificFormulaBlocked(
+                f"Scientific reconstruction blocked: duplicate formula ID {formula_id}."
+            )
+        if not isinstance(status, str) or not status.strip():
+            raise ScientificFormulaBlocked(
+                f"Scientific reconstruction blocked: formula {formula_id} has no status."
+            )
+        by_id[formula_id] = record
     blocked = []
     for formula_id in requested:
         record = by_id.get(formula_id)
