@@ -2543,6 +2543,28 @@ function renderAnalysisData(data) {
   drawLineChart("seasonChart", sn.map(r => r.year_CE), sn.map(r => r.Yoz_max), sn.map(r => r.Qish_min), "#e11d48", "#0284c7", currentLang === "en" ? "Summer Max (°C)" : "Yoz Max (°C)", currentLang === "en" ? "Winter Min (°C)" : "Qish Min (°C)");
 }
 
+async function readApiJson(resp) {
+  const contentType = (resp.headers.get("content-type") || "").toLowerCase();
+  let data;
+  if (!contentType.includes("application/json")) {
+    const message = `Server returned HTTP ${resp.status} with a non-JSON response.`;
+    throw new Error(message);
+  }
+  try {
+    data = await resp.json();
+  } catch (e) {
+    throw new Error(`Server returned HTTP ${resp.status}, but its JSON response was incomplete or invalid.`);
+  }
+  if (!resp.ok) {
+    const serverMessage = data && data.error && data.error.message;
+    throw new Error(serverMessage || `Request failed with HTTP ${resp.status}.`);
+  }
+  if (data && data.ok === false) {
+    throw new Error((data.error && data.error.message) || "The analysis request failed.");
+  }
+  return data;
+}
+
 async function runAll() {
   const btn = document.getElementById("runBtn");
   btn.disabled = true; btn.innerText = currentLang === "en" ? "Computing..." : "Hisoblanmoqda...";
@@ -2553,12 +2575,12 @@ async function runAll() {
   });
   try {
     const resp = await fetch("/api/run_all?" + q.toString());
-    const data = await resp.json();
+    const data = await readApiJson(resp);
     renderAnalysisData(data);
     runFreeAiBot();
     refreshExportPanel();
   } catch (e) {
-    alert("Error: " + e);
+    alert("Error: " + (e && e.message ? e.message : e));
   } finally {
     btn.disabled = false; btn.innerText = tStr("btn_run");
   }
@@ -2677,10 +2699,10 @@ async function runCompare() {
   });
   try {
     const resp = await fetch("/api/compare?" + q.toString());
-    const data = await resp.json();
+    const data = await readApiJson(resp);
     renderCompareData(data);
   } catch (e) {
-    alert("Error: " + e);
+    alert("Error: " + (e && e.message ? e.message : e));
   } finally {
     btn.disabled = false; btn.innerText = tStr("btn_cmp");
   }
