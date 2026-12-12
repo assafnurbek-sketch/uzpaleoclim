@@ -69,7 +69,9 @@ Qo‘shimcha holatlar:
 - Kesang yosh birligi ka BP bo‘lib, yillarga aylantirish koeffitsienti 1 000; Tonnel’naya yr BP bo‘lib, koeffitsient 1.
 - BP referens nuqtasi 1950-yil.
 
-Bu audit manba mosligini tekshiradi, δ18O ning bevosita harorat yoki yog‘ingarchilikka aylantirilishini tasdiqlamaydi. δ13C uchun NOAA va tozalangan fayllar mavjud, ammo amaldagi avtomatlashtirilgan ingestion auditi δ18O ga qaratilgan; δ13C uchun mustaqil parser va xronologik bog‘lash auditi talab qilinadi.
+Bu audit manba mosligini tekshiradi, δ18O ning bevosita harorat yoki yog‘ingarchilikka aylantirilishini tasdiqlamaydi.
+
+δ13C uchun ham alohida NOAA source-preserving audit qo‘shildi. To‘rtta datasetdagi 6 443/6 443 qiymat NOAA bilan aniq mos keldi. Xronologik noaniqlik faqat 84/6 443 kuzatuvga noyob bog‘landi. TON1 da 4 ta noaniq source match, 29 ta yaroqsiz NOAA qatori va 22 ta takrorlangan tozalangan yosh; TON2 da 22 ta yaroqsiz NOAA qatori va 9 ta takrorlangan yosh aniqlandi. δ13C ham o‘simlik qoplami, tuproq uglerodi, gidrologiya, suv stressi, g‘or jarayonlari va diagenetik ta’sirlarni aks ettirishi mumkin; uni mustaqil kalibrlashsiz to‘g‘ridan-to‘g‘ri temperatura yoki yog‘ingarchilikka aylantirmaymiz.
 
 ## 4. Daraxt halqalari
 
@@ -107,7 +109,7 @@ Bu ma’lumotlar model mahsuloti sifatida qaralishi kerak; ularni mahalliy gidro
 
 ## 7. Arxeologik saytlar reyestri
 
-data/master_220_sites.json da 220 sayt bor. Dataset registry 20 yozuvdan iborat; audit davomida uchta hali import qilinmagan nomzod forcing manbasi topilmadi (eVolv2k, NASA GISS SAOD, GloSSAC). ERA5 legacy keshlarining holati registryda NOT_VERIFIED deb belgilandi. Auditda barcha 220 yozuv uchun region, period_start_ce, period_end_ce va geo_unit maydonlari bo‘sh ekanligi aniqlangan. Quyidagi besh nom ikki martadan uchraydi:
+data/master_220_sites.json da 220 sayt bor. Dataset registry 24 yozuvdan iborat; audit davomida uchta hali import qilinmagan nomzod forcing manbasi topilmadi (eVolv2k, NASA GISS SAOD, GloSSAC). ERA5 legacy keshlarining holati registryda NOT_VERIFIED deb belgilandi. Auditda barcha 220 yozuv uchun region, period_start_ce, period_end_ce va geo_unit maydonlari bo‘sh ekanligi aniqlangan. Quyidagi besh nom ikki martadan uchraydi:
 
 - Devatepa
 - Jiydamozortepa
@@ -121,7 +123,8 @@ Axsikent va Qanqa arxeobotanik qoldiqlari inson tanlovi, xo‘jalik faoliyati, s
 
 ## 8. Ushbu bosqichda kiritilgan texnik himoyalar
 
-- scripts/audit_phase1_data.py: data/ ichidagi har bir faylni o‘qib, hajm, SHA-256, format, parse holati, qatorlar, takrorlar, JSON massivlarining xilma-xilligi, vaqt qadami va provenance sidecar mavjudligini inventarizatsiya qiladi.
+- scripts/audit_phase1_data.py: data/ ichidagi har bir faylni o‘qib, hajm, SHA-256, format, parse holati, qatorlar, takrorlar, JSON massivlarining xilma-xilligi, vaqt qadami va provenance sidecar mavjudligini inventarizatsiya qiladi; δ18O va δ13C source audits natijasini birlashtiradi.
+- scripts/audit_d13c_sources.py: to‘rtta speleotema δ13C qatorini NOAA birlamchi fayllari bilan mustaqil tekshiradi.
 - tests/test_phase1_data_audit.py: bo‘sh CSV, buzilgan JSON, past xilma-xillikli qator, oylik vaqt o‘qi, metadata ajratish, SHA-256 va read-only xatti-harakat uchun testlar.
 - CI: to‘liq inventarizatsiya JSON/Markdown hisobotini yaratadi va phase1-data-audit artifact sifatida saqlaydi.
 - uzpac/science/temporal_validation.py: kunlik qator faqat ketma-ket bir kunlik sanalar bo‘lsa qabul qilinadi.
