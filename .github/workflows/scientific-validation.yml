@@ -38,7 +38,13 @@ jobs:
           python -m compileall -q \
             app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
             paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py \
-            integrate_all_external_sources.py seasonal_paleo.py \
+            integrate_all_external_sources.py seasonal_paleo.py paleo_query.py \
+            paleo_feels_like_system.py site_paleo_analyzer.py reconstruct_historical_era.py \
+            core_calibration_220.py build_and_calibrate_220.py calibrate_and_export.py \
+            calibrate_uzb_meteo.py integrate_treerings.py ghg_multi_gas_model.py \
+            ghg_primap_module.py uz_paleo_forecast.py multi_step_forecast.py \
+            predict_baseline.py build_holocene_composite.py build_dual_ssp_dashboard.py \
+            train_co2_ssp_model.py build_final_dashboard.py agro_ghg_220.py \
             provenance_runtime.py soil_self_healing.py uzpac tests scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/phase7_pseudoproxy_experiments.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
