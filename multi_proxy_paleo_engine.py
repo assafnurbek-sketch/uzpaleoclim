@@ -117,7 +117,7 @@ def get_treering_bin(tr_map, y, step_yr):
     return round(sum(vals) / len(vals), 3) if vals else None
 
 def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
-    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "TR-002", "FOR-001"])
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "ISO-005", "ISO-006", "TR-001", "TR-002", "FOR-001", "TREE-004"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
