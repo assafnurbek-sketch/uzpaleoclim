@@ -27,6 +27,33 @@ LEGACY_FORCING_PROFILE = (
     (1650, 0.12, -0.95), (1815, 0.48, -0.45), (1950, 0.02, 0.20),
 )
 
+
+def interpolate_proxy(values: dict[float, float], sorted_years: list[float], year: float) -> float:
+    """Interpolate a proxy value only within verified series coverage.
+
+    Missing/empty series, invalid year ordering, incomplete key maps and
+    out-of-coverage requests fail closed; no edge clamping or zero fallback.
+    """
+    if not values or not sorted_years:
+        raise ValueError("Cannot interpolate: proxy series is empty.")
+    if any(right <= left for left, right in zip(sorted_years, sorted_years[1:])):
+        raise ValueError("Proxy years must be strictly increasing.")
+    if any(key not in values for key in sorted_years):
+        raise ValueError("Proxy year index contains keys absent from the value map.")
+    if year < sorted_years[0] or year > sorted_years[-1]:
+        raise ValueError(
+            f"Requested year {year} is outside proxy coverage "
+            f"{sorted_years[0]}..{sorted_years[-1]}; extrapolation is disabled."
+        )
+    if year in values:
+        return values[year]
+    for left, right in zip(sorted_years, sorted_years[1:]):
+        if left <= year <= right:
+            fraction = (year - left) / (right - left)
+            return values[left] + fraction * (values[right] - values[left])
+    raise ValueError(f"No interpolation interval found for year {year}.")
+
+
 def interpolate_forcing(year: float, profile: tuple[tuple[int, float, float], ...]) -> tuple[float, float]:
     """Linearly interpolate within profile coverage; never extrapolate."""
     if len(profile) < 2:
