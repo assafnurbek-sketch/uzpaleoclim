@@ -38,6 +38,7 @@ def render_markdown(report: dict) -> str:
         "- Missing or non-finite isotope values are excluded, never replaced with zero.",
         "- NOAA chronology uncertainty is linked only when a unique exact-depth match exists.",
         "- Every ingested value is labelled measured; interpolation is not performed here.",
+        "- JSON observations include SHA-256 hashes for NOAA and cleaned files, row references, DOI, and source columns.",
         "",
         "## Interpolation policy",
         "",
