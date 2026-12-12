@@ -5,10 +5,12 @@ import os
 import tempfile
 import unittest
 from types import MethodType
+from unittest.mock import patch
 from pathlib import Path
 
 import integrate_all_external_sources
 from paleo_master_cli import _read_verified_era5_master
+import app_web
 from app_web import UnifiedPaleoHandler
 
 
@@ -83,10 +85,17 @@ class ScientificCacheValidationTests(unittest.TestCase):
 
 
 class FakeResponseHandler:
-    def __init__(self):
+    def __init__(self, path=""):
+        self.path = path
         self.status = None
         self.headers = {}
         self.wfile = io.BytesIO()
+        self._send_json_response = MethodType(
+            UnifiedPaleoHandler._send_json_response, self
+        )
+        self._send_api_error = MethodType(
+            UnifiedPaleoHandler._send_api_error, self
+        )
 
     def send_response(self, status):
         self.status = status
@@ -112,6 +121,28 @@ class ApiErrorResponseTests(unittest.TestCase):
         self.assertEqual(handler.headers["Content-Type"], "application/json; charset=utf-8")
         self.assertEqual(payload["error"]["code"], "scientific_data_unavailable")
         self.assertIn("GloFAS", payload["error"]["message"])
+
+    def test_run_all_endpoint_returns_json_when_scientific_data_is_unavailable(self):
+        handler = FakeResponseHandler("/api/run_all?lat=40.88&lon=71.45")
+        with patch.object(app_web, "run_ml_reconstruction", side_effect=RuntimeError("GloFAS source unavailable.")):
+            UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.wfile.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 503)
+        self.assertEqual(payload["error"]["code"], "scientific_data_unavailable")
+
+    def test_compare_endpoint_returns_json_when_analysis_raises(self):
+        handler = FakeResponseHandler("/api/compare?sites=site_0,site_1")
+        with patch.object(app_web, "run_multi_site_comparison", side_effect=RuntimeError("ERA5 data unavailable.")):
+            UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.wfile.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 503)
+        self.assertIn("ERA5", payload["error"]["message"])
+
+    def test_frontend_uses_checked_json_reader_for_both_analysis_routes(self):
+        source = (Path(__file__).resolve().parents[1] / "app_web.py").read_text(encoding="utf-8")
+        self.assertEqual(source.count("const data = await readApiJson(resp);"), 2)
+        self.assertIn("Server returned HTTP", source)
+        self.assertIn("resp.headers.get(\"content-type\")", source)
 
     def test_invalid_request_uses_client_error_status(self):
         handler = FakeResponseHandler()
