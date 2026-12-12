@@ -92,17 +92,6 @@ jobs:
         run: python scripts/validate_formula_registry.py
       - name: Validate phase 3 instrumental calibration audit
         run: python scripts/validate_calibration_audit.py
-      - name: Fetch provenance-tracked daily ERA5 site data and calculate FAO-56 ET0
-        run: |
-          python scripts/fetch_era5_daily_sites.py \
-            --output-dir "$RUNNER_TEMP/era5-daily-sites"
-      - name: Upload ERA5 daily site data and provenance manifest
-        uses: actions/upload-artifact@v4
-        with:
-          name: uzpac-era5-daily-sites
-          path: ${{ runner.temp }}/era5-daily-sites
-          if-no-files-found: error
-          retention-days: 90
       - name: Fetch fixed PAGES2k v2.0.0 Kyrgyz tree-ring reference series
         run: |
           python scripts/fetch_pages2k_reference_series.py \
