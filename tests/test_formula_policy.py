@@ -70,6 +70,7 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
             "ghg_multi_gas_model.py": "fit_multigas_model",
             "integrate_all_external_sources.py": "evaluate_crops",
             "agro_ghg_220.py": "run_agro_ghg_220",
+            "ml_paleo_ensemble.py": "run_ml_reconstruction",
         }
         for filename, function_name in expected.items():
             source = (ROOT / filename).read_text(encoding="utf-8")
@@ -90,6 +91,8 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
             "train_co2_ssp_model.py",
             "build_dual_ssp_dashboard.py",
             "build_final_dashboard.py",
+            "build_holocene_composite.py",
+            "calibrate_uzb_meteo.py",
         ]
         for filename in expected:
             source = (ROOT / filename).read_text(encoding="utf-8")
