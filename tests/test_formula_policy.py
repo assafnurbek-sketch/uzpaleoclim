@@ -56,6 +56,17 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
                 with self.assertRaises(ScientificFormulaBlocked):
                     call()
 
+    def test_api_reports_scientific_gate_as_unavailable_not_internal_error(self):
+        from app_web import classify_analysis_exception
+        from uzpac.api.errors import ScientificInputUnavailable
+
+        error = classify_analysis_exception(
+            ScientificFormulaBlocked("unverified formula blocked")
+        )
+        self.assertIsInstance(error, ScientificInputUnavailable)
+        self.assertEqual(error.status, 422)
+        self.assertIn("scientific verification", error.message)
+
     def test_importing_external_sources_does_not_write_cache(self):
         repo_root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as tmp:
