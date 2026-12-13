@@ -14,7 +14,7 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["mode"], "data_analysis")
         self.assertEqual(result["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
         self.assertEqual(result["data_analysis"]["formula_registry"]["formula_count"], 48)
-        self.assertEqual(result["data_analysis"]["dataset_count"], 25)
+        self.assertEqual(result["data_analysis"]["dataset_count"], 26)
         self.assertEqual(result["data_analysis"]["formula_registry"]["exploratory_allowlisted_count"], 10)
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_implemented_count"], 6)
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_unimplemented_count"], 4)
