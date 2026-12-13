@@ -46,7 +46,7 @@ def require_scientific_formula_use(
 
     records = payload.get("formulas")
     if (
-        payload.get("schema_version") != "1.0.0"
+        payload.get("schema_version") != "1.1.0"
         or not isinstance(records, list)
         or not records
         or payload.get("formula_count") != len(records)
@@ -82,7 +82,12 @@ def require_scientific_formula_use(
         if record is None:
             blocked.append(f"{formula_id}=UNREGISTERED")
             continue
-        if record.get("status") != "SCIENTIFICALLY_VERIFIED":
+        if (
+            record.get("status") != "SCIENTIFICALLY_VERIFIED"
+            or record.get("mode_permissions", {}).get("scientific_reconstruction") != "ALLOW_SCIENTIFIC"
+            or record.get("case2_gate") != "APPROVED_AFTER_INDEPENDENT_REVIEW"
+            or not record.get("scientific_review_evidence")
+        ):
             blocked.append(
                 f"{formula_id}={record.get('status', 'UNCLASSIFIED')}"
                 f"/{record.get('execution_policy', 'NO_POLICY')}"
@@ -94,7 +99,15 @@ def require_scientific_formula_use(
         details = []
         for formula_id in requested:
             record = by_id.get(formula_id)
-            if record is None or record.get("status") == "SCIENTIFICALLY_VERIFIED":
+            if (
+                record is None
+                or (
+                    record.get("status") == "SCIENTIFICALLY_VERIFIED"
+                    and record.get("mode_permissions", {}).get("scientific_reconstruction") == "ALLOW_SCIENTIFIC"
+                    and record.get("case2_gate") == "APPROVED_AFTER_INDEPENDENT_REVIEW"
+                    and record.get("scientific_review_evidence")
+                )
+            ):
                 continue
             symbol = str(record.get("symbol") or "Unnamed method")
             status = str(record.get("status") or "UNCLASSIFIED")

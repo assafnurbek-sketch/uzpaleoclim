@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "audit_date": "2026-12-13",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
@@ -68,7 +68,12 @@
         "Matched cave precipitation δ18O, drip-water/calcite δ18O, cave temperature/humidity and seasonal recharge monitoring",
         "Co-located instrumental seasonal temperature and precipitation-isotope targets; archive-specific calibration and independent chronological holdout"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "ISO-002",
@@ -84,7 +89,12 @@
         "Matched precipitation amount/isotope and drip-water/calcite monitoring for the same cave systems",
         "Independent holdout and uncertainty in slope, intercept, chronology and residuals"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "ISO-003",
@@ -100,7 +110,12 @@
         "Only use a genuine, independently sourced lake archive with its own site, core, proxy measurements, chronology and uncertainty if lake evidence is intended",
         "Archive-specific proxy-system model and leave-one-archive-out validation"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "ISO-004",
@@ -116,7 +131,12 @@
         "Proxy-specific calibration skill and uncertainty estimates; no distance-only coefficient",
         "Blocked cross-validation and leave-one-proxy/site-out sensitivity"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "ISO-005",
@@ -132,7 +152,16 @@
         "Retain absolute proxy levels or document a justified centering strategy; uncertainty-aware binning with sample counts",
         "Unit tests for ka/year conversion, BCE/CE boundaries, age uncertainty and bin-width sensitivity"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Preserve archive identity and raw source values alongside all centred/binned values.",
+        "Do not compare per-record centred levels as absolute climate; age uncertainty must remain visible."
+      ]
     },
     {
       "id": "ISO-006",
@@ -148,7 +177,16 @@
         "Source-specific maximum-gap threshold and interpolation error model",
         "Tests for duplicate anchors, out-of-range values, long gaps and propagated uncertainty"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Interpolate only between valid, strictly ordered source anchors.",
+        "Never edge-clamp or substitute zero; report gap size and the absence of propagated interpolation uncertainty."
+      ]
     },
     {
       "id": "TR-001",
@@ -164,7 +202,12 @@
         "Documented detrending/standardization method, replication depth and chronology statistics such as EPS",
         "Calibration-only preprocessing, blocked chronology holdout and low-frequency sensitivity"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "TR-002",
@@ -180,7 +223,12 @@
         "Matched instrumental/reanalysis climate-growth overlap; site/species-specific response coefficients with uncertainty",
         "Causal trailing-window tests, chronological holdout and independent site validation"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "TR-003",
@@ -196,7 +244,12 @@
         "Season-specific calibration with uncertainty and physical interpretation for each proxy",
         "Seasonal blocked holdout and comparison against seasonal climatology baseline"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "FOR-001",
@@ -212,7 +265,12 @@
         "Documented forcing-to-temperature response model with spatial/temporal scope and uncertainty",
         "Parser fixtures, chronology overlap, sensitivity analysis and independent model comparison"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "HYD-001",
@@ -228,7 +286,12 @@
         "Calibrated rainfall-runoff/routing model and matched gauge discharge observations",
         "Water-balance closure and gauge-based temporal holdout metrics"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "HYD-002",
@@ -244,7 +307,12 @@
         "Convert discharge volume to depth using basin area and documented irrigation delivery efficiency",
         "Dimensional tests and independently checked catchment water balance"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "SOIL-001",
@@ -260,7 +328,16 @@
         "Locally measured soil profiles and property-specific calibration; retain predicted versus observed distinction",
         "Spatially independent bias/RMSE and prediction-interval coverage"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Soil score is heuristic only; never describe it as a measured soil profile or palaeoclimate variable.",
+        "SoilGrids predictions must retain their modelled-data label and spatial uncertainty."
+      ]
     },
     {
       "id": "AGRO-001",
@@ -276,7 +353,16 @@
         "FAO-56 Penman–Monteith ET0; consistent precipitation and ET0 aggregation periods",
         "Station/reanalysis comparison, unit checks and seasonal bias"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Temperature-multiplier ET0 is not FAO-56 Penman–Monteith.",
+        "P/ET0 may be calculated only over matching temporal aggregation periods."
+      ]
     },
     {
       "id": "AGRO-002",
@@ -292,7 +378,16 @@
         "Validated crop model or explicitly named suitability method; independent modern yield/suitability observations",
         "Keep suitability distinct from yield; spatial/temporal holdout and sensitivity analysis"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "The index is not crop yield or a validated crop model.",
+        "δ13C must not be interpreted as vegetation percentage without an archive-specific proxy model."
+      ]
     },
     {
       "id": "CAL-001",
@@ -308,7 +403,12 @@
         "Fit bias correction only on training period; no future target window or evaluation-period fallback",
         "Chronological blocked holdout and regression test proving evaluation years never enter fitting"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "CAL-002",
@@ -324,7 +424,12 @@
         "Geodesic/grid-cell selection with representativeness criteria; no global-mean fallback as site calibration",
         "Spatial holdout and nearest-grid sensitivity diagnostics"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "CAL-003",
@@ -340,7 +445,12 @@
         "Fit all transforms and ridge coefficients inside each training fold only",
         "Nested chronological validation and leakage regression tests"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "CAL-004",
@@ -356,7 +466,12 @@
         "Uncertainty-aware proxy-to-climate regression; no arbitrary slope floor",
         "Independent holdout and sensitivity to chronology/target uncertainty"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "ML-001",
@@ -372,7 +487,16 @@
         "Benchmark RF/GBR/GPR against regularized linear, climatology and persistence; calibrate ensemble weights and total uncertainty",
         "Blocked temporal, leave-one-site-out, leave-one-proxy-out and interval-coverage tests"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Label all outputs EXPLORATORY; model weights and hyperparameters are not skill-calibrated.",
+        "Do not interpret ensemble spread as total proxy, chronology, calibration or structural uncertainty."
+      ]
     },
     {
       "id": "ML-002",
@@ -388,7 +512,16 @@
         "All preprocessing and feature selection fitted within training folds",
         "Rolling-origin/blocked temporal and spatial holdout with identical-date baselines"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Use chronological blocked validation and identical holdout dates for all baselines.",
+        "Do not treat software-level holdout checks as millennial proxy validation."
+      ]
     },
     {
       "id": "MET-001",
@@ -404,7 +537,12 @@
         "Prespecify independent evaluation interval and missing-value policy",
         "Known-answer tests and identical-sample verification"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "MET-002",
@@ -420,7 +558,12 @@
         "Climatology and one-step persistence computed on the same verification dates as candidate model",
         "Baseline protocol tests; label one-step persistence accurately"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "GHG-001",
@@ -436,7 +579,12 @@
         "Use a named IPCC formulation with concentration-dependent overlap corrections and versioned constants",
         "Published benchmark reproduction and gas-by-gas sensitivity tests"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "GHG-002",
@@ -452,7 +600,12 @@
         "Use standardized GWP aggregation or rename output RF-equivalent CO2 concentration with assumptions",
         "Known-answer tests and comparison to chosen standard"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "GHG-003",
@@ -468,7 +621,12 @@
         "Documented carbon-cycle and climate-response emulator; no linear emissions-to-ppm substitution",
         "Reproduce published concentration/forcing/temperature benchmarks and uncertainty ranges"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "GHG-004",
@@ -484,7 +642,12 @@
         "Apply logarithmic forcing only to concentration ratios and identify coefficient/version",
         "Known-answer tests and compare with IPCC forcing values"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "SCEN-001",
@@ -500,7 +663,12 @@
         "Validated climate-response emulator; synthetic scenarios must remain test-only",
         "Out-of-sample hindcast and ensemble uncertainty; never label arbitrary proxy scaling a forecast"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "TREE-004",
@@ -516,7 +684,12 @@
         "Centered window allowed only as retrospective smoother; causal mode must use past-only data",
         "Tests that future observations are excluded from forecast/validation modes"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "ISO-007",
@@ -532,7 +705,12 @@
         "Strict interpolation policy; no endpoint clamp or zero substitution",
         "Tests for outside-coverage, missing values, duplicate ages and maximum gaps"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "HOL-001",
@@ -548,7 +726,16 @@
         "Proxy-system-specific composite with age uncertainty propagation and transparent weighting",
         "Leave-one-record-out, pseudoproxy and independent reconstruction comparison"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Keep each archive's raw series and chronology uncertainty separate from the composite.",
+        "Do not interpret per-record centred composite levels as absolute climate."
+      ]
     },
     {
       "id": "GHG-005",
@@ -564,7 +751,12 @@
         "All feature scaling, lag selection and regression fitting confined to training folds",
         "Nested chronological holdout and comparison against climatology/persistence"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "GHG-006",
@@ -580,7 +772,12 @@
         "Carbon-cycle mass balance and documented climate response; no fixed emissions/concentration ratio",
         "Published scenario benchmark reproduction and uncertainty analysis"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "AGRO-003",
@@ -596,7 +793,16 @@
         "Daily GDD with documented base temperature; ET0 from full FAO-56 inputs, not latitude-only PET heuristic",
         "Station comparison and sensitivity to crop/season parameters"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Synthetic daily temperature cycles and latitude-only PET remain explicit approximations.",
+        "Do not present the result as observed historical crop productivity or climate."
+      ]
     },
     {
       "id": "HYD-003",
@@ -612,7 +818,12 @@
         "Convert all water terms to common depth/volume/time units and model conveyance losses",
         "Dimensional tests, water-balance closure and gauge validation"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "SYN-001",
@@ -628,7 +839,12 @@
         "Keep strictly in synthetic/test namespace and prevent scientific feature ingestion",
         "Test provenance class remains SYNTHETIC_TEST and scientific gates always reject it"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "TR-004",
@@ -644,7 +860,16 @@
         "Test log-linear detrending against alternative standardization and biological-growth assumptions",
         "Calibration-only fit and independent site/species sensitivity"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "ALLOW_LABELLED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      },
+      "exploratory_conditions": [
+        "Fit detrending only on the calibration interval and preserve the original measurements.",
+        "Species/site-specific trend assumptions remain unvalidated; label output exploratory."
+      ]
     },
     {
       "id": "TR-005",
@@ -660,7 +885,12 @@
         "EPS interpretation with documented assumptions and minimum replication policy",
         "Known-answer EPS tests and sensitivity to missing cores/replication"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "CAL-005",
@@ -676,7 +906,12 @@
         "Fit OLS only within calibration period; quantify slope/intercept and residual uncertainty",
         "Independent chronological holdout; no automatic transfer to millennial intervals"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "VAL-001",
@@ -692,7 +927,12 @@
         "Expanding-window blocked validation with prespecified block size",
         "Compare with identical-date climatology/persistence and report fold variability"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "VAL-002",
@@ -708,7 +948,12 @@
         "Autocorrelation-aware phase-randomized surrogate test and multiplicity correction",
         "Simulation-based Type-I error checks; interpret association, not causation"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "MET-003",
@@ -724,7 +969,12 @@
         "Calculate RE and CE with their distinct training/verification reference means",
         "Known-answer tests and report reference period alongside score"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "MET-004",
@@ -740,7 +990,12 @@
         "Empirical CRPS plus separate interval calibration/coverage assessment",
         "Known-answer CRPS tests and withheld empirical coverage"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "GEO-001",
@@ -756,7 +1011,12 @@
         "Document geodesic distance, elevation mismatch and mapping tolerances as project choices",
         "Spatial holdout and mapping sensitivity; never imply universal physical cutoff"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "HYD-004",
@@ -772,7 +1032,12 @@
         "FAO-56 Penman–Monteith reference ET0 with explicit units and missing-input failure",
         "Compare with independent station ET0/meteorological inputs; report reanalysis limitation"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "AGRO-004",
@@ -788,7 +1053,12 @@
         "FAO-56 root-zone water accounting with measured/sourced soil and crop parameters",
         "Water-balance closure and independent modern soil/crop validation"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "HYD-005",
@@ -804,7 +1074,12 @@
         "Mass-balance closure and runoff-depth/discharge conversion with explicit units",
         "Independent gauge validation and residual/sensitivity checks"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     },
     {
       "id": "GHG-007",
@@ -820,7 +1095,12 @@
         "Myhre logarithmic CO2 forcing approximation only within its stated concentration domain",
         "Known-answer comparison with published forcing calculations; not a full multi-gas scenario model"
       ],
-      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+      "mode_permissions": {
+        "data_analysis": "DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+      }
     }
   ],
   "closure": {
@@ -830,5 +1110,44 @@
     "scientifically_verified": 0,
     "rule": "Do not change formula status to SCIENTIFICALLY_VERIFIED without source-backed, archive/site/season-specific evidence, calibration and independent validation. Existing invalid or noncausal methods remain blocked or retrospective-only.",
     "comparison_status": "Historical site/oasis comparison outputs are not accepted as validated results. The live comparison path invokes guarded ML and seasonal reconstruction; it remains blocked until Case 2 calibration evidence is available. A metadata/coverage comparison must not be presented as climate reconstruction."
+  },
+  "calculation_modes": {
+    "data_analysis": {
+      "label": "DATA_ANALYSIS",
+      "purpose": "Descriptive inspection of verified observations, proxy coverage, metadata, chronology and statistical properties.",
+      "formula_execution": "DISABLED",
+      "reconstruction_claims": false,
+      "readiness_requires": [
+        "source_provenance_verified",
+        "dataset_integrity_verified",
+        "coverage_reported"
+      ]
+    },
+    "exploratory_reconstruction": {
+      "label": "EXPLORATORY_NOT_VALIDATED",
+      "purpose": "Explicitly opted-in exploratory calculations using only formula records that allow labelled exploratory use.",
+      "formula_execution": "ALLOWLIST_ONLY",
+      "reconstruction_claims": false,
+      "readiness_requires": [
+        "explicit_user_opt_in",
+        "all_formula_ids_registered_and_allowed",
+        "source_provenance_verified",
+        "input_coverage_checked",
+        "uncertainty_and_limitations_reported"
+      ]
+    },
+    "scientific_reconstruction": {
+      "label": "SCIENTIFICALLY_VALIDATED_RECONSTRUCTION",
+      "purpose": "Scientific reconstruction only after formula-specific calibration, independent validation and approval.",
+      "formula_execution": "SCIENTIFICALLY_VERIFIED_ONLY",
+      "reconstruction_claims": true,
+      "readiness_requires": [
+        "all_formulae_scientifically_verified",
+        "archive_specific_calibration",
+        "independent_validation",
+        "chronology_uncertainty_propagated",
+        "source_provenance_verified"
+      ]
+    }
   }
 }
