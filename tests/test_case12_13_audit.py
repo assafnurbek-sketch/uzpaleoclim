@@ -51,5 +51,6 @@ def test_output_bundle_is_reproducible_and_does_not_touch_inputs(tmp_path: Path)
     report = build_report()
     write_report(report, tmp_path)
     assert json.loads((tmp_path / "case12_13_audit.json").read_text())["audit_id"] == report["audit_id"]
-    assert "lake_p" in render_markdown(report)
+    assert any("lake_p" in str(row.get("expression", "")) for row in report["formulas"])
+    assert "Dataset audit" in render_markdown(report)
     assert (tmp_path / "sha256_manifest.json").is_file()
