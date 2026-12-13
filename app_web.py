@@ -2891,6 +2891,9 @@ function renderDataAnalysisReport(data) {
     "SCIENTIFICALLY CALIBRATED MODELS: " + (inventory.calibration?.scientifically_calibrated_models ?? "not recorded"),
     "EXPLORATORY ALLOWLIST: " + (inventory.formula_registry?.exploratory_allowlisted_count ?? "not reported") + " formulas; runtime implementations: " + (inventory.formula_registry?.runtime_implemented_count ?? "not reported"),
     "ML READINESS: " + (data.ml_readiness?.status ?? "not reported"),
+    "PHASE 3/4: " + (data.calibration_validation?.scientific_status ?? "not reported"),
+    "SCIENTIFICALLY CALIBRATED MODELS: " + (data.calibration_validation?.scientifically_calibrated_models ?? 0),
+    "BAYESIAN READINESS: " + (data.calibration_validation?.uncertainty?.bayesian_hierarchical_readiness?.status ?? "not reported"),
     "",
     "DATASETS:"
   ];
@@ -2933,9 +2936,18 @@ function renderOasisEvidenceReport(data) {
     lines.push("  Historical period: " + unit.historical_period_scope);
     lines.push("  Geometry: " + unit.geometry_status + "; confirmed polygon: " + unit.confirmed_polygon_available);
     lines.push("  Numeric comparison: " + unit.numeric_regional_comparison);
+    for (const site of (unit.site_candidates || [])) {
+      lines.push("  Candidate site: " + site.name + " [" + site.site_id + "] @ " + site.latitude + ", " + site.longitude + " | " + site.membership_status + " | citation=" + (site.citation_status || "not recorded"));
+    }
     for (const group of (unit.evidence_groups || [])) lines.push("  " + group.id + ": " + group.status);
     for (const note of (unit.notes || [])) lines.push("  Limitation: " + note);
   }
+  lines.push("", "SOURCE CATALOG (review status retained):");
+  for (const source of (data.source_catalog || [])) {
+    lines.push("• " + source.source_id + " | " + source.title + " | " + (source.year || "year n/a") + " | " + source.review_status + " | " + (source.url || source.doi || ""));
+  }
+  lines.push("", "REGIONAL EVIDENCE RECORDS:");
+  for (const source of (data.regional_evidence_records || [])) lines.push("• " + source.id + " | " + source.status + " | " + source.citation);
   lines.push("", "REGISTERED DATASETS:");
   for (const item of (data.dataset_evidence || [])) {
     lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status + " | " + item.coverage_for_requested_period + " | region=" + item.region_assignment);
