@@ -56,11 +56,12 @@
       "elevation_m": 3226,
       "coordinate_source": "Existing NOAA/SISAL site metadata recorded in the UzPaC registry."
     },
-    "match_status": "POTENTIAL_SAME_CAVE_NAME_AND_REGION; EXACT_SAMPLE_OR_ENTITY_CROSSWALK_NOT_VERIFIED",
+    "match_status": "SITE_NAME_AND_REGION_COMPATIBLE; EXACT_2012_WATER_SAMPLE_TO_TON1_TON2_SPECIMEN_CROSSWALK_NOT_ESTABLISHED",
     "match_limitations": [
       "The poster identifies Tonnelnaya Cave in the Hodja Gur Gur Ata / Baysun Tau area near 38°N, 67°E, but does not publish an exact cave coordinate in the inspected text.",
       "The poster does not identify the modern water samples as being directly paired with the specific TON1 or TON2 stalagmite specimens.",
-      "No SISAL_monv1 monitoring record is linked to Tonnel'naya site_id 9; its monitoring flag is 'no'."
+      "No SISAL_monv1 monitoring record is linked to Tonnel'naya site_id 9; its monitoring flag is 'no'.",
+      "Cheng et al. (2016) gives Ton cave coordinates 38°24′N, 67°14′E and confirms TON-1/TON-2 were collected in 2011, but the 2012 poster's water sample IDs 2–5 are not linked to either stalagmite specimen or a named drip site."
     ]
   },
   "scientific_interpretation_reported_by_source": [
@@ -87,7 +88,10 @@
       "Original sample metadata, analytical precision, standards and any supplementary raw data.",
       "Repeated precipitation δ18O/δ2H, dripwater δ18O/δ2H, drip rate and cave microclimate observations across seasons and years.",
       "Modern/farmed carbonate δ18O/δ13C and an explicit link to the relevant speleothem entity.",
-      "For δ13C interpretation: soil/vegetation context, cave pCO2, drip rate, hydrological state and modern carbonate observations."
+      "For δ13C interpretation: soil/vegetation context, cave pCO2, drip rate, hydrological state and modern carbonate observations.",
+      "Retrieve original Ton cave logger time series and Supplementary Figure 2 source data, with deployment dates, interval and calibration metadata.",
+      "Obtain an explicit sample-to-drip-site-to-TON-1/TON-2 specimen crosswalk; site-name similarity is insufficient.",
+      "Obtain dated modern/farmed calcite δ18O/δ13C paired with dripwater isotopes and cave microclimate; no such series was identified in the inspected sources."
     ]
   },
   "preservation": {
@@ -96,5 +100,11 @@
     "existing_calibration_coefficients_modified": false,
     "reconstruction_outputs_modified": false,
     "synthetic_values_created": false
+  },
+  "monitoring_followup": {
+    "primary_source_audit": "data/external_sources/cave_monitoring_followup_evidence.json",
+    "finding": "Cheng et al. (2016) explicitly report nearly constant Ton cave RH (~100%) and temperature (~3.1 °C); the author-contribution statement confirms the original field team obtained cave monitoring data.",
+    "raw_monitoring_series": "NOT_RETRIEVED_FROM_PUBLICLY_INSPECTED_ARTICLE",
+    "modern_carbonate": "No modern/farmed calcite isotope time series identified; TON-1/TON-2 subsamples are speleothem archive measurements."
   }
 }
