@@ -13,7 +13,6 @@ class OasisDemMetricGateTests(unittest.TestCase):
         }
         self.metadata = {
             "region_id": "test_oasis",
-            "geometry": self.geometry,
             "crs": "EPSG:32642",
             "source_map_id": "MAP-001",
             "map_scale": "1:50000",
