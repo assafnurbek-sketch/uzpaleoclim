@@ -142,3 +142,86 @@ Shu sababli:
 - Létolle et al. 2007. https://doi.org/10.1016/j.quaint.2007.03.003
 - Krivonogov et al. 2014. https://doi.org/10.1016/j.gr.2014.02.004
 - Deom & Sala 2022. https://doi.org/10.24425/sq.2022.140886
+
+
+## Amudaryo va Sirdaryo paleoo‘zanlari: geofazoviy inventar — 2-bosqich
+
+### 9. Xarita manbalari va ularning fazoviy maqomi
+
+Quyidagi nashr xaritalari paleoo‘zanlarni keyinchalik GIS’da raqamlashtirish uchun manba sifatida ro‘yxatga olindi. Ularning hech biri hozircha UzPaC repository ichida georeferenslangan vektor chiziqlar sifatida mavjud emas.
+
+| Xarita | Qamrov va mazmun | Fazoviy holat |
+|---|---|---|
+| Krivonogov et al. (2014), Fig. 12, p. 293 | Amudaryo va Sirdaryo deltalarining zamonaviy/qadimgi o‘zanlari, arxeologik obyektlar va 14C namuna joylari; Orol qirg‘og‘i 1960-yil holatida | Nashr xaritasi; georeferenslanmagan, vektor yo‘q |
+| Krivonogov et al. (2014), Fig. 13, p. 294 | 2004-yil ASTER tasviri va Orol qurigan tubidagi o‘rta asr Sirdaryo deltasi talqini | Raster/izohli tasvir; maqola Fig. 12 ga qarab georeferenslashni ko‘rsatadi |
+| Krivonogov et al. (2014), Fig. 15, p. 297 | Sariqamish havzasi: SRTM DEM umumiy ko‘rinishi, 1:200 000 xarita va balandlik profili | Masshtab ko‘rsatilgan; nazorat nuqtalari hali olinmagan |
+| Deom & Sala (2022), Fig. 1, p. 96 | Sirdaryo deltasining sharqiy qismi; faol kanallar ko‘k, quruq paleodistributarlar havorang | Sun’iy yo‘ldosh xaritasi va muallif talqini; vektor fayl yo‘q |
+| Deom & Sala (2022), Fig. 3, p. 98 | Sirdaryo deltasining uchta to‘rtlamchi davr bosqichi va qadimgi janubi-g‘arbiy/g‘arbiy yo‘nalishlari | Relyef xaritasi; bosqich chiziqlari mustaqil sanalangan kanal geometriyasi emas |
+| UNESCO Aral Sea Project (1998), Fig. 2 | Orol havzasining umumlashtirilgan paleogidrologik xaritasi: Amudaryo, Sirdaryo, Uzboy, Sariqamish, Zarafshon va qadimgi deltalar | Mintaqaviy sxema; aniq koordinata olish uchun yaroqsiz |
+
+### 10. Nashrda berilgan koordinatali namuna nuqtalari
+
+Krivonogov et al. (2014) Table 4 dagi koordinatalar data/amudarya_syrdarya_dated_sample_sites.geojson fayliga nuqta geometriyasi sifatida ko‘chirildi. Koordinata tartibi GeoJSON talabi bo‘yicha longitude, latitude. Jadvalda berilgan 4 kasr xonasi manbaning yozuv aniqligidir; haqiqiy geodezik xatolik maqolada ko‘rsatilmagan.
+
+| Havza / o‘zan | Namuna | Kenglik N | Uzunlik E | Manbada berilgan kalibrlangan yosh |
+|---|---|---:|---:|---|
+| Sirdaryo — Kuvandaryo | AA-93680, chig‘anoq qoldiqlari | 45.2783 | 62.1718 | 1730–1930 cal BP |
+| Sirdaryo — Inkardaryo | AA-93682, yog‘och | 44.4899 | 65.0931 | Sana manbada rad etilgan |
+| Sirdaryo — Inkardaryo | AA-93683, yog‘och | 44.4746 | 65.1628 | Sana manbada rad etilgan |
+| Sirdaryo — Karadaryo | AA-93684, Potamogeton pectinatus mevasi | 44.2879 | 65.1042 | 6170–6290 cal BP |
+| Sirdaryo deltasi — Daryaliq | AA-93681, ikki pallali mollyuska chig‘anog‘i | 44.6117 | 65.2103 | 10 770–11 190 cal BP |
+| Amudaryo — Oqchadaryo | AA-59336, chig‘anoq va Chara oogoniyasi, 450–460 cm | 43.1407 | 60.6118 | 740–920 cal BP |
+| Amudaryo — Oqchadaryo | AA-59337, chig‘anoq va Chara oogoniyasi, 790–800 cm | 43.1407 | 60.6118 | 930–1090 cal BP |
+| Amudaryo — Oqchadaryo | AA-59334, chig‘anoqlar, 500 cm | 42.0637 | 61.4575 | 6490–6940 cal BP |
+
+**Xronologik ehtiyot chorasi:** Inkardaryo bo‘yicha ikki yog‘och sanasi maqolada rad etilgan. Nuqtalar namuna joyini ko‘rsatish uchun saqlanadi, lekin ular xronologik kalibrlashga kiritilmaydi. Qolgan kalibrlangan oraliqlar ham faqat tegishli namuna/materialga tegishli; ular butun kanalning uzluksiz faoliyat davri emas.
+
+### 11. Paleokanal yo‘nalishlari: hozirgi manba talqinlari
+
+**Amudaryo tizimi**
+- Oqchadaryo: Dodson et al. (2015) qadimgi tarmoqni hozirgi Urganch/Turtko‘l atroflaridan shimoli-sharqqa, keyin shimolga Orol tomon yo‘nalgan deb tasvirlaydi. Krivonogov et al. (2014) Oqchadaryo subdeltasida sharqiy va g‘arbiy tarmoqlarni, shuningdek turli davrda suv olgan kanallarni alohida muhokama qiladi.
+- Daudan: Krivonogov et al. (2014) uni Sariqamish subdeltasidagi qadimgi davrda faol asosiy kanallardan biri sifatida ko‘rsatadi.
+- Kunya-Daryo/Daryalik: shu sintezda Sariqamish subdeltasining ikkinchi asosiy kanali; mualliflar uning nisbiy ahamiyati davrlar bo‘yicha o‘zgarganini yozadi. Toponim variantlari alohida saqlanadi.
+- Uzboy: Sariqamishdan janubga, keyin g‘arbga Kaspiy tomonga boradigan relikt yo‘nalish sifatida tasvirlanadi. Uning faollashuvi va Amudaryo bilan bog‘lanish vaqtlari bo‘yicha yagona, bahssiz xronologiya yo‘q.
+
+**Sirdaryo tizimi**
+- Inkardaryo, Janadaryo, Kuvandaryo va Karadaryo: Krivonogov et al. (2014) ularni Orolning quyi deltasi bo‘ylab turli davrlarda ishlagan alohida o‘zanlar sifatida ko‘rsatadi. Janadaryo va Kuvandaryo taxminan 2.7–2.5 ka cal BP da shakllangan deb taklif qilinadi; Inkardaryo bo‘yicha 4–3 ka cal BP arxeologik xronologiya berilgan. Keyingi faollik epizodlari alohida oraliqlar sifatida saqlanadi.
+- Jankent va Kerderi tarmoqlari: maqolada taxminan 1.0 va 0.8–0.4 ka cal BP davrlarida faol bo‘lgan tarmoqlar sifatida muhokama qilinadi; ular Janadaryo/Kuvandaryo bilan bitta chiziqqa birlashtirilmaydi.
+- Daryaliq Takir o‘ng sohili: Deom & Sala (2022) Tomenarykdan janubi-sharqda boshlanib Diirmentobegacha shimoli-g‘arbga yo‘nalgan paleotarmoqlarni tasvirlaydi. Shieli, Nansai, Koksu, Karaozek, Kalmas va Baladonyz nomlari manbada uchraydi. Holotsen toshqin faollashuvlarining aniq sanalari berilmagan.
+
+### 12. Geometriya va xronologiya ishonchliligi
+
+UzPaC geofazoviy inventarida ikki mustaqil ishonchlilik o‘qi qo‘llanadi:
+
+**Geometriya**
+- PUBLISHED_COORDINATE_POINT_ONLY: maqolada koordinatasi berilgan namuna nuqtasi; koordinata aniqligi/xatoligi alohida berilmagan.
+- PUBLISHED_MAP_ONLY_NOT_GEOREFERENCED: nashr xaritasida chiziq yoki hudud ko‘rsatilgan, lekin GIS vektori/georeferenslash mavjud emas.
+- GEOMETRY_DIGITIZED_WITH_RMSE: kelajakdagi holat; faqat nazorat nuqtalari, transformatsiya va RMSE hujjatlashtirilgandan keyin qo‘llanadi.
+
+**Xronologiya**
+- A: qabul qilingan, manbada kalibrlangan radiokarbon intervali bor; ishonchlilik faqat namuna nuqtasi va uning kontekstiga taalluqli.
+- B: manbada xaritalangan geomorfologik obyekt bor, ammo kanal segmenti uchun bevosita sana yoki ochiq vektor yo‘q.
+- C: arxeologik/tarixiy yoki umumlashtirilgan sintez xronologiyasi; taxminiy yoki bahsli.
+- D: faollik qayd etilgan, ammo sana aniqlanmagan.
+- X: manba rad etgan sana yoki xronologik jihatdan yaroqsiz natija; joylashuv saqlanadi, xronologik moslashtirishdan chiqariladi.
+
+Geometriya ishonchliligi bilan xronologiya ishonchliligi bir-biriga ko‘chirilmaydi. Masalan, koordinatasi aniq berilgan nuqtaning yoshi kanalning butun uzunligi bo‘ylab faoliyat sanasini belgilamaydi.
+
+### 13. GIS raqamlashtirishning keyingi texnik talablari
+
+1. Har bir nashr xaritasi alohida raster sifatida olinadi va sahifa/rasm raqami bilan arxivlanadi.
+2. Georeferenslashda nazorat nuqtalari, koordinata tizimi, transformatsiya turi va RMSE qayd etiladi.
+3. Har bir kanal alohida line feature bo‘ladi; nomdosh yoki tarixiy toponimlar crosswalk tekshiruvisiz birlashtirilmaydi.
+4. Kanal geometriyasi va xronologiya manbasi alohida saqlanadi.
+5. Sentinel/Landsat va DEM yordamida zamonaviy morfologik izlar tekshirilishi mumkin, ammo sun’iy yo‘ldosh tasviri o‘zi qadimgi kanalning yoshini bermaydi.
+6. Geometriya manbasi yoki sanasi noma’lum bo‘lsa, chiziq taxminan chizilmaydi; obyekt REFERENCE_MAP_ONLY_NOT_DIGITIZED yoki UNDATED holatida qoladi.
+
+### Fazoviy fayllar
+
+- data/amudarya_syrdarya_dated_sample_sites.geojson — manbada koordinatasi berilgan 8 ta namuna nuqtasi.
+- data/amudarya_syrdarya_spatial_inventory.json — xarita manbalari, kanal koridorlari, yo‘nalish talqinlari va ishonchlilik mezonlari.
+
+Manbalar:
+- Krivonogov et al. (2014), Fig. 12–15 va Table 4. https://doi.org/10.1016/j.gr.2014.02.004
+- Deom & Sala (2022), Fig. 1 va Fig. 3. https://doi.org/10.24425/sq.2022.140886
+- UNESCO Aral Sea Project (1998), Fig. 2. https://cawater-info.net/bk/water_land_resources_use/english/english_ver/pdf/unesco1998en.pdf
