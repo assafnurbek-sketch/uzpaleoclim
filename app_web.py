@@ -3775,7 +3775,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction="ignore")
                 writer.writeheader()
                 writer.writerows(evidence["records"])
-                payload = ("\\ufeff" + buffer.getvalue()).encode("utf-8")
+                payload = buffer.getvalue().encode("utf-8-sig")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/csv; charset=utf-8")
                 self.send_header("Content-Disposition", "attachment; filename=speleothem_proxy_evidence.csv")
