@@ -45,6 +45,16 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
         self.assertIn("scientific gate remains closed", message)
         self.assertNotIn("ISO-004=UNVERIFIED (δ13C)", message)
 
+    def test_scientific_status_alone_does_not_open_the_gate(self):
+        payload = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+        record = next(item for item in payload["formulas"] if item["id"] == "ISO-001")
+        record["status"] = "SCIENTIFICALLY_VERIFIED"
+        with tempfile.TemporaryDirectory() as tmp:
+            registry = Path(tmp) / "registry.json"
+            registry.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ScientificFormulaBlocked, "ISO-001"):
+                require_scientific_formula_use(["ISO-001"], registry_path=registry)
+
     def test_exploratory_formula_is_not_approved_for_reconstruction(self):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "AGRO-002"):
             require_scientific_formula_use(["AGRO-002"])
