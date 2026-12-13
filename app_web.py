@@ -499,7 +499,7 @@ function initUzpSidebarAndInfo() {
       sources: {
         title: "🌐 Open Scientific Data Sources",
         items: [
-          "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing (-300–2026 CE reconstruction).",
+          "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing; coverage depends on the selected period and available source records.",
           "<strong>2. Copernicus ERA5-Land:</strong> Winter, Spring, Summer, and Autumn T_min, T_mean, T_max, and heatwave/cold-spell extremes.",
           "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and soil fertility scores (0–100) across oases and basins.",
           "<strong>4. FAO EcoCrop:</strong> Crop suitability modeling for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate regimes.",
