@@ -200,6 +200,85 @@
         "Each original map requires direct inspection; early maps may derive from Ptolemaic or textual sources.",
         "Not a single authoritative valley or oasis boundary."
       ]
+    },
+    {
+      "id": "TASHKENT_KAMOLIDDIN_ARCHNET_2014",
+      "region_ids": [
+        "tashkent_oasis"
+      ],
+      "citation": "Kamoliddin, S. (2014). Genesis and Stages in Development of the City Culture of Tashkent Oasis.",
+      "url": "https://www.archnet.org/publications/12527",
+      "evidence_type": "historical_geography_archaeological_synthesis",
+      "study_period": "Historical urban development; chapter-level periodisation required",
+      "methods": [
+        "historical and archaeological synthesis"
+      ],
+      "status": "bibliographic_record_reviewed_full_text_and_map_review_pending",
+      "allowed_use": "Source lead for Tashkent oasis urban settlement classification and micro-areas.",
+      "limitations": [
+        "Full text and map plates require direct review.",
+        "Urban culture and settlement distributions do not by themselves define a complete oasis boundary."
+      ]
+    },
+    {
+      "id": "CHOCH_MAMATOV_2025",
+      "region_ids": [
+        "tashkent_oasis"
+      ],
+      "citation": "Mamatov, S. (2025). Village Settlement in the Choch Oasis in the High Middle Ages: A Historical-Geographical Analysis. DOI: 10.69617/nuuz.v1i1.4.1.8828.",
+      "url": "https://doi.org/10.69617/nuuz.v1i1.4.1.8828",
+      "evidence_type": "historical_geography_settlement_distribution",
+      "study_period": "IX–XII centuries CE",
+      "methods": [
+        "historical-geographical analysis",
+        "written-source analysis",
+        "settlement distribution"
+      ],
+      "status": "abstract_and_bibliographic_metadata_reviewed_full_text_and_maps_pending",
+      "allowed_use": "Chach settlement geography and discussion of Chirchiq/Ohangaron basin context for the stated medieval period.",
+      "limitations": [
+        "Village distributions do not define the complete Chach–Ilak boundary.",
+        "Full-text map references and underlying location data must be checked."
+      ]
+    },
+    {
+      "id": "CHACH_STARK_2023",
+      "region_ids": [
+        "tashkent_oasis"
+      ],
+      "citation": "Merchants and Nomads: Political and Economic Organization in Sogdiana and the Middle Syr Darya under the Kangju Confederacy (2023), chapter DOI 10.1515/9783110607628-005.",
+      "url": "https://doi.org/10.1515/9783110607628-005",
+      "evidence_type": "historical_geography_textual_synthesis",
+      "study_period": "Kangju period; exact chapter chronology to be verified",
+      "methods": [
+        "historical and textual synthesis"
+      ],
+      "status": "chapter_source_lead_full_text_review_pending",
+      "allowed_use": "Historical discussion of Chach and the middle Syr Darya tributary geography.",
+      "limitations": [
+        "Not a GIS boundary source.",
+        "Chapter attribution, author details, and exact chronology require full-text bibliographic review."
+      ]
+    },
+    {
+      "id": "FERGANA_MATBOBOEV_2025",
+      "region_ids": [
+        "fergana_valley"
+      ],
+      "citation": "Matboboev, B. (2025). Oasis-based distribution of archaeological sites along the water sources and their classification (5th–8th centuries).",
+      "url": "https://ilmiz.uz/maqola/106616-oasis-based-distribution-of-archaeological-sites-along-the-water-sources-and",
+      "evidence_type": "archaeological_site_distribution_micro_oasis_hierarchy",
+      "study_period": "5th–8th centuries CE",
+      "methods": [
+        "archaeological site classification",
+        "water-source to micro-oasis/oasis to irrigation-area hierarchy"
+      ],
+      "status": "abstract_reviewed_full_text_and_geospatial_outputs_pending",
+      "allowed_use": "Early Medieval Fergana site inventory and micro-oasis classification methodology.",
+      "limitations": [
+        "Does not establish the entire Fergana Valley boundary.",
+        "Original site list, maps and coordinates must be obtained before geospatial use."
+      ]
     }
   ]
 }
