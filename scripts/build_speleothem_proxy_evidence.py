@@ -17,6 +17,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES, _read_noaa
+from uzpac.science.chronology_evidence import assess_sample_depth, build_horizons
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_SERIES = (
@@ -154,6 +157,24 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         if not source_path.is_file():
             raise FileNotFoundError(f"Required published source file is missing: {source_path}")
         parsed = parse_noaa_speleothem_file(source_path)
+        # Reuse the repository's NOAA chronology parser. Only a unique exact
+        # depth-to-dated-horizon match inherits a source-reported marginal 2σ.
+        core_token = source["core_id"].replace("-", "").lower()
+        source_specs = (*SOURCES, *D13C_SOURCES)
+        spec = next(
+            item for item in source_specs
+            if core_token in item.source_id.replace("_", "").lower()
+            and item.noaa_path == source["path"]
+        )
+        _raw_rows, chronology_rows, age_units_verified = _read_noaa(source_path, spec)
+        age_column = "age_corr_ka" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
+        horizons, hiatuses = build_horizons(
+            chronology_rows,
+            age_column=age_column,
+            uncertainty_column=spec.uncertainty_column,
+            years_per_age_unit=spec.years_per_age_unit,
+            uncertainty_years_per_unit=1000.0 if spec.uncertainty_unit == "ka (2σ)" else 1.0,
+        )
         # Keep each core in its own chronological and isotopic series.
         parsed.sort(key=lambda row: row["age_calBP"], reverse=True)
         for variable, metadata in PROXY_METADATA.items():
@@ -163,6 +184,17 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                 continue
             z_values = _z_scores(values)
             for row, z_value in zip(present, z_values):
+                chronology = (
+                    assess_sample_depth(row["depth_mm"], horizons, hiatuses)
+                    if horizons else None
+                )
+                exact_horizon = (
+                    chronology.lower_horizon
+                    if chronology and chronology.status == "DIRECT_DATED_HORIZON"
+                    else None
+                )
+                lower_horizon = chronology.lower_horizon if chronology else None
+                upper_horizon = chronology.upper_horizon if chronology else None
                 output.append({
                     "site_id": source["site_id"],
                     "site_name": source["site_name"],
@@ -175,7 +207,25 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                     "measurement_unit": metadata["unit"],
                     "within_core_z": round(z_value, 8),
                     "standardization": "within_core_population_z_score",
-                    "age_uncertainty_status": "NOT_ATTACHED_TO_THIS_ISOTOPE_ROW",
+                    "age_uncertainty_status": (
+                        "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH"
+                        if exact_horizon and exact_horizon.get("uncertainty_2sigma_years") is not None
+                        else chronology.status if chronology else "NO_CHRONOLOGY_HORIZONS"
+                    ),
+                    "age_uncertainty_2sigma_years": (
+                        exact_horizon.get("uncertainty_2sigma_years") if exact_horizon else None
+                    ),
+                    "matched_horizon_age_calBP": (
+                        exact_horizon.get("age_years_bp") if exact_horizon else None
+                    ),
+                    "lower_bracketing_age_calBP": (
+                        lower_horizon.get("age_years_bp") if lower_horizon else None
+                    ),
+                    "upper_bracketing_age_calBP": (
+                        upper_horizon.get("age_years_bp") if upper_horizon else None
+                    ),
+                    "bracketing_depth_gap_mm": chronology.depth_gap_mm if chronology else None,
+                    "age_units_verified": age_units_verified,
                     "source_file": source["path"],
                     "source_doi": source["source_doi"],
                     "interpretation": metadata["interpretation"],
@@ -220,7 +270,8 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         },
         "proxy_interpretations": PROXY_METADATA,
         "limitations": [
-            "The NOAA isotope tables do not attach per-observation age uncertainty to every isotope row; age-model uncertainty must be joined separately before probabilistic time alignment.",
+            "Per-observation age uncertainty is attached only at a unique exact match to a source-reported U-Th dated horizon; bracketed samples retain neighboring dated ages but receive no interpolated age or uncertainty.",
+            "Marginal 2σ horizon widths do not provide cross-depth covariance or a complete age-depth posterior; they are not sufficient by themselves for a chronology Monte Carlo ensemble.",
             "A within-core z-score is a relative standardized proxy value, not a physical climate variable and not directly comparable in absolute magnitude between cores.",
             "δ18O is interpreted as a precipitation-isotope/moisture-source and circulation signal; it is not a universal monotonic rainfall or temperature gauge.",
             "δ13C is interpreted as a local hydroecological signal affected by vegetation/soil, infiltration, drip rate, CO2 degassing and PCP; the same sign need not imply the same mechanism at every cave or interval.",
