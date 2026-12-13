@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Ruff exceptions: this audit script intentionally keeps compact, guarded one-line statements.
+# ruff: noqa: E701, E702
 """Build a source-hashed archaeological inventory and reproducible analysis bundle."""
 from __future__ import annotations
 import argparse, csv, hashlib, json, os, subprocess, uuid
