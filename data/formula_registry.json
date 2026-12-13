@@ -50,7 +50,9 @@
       "build_holocene_composite module execution"
     ],
     "phase3_phase4_method_extensions": 8,
-    "formula_inventory_note": "36 core Phase-2 formula/method families plus 12 subsequent Phase-3/Phase-4 and later method extensions; total 48. This note is descriptive only; formula_count and the formulas array are the authoritative inventory."
+    "formula_inventory_note": "36 Phase-2 formula/method families + 8 Phase-3/Phase-4 method extensions + 4 later method extensions; total 48. formula_count and formulas are authoritative.",
+    "phase2_formula_method_families": 36,
+    "later_method_extensions": 4
   },
   "formula_count": 48,
   "formulas": [
