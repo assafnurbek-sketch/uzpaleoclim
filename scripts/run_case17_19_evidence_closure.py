@@ -1,0 +1,510 @@
+#!/usr/bin/env python3
+"""Build read-only Case 17–19 comparison, archaeology and closure reports."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+INPUTS = (
+    "data/independent_reconstruction_registry.json",
+    "schemas/independent_reconstruction_registry.schema.json",
+    "data/archaeobotanical_literature_registry.json",
+    "schemas/archaeobotanical_literature_registry.schema.json",
+    "data/archaeological_evidence_catalog.json",
+    "data/dataset_registry.json",
+    "data/formula_registry.json",
+    "data/calibration_registry.json",
+    "docs/case14_16_integrated_scientific_validation_2026-12-13.md",
+)
+CASE_DOCS = {
+    1: "docs/case1_formula_audit_closure_2026-12-13.md",
+    2: "docs/case2_integrated_validation_2026-12-13.md",
+    3: "docs/case3_oasis_comparison_research_design.md",
+    4: "docs/case4_calculation_modes_policy.md",
+    5: "docs/case5_ml_development.md",
+    6: None,
+    7: "docs/case7_formula_registry_and_calculation_blocks_2026-12-13.md",
+    8: "docs/case8_final_integration_2026-12-13.md",
+    9: "docs/case9_analysis_exploratory_integration_2026-12-13.md",
+    10: "docs/case10_phase3_phase4_integration_2026-12-13.md",
+    11: "docs/case11_archaeological_evidence_and_reproducible_reporting_2026-12-13.md",
+    12: "docs/case12_13_proxy_chronology_formula_audit_2026-12-13.md",
+    13: "docs/case12_13_proxy_chronology_formula_audit_2026-12-13.md",
+    14: "docs/case14_16_integrated_scientific_validation_2026-12-13.md",
+    15: "docs/case14_16_integrated_scientific_validation_2026-12-13.md",
+    16: "docs/case14_16_integrated_scientific_validation_2026-12-13.md",
+    17: "data/independent_reconstruction_registry.json",
+    18: "data/archaeobotanical_literature_registry.json",
+    19: "scripts/run_case17_19_evidence_closure.py",
+}
+CASE_STATUS = {
+    1: ("AUDIT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Formula inventory and static audit complete; no formula scientifically approved."),
+    2: ("INTEGRATION_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Evidence, calibration and validation package exists; release criteria remain unmet."),
+    3: ("RESEARCH_DESIGN_DOCUMENTED", "NOT_NUMERICALLY_VALIDATED", "Oasis comparison design exists; historic boundaries and comparable evidence remain unresolved."),
+    4: ("POLICY_DOCUMENTED", "NOT_A_SCIENTIFIC_RESULT", "Three calculation modes and evidence gates are documented."),
+    5: ("EXPLORATORY_ONLY", "SCIENTIFICALLY_BLOCKED", "ML work remains exploratory until a verified training matrix and independent validation exist."),
+    6: ("NO_STANDALONE_CASE_DOCUMENT_FOUND", "NOT_ASSESSED", "No standalone Case 6 document was found in the current docs inventory; this is a repository documentation gap only."),
+    7: ("REGISTRY_AND_GATES_DOCUMENTED", "SCIENTIFICALLY_BLOCKED", "Formula registry and calculation blocks are in place; empirical transfer functions remain unvalidated."),
+    8: ("INTEGRATION_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Final software integration is documented; it does not establish paleoclimate validity."),
+    9: ("EXPLORATORY_INTEGRATION", "SCIENTIFICALLY_BLOCKED", "Real-data evidence analysis and exploratory execution are gated; no regional numeric result is approved."),
+    10: ("PHASE3_PHASE4_INTEGRATION_COMPLETE", "EXPLORATORY_VALIDATION_ONLY", "Instrumental calibration and independent back-tests are integrated; holdout skill is not scientific approval."),
+    11: ("REPRODUCIBLE_REPORTING_COMPLETE", "ARCHAEOLOGICAL_SAMPLE_GAPS_REMAIN", "Read-only site evidence report is implemented; Axsikent/Qanqa sample-level data remain absent from the repository inventory."),
+    12: ("PROXY_CHRONOLOGY_AUDIT_COMPLETE", "PARTIALLY_VERIFIED", "Source-value matching and chronology coverage are reported; complete age-depth uncertainty is unavailable."),
+    13: ("FORMULA_AUDIT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "48 formula/method families audited; no automatic status promotion."),
+    14: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Instrumental calibration status integrated; no scientifically calibrated model."),
+    15: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Independent validation diagnostics integrated; no full scientific release."),
+    16: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Chronology/PPE status integrated; synthetic PPE is not a real reconstruction."),
+    17: ("COMPARATOR_REGISTRY_COMPLETE", "NUMERIC_COMPARISON_PENDING", "Two relevant western Central Asian speleothem records reviewed; no raw-series numerical comparison."),
+    18: ("LITERATURE_EVIDENCE_REGISTER_COMPLETE", "AXSIKENT_QANQA_SAMPLE_GAP_REMAINS", "Archaeological context and regional archaeobotanical literature captured; no Axsikent/Qanqa sample records inferred."),
+    19: ("FINAL_STATUS_REPORT_COMPLETE", "SCIENTIFIC_RELEASE_BLOCKED", "Consolidated status and release blockers reported; software completion is distinct from scientific approval."),
+}
+
+
+def read_json(root: Path, relative: str) -> Any:
+    path = root / relative
+    if not path.is_file():
+        raise FileNotFoundError(f"Required Case 17–19 input is missing: {relative}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_schema(instance: Any, schema: dict[str, Any], label: str) -> None:
+    try:
+        from jsonschema import Draft202012Validator, FormatChecker
+    except ImportError as exc:
+        raise RuntimeError("jsonschema is required for Case 17–19 validation.") from exc
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    errors = sorted(validator.iter_errors(instance), key=lambda error: list(error.path))
+    if errors:
+        details = "; ".join(error.message for error in errors[:10])
+        raise ValueError(f"{label} schema validation failed: {details}")
+
+
+def build_case17(root: Path) -> dict[str, Any]:
+    registry = read_json(root, "data/independent_reconstruction_registry.json")
+    schema = read_json(root, "schemas/independent_reconstruction_registry.schema.json")
+    datasets = read_json(root, "data/dataset_registry.json")
+    validate_schema(registry, schema, "Independent reconstruction registry")
+    dataset_ids = {row.get("dataset_id") for row in datasets.get("datasets", [])}
+    rows = registry["records"]
+    unresolved = []
+    for row in rows:
+        for dataset_id in row["comparability"]["project_dataset_ids"]:
+            if dataset_id not in dataset_ids:
+                raise ValueError(f"Unknown project dataset ID in comparator: {dataset_id}")
+        if row["comparability"]["numeric_status"] != "NOT_RUN_RAW_SERIES_NOT_INGESTED":
+            unresolved.append(row["id"])
+    if unresolved:
+        raise ValueError(
+            "A comparator is marked with an unexpected numeric status: "
+            + ", ".join(unresolved)
+        )
+    return {
+        "case_id": 17,
+        "status": "QUALITATIVE_CONTEXT_ONLY_NUMERIC_COMPARISON_PENDING",
+        "comparator_count": len(rows),
+        "comparators": [
+            {
+                "id": row["id"],
+                "title": row["title"],
+                "site": row["location"]["site"],
+                "period": row["period"],
+                "archive_type": row["archive_type"],
+                "proxy_variables": row["proxy_variables"],
+                "published_interpretation": row["published_interpretation"],
+                "comparison_class": row["comparability"]["comparison_class"],
+                "project_dataset_ids": row["comparability"]["project_dataset_ids"],
+                "numeric_status": row["comparability"]["numeric_status"],
+                "limitations": row["comparability"]["limitations"],
+                "source_status": row["source_status"],
+            }
+            for row in rows
+        ],
+        "numeric_comparison_performed": False,
+        "scientific_interpretation": (
+            "The Talisman F11 paper reports a regional western-Central-Asian "
+            "hydroclimate signal and discusses similarities/differences with "
+            "existing Central Asian speleothem records. This is published "
+            "qualitative context, not a new numerical validation of UzPaC. "
+            "Raw comparator series, common time grids and age-model uncertainty "
+            "ensembles have not been ingested."
+        ),
+        "release_effect": "DOES_NOT_CLEAR_SCIENTIFIC_RELEASE_GATE",
+    }
+
+
+def build_case18(root: Path) -> dict[str, Any]:
+    registry = read_json(root, "data/archaeobotanical_literature_registry.json")
+    schema = read_json(root, "schemas/archaeobotanical_literature_registry.schema.json")
+    catalog = read_json(root, "data/archaeological_evidence_catalog.json")
+    validate_schema(registry, schema, "Archaeobotanical literature registry")
+    catalog_sites = {row["site_id"]: row for row in catalog.get("sites", [])}
+    target_gaps: dict[str, dict[str, Any]] = {}
+    for site_id in ("uzpac_site_001", "uzpac_site_002"):
+        if site_id not in catalog_sites:
+            raise ValueError(f"Canonical archaeological catalog lacks {site_id}")
+        site = catalog_sites[site_id]
+        arch = site["archaeobotany"]
+        if arch.get("sample_record_count") is not None:
+            raise ValueError(
+                f"{site_id} unexpectedly has a sample count; review before closure."
+            )
+        target_gaps[site_id] = {
+            "site_name": site["name"],
+            "repository_status": arch["status"],
+            "sample_record_count": arch.get("sample_record_count"),
+            "plant_remain_record_count": arch.get("plant_remain_record_count"),
+        }
+    for row in registry["records"]:
+        if row["site_id"] in {"uzpac_site_001", "uzpac_site_002"}:
+            evidence = row["archaeobotany"]
+            if evidence["plant_taxa"] or evidence["directly_dated_plant_remains"]:
+                raise ValueError(
+                    "Axsikent/Qanqa archaeobotanical records must not be inferred "
+                    "from contextual literature."
+                )
+    regional = [
+        row for row in registry["records"]
+        if row["record_type"] == "PUBLISHED_ARCHAEOBOTANICAL_DATA"
+    ]
+    direct_dates = sum(
+        len(row["archaeobotany"]["directly_dated_plant_remains"])
+        for row in regional
+    )
+    count_conflicts = [
+        {
+            "site": row["site_name"],
+            "reported_sample_count": row["archaeobotany"]["sample_count"],
+            "note": row["archaeobotany"].get("sample_count_note"),
+        }
+        for row in regional
+        if row["archaeobotany"].get("sample_count_note")
+        and "reports" in row["archaeobotany"]["sample_count_note"]
+    ]
+    return {
+        "case_id": 18,
+        "status": "REGIONAL_LITERATURE_REVIEWED_TARGET_SITE_SAMPLE_GAPS_REMAIN",
+        "literature_record_count": len(registry["records"]),
+        "axsikent_qanqa_repository_gaps": target_gaps,
+        "regional_archaeobotanical_site_count": len(regional),
+        "regional_archaeobotanical_sites": [
+            {
+                "site_id": row["site_id"],
+                "site_name": row["site_name"],
+                "country": row["country"],
+                "region": row["region"],
+                "sample_count": row["archaeobotany"]["sample_count"],
+                "sediment_volume_l": row["archaeobotany"]["sediment_volume_l"],
+                "plant_taxa": row["archaeobotany"]["plant_taxa"],
+                "directly_dated_specimen_count": len(
+                    row["archaeobotany"]["directly_dated_plant_remains"]
+                ),
+                "limitations": row["limitations"],
+            }
+            for row in regional
+        ],
+        "reported_direct_date_entries_in_registry": direct_dates,
+        "sample_count_discrepancies": count_conflicts,
+        "sample_count_discrepancy_interpretation": (
+            "The Boxleitner et al. paper reports 106 samples and 982.6 L overall. "
+            "Its per-site sample counts differ between Table 1 and the results "
+            "text for Obishir V and Surungur; the per-site values are preserved "
+            "with notes and are not silently reconciled."
+        ),
+        "method_summary": (
+            "The article reports bucket flotation with 1.4 mm heavy-fraction "
+            "and 0.35 mm light-fraction sieves; lab sorting used nested 2.0, "
+            "1.4, 1.0 and 0.5 mm sieves, and material below 0.5 mm was not sorted."
+        ),
+        "site_attribution_guardrail": (
+            "Obishir V, Surungur and Kurteke are separate sites in Kyrgyzstan/"
+            "Tajikistan. Their remains are not evidence from Axsikent or Qanqa."
+        ),
+        "release_effect": "DOES_NOT_FILL_AXSIKENT_OR_QANQA_SAMPLE_LEVEL_GAPS",
+    }
+
+
+def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> dict[str, Any]:
+    calibration = read_json(root, "data/calibration_registry.json")
+    formulas = read_json(root, "data/formula_registry.json")
+    datasets = read_json(root, "data/dataset_registry.json")
+    archaeology = read_json(root, "data/archaeological_evidence_catalog.json")
+    case_rows = []
+    for case_id in range(1, 20):
+        status, scientific_status, summary = CASE_STATUS[case_id]
+        doc = CASE_DOCS[case_id]
+        present = bool(doc and (root / doc).is_file())
+        if case_id in {17, 18, 19}:
+            present = True
+        case_rows.append({
+            "case_id": case_id,
+            "engineering_status": status,
+            "scientific_status": scientific_status,
+            "evidence_reference": doc,
+            "evidence_present": present,
+            "summary": summary,
+        })
+    calibrated = int(
+        calibration.get("policy", {}).get("scientifically_calibrated_models", 0)
+    )
+    formula_rows = formulas.get("formulas", [])
+    target_sites = {
+        row["site_id"]: row
+        for row in archaeology.get("sites", [])
+        if row.get("site_id") in {"uzpac_site_001", "uzpac_site_002"}
+    }
+    missing_sample_site_ids = [
+        site_id for site_id in ("uzpac_site_001", "uzpac_site_002")
+        if target_sites.get(site_id, {}).get("archaeobotany", {}).get(
+            "sample_record_count"
+        ) is None
+    ]
+    blockers = []
+    if calibrated == 0:
+        blockers.append("No scientifically calibrated model is registered.")
+    if case17["numeric_comparison_performed"] is False:
+        blockers.append(
+            "Independent regional comparison is qualitative only; numerical "
+            "comparison awaits raw series and chronology harmonization."
+        )
+    if missing_sample_site_ids:
+        blockers.append(
+            "Axsikent/Qanqa sample-level archaeobotanical evidence remains absent "
+            "from the repository inventory; no substitute observations were inferred."
+        )
+    blockers.append(
+        "Synthetic pseudoproxy experiments are diagnostic benchmarks, not real "
+        "paleoclimate observations or proof of total uncertainty coverage."
+    )
+    return {
+        "case_id": 19,
+        "status": "SCIENTIFIC_RELEASE_BLOCKED",
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "engineering_closure": "CASE_17_19_IMPLEMENTATION_AND_REPORTING_COMPLETE",
+        "scientific_release_status": "BLOCKED",
+        "scientifically_calibrated_model_count": calibrated,
+        "formula_family_count": len(formula_rows),
+        "dataset_registry_count": len(datasets.get("datasets", [])),
+        "case_status_count": len(case_rows),
+        "case_status": case_rows,
+        "case17_summary": {
+            "status": case17["status"],
+            "comparator_count": case17["comparator_count"],
+            "numeric_comparison_performed": case17["numeric_comparison_performed"],
+        },
+        "case18_summary": {
+            "status": case18["status"],
+            "literature_record_count": case18["literature_record_count"],
+            "regional_archaeobotanical_site_count": case18[
+                "regional_archaeobotanical_site_count"
+            ],
+            "axsikent_qanqa_sample_gap_site_ids": missing_sample_site_ids,
+        },
+        "release_blockers": blockers,
+        "preservation_guarantees": [
+            "No existing proxy observations, raw datasets, legacy results or caches are overwritten.",
+            "No Axsikent/Qanqa archaeobotanical samples, contexts, counts or dates are fabricated.",
+            "Regional comparator site finds remain attributed to their published sites.",
+            "Published median dates are not promoted to full calibrated probability ranges.",
+            "ERA5/reanalysis remains distinct from station observations and ancient proxies.",
+            "Synthetic pseudoproxy output remains labelled SYNTHETIC/MODELLED.",
+            "Passing tests and CI do not constitute scientific validation.",
+        ],
+        "decision": (
+            "Cases 17–19 are closed as repository evidence, audit and reporting "
+            "tasks. The UzPaC scientific reconstruction release remains blocked."
+        ),
+    }
+
+
+def render_case17(report: dict[str, Any]) -> str:
+    lines = [
+        "# Case 17 — Independent regional reconstruction comparison",
+        "",
+        f"- Status: **{report['status']}**",
+        f"- Comparator records: {report['comparator_count']}",
+        "- Numerical comparison performed: **No**",
+        "",
+        "## Comparator inventory",
+        "",
+    ]
+    for row in report["comparators"]:
+        lines.extend([
+            f"### {row['id']} — {row['site']}",
+            f"- Period: {row['period']}",
+            f"- Archive/proxies: {row['archive_type']} / {', '.join(row['proxy_variables'])}",
+            f"- Published interpretation: {row['published_interpretation']}",
+            f"- UzPaC datasets considered: {', '.join(row['project_dataset_ids'])}",
+            f"- Numeric status: {row['numeric_status']}",
+            "- Limitations:",
+        ])
+        lines.extend(f"  - {item}" for item in row["limitations"])
+        lines.append("")
+    lines.extend([
+        "## Scientific decision",
+        "",
+        report["scientific_interpretation"],
+        "",
+        report["release_effect"],
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_case18(report: dict[str, Any]) -> str:
+    lines = [
+        "# Case 18 — Archaeological and archaeobotanical literature evidence",
+        "",
+        f"- Status: **{report['status']}**",
+        f"- Literature records: {report['literature_record_count']}",
+        f"- Regional archaeobotanical sites: {report['regional_archaeobotanical_site_count']}",
+        f"- Reported direct-date entries in registry: {report['reported_direct_date_entries_in_registry']}",
+        "",
+        "## Axsikent and Qanqa repository status",
+        "",
+    ]
+    for site_id, row in report["axsikent_qanqa_repository_gaps"].items():
+        lines.append(
+            f"- {row['site_name']} ({site_id}): {row['repository_status']}; "
+            f"sample records = {row['sample_record_count']}."
+        )
+    lines.extend(["", "## Published regional archaeobotanical comparators", ""])
+    for row in report["regional_archaeobotanical_sites"]:
+        lines.extend([
+            f"### {row['site_name']} — {row['country']}",
+            f"- Samples reported: {row['sample_count']}; sediment volume: {row['sediment_volume_l']} L.",
+            f"- Direct-date entries in the registry: {row['directly_dated_specimen_count']}.",
+            f"- Plant taxa: {', '.join(row['plant_taxa'])}",
+            "- Limitations:",
+        ])
+        lines.extend(f"  - {item}" for item in row["limitations"])
+        lines.append("")
+    lines.extend([
+        "## Source count and chronology caveats",
+        "",
+        report["sample_count_discrepancy_interpretation"],
+        "",
+        report["method_summary"],
+        "",
+        report["site_attribution_guardrail"],
+        "",
+        report["release_effect"],
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_case19(report: dict[str, Any]) -> str:
+    lines = [
+        "# Case 19 — UzPaC final scientific status and release gate",
+        "",
+        f"- Created UTC: {report['created_at_utc']}",
+        f"- Engineering closure: **{report['engineering_closure']}**",
+        f"- Scientific release: **{report['scientific_release_status']}**",
+        f"- Scientifically calibrated models: **{report['scientifically_calibrated_model_count']}**",
+        f"- Formula/method families: **{report['formula_family_count']}**",
+        f"- Dataset registry records: **{report['dataset_registry_count']}**",
+        "",
+        "## Case-by-case status (1–19)",
+        "",
+        "| Case | Engineering status | Scientific status | Evidence present |",
+        "|---:|---|---|---|",
+    ]
+    for row in report["case_status"]:
+        lines.append(
+            f"| {row['case_id']} | {row['engineering_status']} | "
+            f"{row['scientific_status']} | {'yes' if row['evidence_present'] else 'no'} |"
+        )
+    lines.extend(["", "## Release blockers", ""])
+    lines.extend(f"- {item}" for item in report["release_blockers"])
+    lines.extend(["", "## Preservation guarantees", ""])
+    lines.extend(f"- {item}" for item in report["preservation_guarantees"])
+    lines.extend(["", "## Decision", "", report["decision"], ""])
+    return "\n".join(lines)
+
+
+def write_reports(
+    root: Path,
+    output_dir: Path,
+    case17: dict[str, Any],
+    case18: dict[str, Any],
+    case19: dict[str, Any],
+) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    outputs = {
+        "case17_independent_comparison.json": case17,
+        "case18_archaeological_evidence.json": case18,
+        "case19_final_scientific_status.json": case19,
+    }
+    markdown = {
+        "case17_independent_comparison.md": render_case17(case17),
+        "case18_archaeological_evidence.md": render_case18(case18),
+        "case19_final_scientific_status.md": render_case19(case19),
+    }
+    for name, value in outputs.items():
+        (output_dir / name).write_text(
+            json.dumps(value, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    for name, value in markdown.items():
+        (output_dir / name).write_text(value, encoding="utf-8")
+    input_hashes = [
+        {"path": relative, "sha256": sha256(root / relative)}
+        for relative in INPUTS
+    ]
+    output_hashes = [
+        {"path": path.name, "sha256": sha256(path)}
+        for path in sorted(output_dir.iterdir())
+        if path.is_file() and path.name != "sha256_manifest.json"
+    ]
+    manifest = {
+        "audit_id": "UZPAC-CASE17-19-EVIDENCE-AND-CLOSURE",
+        "source_sha256": input_hashes,
+        "output_sha256": output_hashes,
+        "manifest_self_hash": "omitted_to_avoid_recursive_hashing",
+    }
+    (output_dir / "sha256_manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
+def build_reports(root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    root = root.resolve()
+    for relative in INPUTS:
+        if not (root / relative).is_file():
+            raise FileNotFoundError(f"Required Case 17–19 input is missing: {relative}")
+    case17 = build_case17(root)
+    case18 = build_case18(root)
+    case19 = build_case19(root, case17, case18)
+    return case17, case18, case19
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    reports = build_reports()
+    write_reports(ROOT, args.output_dir, *reports)
+    print(
+        "Case 17–19 reports written; "
+        f"scientific release={reports[2]['scientific_release_status']}; "
+        f"scientifically calibrated models="
+        f"{reports[2]['scientifically_calibrated_model_count']}."
+    )
+
+
+if __name__ == "__main__":
+    main()
