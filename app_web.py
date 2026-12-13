@@ -3373,7 +3373,8 @@ async function runAll() {
     lastAnalysisReportPayload = payload;
     lastInterpretationReport = payload.report;
     renderAnalysisInterpretationReport(payload.report);
-    renderDataAnalysisReport(payload.analysis);
+    const technicalPanel = document.getElementById("calculationReadinessPanel");
+    if (technicalPanel) technicalPanel.style.display = "none";
     await analyzeSpeleothemProxyEvidence();
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
@@ -4136,6 +4137,35 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self._send_api_error(RequestValidationError(str(exc)))
             except Exception as exc:
                 self._log_analysis_failure(parsed.path, exc)
+
+        elif parsed.path == "/api/analysis_report":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                start_raw = qs.get("start", [""])[0].strip()
+                end_raw = qs.get("end", [""])[0].strip()
+                if not start_raw or not end_raw:
+                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                start_ce = int(start_raw)
+                end_ce = int(end_raw)
+                analysis = build_data_analysis(start_ce, end_ce)
+                regional = build_oasis_comparison(start_ce, end_ce)
+                report = build_analysis_interpretation_report(analysis, regional)
+                payload = json.dumps({
+                    "analysis": analysis,
+                    "regional": regional,
+                    "report": report,
+                }, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/analysis_report", exc)
 
         elif parsed.path == "/api/data_analysis":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
