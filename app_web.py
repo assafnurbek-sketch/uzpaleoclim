@@ -136,6 +136,28 @@ def load_presets_and_options():
     return presets, "\n          ".join(opts)
 
 
+def load_oasis_region_catalog():
+    """Expose the national oasis/historical-region registry to the UI filter."""
+    path = os.path.join(
+        os.path.dirname(__file__), "data", "oasis_geography_registry.json"
+    )
+    with open(path, "r", encoding="utf-8") as region_file:
+        registry = json.load(region_file)
+    regions = []
+    for item in registry.get("regions", []):
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        regions.append({
+            "id": item["id"],
+            "name": {
+                "uz": item.get("name_uz") or item["id"],
+                "en": item.get("name_en") or item["id"],
+            },
+            "site_registry_legacy_ids": item.get("site_registry_legacy_ids", []),
+        })
+    return {"regions": regions}
+
+
 HTML_PAGE = """<!doctype html>
 <html lang="uz">
 <head>
@@ -1325,7 +1347,7 @@ const I18N = {
     th_yr: "Yil (CE)", th_ens: "Ansambl T (±σ)", th_feels: "Real his qil. T", th_p: "Yog'in (mm)", th_q: "Daryo Q", th_crop: "Eng mos ekin",
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
-    cmp_d: "Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.",
+    cmp_d: "Milliy geografik reyestrdagi barcha voha, vodiy va tarixiy hududlar bo‘yicha manbalar, yodgorlik nomzodlari, proksi qamrovi va vaqt oralig‘i dalillarini ko‘rsatadi. Tasdiqlanmagan chegaralar taxmin qilinmaydi.",
     lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
     lbl_regionmode: "Hudud dalili",
     region_candidate: "Nomzod (tasdiq emas)",
@@ -1335,7 +1357,7 @@ const I18N = {
     lbl_occ_end: "Mashg‘ulot oralig‘i tugashi (so‘nggi)",
     lbl_cmpsel: "Yodgorliklar katalogi (voha mansubligi hali tasdiqlanmagan)",
     btn_add: "+ Nomzod yodgorlikni tanlash",
-    btn_cmp: "Farg‘ona–Choch–Iloq dalillarini solishtirish",
+    btn_cmp: "Hududiy dalillarni ko‘rish",
     lbl_m1: "1-Grafik aspekti:", lbl_m2: "2-Grafik aspekti:",
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
@@ -1806,8 +1828,13 @@ function applyLangToDom() {
 }
 
 function regionLabel(regionId) {
-  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId);
+  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId || (r.site_registry_legacy_ids || []).includes(regionId));
   return region ? ((region.name && region.name[currentLang]) || region.id) : regionId;
+}
+
+function regionFilterIds(regionId) {
+  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId);
+  return region ? [region.id, ...(region.site_registry_legacy_ids || [])] : [regionId];
 }
 
 function renderRegionFilter() {
@@ -1898,9 +1925,10 @@ function renderCompareSiteOptions() {
     if (key !== site.site_id) return false;
     if (filter !== "all") {
       const geography = site.geography || {};
+      const filterIds = regionFilterIds(filter);
       if (regionMode === "confirmed") {
-        if (!(geography.confirmed_region_ids || []).includes(filter)) return false;
-      } else if (!(site.candidate_region_ids || []).includes(filter)) return false;
+        if (!(geography.confirmed_region_ids || []).some(id => filterIds.includes(id))) return false;
+      } else if (!(site.candidate_region_ids || []).some(id => filterIds.includes(id))) return false;
     }
     if (occupationFilter === undefined) return false;
     if (occupationFilter && !siteMatchesOccupationFilter(site, occupationFilter)) return false;
@@ -3763,13 +3791,12 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             presets_json = json.dumps(presets, ensure_ascii=False).replace("<", "\\u003c")
             page = HTML_PAGE.replace("__PRESETS_JSON__", presets_json)
             page = page.replace("__OPTIONS_HTML__", options_html)
-            regions_path = os.path.join(os.path.dirname(__file__), "data", "archaeological_regions.json")
-            with open(regions_path, "r", encoding="utf-8") as rf:
-                regions_catalog = json.load(rf)
+            regions_catalog = load_oasis_region_catalog()
             regions_json = json.dumps(regions_catalog, ensure_ascii=False).replace("<", "\\u003c")
             page = page.replace("__REGIONS_JSON__", regions_json)
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(page.encode("utf-8"))
 
