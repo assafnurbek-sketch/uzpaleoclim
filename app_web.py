@@ -3818,7 +3818,27 @@ document.addEventListener("click", (ev) => {
 // Explicitly expose inline-handler entry points on window.
 window.openAnalysis = openAnalysis;
 window.showWelcome = showWelcome;
-window.applyPreset = applyPreset;
+window.applyPreset = function applyPreset() {
+  const presetSelect = document.getElementById("preset");
+  const k = presetSelect ? presetSelect.value : "";
+  if (!PRESETS[k]) {
+    document.getElementById("siteName").value = "";
+    document.getElementById("lat").value = "";
+    document.getElementById("lon").value = "";
+    return;
+  }
+  const p = PRESETS[k];
+  document.getElementById("siteName").value = p.name;
+  document.getElementById("lat").value = p.lat;
+  document.getElementById("lon").value = p.lon;
+  const out = document.getElementById("outputArea");
+  if (out) out.style.display = "none";
+  const titleEl = document.getElementById("resTitle");
+  if (titleEl) {
+    const disp = typeof translateSiteName === "function" ? translateSiteName(p.name) : p.name;
+    titleEl.innerText = `${disp} (${p.lat}°N, ${p.lon}°E)`;
+  }
+};
 window.switchTab = switchTab;
 window.runAll = runAll;
 window.analyzeSpeleothemProxyEvidence = analyzeSpeleothemProxyEvidence;
