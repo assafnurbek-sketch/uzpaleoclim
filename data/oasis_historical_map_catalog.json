@@ -1,0 +1,385 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_id": "uzpac_uzbekistan_historical_map_and_geospatial_source_leads",
+  "status": "curated_discovery_leads_not_verified_map_assets",
+  "policy": "Records below are discovery leads. A listed catalogue page or map title is not proof that a scan is accessible, georeferenceable, correctly dated, or suitable as an oasis boundary. Each map sheet requires direct inspection and bibliographic verification.",
+  "records": [
+    {
+      "id": "CAWATER_TURKESTAN_PROVINCES_1914",
+      "title": "Map of Turkestan provinces (Syr-Darya, Samarkand, Fergana, Transcaspian and Semirechye)",
+      "date": "1914",
+      "source_type": "historical_thematic_map",
+      "geographic_scope": [
+        "Syr Darya",
+        "Samarkand",
+        "Fergana"
+      ],
+      "catalogue_url": "https://cawater-info.net/library/oldmap_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Late imperial administrative/hydrographic context; not a direct ancient oasis boundary.",
+      "required_review": [
+        "inspect original scan and marginalia",
+        "verify map title/date/scale/legend",
+        "assess coordinate graticule/control points",
+        "record administrative versus physical geography distinction"
+      ]
+    },
+    {
+      "id": "CAWATER_GOLodnaya_STEPPE_1925",
+      "title": "Map of Golodnaya (Hungry) Steppe",
+      "date": "1925",
+      "source_type": "historical_landscape_map",
+      "geographic_scope": [
+        "Mirzachul",
+        "Syr Darya"
+      ],
+      "catalogue_url": "https://cawater-info.net/library/oldmap_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Early twentieth-century steppe/irrigation baseline; must not be projected backward to medieval oasis extent.",
+      "required_review": [
+        "inspect map scan",
+        "identify canals and land-use classes",
+        "verify date and scale",
+        "record transformation uncertainty"
+      ]
+    },
+    {
+      "id": "CAWATER_AMUDARYA_1878",
+      "title": "Map of Amu-Darya upper reaches",
+      "date": "1878",
+      "source_type": "historical_hydrographic_map",
+      "geographic_scope": [
+        "Amu Darya",
+        "Khorezm",
+        "Aral region"
+      ],
+      "catalogue_url": "https://cawater-info.net/library/oldmap_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical river course context; upper-reach title means coverage of target lower delta must be checked before use.",
+      "required_review": [
+        "verify exact map extent",
+        "inspect hydrographic legend",
+        "identify control points",
+        "do not infer lower-delta geometry if absent"
+      ]
+    },
+    {
+      "id": "CAWATER_KHIVA_1873",
+      "title": "Map of Khiva Khanate",
+      "date": "1873",
+      "source_type": "historical_political_map",
+      "geographic_scope": [
+        "Khorezm",
+        "Lower Amu Darya"
+      ],
+      "catalogue_url": "https://cawater-info.net/library/oldmap_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Political/historical spatial context; political extent is not equivalent to cultivated oasis extent.",
+      "required_review": [
+        "inspect original map",
+        "separate political limits from irrigated land",
+        "verify scale and projection",
+        "record boundary semantics"
+      ]
+    },
+    {
+      "id": "CAWATER_ARAL_KHIVA_1851",
+      "title": "Map of Aral Sea and Khiva Khanate",
+      "date": "1851",
+      "source_type": "historical_hydrographic_political_map",
+      "geographic_scope": [
+        "Aral region",
+        "Khorezm"
+      ],
+      "catalogue_url": "https://cawater-info.net/library/oldmap_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical shoreline and hydrographic context; not a complete palaeogeographic time series.",
+      "required_review": [
+        "verify original map and shoreline meaning",
+        "inspect scale/graticule",
+        "compare with independent dated shoreline evidence"
+      ]
+    },
+    {
+      "id": "CAWATER_FERGANA_IRRIGATION_1928",
+      "title": "Irrigation in the Fergana Valley",
+      "date": "1928",
+      "source_type": "historical_irrigation_map",
+      "geographic_scope": [
+        "Fergana Valley"
+      ],
+      "catalogue_url": "https://cawater-info.net/library/oldmap_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Early twentieth-century canal and irrigated-area baseline, not a medieval irrigation network.",
+      "required_review": [
+        "inspect legend and canal classes",
+        "verify map scale and date",
+        "distinguish operational from planned canals",
+        "georeference with documented residuals"
+      ]
+    },
+    {
+      "id": "EASTVIEW_UZB_SOVIET_TOPOGRAPHIC_SERIES",
+      "title": "Soviet topographic map series covering Uzbekistan (1:1,000,000 to 1:50,000)",
+      "date": "1956-1994",
+      "source_type": "topographic_map_series",
+      "geographic_scope": [
+        "Uzbekistan"
+      ],
+      "catalogue_url": "https://geospatial.com/country_profiles/uzbekistan/",
+      "access_status": "commercial_catalogue_describes_series_access_terms_to_be_checked",
+      "map_scale": [
+        "1:1,000,000",
+        "1:500,000",
+        "1:200,000",
+        "1:100,000",
+        "1:50,000"
+      ],
+      "crs": "Reported Gauss conformal transverse cylindrical / Krassovsky ellipsoid; verify per sheet",
+      "possible_use": "High-detail modern/historical topographic baseline, river terraces, settlements and relief; not automatically an ancient boundary source.",
+      "required_review": [
+        "obtain sheet index and target sheets",
+        "check edition/revision dates",
+        "verify sheet-specific datum/projection",
+        "check copyright/licence and scan quality"
+      ]
+    },
+    {
+      "id": "UZBEK_SSR_ATLAS_1982_1985",
+      "title": "Atlas of the Uzbek SSR, Parts I and II",
+      "date": "1982-1985",
+      "source_type": "national_thematic_atlas",
+      "geographic_scope": [
+        "Uzbekistan"
+      ],
+      "catalogue_url": "https://museumofatlases.org/exhibitions/uzbekistan",
+      "access_status": "bibliographic_record_listed_full_scan_access_not_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "National thematic physical, hydrological, soil, climate and land-use maps; layer-by-layer map review required.",
+      "required_review": [
+        "identify exact map plate and page",
+        "record map scale and source dates",
+        "separate atlas publication date from underlying data date",
+        "verify reproduction rights"
+      ]
+    },
+    {
+      "id": "UZBEKISTAN_NATIONAL_ATLAS_2020",
+      "title": "O‘zbekiston Milliy Atlasi, Volumes I-II",
+      "date": "2020",
+      "source_type": "national_thematic_atlas",
+      "geographic_scope": [
+        "Uzbekistan"
+      ],
+      "catalogue_url": "https://museumofatlases.org/exhibitions/uzbekistan",
+      "access_status": "bibliographic_record_listed_full_scan_access_not_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Modern physical geography and thematic reference layers; not evidence for ancient land cover or historical boundaries.",
+      "required_review": [
+        "identify exact map plate",
+        "record underlying data period and resolution",
+        "verify projection/scale and licence"
+      ]
+    },
+    {
+      "id": "CAAL_CENTRAL_ASIAN_ARCHAEOLOGICAL_LANDSCAPES",
+      "title": "Central Asian Archaeological Landscapes database",
+      "date": null,
+      "source_type": "archaeological_landscape_database",
+      "geographic_scope": [
+        "Central Asia",
+        "Uzbekistan"
+      ],
+      "catalogue_url": "https://uclcaal.org/database/",
+      "access_status": "public_viewer_available_detail_access_may_be_restricted",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Archaeological sites, monuments, remote sensing assessments, historic-map metadata and digitised archival material; record-level completeness and location confidence vary.",
+      "required_review": [
+        "query Uzbekistan records",
+        "capture record IDs and location confidence",
+        "inspect source metadata and chronology",
+        "respect access and reuse restrictions"
+      ]
+    },
+    {
+      "id": "UTEXAS_UZBEKISTAN_MAP_COLLECTION",
+      "title": "Perry-Castañeda Library Uzbekistan map collection",
+      "date": "various",
+      "source_type": "map_collection_index",
+      "geographic_scope": [
+        "Uzbekistan",
+        "Khiva-Urgench",
+        "Tashkent"
+      ],
+      "catalogue_url": "https://maps.lib.utexas.edu/maps/uzbekistan.html",
+      "access_status": "archived_catalogue_links_require_individual_check",
+      "map_scale": [
+        "1:1,000,000",
+        "1:250,000"
+      ],
+      "crs": null,
+      "possible_use": "Index of published topographic sheets including Khiva-Urgench 1963 and Tashkent 1957 sheets.",
+      "required_review": [
+        "test individual map links",
+        "verify sheet metadata and scan resolution",
+        "record source and reuse licence"
+      ]
+    },
+    {
+      "id": "CAWATER_KHIVA_LOWER_AMUDARYA_1873",
+      "title": "Map of Khiva Khanate and lower reaches of the Amu Darya",
+      "date": "1873",
+      "source_type": "historical_hydrographic_political_map",
+      "geographic_scope": [
+        "Khorezm",
+        "Lower Amu Darya"
+      ],
+      "catalogue_url": "https://cawater-info.net/amudarya-knowledge-base/maps_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Potentially relevant lower-river and Khiva spatial context; inspect whether canals, floodplains or political limits are distinguished.",
+      "required_review": [
+        "inspect original scan and map legend",
+        "verify whether lower river branches are depicted and dated",
+        "separate political limits from irrigated land",
+        "record scale/projection and georeferencing residuals"
+      ]
+    },
+    {
+      "id": "CAWATER_SOUTH_TURKESTAN_1905",
+      "title": "Map of Southern Turkestan",
+      "date": "1905",
+      "source_type": "historical_regional_map",
+      "geographic_scope": [
+        "Southern Uzbekistan",
+        "Surkhandarya",
+        "Kashkadarya"
+      ],
+      "catalogue_url": "https://cawater-info.net/amudarya-knowledge-base/maps_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Regional cartographic context; exact target-region coverage and mapped feature semantics must be checked.",
+      "required_review": [
+        "inspect sheet extent and title block",
+        "verify map scale/projection",
+        "identify rivers, settlements and irrigation features only where legend supports them"
+      ]
+    },
+    {
+      "id": "CAWATER_TASHKENT_IRRIGATION_MONOGRAPH_1923",
+      "title": "Aleksandrov, I.G. Irrigation of new lands in the Tashkent oasis",
+      "date": "1923",
+      "source_type": "historical_irrigation_monograph",
+      "geographic_scope": [
+        "Tashkent Oasis",
+        "Chach–Ilak"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical technical source lead for irrigation projects and land development in the Tashkent oasis.",
+      "required_review": [
+        "inspect original publication and any maps/diagrams",
+        "separate project proposals from constructed canals",
+        "extract dates, locations and technical terminology"
+      ]
+    },
+    {
+      "id": "CAWATER_SE_FERGANA_IRRIGATION_1924",
+      "title": "Aleksandrov, I.G. Project of the irrigation of South-East Fergana",
+      "date": "1924",
+      "source_type": "historical_irrigation_project_monograph",
+      "geographic_scope": [
+        "Fergana Valley",
+        "South-East Fergana"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical irrigation planning source; proposed schemes must not be mistaken for built infrastructure.",
+      "required_review": [
+        "inspect original project maps and text",
+        "record proposed versus completed canals",
+        "verify location and construction chronology"
+      ]
+    },
+    {
+      "id": "CAWATER_AMUDARYA_IRRIGATION_1927",
+      "title": "Tsinzerling, V.V. Irrigation in the Amu Darya river basin, Parts I–III",
+      "date": "1927",
+      "source_type": "historical_irrigation_monograph",
+      "geographic_scope": [
+        "Amu Darya basin",
+        "Khorezm",
+        "Bukhara",
+        "Karakalpakstan"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical technical source lead for irrigation networks and water management; inspect basin subregion coverage.",
+      "required_review": [
+        "inspect all volumes and maps",
+        "distinguish proposals, active canals and abandoned channels",
+        "record map scales, dates and source citations"
+      ]
+    },
+    {
+      "id": "CAWATER_KASHKADARYA_IRRIGATION_1935",
+      "title": "Vinogradov, G.N. Irrigation practice in the Kashkadarya river valley",
+      "date": "1935",
+      "source_type": "historical_irrigation_monograph",
+      "geographic_scope": [
+        "Kashkadarya Valley",
+        "Kesh–Nakhshab"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical technical source lead for Kashkadarya water-use and irrigation practice.",
+      "required_review": [
+        "inspect original text and any maps",
+        "verify named canals and localities",
+        "separate descriptive evidence from engineering plans"
+      ]
+    }
+  ],
+  "review_fields": [
+    "record_id",
+    "inspected_by",
+    "inspection_date",
+    "source_file_sha256",
+    "map_sheet_or_plate",
+    "verified_title",
+    "verified_date",
+    "verified_scale",
+    "projection_and_datum",
+    "geographic_extent",
+    "legend_interpretation",
+    "licence",
+    "georeferencing_status",
+    "review_decision",
+    "review_notes"
+  ]
+}

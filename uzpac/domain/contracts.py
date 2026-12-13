@@ -54,6 +54,7 @@ class RunManifest:
     inputs: list[DatasetEvidence] = field(default_factory=list)
     outputs: list[dict[str, Any]] = field(default_factory=list)
     unavailable_events: list[dict[str, str]] = field(default_factory=list)
+    regional_context: dict[str, Any] | None = None
     run_id: str = field(default_factory=lambda: str(uuid4()))
     started_at_utc: str = field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
@@ -67,6 +68,39 @@ class RunManifest:
         if self.start_year > self.end_year:
             raise ValueError("start_year must not exceed end_year")
         self.method.validate()
+        if self.regional_context is not None:
+            context = self.regional_context
+            required = {"region_id", "membership_status", "period", "feature_values",
+                        "model_role", "proxy_adjustment_applied", "regional_correction_coefficients"}
+            missing = required - set(context)
+            if missing:
+                raise ValueError(f"regional_context missing fields: {', '.join(sorted(missing))}")
+            status = context["membership_status"]
+            if status not in {"confirmed_with_citation", "candidate", "unresolved"}:
+                raise ValueError("regional_context membership_status is invalid")
+            if status == "confirmed_with_citation" and not context.get("membership_evidence_id"):
+                raise ValueError("confirmed regional context requires membership_evidence_id")
+            if status != "confirmed_with_citation" and context["feature_values"]:
+                raise ValueError("candidate/unresolved regional context cannot inject feature values")
+            if status == "confirmed_with_citation":
+                for feature in context["feature_values"]:
+                    if not context.get("source_ids", {}).get(feature):
+                        raise ValueError(f"regional context feature {feature} requires source_ids")
+                    if not context.get("evidence_classes", {}).get(feature):
+                        raise ValueError(f"regional context feature {feature} requires evidence_classes")
+                    if feature not in context.get("uncertainty", {}):
+                        raise ValueError(f"regional context feature {feature} requires uncertainty")
+            if context["proxy_adjustment_applied"] is not False:
+                raise ValueError("regional context cannot adjust proxy values")
+            if context["regional_correction_coefficients"] is not None:
+                raise ValueError("regional correction coefficients require a separately validated method")
+            expected_role = (
+                "contextual_covariates_and_stratification"
+                if status == "confirmed_with_citation"
+                else "candidate_context_only_not_injected"
+            )
+            if context["model_role"] != expected_role:
+                raise ValueError("regional_context model_role conflicts with membership status")
 
     def to_dict(self) -> dict[str, Any]:
         self.validate()
@@ -94,4 +128,5 @@ class RunManifest:
             ],
             "outputs": self.outputs,
             "unavailable_events": self.unavailable_events,
+            "regional_context": self.regional_context,
         }
