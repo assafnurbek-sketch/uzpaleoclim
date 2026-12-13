@@ -1,0 +1,415 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "UZPAC-ARCHAEOBOTANICAL-LITERATURE-REGISTER-001",
+  "status": "SOURCE_REVIEWED_SITE_CONTEXT_AND_REGIONAL_COMPARATORS",
+  "policy": "Only site-specific observations explicitly reported by a source are recorded. Axsikent and Qanqa sample-level archaeobotanical data are not inferred. Regional comparator sites remain distinct archaeological sites and are never reassigned to Axsikent or Qanqa.",
+  "records": [
+    {
+      "id": "AXSIKENT_CONTEXT_ANARBAYEV_2019",
+      "site_id": "uzpac_site_001",
+      "site_name": "Axsikent",
+      "country": "Uzbekistan",
+      "region": "Fergana Valley",
+      "record_type": "ARCHAEOLOGICAL_SITE_CONTEXT",
+      "source_type": "JOURNAL_ARTICLE",
+      "citation": "Anarbayev, A. & Nasriddinov, Sh. (2019). Axsikent yodgorligida 2018–2019 yillarda olib borilgan arxeologik tadqiqotlar va u yerda tashkil qilinayotgan “Ochiq osmon ostida muzey” haqida. O‘zbekiston arxeologiyasi, 2(19).",
+      "source_url": "https://archeouz.com/index.php/journal/issue/download/28/23",
+      "source_access": "OPEN_PDF",
+      "source_detail": "PDF article begins around page 132 in the journal issue; excavation objects listed include VIII A, XI, XVIII, XIX and XXIV.",
+      "chronology": "2018–2019 excavation seasons; object-level cultural-phase dates require full excavation report and context tables.",
+      "contexts": [
+        "Excavation objects VIII A",
+        "XI",
+        "XVIII",
+        "XIX",
+        "XXIV"
+      ],
+      "archaeological_findings": [
+        "Tripartite city structure and archaeological excavation context; source discusses monumental architecture and wall paintings."
+      ],
+      "archaeobotany": {
+        "status": "NO_SITE_SPECIFIC_SAMPLE_DATA_REPORTED_IN_THIS_SOURCE",
+        "sample_count": null,
+        "sediment_volume_l": null,
+        "recovery_method": null,
+        "plant_taxa": [],
+        "directly_dated_plant_remains": []
+      },
+      "limitations": [
+        "This source is an archaeological excavation report, not an archaeobotanical sample report.",
+        "No flotation/sieving protocol, sample volumes, plant taxon counts or direct plant-remain dates are captured from this source record."
+      ]
+    },
+    {
+      "id": "AXSIKENT_CONTEXT_ABDUVALIEV_2025",
+      "site_id": "uzpac_site_001",
+      "site_name": "Axsikent",
+      "country": "Uzbekistan",
+      "region": "Fergana Valley",
+      "record_type": "ARCHAEOLOGICAL_SITE_CONTEXT",
+      "source_type": "OPEN_ACCESS_JOURNAL_ARTICLE",
+      "citation": "Abduvaliev, Kh. (2025). Archaeological Discoveries from the Akhsikent Site. Society and Innovations, Special Issue 05, pp. 378–386. DOI: 10.47689/2181-1415-vol6-iss5/S-pp378-386.",
+      "source_url": "https://doi.org/10.47689/2181-1415-vol6-iss5/S-pp378-386",
+      "source_access": "OPEN_ACCESS_CC_BY_4_0",
+      "source_detail": "Abstract and article text reviewed.",
+      "chronology": "The article describes the settlement from the 3rd–2nd centuries BCE to its destruction in 1620 CE; coins of the 9th–11th centuries CE are mentioned.",
+      "contexts": [
+        "Three-part urban structure; chronology layers described in the article."
+      ],
+      "archaeological_findings": [
+        "Ceramics",
+        "Coins dated to 9th–11th centuries CE",
+        "Evidence of steel production",
+        "Tools and jewellery"
+      ],
+      "archaeobotany": {
+        "status": "NO_SITE_SPECIFIC_SAMPLE_DATA_REPORTED_IN_THIS_SOURCE",
+        "sample_count": null,
+        "sediment_volume_l": null,
+        "recovery_method": null,
+        "plant_taxa": [],
+        "directly_dated_plant_remains": []
+      },
+      "limitations": [
+        "General site-history article; not a sample-level archaeobotanical study.",
+        "The article's broad site chronology is not a substitute for context-specific stratigraphic dating."
+      ]
+    },
+    {
+      "id": "AXSIKENT_CONTEXT_ANARBAYEV_2026",
+      "site_id": "uzpac_site_001",
+      "site_name": "Axsikent",
+      "country": "Uzbekistan",
+      "region": "Fergana Valley",
+      "record_type": "ARCHAEOLOGICAL_SITE_CONTEXT",
+      "source_type": "CONFERENCE_PROCEEDINGS",
+      "citation": "Anarbayev, A. (2026). Axsikent arxeologiya parki. In: Axsikent tarixi: yangicha qarash, tahlil va tadqiqotlar, pp. 12–20. DOI: 10.5281/zenodo.21029390.",
+      "source_url": "https://doi.org/10.5281/zenodo.21029390",
+      "source_access": "OPEN_CONFERENCE_PROCEEDINGS",
+      "source_detail": "Publisher page and abstract reviewed; full-text context-level tables not extracted.",
+      "chronology": "The abstract reports cultural layers spanning the 3rd century BCE to the 13th century CE and residential/defensive and underground water-supply structures; X–XII century residential buildings are noted.",
+      "contexts": [
+        "Objects VIII",
+        "XVIII",
+        "XIX"
+      ],
+      "archaeological_findings": [
+        "Cultural layers",
+        "Residential remains",
+        "Defensive structures",
+        "Underground water-supply system",
+        "X–XII century residential architecture"
+      ],
+      "archaeobotany": {
+        "status": "NO_SITE_SPECIFIC_SAMPLE_DATA_REPORTED_IN_THIS_SOURCE",
+        "sample_count": null,
+        "sediment_volume_l": null,
+        "recovery_method": null,
+        "plant_taxa": [],
+        "directly_dated_plant_remains": []
+      },
+      "limitations": [
+        "Conference proceedings source; full text and exact context chronology need separate review.",
+        "No archaeobotanical sample-level results are reported in the reviewed abstract."
+      ]
+    },
+    {
+      "id": "QANQA_CONTEXT_KUBAEV_YUSUPOVA_2024",
+      "site_id": "uzpac_site_002",
+      "site_name": "Qanqa (Kanka)",
+      "country": "Uzbekistan",
+      "region": "Tashkent oasis / Chach",
+      "record_type": "ARCHAEOLOGICAL_SITE_CONTEXT",
+      "source_type": "PEER_REVIEWED_JOURNAL_ARTICLE",
+      "citation": "Kubaev, S. & Yusupova, N. (2024). Archaeological research on the Kanka fortress city: between nomads and farmers. Turkic Studies Journal, 6(2), 57–73. DOI: 10.32523/2664-5157-2024-2-57-73.",
+      "source_url": "https://doi.org/10.32523/2664-5157-2024-2-57-73",
+      "source_access": "OPEN_ARTICLE_METADATA_AND_ABSTRACT",
+      "source_detail": "Journal abstract and bibliography reviewed; journal page states that download data are not yet available.",
+      "chronology": "The article concerns the ancient Kanka fortress city; exact dated archaeological contexts are not transcribed from the abstract.",
+      "contexts": [
+        "Citadel",
+        "Three shahristans",
+        "Rabad",
+        "Shahristan 1 city-temple complex"
+      ],
+      "archaeological_findings": [
+        "Monumental temple with square hall and surrounding corridors",
+        "Painted and relief-decorated walls",
+        "Excavations at the eastern part of the temple complex"
+      ],
+      "archaeobotany": {
+        "status": "NO_SITE_SPECIFIC_SAMPLE_DATA_REPORTED_IN_THIS_SOURCE",
+        "sample_count": null,
+        "sediment_volume_l": null,
+        "recovery_method": null,
+        "plant_taxa": [],
+        "directly_dated_plant_remains": []
+      },
+      "limitations": [
+        "The reviewed article abstract does not report archaeobotanical sampling, plant taxa or sample chronology.",
+        "Do not infer crop remains from the mention of a kitchen room in keywords."
+      ]
+    },
+    {
+      "id": "QANQA_CONTEXT_UNESCO_TENTATIVE_LIST",
+      "site_id": "uzpac_site_002",
+      "site_name": "Qanqa Settlement",
+      "country": "Uzbekistan",
+      "region": "Tashkent oasis / Chach",
+      "record_type": "HERITAGE_NOMINATION_CONTEXT",
+      "source_type": "UNESCO_TENTATIVE_LIST",
+      "citation": "UNESCO World Heritage Centre. Silk Roads: Fergana-Syrdarya Corridor, Tentative List entry 6649; component UZ-12 Qanqa Settlement.",
+      "source_url": "https://whc.unesco.org/en/tentativelists/6649",
+      "source_access": "OFFICIAL_TENTATIVE_LIST_ENTRY",
+      "source_detail": "The nomination describes Qanqa as an urban centre dated 4th century BCE–13th century CE.",
+      "chronology": "4th century BCE–13th century CE, as stated in the tentative-list nomination.",
+      "contexts": [
+        "Qanqa Settlement component UZ-12"
+      ],
+      "archaeological_findings": [
+        "Described as an ancient and large urban centre of the Tashkent oasis; associated in the nomination with Kangju and early Chach history."
+      ],
+      "archaeobotany": {
+        "status": "NO_ARCHAEOBOTANICAL_SAMPLE_DATA_IN_NOMINATION",
+        "sample_count": null,
+        "sediment_volume_l": null,
+        "recovery_method": null,
+        "plant_taxa": [],
+        "directly_dated_plant_remains": []
+      },
+      "limitations": [
+        "Tentative List nomination is not a UNESCO World Heritage inscription and does not provide sample-level archaeobotanical evidence."
+      ]
+    },
+    {
+      "id": "OBISHIR_V_BOXLEITNER_2026",
+      "site_id": "external_site_obishir_v",
+      "site_name": "Obishir V",
+      "country": "Kyrgyzstan",
+      "region": "southern Fergana Valley",
+      "record_type": "PUBLISHED_ARCHAEOBOTANICAL_DATA",
+      "source_type": "OPEN_ACCESS_PEER_REVIEWED_ARTICLE",
+      "citation": "Boxleitner, K. et al. (2026). Archaeobotanical investigations at high-elevation sites of the Pamir Mountains and Fergana Foothills. iScience 29, 114349. DOI: 10.1016/j.isci.2025.114349.",
+      "source_url": "https://doi.org/10.1016/j.isci.2025.114349",
+      "source_access": "OPEN_ACCESS_CC_BY",
+      "source_detail": "Main article, Figure 3, Table 1, Table S1 and archaeobotanical method section reviewed.",
+      "chronology": "Five stratigraphic layers are described. Layer 1: 2499 cal BCE to present; layers 2–3: 7800–2500 cal BCE; layers 4–5: approximately 10000–7000 BCE. Directly dated wheat: 528–579 cal CE; directly dated barley: 415–485 cal CE.",
+      "contexts": [
+        "Layers 1–5; 2018 sample from layer 1; 2021 samples from layers 2 and 3; targeted sampling at fireplaces and high-density ash features."
+      ],
+      "archaeological_findings": [
+        "1,546 seeds and large seed fragments reported across 13 samples",
+        "15,176 charcoal fragments larger than 2 mm",
+        "21 domesticated grains and grain fragments in the 2018 layer-1 sample; the paper reports barley, wheat and foxtail millet."
+      ],
+      "archaeobotany": {
+        "status": "PUBLISHED_AGGREGATE_AND_DIRECT_DATES",
+        "sample_count": null,
+        "sample_count_note": "Table 1 reports 14 samples; the results text reports 13 samples for the 1,546 seed/fragment yield. This discrepancy is retained unresolved.",
+        "sediment_volume_l": 80.65,
+        "recovery_method": "Bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm.",
+        "plant_taxa": [
+          "Amaranthaceae",
+          "Hordeum vulgare var. nudum",
+          "Hordeum vulgare var. vulgare",
+          "Triticum aestivum",
+          "Setaria italica",
+          "Juglans regia"
+        ],
+        "directly_dated_plant_remains": [
+          {
+            "lab_id": "OxA-40179",
+            "taxon": "Triticum sp.",
+            "reported_date": "528–579 cal CE",
+            "date_type": "calibrated_95.4_percent_range_as_reported_in_text"
+          },
+          {
+            "lab_id": "OxA-40180",
+            "taxon": "Hordeum sp.",
+            "reported_date": "415–485 cal CE",
+            "date_type": "calibrated_95.4_percent_range_as_reported_in_text"
+          }
+        ],
+        "sample_count_reports": {
+          "Table 1": 14,
+          "Results text": 13
+        }
+      },
+      "limitations": [
+        "Published site-level aggregate, not a row-by-row sample export.",
+        "Table 1 and results text differ in sample count (14 vs 13); unresolved.",
+        "A site-level sediment-layer chronology is not interchangeable with each sample's direct date.",
+        "This site is in Kyrgyzstan and is not Axsikent or Qanqa."
+      ]
+    },
+    {
+      "id": "SURUNGUR_BOXLEITNER_2026",
+      "site_id": "external_site_surungur",
+      "site_name": "Surungur Rockshelter",
+      "country": "Kyrgyzstan",
+      "region": "southern Fergana Valley",
+      "record_type": "PUBLISHED_ARCHAEOBOTANICAL_DATA",
+      "source_type": "OPEN_ACCESS_PEER_REVIEWED_ARTICLE",
+      "citation": "Boxleitner, K. et al. (2026). Archaeobotanical investigations at high-elevation sites of the Pamir Mountains and Fergana Foothills. iScience 29, 114349. DOI: 10.1016/j.isci.2025.114349.",
+      "source_url": "https://doi.org/10.1016/j.isci.2025.114349",
+      "source_access": "OPEN_ACCESS_CC_BY",
+      "source_detail": "Main article, Figure 3, Table 1, Table S1, Table S3 and methods reviewed.",
+      "chronology": "Layers 1–3 studied. Direct-dated plant remains indicate layer 1 approximately 1600–2300 cal BCE, layer 2 approximately 2076–5500 cal BCE, and layer 3 approximately 5700–5800 cal BCE. The paper notes possible post-depositional disturbance in the upper section.",
+      "contexts": [
+        "Layers 1, 2 and 3; blanket sampling across layers 2–3 and targeted sampling at fireplaces/ash features; located 2.5 km west of Obishir V."
+      ],
+      "archaeological_findings": [
+        "22,399 plant seeds and fragments reported",
+        "19,742 charcoal fragments larger than 2 mm",
+        "722 nut-shell and fruit-stone fragments",
+        "36 domesticated grains and grain fragments"
+      ],
+      "archaeobotany": {
+        "status": "PUBLISHED_AGGREGATE_AND_DIRECT_DATES",
+        "sample_count": null,
+        "sample_count_note": "Results text reports 92 samples; Table 1 reports 91. Discrepancy retained unresolved.",
+        "sediment_volume_l": 897.95,
+        "recovery_method": "Bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm.",
+        "plant_taxa": [
+          "Poaceae",
+          "Amaranthaceae",
+          "Trigonella sp.",
+          "Juglans regia",
+          "Pistacia vera",
+          "Celtis caucasica",
+          "Prunus verrucosa",
+          "Panicum miliaceum",
+          "Setaria italica",
+          "Hordeum vulgare var. vulgare",
+          "Triticum aestivum"
+        ],
+        "taxon_counts": {
+          "Poaceae": 10023,
+          "Amaranthaceae": 7319,
+          "Trigonella sp.": 3040,
+          "Juglans regia_nutshell_fragments": 604,
+          "Pistacia vera_nutshell_fragments": 2,
+          "Celtis caucasica_nutshell_fragments": 4,
+          "Prunus verrucosa_fruit_stones": 2
+        },
+        "directly_dated_plant_remains": [
+          {
+            "lab_id": "OS-173985",
+            "taxon": "Panicum miliaceum",
+            "reported_date": "2298 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "OS-173986",
+            "taxon": "Juglans regia",
+            "reported_date": "5108 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "OS-173987",
+            "taxon": "Pistacia vera",
+            "reported_date": "5553 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "69948",
+            "taxon": "Panicum miliaceum",
+            "reported_date": "2076 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "78279",
+            "taxon": "Setaria italica",
+            "reported_date": "1679 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "OS-164836",
+            "taxon": "Cerealia",
+            "reported_date": "1614 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "69340",
+            "taxon": "Fabaceae",
+            "reported_date": "5720 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "69946",
+            "taxon": "Hordeum type",
+            "reported_date": "5760 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "69947",
+            "taxon": "Juglans regia",
+            "reported_date": "5802 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          }
+        ],
+        "sample_count_reports": {
+          "Table 1": 91,
+          "Results text": 92
+        }
+      },
+      "limitations": [
+        "The source reports 92 samples in results text and 91 in Table 1; do not select one as definitive.",
+        "Figure 3 labels are median-probability dates, not full calibrated 95.4% ranges.",
+        "Upper section may have post-depositional disturbance.",
+        "Counts are reported plant fragments/seeds; nutshell fragment counts are not Minimum Number of Individuals.",
+        "This site is in Kyrgyzstan and is not Axsikent or Qanqa."
+      ]
+    },
+    {
+      "id": "KURTEKE_BOXLEITNER_2026",
+      "site_id": "external_site_kurteke",
+      "site_name": "Kurteke Rockshelter",
+      "country": "Tajikistan",
+      "region": "Eastern Pamir",
+      "record_type": "PUBLISHED_ARCHAEOBOTANICAL_DATA",
+      "source_type": "OPEN_ACCESS_PEER_REVIEWED_ARTICLE",
+      "citation": "Boxleitner, K. et al. (2026). Archaeobotanical investigations at high-elevation sites of the Pamir Mountains and Fergana Foothills. iScience 29, 114349. DOI: 10.1016/j.isci.2025.114349.",
+      "source_url": "https://doi.org/10.1016/j.isci.2025.114349",
+      "source_access": "OPEN_ACCESS_CC_BY",
+      "source_detail": "Main article, Figure 3, Table 1, Table S1 and methods reviewed.",
+      "chronology": "The site has at least two cultural layers attributed to the late 5th millennium through end of 2nd millennium BCE in the archaeological background discussion; direct dated remains are shown separately in Figure 3.",
+      "contexts": [
+        "One targeted sample from a fireplace in a test trench in 2019; rockshelter at 3980 m asl, 12 m wide and 3.5 m deep."
+      ],
+      "archaeological_findings": [
+        "One sample, 4 L sediment; direct date labels for Potentilla sp. and charcoal."
+      ],
+      "archaeobotany": {
+        "status": "PUBLISHED_SAMPLE_AND_DIRECT_DATES",
+        "sample_count": 1,
+        "sample_count_note": "Table 1 reports one sample.",
+        "sediment_volume_l": 4,
+        "recovery_method": "Bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm.",
+        "plant_taxa": [
+          "Potentilla sp."
+        ],
+        "directly_dated_plant_remains": [
+          {
+            "lab_id": "OS-164816",
+            "taxon": "Potentilla sp.",
+            "reported_date": "7998 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          },
+          {
+            "lab_id": "OS-164817",
+            "taxon": "Charcoal",
+            "reported_date": "8053 cal BCE",
+            "date_type": "median_probability_label_in_Figure_3"
+          }
+        ]
+      },
+      "limitations": [
+        "Figure 3 provides median-probability labels; full 1σ/2σ intervals require Table S1.",
+        "The charcoal date is not a plant taxon occurrence.",
+        "High-altitude Pamir site; not a direct lowland oasis analogue and not Axsikent or Qanqa."
+      ]
+    }
+  ],
+  "interpretation": "The reviewed literature provides detailed archaeobotanical comparators from Obishir V and Surungur in the southern Fergana Valley and Kurteke in the Eastern Pamir. It provides archaeological context for Axsikent and Qanqa, but no site-specific archaeobotanical sample dataset for either Axsikent or Qanqa was identified in the sources reviewed here. Regional comparator finds must remain attached to their own sites and cannot be reassigned to the UzPaC Axsikent or Qanqa records. The source narrative states 13 directly dated charred plant macrofossils plus one charcoal sample, while Figure 3 shows 13 lab-coded entries including a charcoal entry; the registry preserves the figure entries and flags the total for supplementary Table S1 verification."
+}

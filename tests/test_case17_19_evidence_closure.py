@@ -1,0 +1,81 @@
+"""Tests for Case 17–19 evidence and scientific-release reporting."""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.run_case17_19_evidence_closure import (
+    ROOT,
+    build_case18,
+    build_reports,
+    write_reports,
+)
+
+
+class Case1719Tests(unittest.TestCase):
+    def test_real_registries_validate_and_fail_closed(self) -> None:
+        case17, case18, case19 = build_reports(ROOT)
+        self.assertFalse(case17["numeric_comparison_performed"])
+        self.assertEqual(case17["comparator_count"], 3)
+        self.assertIsNone(
+            case18["axsikent_qanqa_repository_gaps"]["uzpac_site_001"][
+                "sample_record_count"
+            ]
+        )
+        self.assertEqual(case18["regional_archaeobotanical_site_count"], 3)
+        self.assertEqual(case19["scientific_release_status"], "BLOCKED")
+        self.assertEqual(case19["scientifically_calibrated_model_count"], 0)
+        self.assertEqual(case19["case_status_count"], 19)
+        self.assertEqual(
+            case19["chronology_evidence"]["d18o_unique_exact_depth_2sigma_links"],
+            85,
+        )
+        self.assertEqual(
+            case19["chronology_evidence"]["d13c_unique_exact_depth_2sigma_links"],
+            84,
+        )
+
+    def test_sample_count_conflicts_are_preserved(self) -> None:
+        report = build_case18(ROOT)
+        self.assertEqual(len(report["sample_count_discrepancies"]), 2)
+        names = {row["site"] for row in report["sample_count_discrepancies"]}
+        self.assertEqual(names, {"Obishir V", "Surungur Rockshelter"})
+        by_site = {row["site"]: row for row in report["sample_count_discrepancies"]}
+        self.assertEqual(
+            by_site["Obishir V"]["reported_sample_counts"],
+            {"Table 1": 14, "Results text": 13},
+        )
+        self.assertIsNone(by_site["Obishir V"]["reported_sample_count"])
+
+    def test_no_regional_finds_are_reassigned_to_target_sites(self) -> None:
+        report = build_case18(ROOT)
+        target_ids = {"uzpac_site_001", "uzpac_site_002"}
+        regional_ids = {
+            row["site_id"] for row in report["regional_archaeobotanical_sites"]
+        }
+        self.assertTrue(target_ids.isdisjoint(regional_ids))
+
+    def test_output_bundle_has_hash_manifest(self) -> None:
+        reports = build_reports(ROOT)
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            write_reports(ROOT, output, *reports)
+            manifest = json.loads(
+                (output / "sha256_manifest.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(len(manifest["source_sha256"]), 13)
+            self.assertEqual(len(manifest["output_sha256"]), 6)
+            self.assertTrue(
+                (output / "case19_final_scientific_status.md").is_file()
+            )
+
+    def test_missing_input_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(FileNotFoundError, "Required Case 17–19"):
+                build_reports(Path(directory))
+
+
+if __name__ == "__main__":
+    unittest.main()

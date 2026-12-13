@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:uzpac:schemas:independent_reconstruction_registry.schema.json",
+  "title": "UzPaC Independent Paleoclimate Reconstruction Registry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "registry_id",
+    "status",
+    "policy",
+    "records",
+    "interpretation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "policy": {
+      "type": "string"
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "authors",
+          "publication_year",
+          "publication_doi",
+          "dataset_doi",
+          "source_urls",
+          "data_urls",
+          "location",
+          "archive_type",
+          "proxy_variables",
+          "period",
+          "chronology",
+          "comparability",
+          "source_status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "publication_year": {
+            "type": "integer"
+          },
+          "publication_doi": {
+            "type": "string"
+          },
+          "dataset_doi": {
+            "type": "string"
+          },
+          "source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "minItems": 1
+          },
+          "data_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "location": {
+            "type": "object",
+            "required": [
+              "site",
+              "country",
+              "region",
+              "latitude",
+              "longitude"
+            ],
+            "properties": {
+              "site": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "region": {
+                "type": "string"
+              },
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "elevation_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "archive_type": {
+            "enum": [
+              "SPELEOTHEM",
+              "TREE_RING",
+              "LAKE_SEDIMENT",
+              "PEAT",
+              "ICE_CORE",
+              "LOESS",
+              "MULTI_PROXY",
+              "OTHER"
+            ]
+          },
+          "proxy_variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "derived_variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "period": {
+            "type": "object",
+            "required": [
+              "start",
+              "end",
+              "unit",
+              "bp_reference_year"
+            ],
+            "properties": {
+              "start": {
+                "type": "number"
+              },
+              "end": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "bp_reference_year": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "temporal_resolution": {
+            "type": "string"
+          },
+          "seasonality": {
+            "type": "string"
+          },
+          "chronology": {
+            "type": "string"
+          },
+          "published_interpretation": {
+            "type": "string"
+          },
+          "comparability": {
+            "type": "object",
+            "required": [
+              "project_dataset_ids",
+              "comparison_class",
+              "spatial_match",
+              "season_match",
+              "time_overlap",
+              "numeric_status",
+              "limitations"
+            ],
+            "properties": {
+              "project_dataset_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "comparison_class": {
+                "type": "string"
+              },
+              "spatial_match": {
+                "type": "string"
+              },
+              "season_match": {
+                "type": "string"
+              },
+              "time_overlap": {
+                "type": "string"
+              },
+              "numeric_status": {
+                "type": "string"
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "source_status": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "interpretation": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
