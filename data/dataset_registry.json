@@ -1,6 +1,6 @@
 {
   "registry_version": "0.1.0",
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-13",
   "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete.",
   "provenance_classes": [
     "OBSERVED",
@@ -593,6 +593,30 @@
       "temporal_resolution": "daily; daily mean relative humidity and wind from ERA5",
       "retrieval_script": "scripts/fetch_era5_daily_sites.py",
       "manifest_path": "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_manifest.json"
+    },
+    {
+      "dataset_id": "UZPAC-CENTRAL-ASIA-HISTORICAL-HYDROLOGY",
+      "path": "data/historical_hydrology_registry.json",
+      "provenance_class": "RECONSTRUCTED",
+      "domain": "historical_paleohydrology_geoarchaeology",
+      "status": "PUBLISHED_EVIDENCE_INVENTORY_NOT_CONTINUOUS_HYDROLOGICAL_OBSERVATIONS",
+      "variables": [
+        "basin",
+        "evidence_type",
+        "temporal_scope",
+        "published_interpretation",
+        "chronology",
+        "source",
+        "limitations"
+      ],
+      "known_issues": [
+        "Records are discrete published evidence summaries, not continuous river-discharge or lake-level observations.",
+        "Aral Sea level reconstructions differ between publications and must remain source-specific.",
+        "Otrar/Arys and Samarkand canal evidence is geographically local and cannot be generalized to all Central Asia.",
+        "No discharge values or continuous time series are inferred from channel morphology or canal existence."
+      ],
+      "source_id": "historical_hydrology_registry.json",
+      "citation": "See source-specific citations in data/historical_hydrology_registry.json and docs/central_asian_historical_hydrology_baseline.md."
     }
   ]
 }
