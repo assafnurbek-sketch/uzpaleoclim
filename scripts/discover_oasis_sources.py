@@ -39,11 +39,11 @@ def canonical_source_key(record: dict[str, Any]) -> str:
     title = clean_text(record.get("title")).lower().strip()
     if source_id.startswith("doi:"):
         source_id = source_id[4:].strip()
-    source_id = re.sub(r"^https?://(dx\\.)?doi\\.org/", "", source_id)
+    source_id = re.sub(r"^https?://(dx\.)?doi\.org/", "", source_id)
     if source_id:
         return source_id
     if url:
-        doi_url = re.sub(r"^https?://(dx\\.)?doi\\.org/", "", url)
+        doi_url = re.sub(r"^https?://(dx\.)?doi\.org/", "", url)
         return doi_url or url
     return "title:" + title if title else ""
 
