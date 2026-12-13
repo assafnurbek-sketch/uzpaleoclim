@@ -3624,7 +3624,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             # Deactivated by Case 6: this legacy endpoint could expose unvalidated
             # reconstruction outputs. Keep the implementation below in history,
             # but route users to the guarded three-mode readiness API.
-            self._send_api_error(RequestValidationError(
+            self._send_api_error(UpstreamDataUnavailable(
                 "Legacy all-in-one calculation is disabled. Use /api/calculation_readiness "
                 "to inspect data coverage and scientific readiness."
             ))
