@@ -73,6 +73,7 @@ class OasisGeographyTests(unittest.TestCase):
             {"id": "test_oasis"}, membership_status="confirmed_with_citation",
             membership_evidence_id="SRC-001",
             period={"start": 500, "end": 800, "date_convention": "CE"},
+            background_contract=self.background_contract,
             feature_values={"elevation_mean_m": 500},
         )
         self.assertEqual(result["feature_values"]["elevation_mean_m"], 500)
