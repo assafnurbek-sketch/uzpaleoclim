@@ -14,18 +14,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-
-try:
-    import rasterio
-    from rasterio.mask import mask
-    from rasterio.warp import transform_geom
-except ImportError as exc:  # pragma: no cover - exercised in environments without GIS extras
-    raise SystemExit(
-        "DEM metrics require the optional 'rasterio' dependency. "
-        "Install rasterio in a GIS-enabled environment."
-    ) from exc
-
 REQUIRED_REVIEW_FIELDS = {
     "region_id", "source_map_id", "source_reference", "valid_period_start",
     "valid_period_end", "review_status", "georeferencing_rmse",
@@ -66,6 +54,16 @@ def compute_metrics(
     geometry: dict[str, Any], geometry_crs: str, dem_path: Path,
     metadata: dict[str, Any], output_path: Path,
 ) -> dict[str, Any]:
+    try:
+        import numpy as np
+        import rasterio
+        from rasterio.mask import mask
+        from rasterio.warp import transform_geom
+    except ImportError as exc:  # pragma: no cover - exercised without optional GIS extras
+        raise RuntimeError(
+            "DEM metrics require optional dependencies 'rasterio' and 'numpy'."
+        ) from exc
+
     with rasterio.open(dem_path) as dataset:
         if dataset.crs is None or not dataset.crs.is_projected:
             raise ValueError("DEM must use a projected CRS with metre units.")
