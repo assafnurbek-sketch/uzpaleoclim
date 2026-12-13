@@ -8,10 +8,10 @@ The published speleothem source pipeline was not restricted to 300–400 CE. The
 
 The age columns in the five NOAA source tables were scanned directly. The following are the minimum/maximum envelopes of the signed year coordinate calculated as `1950 - age_calBP`; negative values are pre-CE. These envelopes do not imply continuous sampling:
 
-| Core | Source age rows | Available signed-year envelope |
+| Core | Rows with at least one valid isotope | Available signed-year envelope |
 |---|---:|---:|
-| TON-1 | 3,820 | -132,109 to -6,019 |
-| TON-2 | 2,489 | -112,872 to 2,008 |
+| TON-1 | 3,791 | -132,109 to -6,019 |
+| TON-2 | 2,467 | -112,872 to 2,008 |
 | KS06A-H | 134 | -7,940 to -1,620 |
 | KS08-2-H | 51 | -13,059 to -6,479 |
 | KS08-6 | 46 | 632 to 1,098 CE |
