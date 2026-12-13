@@ -195,9 +195,15 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertEqual(handler.status, 200)
         self.assertEqual(payload["status"], "EVIDENCE_INVENTORY_ONLY")
         self.assertFalse(payload["comparison_allowed"])
-        self.assertGreaterEqual(len(payload["comparison_units"]), 7)
+        self.assertEqual(len(payload["comparison_units"]), 13)
         comparison_ids = {item["id"] for item in payload["comparison_units"]}
-        self.assertTrue({"fergana_valley", "tashkent_oasis"}.issubset(comparison_ids))
+        self.assertTrue({
+            "fergana_valley",
+            "tashkent_oasis",
+            "qashqadaryo_kesh_nakhshab",
+            "aral_amudarya_delta_uz",
+            "sherabad_oasis",
+        }.issubset(comparison_ids))
 
     def test_calibration_validation_api_exposes_phase3_phase4_gates(self):
         handler = FakeHandler("/api/calibration_validation")
