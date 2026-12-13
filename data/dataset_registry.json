@@ -607,13 +607,22 @@
         "published_interpretation",
         "chronology",
         "source",
-        "limitations"
+        "limitations",
+        "palaeochannel",
+        "delta_subdelta",
+        "channel_activity_interpretation",
+        "channel_chronology_uncertainty",
+        "river_diversion_hypothesis"
       ],
       "known_issues": [
         "Records are discrete published evidence summaries, not continuous river-discharge or lake-level observations.",
         "Aral Sea level reconstructions differ between publications and must remain source-specific.",
         "Otrar/Arys and Samarkand canal evidence is geographically local and cannot be generalized to all Central Asia.",
-        "No discharge values or continuous time series are inferred from channel morphology or canal existence."
+        "No discharge values or continuous time series are inferred from channel morphology or canal existence.",
+        "Amu Darya sub-deltas and Syr Darya distributaries have source-specific and partly archaeological chronologies; palaeochannel presence does not establish a dated continuous flow.",
+        "Uzboy channel-capacity values in published hydrological syntheses are model-dependent estimates, not measured palaeodischarge.",
+        "Some Syr Darya right-bank Holocene flood activations are explicitly undated; no calendar age is assigned.",
+        "Historical channel shifts may reflect interacting avulsion/sedimentation, climate, irrigation and political-economic factors; causal interpretations remain source-specific."
       ],
       "source_id": "historical_hydrology_registry.json",
       "citation": "See source-specific citations in data/historical_hydrology_registry.json and docs/central_asian_historical_hydrology_baseline.md."
