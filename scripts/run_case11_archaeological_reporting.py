@@ -3,7 +3,13 @@
 # ruff: noqa: E701, E702
 """Build a source-hashed archaeological inventory and reproducible analysis bundle."""
 from __future__ import annotations
-import argparse, csv, hashlib, json, os, subprocess, uuid
+import argparse
+import csv
+import hashlib
+import json
+import os
+import subprocess
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -81,7 +87,7 @@ def render_markdown(r:dict[str,Any])->str:
  for k,v in r["analyses"].items(): lines.append(f"| {k} | {v['status']} | {v.get('analysis_kind','inventory/readiness only')} |")  # noqa: E701, E702
  lines.extend(["","## Axsikent and Qanqa evidence inventory",""])
  for s in r["analyses"]["archaeological_site_integration"]["sites"]:
-  c=s["climate_context"]; lines.extend([f"### {s['name']} ({s['site_id']})","",f"- Coordinates: {s['coordinates']['latitude']}, {s['coordinates']['longitude']}",f"- Regional membership: {s['regional_attribution']['membership_status']} (citation {s['regional_attribution']['citation_status']})",f"- Contexts/stratigraphy/sample chronology: unavailable in repository inventory",f"- Archaeobotany: {s['archaeobotany']['status']}; sample and plant-remain counts are null",f"- Climate context: {c['status']}; rows={c.get('rows')}; coverage={c.get('coverage_years')}; SHA-256={c.get('sha256')}","",s["evidence_boundary"],""])  # noqa: E701, E702
+  c=s["climate_context"]; lines.extend([f"### {s['name']} ({s['site_id']})","",f"- Coordinates: {s['coordinates']['latitude']}, {s['coordinates']['longitude']}",f"- Regional membership: {s['regional_attribution']['membership_status']} (citation {s['regional_attribution']['citation_status']})","- Contexts/stratigraphy/sample chronology: unavailable in repository inventory",f"- Archaeobotany: {s['archaeobotany']['status']}; sample and plant-remain counts are null",f"- Climate context: {c['status']}; rows={c.get('rows')}; coverage={c.get('coverage_years')}; SHA-256={c.get('sha256')}","",s["evidence_boundary"],""])  # noqa: E701, E702
  lines.extend(["## Limitations",""]); lines.extend(f"- {x}" for x in r["limitations"]); lines.extend(["","## Input SHA-256",""]); lines.extend(f"- {x['path']} — {x['sha256']}" for x in r["input_sha256"])  # noqa: E701, E702
  return "\n".join(lines)+"\n"
 def write_bundle(report:dict[str,Any],out:Path)->dict[str,Any]:
