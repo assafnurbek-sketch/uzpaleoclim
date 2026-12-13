@@ -18,6 +18,8 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_implemented_count"], 6)
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_unimplemented_count"], 4)
         self.assertEqual(result["ml_readiness"]["status"], "BLOCKED_NO_VERIFIED_TRAINING_MATRIX")
+        self.assertEqual(result["calibration_validation"]["scientifically_calibrated_models"], 0)
+        self.assertEqual(result["calibration_validation"]["scientific_status"], "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED")
         self.assertFalse(result["calculation_executed"])
         self.assertFalse(result["scientific_reconstruction"])
         self.assertFalse(result["execution_allowed"])
