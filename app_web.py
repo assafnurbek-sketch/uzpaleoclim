@@ -992,8 +992,8 @@ initUzpSidebarAndInfo();
     <h3 style="margin-top:0;">G‘or izotop proksilari / Speleothem isotope proxies</h3>
     <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Davrni bo‘sh qoldirsangiz barcha nashr qilingan qatorlar tahlil qilinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0;">
-      <div><label for="speleothemStart">Boshlanish yili (CE, ixtiyoriy)</label><input id="speleothemStart" type="number" placeholder="Barcha davr"></div>
-      <div><label for="speleothemEnd">Tugash yili (CE, ixtiyoriy)</label><input id="speleothemEnd" type="number" placeholder="Barcha davr"></div>
+      <div><label for="speleothemStart">Boshlanish yili (CE; manfiy = CE dan oldin)</label><input id="speleothemStart" type="number" placeholder="Barcha davr"></div>
+      <div><label for="speleothemEnd">Tugash yili (CE; manfiy = CE dan oldin)</label><input id="speleothemEnd" type="number" placeholder="Barcha davr"></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" id="speleothemAnalyzeBtn" onclick="analyzeSpeleothemProxyEvidence()">Proksi qatorlarini tahlil qilish</button>
@@ -3044,6 +3044,7 @@ function renderSpeleothemProxySummary(data) {
     <td>${escapeHtml(item.core_id)}</td>
     <td>${escapeHtml(item.proxy_id)}</td>
     <td style="text-align:right">${number(item.selected_observations)} / ${number(item.available_observations)}</td>
+    <td>${escapeHtml(number(item.available_period_ce.start) + "–" + number(item.available_period_ce.end))}</td>
     <td>${item.selected_period_ce ? escapeHtml(number(item.selected_period_ce.start) + "–" + number(item.selected_period_ce.end)) : "—"}</td>
     <td>${item.mean_value == null ? "—" : number(item.mean_value) + " " + escapeHtml(item.measurement_unit)}</td>
     <td>${item.population_sd == null ? "—" : number(item.population_sd)}</td>
@@ -3051,11 +3052,11 @@ function renderSpeleothemProxySummary(data) {
   </tr>`).join("");
   target.innerHTML = `
     <p><strong>Tanlangan qamrov:</strong> ${escapeHtml(period)} · <strong>qatorlar:</strong> ${number(data.requested_period_observations)} / ${number(data.total_source_observations)} · <strong>mustaqil qatorlar:</strong> ${number(data.total_core_isotope_series)}</p>
-    <p><strong>Arxiv qamrovi:</strong> ${number(coverage.start)}–${number(coverage.end)} CE (umumiy tashqi chegaralar; uzluksiz qamrov degani emas).</p>
+    <p><strong>Arxiv qamrovi:</strong> ${number(coverage.start)}–${number(coverage.end)} (manfiy yillar CE dan oldingi davr; umumiy tashqi chegaralar, uzluksiz qamrov emas).</p>
     <p>${escapeHtml(data.interpretation_note)} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
     <table style="width:100%;border-collapse:collapse;font-size:11px;">
       <thead><tr style="text-align:left;border-bottom:1px solid #cbd5e1;">
-        <th>G‘or</th><th>Yadro</th><th>Proksi</th><th style="text-align:right">Tanlangan / jami</th><th>Tanlangan CE qamrovi</th><th>O‘rtacha</th><th>SD</th><th>Min–max</th>
+        <th>G‘or</th><th>Yadro</th><th>Proksi</th><th style="text-align:right">Tanlangan / jami</th><th>Mavjud qamrov</th><th>Tanlangan qamrov</th><th>O‘rtacha</th><th>SD</th><th>Min–max</th>
       </tr></thead><tbody>${rows}</tbody>
     </table>
     <p style="color:#64748b;margin-top:8px;">Statistikalar har bir yadro–izotop qatori ichida alohida hisoblangan. Qatorlar birlashtirilmagan; natijalar harorat yoki yog‘in miqdori emas.</p>`;
