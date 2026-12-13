@@ -8,14 +8,14 @@ from uzpac.science.exploratory_execution import (
 )
 
 
-def source_metadata(units="declared units"):
+def source_metadata(units="declared units", temporal_support="annual"):
     return {
         "source_id": "TEST-SOURCE",
         "source_reference": "https://example.org/source",
         "source_version": "declared-v1",
         "retrieval_date_utc": "2026-12-13",
         "units": units,
-        "temporal_support": "annual",
+        "temporal_support": temporal_support,
         "spatial_support": "site-level",
     }
 
@@ -76,6 +76,7 @@ class ExploratoryExecutionTests(unittest.TestCase):
         self.assertEqual(result["result"]["records"][0]["value"], 10)
         self.assertFalse(result["scientific_reconstruction"])
         self.assertEqual(result["input_audit"]["verification_status"], "DECLARED_NOT_INDEPENDENTLY_VERIFIED")
+        self.assertTrue(result["input_audit"]["run_manifest_sha256"])
         with self.assertRaisesRegex(ExploratoryCalculationBlocked, "does not extrapolate"):
             run_exploratory_calculation(self.request(
                 "ISO-006",
@@ -130,11 +131,15 @@ class ExploratoryExecutionTests(unittest.TestCase):
                 "latitude": 40,
                 "mean_annual_temperature_c": 15,
             }))
-        result = run_exploratory_calculation(self.request("AGRO-003", {
-            "daily_temperature_c": [11] * 365,
-            "latitude": 40,
-            "mean_annual_temperature_c": 15,
-        }))
+        result = run_exploratory_calculation(self.request(
+            "AGRO-003",
+            {
+                "daily_temperature_c": [11] * 365,
+                "latitude": 40,
+                "mean_annual_temperature_c": 15,
+            },
+            source_metadata=source_metadata(units="°C", temporal_support="daily"),
+        ))
         self.assertEqual(result["result"]["gdd10_c_day"], 365)
         self.assertIn("heuristic", result["result"]["limitation"])
 
