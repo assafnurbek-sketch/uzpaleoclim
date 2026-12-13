@@ -86,9 +86,16 @@ def validate_registry() -> list[str]:
                     not isinstance(item, str) or not item.strip() for item in conditions
                 ):
                     errors.append(f"{prefix}.exploratory_conditions must explain every allowed exploratory use")
-            if permissions.get("scientific_reconstruction") != "BLOCKED_PENDING_EVIDENCE":
+            scientific_permission = permissions.get("scientific_reconstruction")
+            if scientific_permission not in {"BLOCKED_PENDING_EVIDENCE", "ALLOW_SCIENTIFIC"}:
+                errors.append(f"{prefix}.scientific_reconstruction permission is invalid")
+            if scientific_permission == "ALLOW_SCIENTIFIC":
                 if formula.get("status") != "SCIENTIFICALLY_VERIFIED":
                     errors.append(f"{prefix} cannot allow scientific reconstruction without verified status")
+                if formula.get("case2_gate") != "APPROVED_AFTER_INDEPENDENT_REVIEW":
+                    errors.append(f"{prefix} scientific permission requires independent approval")
+                if not isinstance(formula.get("scientific_review_evidence"), list) or not formula["scientific_review_evidence"]:
+                    errors.append(f"{prefix} scientific permission requires review evidence")
 
         requirements = formula.get("case2_requirements")
         if (
@@ -97,8 +104,16 @@ def validate_registry() -> list[str]:
             or any(not isinstance(item, str) or not item.strip() for item in requirements)
         ):
             errors.append(f"{prefix}.case2_requirements must contain at least two explicit evidence requirements")
-        if formula.get("case2_gate") != "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW":
-            errors.append(f"{prefix}.case2_gate must remain pending until independent review")
+        if formula.get("case2_gate") not in {
+            "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+            "APPROVED_AFTER_INDEPENDENT_REVIEW",
+        }:
+            errors.append(f"{prefix}.case2_gate has an unknown state")
+        if (
+            formula.get("case2_gate") == "APPROVED_AFTER_INDEPENDENT_REVIEW"
+            and formula.get("status") != "SCIENTIFICALLY_VERIFIED"
+        ):
+            errors.append(f"{prefix} cannot be independently approved without verified status")
 
     critical = {
         "ISO-003", "TR-002", "HYD-002", "CAL-001",
