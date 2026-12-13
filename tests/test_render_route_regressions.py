@@ -155,6 +155,38 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertFalse(payload["calculation_executed"])
         self.assertFalse(payload["scientific_reconstruction"])
         self.assertEqual(payload["data_analysis"]["formula_registry"]["formula_count"], 48)
+        self.assertEqual(
+            payload["speleothem_proxy_evidence"]["requested_period_observations"], 4
+        )
+        self.assertEqual(
+            payload["speleothem_proxy_evidence"]["total_source_observations"], 12978
+        )
+
+    def test_ui_region_catalog_uses_all_oasis_geography_registry_units(self):
+        catalog = app_web.load_oasis_region_catalog()
+        region_ids = {item["id"] for item in catalog["regions"]}
+        self.assertEqual(len(region_ids), 13)
+        self.assertTrue({
+            "fergana_valley",
+            "tashkent_oasis",
+            "qashqadaryo_kesh_nakhshab",
+            "aral_amudarya_delta_uz",
+            "sherabad_oasis",
+        }.issubset(region_ids))
+        qashqadaryo = next(
+            item for item in catalog["regions"]
+            if item["id"] == "qashqadaryo_kesh_nakhshab"
+        )
+        self.assertEqual(qashqadaryo["site_registry_legacy_ids"], ["qashqadaryo"])
+
+    def test_root_page_uses_no_store_and_registry_driven_region_catalog(self):
+        handler = FakeHandler("/")
+        UnifiedPaleoHandler.do_GET(handler)
+        page = handler.body.getvalue().decode("utf-8")
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(handler.headers["Cache-Control"], "no-store")
+        self.assertIn('"id": "sherabad_oasis"', page)
+        self.assertIn("Hududiy dalillarni ko‘rish", page)
 
     def test_oasis_comparison_api_returns_evidence_matrix_not_numeric_ranking(self):
         handler = FakeHandler("/api/oasis_comparison?start=300&end=400")
