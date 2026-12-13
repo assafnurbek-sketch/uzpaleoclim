@@ -99,7 +99,7 @@ def require_scientific_formula_use(
             symbol = str(record.get("symbol") or "Unnamed method")
             status = str(record.get("status") or "UNCLASSIFIED")
             finding = str(record.get("finding") or "No scientific verification evidence is recorded.")
-            details.append(f"{formula_id} ({symbol}) — {status}: {finding}")
+            details.append(f"{formula_id}={status} ({symbol}) — {finding}")
         raise ScientificFormulaBlocked(
             "Scientific reconstruction blocked. Required formula evidence is not complete. "
             + " | ".join(details or blocked)
