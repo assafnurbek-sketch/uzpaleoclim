@@ -25,6 +25,7 @@ SOURCE_SERIES = (
         "site_id": "TONNELNAYA",
         "site_name": "Tonnel'naya Cave",
         "core_id": "TON-1",
+        "age_scale": 1.0,
         "source_doi": "10.25921/73x9-kn53",
     },
     {
@@ -32,6 +33,7 @@ SOURCE_SERIES = (
         "site_id": "TONNELNAYA",
         "site_name": "Tonnel'naya Cave",
         "core_id": "TON-2",
+        "age_scale": 1.0,
         "source_doi": "10.25921/73x9-kn53",
     },
     {
@@ -39,6 +41,7 @@ SOURCE_SERIES = (
         "site_id": "KESANG",
         "site_name": "Kesang Cave",
         "core_id": "KS06A-H",
+        "age_scale": 1000.0,
         "source_doi": "10.25921/73x9-kn53",
     },
     {
@@ -46,6 +49,7 @@ SOURCE_SERIES = (
         "site_id": "KESANG",
         "site_name": "Kesang Cave",
         "core_id": "KS08-2-H",
+        "age_scale": 1000.0,
         "source_doi": "10.25921/73x9-kn53",
     },
     {
@@ -53,6 +57,7 @@ SOURCE_SERIES = (
         "site_id": "KESANG",
         "site_name": "Kesang Cave",
         "core_id": "KS08-6",
+        "age_scale": 1.0,
         "source_doi": "10.25921/73x9-kn53",
     },
 )
@@ -103,7 +108,8 @@ def parse_noaa_speleothem_file(path: str | Path) -> list[dict[str, Any]]:
         if not stripped or stripped.startswith("#"):
             continue
         fields = [part.strip() for part in stripped.split("\t")]
-        if "depth_mm" in fields and "age_calBP" in fields:
+        age_column = next((name for name in ("age_calBP", "age_calkaBP") if name in fields), None)
+        if "depth_mm" in fields and age_column:
             header = fields
             continue
         if header is None:
@@ -111,11 +117,14 @@ def parse_noaa_speleothem_file(path: str | Path) -> list[dict[str, Any]]:
         if len(fields) != len(header):
             continue
         row = dict(zip(header, fields))
-        age = _number(row.get("age_calBP", ""))
+        age_column = "age_calBP" if "age_calBP" in row else "age_calkaBP"
+        age = _number(row.get(age_column, ""))
         depth = _number(row.get("depth_mm", ""))
         if age is None or depth is None:
             continue
-        record: dict[str, Any] = {"depth_mm": depth, "age_calBP": age}
+        # NOAA uses cal yr BP in some files and cal ka BP in the Kesang H files.
+        age_cal_bp = age * 1000.0 if age_column == "age_calkaBP" else age
+        record: dict[str, Any] = {"depth_mm": depth, "age_calBP": age_cal_bp}
         for variable in PROXY_METADATA:
             record[variable] = _number(row.get(variable, ""))
         if record["d18OcarbVPDB"] is not None or record["d13CcarbVPDB"] is not None:
