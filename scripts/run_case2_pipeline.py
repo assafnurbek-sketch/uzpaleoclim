@@ -56,6 +56,7 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
     regions = read_json(root / "data/archaeological_regions.json", {})
     external_evidence = read_json(root / "data/case2_external_evidence.json", {})
     era5_manifest = read_json(output / "era5-daily-sites/uzpac_era5_daily_sites_manifest.json", {})
+    ghcnd_manifest = read_json(output / "ghcnd-near-sites/ghcnd_manifest.json", {})
     raw_cal = read_json(output / "phase3/calibration_results.json", {})
     pages_cal = read_json(output / "phase3/pages2k_calibration_results.json", {})
     backtest = read_json(output / "phase4/phase4_independent_backtest.json", {})
@@ -119,6 +120,7 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
         "steps": steps,
         "source_manifest": source_manifest,
         "external_evidence": external_evidence,
+        "ghcnd_instrumental_station_acquisition": ghcnd_manifest or {"status": "NOT_AVAILABLE"},
         "era5_site_acquisition": {
             "status": "ACQUIRED_WITH_PROVENANCE" if era5_manifest else "NOT_AVAILABLE",
             "manifest": era5_manifest or None,
@@ -217,6 +219,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         f'- Acquisition status: `{era5["status"]}`',
         f'- ERA5 rows: {era5.get("manifest", {}).get("row_count", "not available")}',
         f'- Sites: {len(era5.get("manifest", {}).get("sites", []))}',
+        f'- NOAA GHCN-Daily station candidates within 300 km: {report.get("ghcnd_instrumental_station_acquisition", {}).get("candidate_station_counts", {})}',
+        f'- NOAA GHCN-Daily observations downloaded: {report.get("ghcnd_instrumental_station_acquisition", {}).get("observation_rows", 0)}',
         "- Data class: gridded MODELLED reanalysis, not station observations.",
         "",
         "## 2–3. Proxy sources and calibration",
@@ -288,6 +292,8 @@ def main() -> int:
     phase3 = output / "phase3"
     steps.append(run(root, output, "ERA5 daily site acquisition with source manifest",
         "scripts/fetch_era5_daily_sites.py", "--output-dir", str(output / "era5-daily-sites")))
+    steps.append(run(root, output, "NOAA GHCN-Daily nearby instrumental station inventory and observation acquisition",
+        "scripts/fetch_ghcnd_near_archaeological_sites.py", "--output-dir", str(output / "ghcnd-near-sites")))
     steps.append(run(root, output, "NOAA/PAGES2k source inventory and fixed reference download",
         "scripts/fetch_pages2k_reference_series.py", "--output-dir", str(phase3 / "pages2k_reference")))
     steps.append(run(root, output, "Raw NOAA RWL exploratory calibration with chronological holdout",
