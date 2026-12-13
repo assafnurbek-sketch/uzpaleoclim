@@ -71,8 +71,8 @@ def validate(registry: dict, radar: dict) -> list[str]:
     if len(topics) < 10:
         errors.append("source radar must cover a broad national and cross-disciplinary query set")
     providers = {item.get("id") for item in radar.get("providers", []) if item.get("enabled")}
-    if not {"crossref", "openalex"}.issubset(providers):
-        errors.append("source radar must enable Crossref and OpenAlex")
+    if not {"crossref", "openalex", "datacite"}.issubset(providers):
+        errors.append("source radar must enable Crossref, OpenAlex and DataCite")
     if radar.get("promotion_policy", "").find("human-reviewed") < 0:
         errors.append("source promotion must require human review")
     return errors
