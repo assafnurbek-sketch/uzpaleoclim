@@ -204,7 +204,7 @@
       ],
       "archaeobotany": {
         "status": "PUBLISHED_AGGREGATE_AND_DIRECT_DATES",
-        "sample_count": 14,
+        "sample_count": null,
         "sample_count_note": "Table 1 reports 14 samples; the results text reports 13 samples for the 1,546 seed/fragment yield. This discrepancy is retained unresolved.",
         "sediment_volume_l": 80.65,
         "recovery_method": "Bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm.",
@@ -229,7 +229,11 @@
             "reported_date": "415–485 cal CE",
             "date_type": "calibrated_95.4_percent_range_as_reported_in_text"
           }
-        ]
+        ],
+        "sample_count_reports": {
+          "Table 1": 14,
+          "Results text": 13
+        }
       },
       "limitations": [
         "Published site-level aggregate, not a row-by-row sample export.",
@@ -262,7 +266,7 @@
       ],
       "archaeobotany": {
         "status": "PUBLISHED_AGGREGATE_AND_DIRECT_DATES",
-        "sample_count": 92,
+        "sample_count": null,
         "sample_count_note": "Results text reports 92 samples; Table 1 reports 91. Discrepancy retained unresolved.",
         "sediment_volume_l": 897.95,
         "recovery_method": "Bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm.",
@@ -343,7 +347,11 @@
             "reported_date": "5802 cal BCE",
             "date_type": "median_probability_label_in_Figure_3"
           }
-        ]
+        ],
+        "sample_count_reports": {
+          "Table 1": 91,
+          "Results text": 92
+        }
       },
       "limitations": [
         "The source reports 92 samples in results text and 91 in Table 1; do not select one as definitive.",
@@ -403,5 +411,5 @@
       ]
     }
   ],
-  "interpretation": "The reviewed literature provides detailed archaeobotanical comparators from Obishir V and Surungur in the southern Fergana Valley and Kurteke in the Eastern Pamir. It provides archaeological context for Axsikent and Qanqa, but no site-specific archaeobotanical sample dataset for either Axsikent or Qanqa was identified in the sources reviewed here. Regional comparator finds must remain attached to their own sites and cannot be reassigned to the UzPaC Axsikent or Qanqa records."
+  "interpretation": "The reviewed literature provides detailed archaeobotanical comparators from Obishir V and Surungur in the southern Fergana Valley and Kurteke in the Eastern Pamir. It provides archaeological context for Axsikent and Qanqa, but no site-specific archaeobotanical sample dataset for either Axsikent or Qanqa was identified in the sources reviewed here. Regional comparator finds must remain attached to their own sites and cannot be reassigned to the UzPaC Axsikent or Qanqa records. The source narrative states 13 directly dated charred plant macrofossils plus one charcoal sample, while Figure 3 shows 13 lab-coded entries including a charcoal entry; the registry preserves the figure entries and flags the total for supplementary Table S1 verification."
 }
