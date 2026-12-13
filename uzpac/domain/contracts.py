@@ -82,6 +82,14 @@ class RunManifest:
                 raise ValueError("confirmed regional context requires membership_evidence_id")
             if status != "confirmed_with_citation" and context["feature_values"]:
                 raise ValueError("candidate/unresolved regional context cannot inject feature values")
+            if status == "confirmed_with_citation":
+                for feature in context["feature_values"]:
+                    if not context.get("source_ids", {}).get(feature):
+                        raise ValueError(f"regional context feature {feature} requires source_ids")
+                    if not context.get("evidence_classes", {}).get(feature):
+                        raise ValueError(f"regional context feature {feature} requires evidence_classes")
+                    if feature not in context.get("uncertainty", {}):
+                        raise ValueError(f"regional context feature {feature} requires uncertainty")
             if context["proxy_adjustment_applied"] is not False:
                 raise ValueError("regional context cannot adjust proxy values")
             if context["regional_correction_coefficients"] is not None:
