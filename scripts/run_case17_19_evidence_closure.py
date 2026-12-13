@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +19,10 @@ INPUTS = (
     "data/formula_registry.json",
     "data/calibration_registry.json",
     "docs/case14_16_integrated_scientific_validation_2026-12-13.md",
+    "docs/case12_13_proxy_chronology_formula_audit_2026-12-13.md",
+    "scripts/run_case17_19_evidence_closure.py",
+    "tests/test_case17_19_evidence_closure.py",
+    "docs/case17_19_independent_comparison_archaeology_closure_2026-12-13.md",
 )
 CASE_DOCS = {
     1: "docs/case1_formula_audit_closure_2026-12-13.md",
@@ -119,8 +122,18 @@ def build_case17(root: Path) -> dict[str, Any]:
             {
                 "id": row["id"],
                 "title": row["title"],
+                "authors": row["authors"],
+                "publication_year": row["publication_year"],
+                "publication_doi": row["publication_doi"],
+                "dataset_doi": row["dataset_doi"],
+                "source_urls": row["source_urls"],
+                "data_urls": row["data_urls"],
                 "site": row["location"]["site"],
+                "location": row["location"],
                 "period": row["period"],
+                "temporal_resolution": row.get("temporal_resolution"),
+                "seasonality": row.get("seasonality"),
+                "chronology": row["chronology"],
                 "archive_type": row["archive_type"],
                 "proxy_variables": row["proxy_variables"],
                 "published_interpretation": row["published_interpretation"],
@@ -200,6 +213,23 @@ def build_case18(root: Path) -> dict[str, Any]:
         "status": "REGIONAL_LITERATURE_REVIEWED_TARGET_SITE_SAMPLE_GAPS_REMAIN",
         "literature_record_count": len(registry["records"]),
         "axsikent_qanqa_repository_gaps": target_gaps,
+        "axsikent_qanqa_context_sources": [
+            {
+                "id": row["id"],
+                "site_id": row["site_id"],
+                "site_name": row["site_name"],
+                "citation": row["citation"],
+                "source_url": row["source_url"],
+                "source_access": row["source_access"],
+                "chronology": row["chronology"],
+                "contexts": row["contexts"],
+                "archaeological_findings": row["archaeological_findings"],
+                "archaeobotany_status": row["archaeobotany"]["status"],
+                "limitations": row["limitations"],
+            }
+            for row in registry["records"]
+            if row["site_id"] in {"uzpac_site_001", "uzpac_site_002"}
+        ],
         "regional_archaeobotanical_site_count": len(regional),
         "regional_archaeobotanical_sites": [
             {
@@ -207,7 +237,19 @@ def build_case18(root: Path) -> dict[str, Any]:
                 "site_name": row["site_name"],
                 "country": row["country"],
                 "region": row["region"],
+                "citation": row["citation"],
+                "source_url": row["source_url"],
+                "source_access": row["source_access"],
+                "chronology": row["chronology"],
+                "contexts": row["contexts"],
+                "archaeological_findings": row["archaeological_findings"],
+                "archaeobotany_status": row["archaeobotany"]["status"],
                 "sample_count": row["archaeobotany"]["sample_count"],
+                "sample_count_reports": row["archaeobotany"].get("sample_count_reports"),
+                "sample_count_note": row["archaeobotany"].get("sample_count_note"),
+                "recovery_method": row["archaeobotany"]["recovery_method"],
+                "taxon_counts": row["archaeobotany"].get("taxon_counts", {}),
+                "directly_dated_plant_remains": row["archaeobotany"]["directly_dated_plant_remains"],
                 "sample_count_reports": row["archaeobotany"].get("sample_count_reports"),
                 "sediment_volume_l": row["archaeobotany"]["sediment_volume_l"],
                 "plant_taxa": row["archaeobotany"]["plant_taxa"],
@@ -313,7 +355,7 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
     return {
         "case_id": 19,
         "status": "SCIENTIFIC_RELEASE_BLOCKED",
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "report_date": "2026-12-13",
         "engineering_closure": "CASE_17_19_IMPLEMENTATION_AND_REPORTING_COMPLETE",
         "scientific_release_status": "BLOCKED",
         "scientifically_calibrated_model_count": calibrated,
@@ -378,6 +420,10 @@ def render_case17(report: dict[str, Any]) -> str:
     for row in report["comparators"]:
         lines.extend([
             f"### {row['id']} — {row['site']}",
+            f"- Publication: {row['authors']} ({row['publication_year']}), DOI {row['publication_doi']}",
+            f"- Dataset DOI: {row['dataset_doi']}",
+            f"- Source pages: {', '.join(row['source_urls'])}",
+            f"- Data endpoints: {', '.join(row['data_urls'])}",
             f"- Period: {row['period']}",
             f"- Archive/proxies: {row['archive_type']} / {', '.join(row['proxy_variables'])}",
             f"- Published interpretation: {row['published_interpretation']}",
@@ -415,13 +461,29 @@ def render_case18(report: dict[str, Any]) -> str:
             f"- {row['site_name']} ({site_id}): {row['repository_status']}; "
             f"sample records = {row['sample_record_count']}."
         )
+    lines.extend(["", "## Axsikent/Qanqa archaeological context sources", ""])
+    for row in report["axsikent_qanqa_context_sources"]:
+        lines.extend([
+            f"### {row['site_name']} — {row['id']}",
+            f"- Source: {row['citation']} ({row['source_url']})",
+            f"- Chronology: {row['chronology']}",
+            f"- Contexts: {', '.join(row['contexts'])}",
+            f"- Archaeobotany status: {row['archaeobotany_status']}",
+            "- Limitations:",
+        ])
+        lines.extend(f"  - {item}" for item in row["limitations"])
+        lines.append("")
     lines.extend(["", "## Published regional archaeobotanical comparators", ""])
     for row in report["regional_archaeobotanical_sites"]:
         lines.extend([
             f"### {row['site_name']} — {row['country']}",
-            f"- Samples reported: {row['sample_count']}; sediment volume: {row['sediment_volume_l']} L.",
+            f"- Source: {row['citation']} ({row['source_url']})",
+            f"- Chronology: {row['chronology']}",
+            f"- Samples reported: {row['sample_count']}; alternatives: {row['sample_count_reports']}; sediment volume: {row['sediment_volume_l']} L.",
+            f"- Recovery: {row['recovery_method']}",
             f"- Direct-date entries in the registry: {row['directly_dated_specimen_count']}.",
             f"- Plant taxa: {', '.join(row['plant_taxa'])}",
+            f"- Direct dates: {row['directly_dated_plant_remains']}",
             "- Limitations:",
         ])
         lines.extend(f"  - {item}" for item in row["limitations"])
@@ -447,7 +509,7 @@ def render_case19(report: dict[str, Any]) -> str:
     lines = [
         "# Case 19 — UzPaC final scientific status and release gate",
         "",
-        f"- Created UTC: {report['created_at_utc']}",
+        f"- Report date: {report['report_date']}",
         f"- Engineering closure: **{report['engineering_closure']}**",
         f"- Scientific release: **{report['scientific_release_status']}**",
         f"- Scientifically calibrated models: **{report['scientifically_calibrated_model_count']}**",
