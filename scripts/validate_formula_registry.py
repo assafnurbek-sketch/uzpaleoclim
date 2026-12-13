@@ -53,15 +53,15 @@ def validate_registry() -> list[str]:
     if inventory_total is None or int(inventory_total.group(1)) != len(formulas):
         errors.append("formula_inventory_note total does not match formulas length")
     breakdown = payload.get("policy", {})
-    breakdown_total = sum(
-        breakdown.get(key, 0)
-        for key in (
-            "phase2_formula_method_families",
-            "phase3_phase4_method_extensions",
-            "later_method_extensions",
-        )
+    breakdown_keys = (
+        "phase2_formula_method_families",
+        "phase3_phase4_method_extensions",
+        "later_method_extensions",
     )
-    if breakdown_total != len(formulas):
+    breakdown_values = [breakdown.get(key) for key in breakdown_keys]
+    if any(type(value) is not int or value < 0 for value in breakdown_values):
+        errors.append("formula inventory breakdown values must be non-negative integers")
+    elif sum(breakdown_values) != len(formulas):
         errors.append("formula inventory breakdown does not match formulas length")
 
     modes = payload.get("calculation_modes")
