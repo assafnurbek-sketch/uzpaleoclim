@@ -1,0 +1,48 @@
+name: Case 17–19 evidence and scientific closure
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "data/independent_reconstruction_registry.json"
+      - "data/archaeobotanical_literature_registry.json"
+      - "schemas/independent_reconstruction_registry.schema.json"
+      - "schemas/archaeobotanical_literature_registry.schema.json"
+      - "scripts/run_case17_19_evidence_closure.py"
+      - "tests/test_case17_19_evidence_closure.py"
+      - ".github/workflows/case17-19-evidence-closure.yml"
+  push:
+    branches:
+      - feature/case17-19-independent-comparison-evidence-report
+    paths:
+      - "data/independent_reconstruction_registry.json"
+      - "data/archaeobotanical_literature_registry.json"
+      - "schemas/independent_reconstruction_registry.schema.json"
+      - "schemas/archaeobotanical_literature_registry.schema.json"
+      - "scripts/run_case17_19_evidence_closure.py"
+      - "tests/test_case17_19_evidence_closure.py"
+      - ".github/workflows/case17-19-evidence-closure.yml"
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project and development dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run Case 17–19 regression tests
+        run: python -m unittest discover -s tests -p "test_case17_19_evidence_closure.py" -v
+      - name: Lint Case 17–19 implementation
+        run: python -m ruff check scripts/run_case17_19_evidence_closure.py tests/test_case17_19_evidence_closure.py
+      - name: Generate Case 17–19 reports and SHA-256 manifest
+        run: python scripts/run_case17_19_evidence_closure.py --output-dir "$RUNNER_TEMP/case17-19-evidence-closure"
+      - name: Upload Case 17–19 evidence and closure bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: case17-19-evidence-and-scientific-closure
+          path: \${{ runner.temp }}/case17-19-evidence-closure
+          if-no-files-found: error
+          retention-days: 90
