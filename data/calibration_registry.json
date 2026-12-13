@@ -1,0 +1,338 @@
+{
+  "schema_version": "1.0.0",
+  "audit_date": "2026-12-12",
+  "repository": "assafnurbek-sketch/uzpaleoclim",
+  "base_branch": "main",
+  "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
+  "purpose": "Read-only inventory plus reproducible exploratory calibration experiments. Exploratory fits and chronological holdout evaluation are recorded, but no proxy family is scientifically approved or promoted for production reconstruction.",
+  "policy": {
+    "calibration_performed": true,
+    "calibration_performed_scope": "Exploratory tree-ring experiments only: raw RWL KYRG012-KYRG015 and separate PAGES2k v2.0.0 Kyrgyz trsgi series. New outputs are CI artifacts; existing source and result files are untouched.; a new 1950–2025 daily ERA5 site data acquisition and local FAO-56 ET0 calculation pipeline is added as a reproducible CI artifact, not a station-calibrated result.",
+    "independent_validation_performed": true,
+    "independent_validation_scope": "Chronological 1981-2005 holdout is evaluated after fitting/season selection in 1959-1980; this is exploratory model evaluation, not scientific approval of a transfer function.",
+    "scientifically_calibrated_models": 0,
+    "source_data_modified": false,
+    "result_data_modified": false,
+    "no_coefficients_replaced": true,
+    "no_synthetic_observations_created": true,
+    "no_existing_results_overwritten": true,
+    "eligibility_rule": "A dataset remains blocked for production use until source/provenance, units, temporal cadence, spatial match, chronology and uncertainty are independently verified and the model passes scientific review.",
+    "status_semantics": "Audit classifications and exploratory experiment states only; not a runtime execution gate and not a claim of scientifically validated calibration."
+  },
+  "status_definitions": {
+    "NOT_ELIGIBLE": "Fails at least one prerequisite for scientific calibration.",
+    "POTENTIAL_OVERLAP_UNVERIFIED": "A nominal time overlap exists, but source, site match, chronology or quality is not sufficiently verified.",
+    "NO_MODERN_OVERLAP_ESTABLISHED": "The inspected record does not establish a modern instrumental overlap suitable for calibration.",
+    "INVENTORY_ONLY": "Present in the repository but not yet shown to be a valid instrumental target or proxy series.",
+    "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED": "A reproducible exploratory fit/holdout experiment was run, but it has not passed independent scientific review and remains blocked for production reconstruction."
+  },
+  "datasets": [
+    {
+      "id": "ERA5-LEGACY-DAILY",
+      "paths": [
+        "data/era5_safe_daily_*.json"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "215 files; 912 monthly mid-month dates from 1950-01-15 to 2025-12-15; four unique numeric values per climate variable; no provenance sidecars.",
+      "nominal_coverage": "1950-2025 monthly",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Files are monthly, not daily, despite daily naming.",
+        "Low value diversity is inconsistent with a demonstrated daily/interannual series.",
+        "No matching provenance sidecar; source request, product version and retrieval lineage are not established."
+      ]
+    },
+    {
+      "id": "ERA5-LOCAL-MASTER-LEGACY",
+      "paths": [
+        "data/era5_local_master_*.json"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "3 files; 912 monthly mid-month dates and four unique numeric values per climate variable; no provenance sidecars.",
+      "nominal_coverage": "1950-2025 monthly",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Monthly cadence cannot be treated as daily or as an independently verified annual instrumental series.",
+        "Four unique values across 912 records are not adequate evidence of a varying climate record.",
+        "No provenance sidecars."
+      ]
+    },
+    {
+      "id": "ERA5-LOCAL-SEASONAL-LEGACY",
+      "paths": [
+        "data/era5_local_seasonal_*.json"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "12 files; 360 monthly mid-month dates from 1951-01-15 to 1980-12-15; four unique numeric values per inspected climate variable.",
+      "nominal_coverage": "1951-1980 monthly",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Monthly mid-month dates are not daily observations.",
+        "Low value diversity and absent provenance prevent use as seasonal instrumental targets."
+      ]
+    },
+    {
+      "id": "ERA5-ANNUAL-MASTER-LEGACY",
+      "paths": [
+        "data/era5_master_*.csv"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "225 files; 219 are header-only; the remaining six have no matching provenance sidecar in the audited snapshot.",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "219 files contain no observations.",
+        "Remaining files lack matching provenance sidecars and SHA-256 lineage.",
+        "No station-level observed dataset is established by these files."
+      ]
+    },
+    {
+      "id": "ERA5-AXSIKENT-ANNUAL",
+      "paths": [
+        "data/axsikent_era5_1950_2025.csv"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "76 annual rows (1950-2025) with temp_mean_C and precip_mm; file content has no embedded source metadata.",
+      "nominal_coverage": "1950-2025 annual",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "No matching provenance sidecar or traceable retrieval metadata was found in the audited repository snapshot.",
+        "ERA5 reanalysis must not be described as direct station observations.",
+        "Spatial extraction, product/version, aggregation method and units need independently reproducible provenance.",
+        "The archaeological-site registry lists Axsikent at 40.88 N, 71.45 E and Qanqa at 40.87 N, 69.00 E, but these annual CSVs contain no coordinates or extraction metadata; their linkage to those site points is therefore unproven."
+      ],
+      "future_rebuild": "Create a new, separately named ERA5 series from the verified archaeological-site coordinates with explicit CDS request parameters, product/version, grid cell, retrieval timestamp, units, aggregation code and SHA-256 manifest. Do not relabel or overwrite this legacy CSV."
+    },
+    {
+      "id": "ERA5-QANQA-ANNUAL",
+      "paths": [
+        "data/qanqa_era5_1950_2025.csv"
+      ],
+      "role": "instrumental_target_candidate",
+      "inspected_inventory": "76 annual rows (1950-2025) with temp_mean_C and precip_mm; file content has no embedded source metadata.",
+      "nominal_coverage": "1950-2025 annual",
+      "status": "NOT_ELIGIBLE",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "No matching provenance sidecar or traceable retrieval metadata was found in the audited repository snapshot.",
+        "ERA5 reanalysis must not be described as direct station observations.",
+        "Spatial extraction, product/version, aggregation method and units need independently reproducible provenance.",
+        "The archaeological-site registry lists Axsikent at 40.88 N, 71.45 E and Qanqa at 40.87 N, 69.00 E, but these annual CSVs contain no coordinates or extraction metadata; their linkage to those site points is therefore unproven."
+      ],
+      "future_rebuild": "Create a new, separately named ERA5 series from the verified archaeological-site coordinates with explicit CDS request parameters, product/version, grid cell, retrieval timestamp, units, aggregation code and SHA-256 manifest. Do not relabel or overwrite this legacy CSV."
+    },
+    {
+      "id": "SPELEOTHEM-DELTA18O",
+      "paths": [
+        "clean_ks06a.csv",
+        "clean_ks08.csv",
+        "clean_ton1.csv",
+        "clean_ton2.csv"
+      ],
+      "role": "proxy_candidate",
+      "inspected_inventory": "6,443 cleaned values match NOAA source values; only 85 observations have unique exact-depth chronology-uncertainty links.",
+      "status": "NO_MODERN_OVERLAP_ESTABLISHED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Source-value matching is not instrumental climate calibration.",
+        "Only 85/6,443 observations have unique chronology-uncertainty links.",
+        "No matched modern cave-water/calcite/precipitation isotope monitoring series and site-season target are registered.",
+        "External monitoring sources exist in Central Asia, but no exact cave/site-ID and coordinate match to the repository's Kesang KS06A/KS08 and Ton TON1/TON2 specimens has yet been established."
+      ],
+      "future_research_path": "Cross-match SISAL_monv1 site IDs, aliases and coordinates with the original cave/sample metadata; contact GFZ Focus Site Central Asia and original investigators for raw precipitation/drip-water isotopes, drip rate, modern carbonate and cave microclimate records. Treat temperature/humidity loggers alone as process context, not isotope calibration."
+    },
+    {
+      "id": "SPELEOTHEM-DELTA13C",
+      "paths": [
+        "clean_d13c_ks06a.csv",
+        "clean_d13c_ks08.csv",
+        "clean_d13c_ton1.csv",
+        "clean_d13c_ton2.csv"
+      ],
+      "role": "proxy_candidate",
+      "inspected_inventory": "6,443 cleaned values match NOAA source values; only 84 observations have unique exact-depth chronology-uncertainty links.",
+      "status": "NO_MODERN_OVERLAP_ESTABLISHED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Source-value matching is not instrumental climate calibration.",
+        "Only 84/6,443 observations have unique chronology-uncertainty links.",
+        "No modern cave monitoring/soil/vegetation series or archive-specific seasonal calibration target is registered.",
+        "External monitoring sources exist in Central Asia, but no exact cave/site-ID and coordinate match to the repository's Kesang KS06A/KS08 and Ton TON1/TON2 specimens has yet been established."
+      ],
+      "future_research_path": "Cross-match SISAL_monv1 site IDs, aliases and coordinates with the original cave/sample metadata; contact GFZ Focus Site Central Asia and original investigators for raw precipitation/drip-water isotopes, drip rate, modern carbonate and cave microclimate records. Treat temperature/humidity loggers alone as process context, not isotope calibration."
+    },
+    {
+      "id": "TREE-RING-KYRG",
+      "paths": [
+        "data/kyrg_treering_master.csv",
+        "data/treerings/"
+      ],
+      "role": "proxy_candidate",
+      "inspected_inventory": "1,313 annual rows, 694-2006 CE; 326 years have only one site; six source files share one coordinate; four site records lack elevation.",
+      "nominal_overlap": "1950-2006 CE (57 calendar years)",
+      "status": "POTENTIAL_OVERLAP_UNVERIFIED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Nominal overlap is not verified site-by-site instrumental calibration.",
+        "Site coordinates/elevations and chronology metadata need source-level review.",
+        "No verified station/reanalysis pairing with documented species/site/season response is registered.",
+        "A pre-standardized treering_z series is not a substitute for raw chronology QC and detrending."
+      ]
+    },
+    {
+      "id": "INSTRUMENTAL-STATION-OBSERVATIONS",
+      "paths": [],
+      "role": "instrumental_target",
+      "status": "INVENTORY_ONLY",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "No traceable station-level observation series with station identifier, location, units, quality flags and provenance was identified in the inspected registry/tree."
+      ]
+    },
+    {
+      "id": "TREE-RING-RAW-RWL-KYRG012-KYRG015",
+      "paths": [
+        "data/treerings/"
+      ],
+      "role": "proxy_candidate_exploratory_experiment",
+      "inspected_inventory": "Four raw Picea ring-width sites; independent raw-RWL chronology experiment uses calibration-only detrending/scaling and separate ERA5/ERA5-Land and available regional station targets.",
+      "nominal_overlap": "1959-2005 experiment window; calibration 1959-1980, reanalysis holdout 1981-2005, station comparison truncated at 1996.",
+      "status": "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Exploratory fits and chronological holdout metrics do not establish a validated millennial transfer function.",
+        "The NOAA GHCN-Daily Tien-Shan station is spatially separated from the proxy sites and is only a regional reference.",
+        "Raw chronology source/site metadata and representativeness require independent dendrochronological review."
+      ]
+    },
+    {
+      "id": "TREE-RING-PAGES2K-V2-KYRG",
+      "paths": [
+        "CI artifact: pages2k_reference/pages2k_chronologies.csv",
+        "CI artifact: pages2k_calibration_results.json",
+        "CI artifact: pages2k_calibration_summary.csv"
+      ],
+      "role": "proxy_candidate_exploratory_experiment",
+      "inspected_inventory": "13 Kyrgyz PAGES2k v2.0.0 standardized tree-ring growth-index (trsgi) series; fitted separately from raw NOAA RWL series; two climate-variable model families attempted per proxy record.",
+      "nominal_overlap": "1959-2005 experiment window; calibration 1959-1980 and reanalysis holdout 1981-2005.",
+      "status": "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "Published standardized trsgi indices are a distinct source family and must not be merged with same-code raw RWL files.",
+        "PAGES2k/raw-RWL site elevation metadata conflicts remain unresolved for several records; elevation downscaling is disabled where metadata do not agree.",
+        "ERA5 is a gridded reanalysis target, not a local station observation.",
+        "Exploratory holdout results are not scientific approval of a millennial transfer function."
+      ]
+    },
+    {
+      "id": "ERA5-DAILY-SITES-1950-2025",
+      "paths": [
+        "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_1950_2025.csv",
+        "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_manifest.json"
+      ],
+      "role": "gridded_reanalysis_reference_and_ET0_method_validation",
+      "inspected_inventory": "A reproducible API pipeline is implemented to fetch daily ERA5 weather variables and daily mean relative humidity/wind for four explicit sites, calculate daily FAO-56 ET0, write SHA-256 provenance metadata. CI execution and the artifact must complete before rows are available.",
+      "nominal_coverage": "1950-01-01 to 2025-12-31",
+      "status": "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "ERA5 is a 0.25-degree gridded reanalysis and is not direct station observation or cave microclimate.",
+        "The FAO-56 ET0 calculation is a standard method implementation; its site-level accuracy still requires comparison with quality-controlled station observations.",
+        "Provider ET0 is not requested because Open-Meteo documents it for ERA5-Seamless/ERA5-Land, not pure ERA5; the acquisition retains a single ERA5 model family.",
+        "No precipitation isotope, drip-water isotope or modern carbonate measurements are supplied; speleothem proxy calibration remains blocked.",
+        "The API DEM elevation and the cave/archive published elevation are both recorded where available; discrepancies require review before final site use."
+      ],
+      "future_rebuild": "Run scripts/fetch_era5_daily_sites.py. Preserve the CSV and JSON manifest from the uzpac-era5-daily-sites CI artifact, verify SHA-256, API variables, ERA5 model selection, coordinates, UTC dates and CC BY 4.0 attribution. For scientific validation, compare against quality-controlled station observations and a second independent ET0 implementation."
+    }
+  ],
+  "code_path_findings": [
+    {
+      "id": "CAL-PY-001",
+      "path": "calibrate_uzb_meteo.py",
+      "finding": "The fallback helper constructs a synthetic monthly 1950-2025 climate payload with repeated seasonal constants. The script then fits instrumental/CO2e and paleoproxy slopes without an independent chronological holdout.",
+      "disposition": "NOT_VALID_CALIBRATION; synthetic fallback and unverified inputs must not support scientific claims."
+    },
+    {
+      "id": "CAL-PY-002",
+      "path": "core_calibration_220.py",
+      "finding": "The loader reads legacy ERA5 CSVs without the provenance gate. The target for year y averages years y through y+9 (future information); reported corrected metrics include the same full series used to estimate bias.",
+      "disposition": "LEAKAGE_AND_UNVERIFIED_TARGET; output status 'calibrated' is not evidence of independent validation."
+    },
+    {
+      "id": "CAL-PY-003",
+      "path": "build_and_calibrate_220.py",
+      "finding": "When direct ML values are absent, it creates synthesized_1900_2025 predictions from reference data and fixed offsets/trends; decade targets use y through y+9. Metrics are then calculated against this constructed reference.",
+      "disposition": "SYNTHETIC_RECONSTRUCTION_NOT_INSTRUMENTAL_CALIBRATION."
+    },
+    {
+      "id": "CAL-PY-004",
+      "path": "calibrate_and_export.py",
+      "finding": "The ridge coefficients are fitted using all rows before a later split is applied to score the tail; the reported tail RMSE is therefore not an independent holdout. Fixed isotope transfer multipliers are also applied.",
+      "disposition": "TRAIN_TEST_LEAKAGE_AND_UNVERIFIED_TRANSFER_COEFFICIENTS."
+    }
+  ],
+  "minimum_requirements_before_calibration": [
+    "Traceable instrumental source, product/version, retrieval timestamp/query, spatial coordinates/grid cell, units and SHA-256 sidecar.",
+    "For station observations: station identifier, location/elevation, instrument/quality-control metadata, missingness and homogenization history.",
+    "For each proxy: archive/site identifier, measured variable and units, chronology with uncertainty, sample resolution, and archive/process metadata.",
+    "Explicit overlap interval and sample count after date/season alignment; no silent interpolation or extrapolation.",
+    "Pre-registered chronological calibration/validation split; validation data excluded from fitting, feature selection, normalization and model selection.",
+    "Season-specific target construction and physically justified candidate predictors; no universal δ18O-to-temperature/precipitation assumption.",
+    "Baseline comparison, residual diagnostics, uncertainty propagation and reproducible independent test report."
+  ],
+  "external_research_sources": [
+    {
+      "id": "SISAL-MONV1",
+      "title": "SISAL_monv1: a global database of cave monitoring observations",
+      "doi": "10.5158/ARP/29W5J3",
+      "publication_doi": "10.5194/essd-18-8667-2026",
+      "role": "Candidate external source for cave precipitation isotopes, drip-water isotopes/rates and modern carbonate records.",
+      "limitation": "The public source snapshot includes Monv1_sites.csv (75 monitored caves), SISALv3_site.csv and Records_sisalv3_and_monv1.csv. Kesang cave (SISALv3 site_id 2; 42.87, 81.75; 2,000 m) and Tonnel’naya cave (site_id 9; 38.4, 67.23; 3,226 m) are present in SISALv3 metadata but each has monitoring='no'; neither appears in the Monv1 monitored-site inventory or the SISALv3-to-Monv1 linkage table. Therefore the database supplies no matched modern cave-monitoring series for these target caves. See data/external_sources/sisal_target_cave_monitoring_coverage.json."
+    },
+    {
+      "id": "GFZ-FOCUS-SITE-CENTRAL-ASIA",
+      "url": "https://www.gfz.de/en/section/geomorphology/projects/focus-site-central-asia-palaeoclimate-environment-and-climate-change/speleothems-and-monitoring",
+      "role": "Research lead: GFZ reports precipitation collectors in Kyrgyzstan and cave temperature/humidity loggers since 2011.",
+      "limitation": "Public project summary does not identify a confirmed match to the repository's exact cave/sample IDs or publish a complete site-specific drip-water/calcite isotope series."
+    },
+    {
+      "id": "OPEN-METEO-HISTORICAL-ERA5",
+      "title": "Open-Meteo Historical Weather API — ERA5",
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "role": "Open, gridded daily ERA5 reanalysis inputs for climate context at Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave; API retrieval and local FAO-56 ET0 computation are reproducible in CI.",
+      "limitation": "0.25° reanalysis is modelled, not a local station or cave microclimate. It cannot provide measured precipitation δ18O, drip-water isotope, modern carbonate, or archaeological-context proxy calibration. Open-Meteo data require CC BY 4.0 attribution and non-commercial use under its free API terms."
+    },
+    {
+      "id": "FAO56-PENMAN-MONTEITH",
+      "title": "FAO Irrigation and Drainage Paper 56, Chapter 2",
+      "url": "https://www.fao.org/4/X0490E/x0490e06.htm",
+      "role": "Standard equation and unit conventions for daily grass-reference ET0.",
+      "limitation": "ET0 is reference-crop evapotranspiration, not actual ET or crop ETc. Crop coefficients, soil water balance and local observations are separately required."
+    }
+  ],
+  "future_data_requirements": {
+    "cave_monitoring": [
+      "Exact cave name and aliases, coordinates, elevation, cave depth and lithology.",
+      "Dated precipitation amount and δ18O/δ2H; drip-water δ18O/δ2H; drip rate; modern/farmed calcite δ18O/δ13C.",
+      "Cave temperature, relative humidity and pCO2; soil/vegetation and hydrological context for δ13C interpretation.",
+      "Sampling dates, analytical precision, standards, laboratory methods, missingness and original publications/data DOI.",
+      "Explicit mapping from each modern monitoring entity to the exact speleothem specimen and chronology."
+    ],
+    "archaeology_climate_series": [
+      "Verified site coordinates from the archaeological registry and source citation for the coordinate.",
+      "ERA5 product/version, CDS request payload, grid-cell coordinates, retrieval time, variables and native units.",
+      "Documented conversion and annual aggregation code, missing-data policy and SHA-256 checksum.",
+      "Preserve legacy Axsikent/Qanqa CSVs as unverified; store rebuilt series under new filenames and provenance sidecars."
+    ],
+    "archaeology_proxy_series": [
+      "Excavation project, trench/context/locus, stratigraphic unit and sample ID.",
+      "Absolute dating method, calibrated age range and uncertainty; stratigraphic association and contamination controls.",
+      "Taxonomic identification, counted/weighted measure, sample volume, recovery method and laboratory protocol.",
+      "Separate plant remains, phytoliths, starch and charcoal datasets; do not convert assemblage presence into annual climate values without a validated proxy model."
+    ]
+  }
+}

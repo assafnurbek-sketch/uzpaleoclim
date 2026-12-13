@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "uzpac_oasis_comparison_case3",
+  "status": "evidence_inventory_in_progress",
+  "updated_at": "2026-12-13",
+  "purpose": "Evidence-gated comparison of the Fergana Valley and Tashkent (Chach–Ilak) oasis systems. This registry is not a ranking and does not assert authoritative historical borders.",
+  "comparison_units": [
+    {
+      "id": "fergana_valley",
+      "name": {
+        "uz": "Farg‘ona vodiysi",
+        "en": "Fergana Valley"
+      },
+      "unit_type": "valley_historical_geographical",
+      "current_region_geometry_status": "coarse_candidate_screening_only",
+      "confirmed_polygon": null,
+      "polygon_source_ids": [],
+      "site_membership_status": "unresolved",
+      "hydrology_summary": "Syr Darya headwater basin with Naryn and Kara Darya as principal tributary systems; sub-basin and irrigation-network delineation still required for the chosen historical period.",
+      "historical_period_scope": "not_yet_fixed",
+      "notes": [
+        "Do not equate the modern valley outline, administrative borders or a coordinate bounding box with a historical oasis boundary.",
+        "The 2025 Matboboev study describes a hierarchy of water source → micro-oasis/oasis → irrigation area for Early Medieval Fergana; the original publication and mapped features must be obtained and georeferenced before digitising."
+      ]
+    },
+    {
+      "id": "tashkent_oasis",
+      "name": {
+        "uz": "Toshkent vohasi (Choch–Iloq)",
+        "en": "Tashkent Oasis (Chach–Ilak)"
+      },
+      "unit_type": "historical_oasis_region",
+      "current_region_geometry_status": "coarse_candidate_screening_only",
+      "confirmed_polygon": null,
+      "polygon_source_ids": [],
+      "site_membership_status": "unresolved",
+      "hydrology_summary": "Historical Chach is described in the literature in relation to the Chirchiq and Ohangaron/Akhangaran systems and the middle Syr Darya; sub-regions and changing irrigation landscapes must be periodised.",
+      "historical_period_scope": "not_yet_fixed",
+      "notes": [
+        "Do not assume the present Tashkent administrative region is the historical Chach–Ilak boundary.",
+        "Published archaeological syntheses describe micro-areas including Chirchiq–Keles, the interfluve, Ohangaron basin and the right-bank Syr Darya; these are source leads, not a ready-made validated polygon."
+      ]
+    }
+  ],
+  "evidence_groups": [
+    {
+      "id": "historical_geography",
+      "required_fields": [
+        "region_id",
+        "period_start",
+        "period_end",
+        "date_convention",
+        "boundary_type",
+        "boundary_description",
+        "source_id",
+        "page_or_map_reference",
+        "interpretation_confidence",
+        "review_status"
+      ],
+      "status": "partially_documented_text_only",
+      "acceptance_rule": "A historical boundary needs a citable historical-geographical or archaeological source tied to a defined period. Modern administrative borders and bounding boxes are not acceptable substitutes."
+    },
+    {
+      "id": "gis_geometry",
+      "required_fields": [
+        "geometry",
+        "geometry_type",
+        "crs",
+        "digitisation_method",
+        "source_map_id",
+        "source_scale",
+        "digitised_by",
+        "reviewer",
+        "positional_uncertainty_m",
+        "valid_period_start",
+        "valid_period_end",
+        "sha256"
+      ],
+      "status": "missing_authoritative_polygons",
+      "acceptance_rule": "Only source-derived, period-specific, reviewed polygons can be promoted. Store original map scan and digitised geometry; preserve uncertainty. No geometry is currently asserted."
+    },
+    {
+      "id": "site_membership",
+      "required_fields": [
+        "site_id",
+        "region_id",
+        "membership_status",
+        "period_start",
+        "period_end",
+        "evidence_source_id",
+        "page_or_catalogue_id",
+        "spatial_relation",
+        "review_status"
+      ],
+      "status": "unresolved",
+      "acceptance_rule": "Each site attribution requires explicit source evidence and chronological compatibility. Coordinate-in-box matching only generates candidates."
+    },
+    {
+      "id": "climate_hydrology_soil",
+      "required_fields": [
+        "dataset_id",
+        "variable",
+        "units",
+        "provider",
+        "version",
+        "source_url",
+        "retrieval_date_utc",
+        "temporal_coverage",
+        "spatial_coverage",
+        "native_resolution",
+        "crs",
+        "evidence_class",
+        "quality_flags",
+        "limitations",
+        "sha256"
+      ],
+      "status": "inventory_required",
+      "acceptance_rule": "Compare equivalent spatial supports and the same period. Separate station observations from reanalysis/modelled estimates; include river-network and basin context; distinguish soil map predictions from field observations."
+    },
+    {
+      "id": "proxy_and_chronology",
+      "required_fields": [
+        "proxy_id",
+        "archive_type",
+        "site_id",
+        "latitude",
+        "longitude",
+        "variable",
+        "units",
+        "age_convention",
+        "chronology_model",
+        "age_uncertainty",
+        "temporal_resolution",
+        "source_id",
+        "calibration_status",
+        "spatial_representativeness",
+        "review_status"
+      ],
+      "status": "no_regionally_validated_common_proxy_series",
+      "acceptance_rule": "Proxy series must be source-verified, chronologically explicit, archive-specific and geographically relevant. Distant archives must not be assigned to either oasis as local records without evidence."
+    },
+    {
+      "id": "common_time_window",
+      "required_fields": [
+        "comparison_id",
+        "period_start",
+        "period_end",
+        "date_convention",
+        "site_phase_evidence_ids",
+        "climate_dataset_ids",
+        "proxy_ids",
+        "coverage_fraction",
+        "temporal_resolution",
+        "exclusion_log"
+      ],
+      "status": "not_established",
+      "acceptance_rule": "The common interval is the intersection of verified archaeological phases and usable climate/proxy coverage, calculated separately for each research question. No overlap may be invented or inferred from model default dates."
+    }
+  ],
+  "source_catalog": [
+    {
+      "source_id": "TASHKENT_KAMOLIDDIN_ARCHNET_2014",
+      "title": "Genesis and Stages in Development of the City Culture of Tashkent Oasis",
+      "authors": "Shamsiddin Kamoliddin",
+      "year": 2014,
+      "source_type": "scholarly_synthesis",
+      "url": "https://www.archnet.org/publications/12527",
+      "supports": [
+        "Tashkent oasis archaeological micro-areas",
+        "urban settlement classification and localisation"
+      ],
+      "review_status": "lead_requires_full_text_and_map_review"
+    },
+    {
+      "source_id": "CHOCH_MAMATOV_2025",
+      "title": "Village Settlement in the Choch Oasis in the High Middle Ages: A Historical-Geographical Analysis",
+      "authors": "Sharofiddin Mamatov",
+      "year": 2025,
+      "doi": "10.69617/nuuz.v1i1.4.1.8828",
+      "url": "https://doi.org/10.69617/nuuz.v1i1.4.1.8828",
+      "supports": [
+        "IX–XII c. settlement geography",
+        "Chirchiq and Ohangaron basins",
+        "Chinese, Arabic and Persian source leads"
+      ],
+      "review_status": "abstract_reviewed_full_text_and_maps_required"
+    },
+    {
+      "source_id": "FERGANA_MATBOBOEV_2025",
+      "title": "Oasis-based distribution of archaeological sites along the water sources and their classification (5th—8th centuries)",
+      "authors": "Boqijon Matboboev",
+      "year": 2025,
+      "url": "https://ilmiz.uz/maqola/106616-oasis-based-distribution-of-archaeological-sites-along-the-water-sources-and",
+      "supports": [
+        "Early Medieval Fergana site inventory",
+        "water-source to micro-oasis/oasis to irrigation-area hierarchy"
+      ],
+      "review_status": "abstract_reviewed_full_text_and_geospatial_outputs_required"
+    },
+    {
+      "source_id": "CHACH_STARK_2023",
+      "title": "Merchants and Nomads: Political and Economic Organization in Sogdiana and the Middle Syr Darya under the Kangju Confederacy",
+      "authors": "S. von Reden (ed.); chapter source as indexed",
+      "year": 2023,
+      "doi": "10.1515/9783110607628-005",
+      "url": "https://doi.org/10.1515/9783110607628-005",
+      "supports": [
+        "Chach historical oasis in relation to Chirchiq and Ohangaron tributaries of Syr Darya"
+      ],
+      "review_status": "chapter_source_lead"
+    },
+    {
+      "source_id": "COPERNICUS_ERA5_LAND",
+      "title": "ERA5-Land hourly data from 1950 to present",
+      "provider": "Copernicus Climate Change Service / ECMWF",
+      "doi": "10.24381/cds.e2161bac",
+      "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
+      "evidence_class": "MODELLED_REANALYSIS",
+      "supports": [
+        "Modern instrumental-overlap climate baseline",
+        "hourly gridded land variables from 1950",
+        "~9 km native / 0.1 degree distributed grid"
+      ],
+      "review_status": "candidate_dataset_not_yet_extracted_for_oasis_polygons"
+    },
+    {
+      "source_id": "ISRIC_SOILGRIDS",
+      "title": "SoilGrids global gridded soil information",
+      "provider": "ISRIC",
+      "url": "https://isric.org/explore/soilgrids",
+      "license": "CC-BY-4.0",
+      "evidence_class": "MODELLED_SOIL_PREDICTIONS",
+      "supports": [
+        "SOC",
+        "pH",
+        "sand/silt/clay",
+        "bulk density",
+        "six standard depth intervals",
+        "250 m grids and prediction uncertainty"
+      ],
+      "review_status": "candidate_dataset_requires_period_and_land_use_caveat"
+    },
+    {
+      "source_id": "HYDROSHEDS_HYDRO_RIVERS",
+      "title": "HydroRIVERS",
+      "provider": "HydroSHEDS",
+      "url": "https://www.hydrosheds.org/products/hydrorivers",
+      "evidence_class": "DERIVED_GEOSPATIAL_HYDROGRAPHY",
+      "supports": [
+        "global river network",
+        "river reach and basin IDs",
+        "geometric and long-term discharge attributes"
+      ],
+      "review_status": "candidate_modern_hydrography_not_historical_channel_evidence"
+    }
+  ],
+  "decision_gates": {
+    "oasis_ranking": "BLOCKED",
+    "climate_superiority_claim": "BLOCKED",
+    "historical_border_claim": "BLOCKED",
+    "site_region_assignment": "BLOCKED_UNLESS_CITED",
+    "minimum_release_conditions": [
+      "period-specific historical boundary evidence for both comparison units",
+      "reviewed source-derived GIS polygons with uncertainty and CRS",
+      "site-by-site cited membership and chronology",
+      "equivalent spatially supported climate, hydrology and soil datasets with provenance",
+      "source-verified regionally representative proxy series with chronology",
+      "explicit common comparison interval and coverage audit"
+    ]
+  }
+}

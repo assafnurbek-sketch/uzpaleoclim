@@ -1,0 +1,17 @@
+{
+  "dataset_id": "SISAL-MONV1-SITE-INVENTORY",
+  "title": "SISAL_monv1 cave monitoring site inventory",
+  "provider": "SISAL working group; repository maintained by istvan60/SISAL_monv1",
+  "source_repository": "https://github.com/istvan60/SISAL_monv1",
+  "source_branch": "essd-2026",
+  "source_file": "input/Monv1_sites.csv",
+  "source_git_blob_sha": "4b67636cf5400677d738a9bbd0f3ae14c8f9c10b",
+  "repository_file": "data/external_sources/sisal_monv1_site_inventory.csv",
+  "accessed_date": "2026-12-12",
+  "data_doi": "10.5158/ARP/29W5J3",
+  "publication_doi": "10.5194/essd-18-8667-2026",
+  "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "purpose": "Metadata-only coverage check for cave monitoring sites; not the complete SISAL_monv1 sample database.",
+  "finding": "The 75-site public inventory contains neither Kesang nor Tonnel'naya by site name. It therefore does not establish exact target-cave precipitation isotope, drip-water isotope, drip-rate or modern-carbonate measurements.",
+  "caution": "Absence by site name does not exclude an undocumented alias or future dataset update; no nearby site may be treated as an exact substitute without coordinate and reference verification."
+}

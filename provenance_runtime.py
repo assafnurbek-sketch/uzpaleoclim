@@ -17,9 +17,23 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# Canonical vocabulary is the union of the runtime recorder and the
+# versioned scientific evidence registry. Keep legacy SYNTHETIC for
+# backwards-compatible audit records; new generated/test data should use
+# SYNTHETIC_TEST so it cannot be confused with a measured proxy.
 PROVENANCE_CLASSES = {
-    "OBSERVED", "PROXY", "RECONSTRUCTED", "MODELLED",
-    "SCENARIO", "SYNTHETIC", "UNAVAILABLE", "UNKNOWN",
+    "OBSERVED",
+    "PROXY",
+    "EXTERNAL_DATA",
+    "DERIVED",
+    "RECONSTRUCTED",
+    "MODELLED",
+    "SCENARIO",
+    "IMPUTED",
+    "SYNTHETIC_TEST",
+    "SYNTHETIC",  # legacy compatibility; never implies observed evidence
+    "UNAVAILABLE",
+    "UNKNOWN",
 }
 
 

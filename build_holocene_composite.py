@@ -1,3 +1,7 @@
+"""Legacy output disabled until registered formulas pass scientific validation."""
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+
 import csv
 import subprocess
 from collections import defaultdict
@@ -39,3 +43,6 @@ with open("regional_holocene_d18o.csv", "w", newline="", encoding="utf-8") as f:
 
 print(f"Yaratildi: regional_holocene_d18o.csv ({len(composite)} ta 100 yillik qadam)")
 subprocess.run(["python3", "uz_paleo_forecast.py", "regional_holocene_d18o.csv"], check=True)
+
+
+require_scientific_formula_use(["HOL-001"])

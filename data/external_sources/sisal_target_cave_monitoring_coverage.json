@@ -1,0 +1,49 @@
+{
+  "dataset_id": "SISAL-TARGET-CAVE-MONITORING-COVERAGE",
+  "source_repository": "https://github.com/istvan60/SISAL_monv1",
+  "source_branch": "essd-2026",
+  "files": [
+    {
+      "source": "input/Monv1_sites.csv",
+      "repository_file": "data/external_sources/sisal_monv1_site_inventory.csv",
+      "git_blob_sha": "4b67636cf5400677d738a9bbd0f3ae14c8f9c10b",
+      "purpose": "75-site cave monitoring site inventory"
+    },
+    {
+      "source": "input/SISALv3_site.csv",
+      "repository_file": "data/external_sources/sisalv3_site_inventory.csv",
+      "git_blob_sha": "27f976caaec14218f8dac9652073344971ada711",
+      "purpose": "SISALv3 speleothem site metadata including monitoring flag"
+    },
+    {
+      "source": "input/Records_sisalv3_and_monv1.csv",
+      "repository_file": "data/external_sources/sisal_monv1_record_linkage.csv",
+      "git_blob_sha": "f16e35460b28ee5809da592b795997302dc6481a",
+      "purpose": "Linkage of SISALv3 speleothem records to monitored SISAL_monv1 sites"
+    }
+  ],
+  "access_date": "2026-12-12",
+  "data_doi": "10.5158/ARP/29W5J3",
+  "publication_doi": "10.5194/essd-18-8667-2026",
+  "license": "CC BY 4.0, confirmed in the published Earth System Science Data article",
+  "target_site_findings": [
+    {
+      "site": "Kesang cave",
+      "site_id": 2,
+      "latitude": 42.87,
+      "longitude": 81.75,
+      "elevation_m": 2000,
+      "monitoring": "no"
+    },
+    {
+      "site": "Tonnel’naya cave",
+      "site_id": 9,
+      "latitude": 38.4,
+      "longitude": 67.23,
+      "elevation_m": 3226,
+      "monitoring": "no"
+    }
+  ],
+  "finding": "The two target caves are present in SISALv3 site metadata, but the monitoring flag is explicitly 'no' for both. Neither appears in the 75-site Monv1 monitoring inventory, and neither appears in the SISALv3-to-Monv1 linkage table. Thus the database provides no matched modern cave-monitoring record for these target sites.",
+  "limitation": "This finding applies to the published SISAL_monv1 version 8.2 inventory and its 2026 repository snapshot; it does not exclude future monitoring campaigns or unpublished site datasets. Nearby cave records are not target-site substitutes."
+}

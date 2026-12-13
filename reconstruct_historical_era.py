@@ -3,6 +3,10 @@ import sys
 import math
 from collections import defaultdict
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-005", "ISO-006", "ISO-007"])
+
 # Kalibratsiya parametrlari (ERA5 1951-1980 bazasi va d18O sezgirligi)
 BASE_TEMP_C = 13.06
 BASE_PRECIP_MM = 594.1
@@ -130,7 +134,7 @@ print(f"Davr o'rtacha yog'in miqdori: {avg_p:.1f} mm/yil (1951–1980 normasiga 
 print(f"Eng qurg'oqchil / issiq nuqta: {driest['year_CE']} CE (d18O={driest['d18o_anom']:+.3f}, T={driest['reconstructed_T_C']}°C, P={driest['reconstructed_precip_mm']} mm)")
 print(f"Eng nam / salqin nuqta:       {wettest['year_CE']} CE (d18O={wettest['d18o_anom']:+.3f}, T={wettest['reconstructed_T_C']}°C, P={wettest['reconstructed_precip_mm']} mm)")
 print("-" * 98)
-print(f"{'Yil (CE)':8s} | {'BP':5s} | {'d18O':7s} | {'d13C':7s} | {'Z-ball':6s} | {'Harorat':8s} | {'Yog\'in':9s} | {'Rejim':19s} | {'Manba'}")
+print("{:<8s} | {:<5s} | {:<7s} | {:<7s} | {:<6s} | {:<8s} | {:<9s} | {:<19s} | {}".format("Yil (CE)", "BP", "d18O", "d13C", "Z-ball", "Harorat", "Yog'in", "Rejim", "Manba"))
 print("-" * 98)
 for r in era_records:
     print(f"{r['year_CE']:<8d} | {r['year_BP']:<5d} | {r['d18o_anom']:+7.3f} | {r['d13c_anom']:+7.3f} | {r['z_score_holocene']:+6.2f} | {r['reconstructed_T_C']:6.2f}°C | {r['reconstructed_precip_mm']:6.1f} mm | {r['climate_regime']:19s} | {r['data_source']}")

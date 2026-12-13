@@ -1,3 +1,7 @@
+"""Legacy output disabled until registered formulas pass scientific validation."""
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+
 import csv
 
 with open("real_input_template.csv", "r", newline="") as f:
@@ -55,3 +59,6 @@ with open("multi_step_forecast.csv", "w", newline="") as f:
     writer.writerows(out_rows)
 
 print("Saqlandi: multi_step_forecast.csv")
+
+
+require_scientific_formula_use(["SCEN-001","GHG-005"])

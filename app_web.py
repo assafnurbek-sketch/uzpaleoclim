@@ -1,34 +1,136 @@
 import csv
 import datetime
+import html
 import json
+import logging
 import os
 import threading
+import urllib.error
 import urllib.parse
-import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from uzpaleoclim import UZB_PRESETS
-from ml_paleo_ensemble import run_ml_reconstruction
-from seasonal_paleo import run_seasonal_paleo
+# Compatibility patch points for tests and external integrations; current UI routes do not call these legacy calculations.
 from compare_sites import run_multi_site_comparison
-from soil_self_healing import get_soilgrids_profile
-from provenance_runtime import ProvenanceRun
+from ml_paleo_ensemble import run_ml_reconstruction
+from uzpac.api.security import resolve_result_download
+from uzpac.api.calculation_readiness import assess_calculation_readiness
+from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness
+from uzpac.api.calibration_validation import build_calibration_validation_report
+from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
+from uzpac.api.errors import (
+    APIError,
+    InternalAnalysisError,
+    RequestValidationError,
+    ScientificInputUnavailable,
+    UpstreamDataUnavailable,
+    error_payload,
+)
+from uzpac.science.formula_policy import ScientificFormulaBlocked
+from uzpac import __version__
+from uzpac.site_registry import (
+    load_site_registry,
+)
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
+LOGGER = logging.getLogger("uzpac.web")
+ANALYSIS_LOCK = threading.Lock()
+
+
+def classify_analysis_exception(exc):
+    """Map known data/coverage/upstream failures to stable API responses."""
+    if isinstance(exc, ScientificFormulaBlocked):
+        return ScientificInputUnavailable("Scientific verification blocked: " + str(exc))
+    if isinstance(exc, APIError):
+        return exc
+    if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
+        return UpstreamDataUnavailable(
+            "A required external data service could not be reached. Check the source service and retry."
+        )
+    if isinstance(exc, (FileNotFoundError, KeyError)):
+        return ScientificInputUnavailable(
+            "A required local scientific dataset or field is missing or has an invalid structure."
+        )
+
+    message = str(exc).strip()
+    lowered = message.casefold()
+    if any(token in lowered for token in (
+        "unknown archaeological site id",
+        "invalid comparison period",
+        "at least one archaeological site",
+    )):
+        return RequestValidationError(message[:300])
+
+    if any(token in lowered for token in (
+        "blocked",
+        "outside proxy coverage",
+        "outside the proxy coverage",
+        "outside coverage",
+        "coverage is insufficient",
+        "coverage differs",
+        "missing or empty",
+        "required proxy",
+        "calibration years",
+        "no interpolation interval",
+        "no usable",
+        "source metadata",
+        "provenance sidecar",
+        "unverified cache",
+    )):
+        return ScientificInputUnavailable(
+            "The requested analysis lacks verified proxy, chronology, calibration or climate-data coverage."
+        )
+
+    if any(token in lowered for token in (
+        "timed out", "timeout", "http error", "urlopen error",
+        "connection refused", "temporary failure", "remote end closed",
+    )):
+        return UpstreamDataUnavailable(
+            "A required external data service failed while retrieving scientific inputs."
+        )
+
+    return InternalAnalysisError()
 
 
 def load_presets_and_options():
     presets = {}
     opts = []
-    if os.path.exists("data/uzb_archaeological_sites.json"):
-        with open("data/uzb_archaeological_sites.json", "r", encoding="utf-8") as f:
-            sites = json.load(f)
-        for idx, s in enumerate(sites):
-            k = f"site_{idx}"
-            presets[k] = {"name": s["name"], "lat": s["lat"], "lon": s["lon"], "site_id": s.get("site_id"), "region_id": s.get("region_id"), "candidate_region_ids": s.get("candidate_region_ids", []), "classification_status": s.get("classification_status", "needs_review"), "country_code": s.get("country_code", "UZ")}
-            opts.append(f'<option value="{k}">{s["name"]} ({s["lat"]}°N, {s["lon"]}°E)</option>')
+    if os.path.exists(
+        os.path.join(os.path.dirname(__file__), "data", "uzb_archaeological_sites.json")
+    ):
+        sites, _ = load_site_registry()
+        for s in sites:
+            k = s["site_id"]
+            record = {
+                "site_id": k,
+                "legacy_master_site_id": s["legacy_master_site_id"],
+                "name": s["name"],
+                "lat": s["lat"],
+                "lon": s["lon"],
+                "region_id": s["region_id"],
+                "candidate_region_ids": s["candidate_region_ids"],
+                "classification_status": s["classification_status"],
+                "classification_source": s["geography"]["source"],
+                "geography": s["geography"],
+                "occupation_chronology": s["occupation_chronology"],
+                "country_code": s.get("country_code", "UZ"),
+            }
+            presets[k] = record
+            opts.append(
+                f'<option value="{html.escape(k, quote=True)}">{html.escape(s["name"])} '
+                f'({s["lat"]}°N, {s["lon"]}°E)</option>'
+            )
     else:
         for k, v in UZB_PRESETS.items():
             presets[k] = v
-            opts.append(f'<option value="{k}">{v["name"]} ({v["lat"]}°N, {v["lon"]}°E)</option>')
+            opts.append(
+                f'<option value="{html.escape(k, quote=True)}">{html.escape(v["name"])} '
+                f'({v["lat"]}°N, {v["lon"]}°E)</option>'
+            )
     opts.append('<option value="custom">-- Ixtiyoriy koordinata --</option>')
     return presets, "\n          ".join(opts)
 
@@ -770,8 +872,11 @@ initUzpSidebarAndInfo();
 
       const group = L.featureGroup().addTo(mapInstance);
       const markerMap = {};
+      const popupSafe = value => String(value ?? "").replace(/[&<>"]/g, c =>
+        ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]
+      );
 
-      fetch("/api/sites_map")
+      fetch("/api/site_registry")
         .then(r => r.json())
         .then(data => {
           const validSites = (data.sites || []).filter(s => {
@@ -802,16 +907,30 @@ initUzpSidebarAndInfo();
             const anomHtml = (s.s1 || s.s2 || s.s3)
               ? "<div style='margin-top:4px;font-size:11px;color:#334155;'>Anomaliya: <b>S1=" + (s.s1 || "-") + "</b> | <b>S2=" + (s.s2 || "-") + "</b> | <b>S3=" + (s.s3 || "-") + "</b></div>"
               : "";
+            const geographyStatus = popupSafe(s.geography?.status || "unassigned");
+            const candidateLabels = (s.geography?.candidate_regions || [])
+              .map(r => regionLabel(r.region_id) + " (" + r.level + "; " +
+                (currentLang === "en" ? "candidate only" : "faqat nomzod") + ")")
+              .join(", ");
+            const citation = popupSafe(s.geography?.source?.reference || "No verifiable citation");
             marker.bindPopup(
               "<div style='min-width:180px;font-family:system-ui,sans-serif;'>" +
-              "<div style='font-weight:700;font-size:13px;color:#0f172a;'>" + s.name + "</div>" +
+              "<div style='font-weight:700;font-size:13px;color:#0f172a;'>" + popupSafe(s.name) + "</div>" +
+              "<div style='font-size:11px;color:#64748b;'>ID: " + popupSafe(s.site_id) + " (legacy " +
+                popupSafe(s.legacy_master_site_id) + ")</div>" +
               "<div style='font-size:12px;color:#475569;margin-top:2px;'>Lat: <b>" + s.lat + "</b>, Lon: <b>" + s.lon + "</b></div>" +
+              "<div style='font-size:11px;color:#475569;margin-top:3px;'>Region status: " + geographyStatus + "</div>" +
+              "<div style='font-size:11px;color:#475569;margin-top:3px;'>Candidates: " + popupSafe(candidateLabels || "none") + "</div>" +
+              "<div style='font-size:11px;color:#64748b;margin-top:3px;'>Source: " + citation + "</div>" +
+              "<div style='font-size:11px;color:#64748b;margin-top:3px;'>Occupation chronology: " +
+                (s.occupation_chronology?.status || "unresolved") + "</div>" +
               anomHtml +
               "</div>"
             );
             marker.on("click", () => fillFormFromSite(s));
             marker.addTo(group);
-            markerMap[s.name] = marker;
+            markerMap[s.site_id] = marker;
+            if (!markerMap[s.name]) markerMap[s.name] = marker;
           });
 
           if (validSites.length > 0) {
@@ -832,7 +951,7 @@ initUzpSidebarAndInfo();
           if (presetEl) {
             presetEl.addEventListener("change", () => {
               const chosen = (presetEl.options[presetEl.selectedIndex]?.text || "").split("(")[0].trim();
-              const m = markerMap[chosen] || markerMap[presetEl.value];
+              const m = markerMap[presetEl.value] || markerMap[chosen];
               if (m) {
                 syncMapSize();
                 mapInstance.setView(m.getLatLng(), 10);
@@ -866,6 +985,19 @@ initUzpSidebarAndInfo();
     </div>
   </div>
 
+  <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
+  <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
+  <div id="exploratoryControls" class="card" style="margin:14px 0;">
+    <h3 style="margin-top:0;">Exploratory hisoblash / EXPLORATORY ONLY</h3>
+    <p style="font-size:12px;color:#64748b;">Faqat formula registrida ALLOW_LABELLED ruxsati va runtime allowlist mavjud bo‘lsa bajariladi. Manba metama’lumotlari foydalanuvchi tomonidan deklaratsiya qilinadi, mustaqil tekshirilmaydi.</p>
+    <div class="grid">
+      <div><label for="exploratoryFormulaId">Formula ID</label><input id="exploratoryFormulaId" value="ISO-006"></div>
+      <div><label for="exploratoryOptIn">Explicit opt-in</label><label style="display:flex;gap:8px;align-items:center;"><input id="exploratoryOptIn" type="checkbox" style="width:auto;"> EXPLORATORY deb belgilashga roziman</label></div>
+    </div>
+    <label for="exploratoryRequestJson">Inputs, parameters va source_metadata (JSON)</label>
+    <textarea id="exploratoryRequestJson" rows="7" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"inputs":{},"parameters":{},"source_metadata":{"source_id":"...","source_reference":"DOI or URL","source_version":"...","retrieval_date_utc":"YYYY-MM-DD","units":"...","temporal_support":"...","spatial_support":"..."}}'></textarea>
+    <button type="button" onclick="runExploratoryCalculation()" style="margin-top:8px;">Eksperimental hisoblashni bajarish</button>
+  </div>
   <div id="outputArea" style="display:none;">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -966,19 +1098,52 @@ initUzpSidebarAndInfo();
 
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
-    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
-    <div style="display:grid; grid-template-columns: 1.2fr 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
+    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
         <select id="cmpRegionFilter" aria-label="Filter sites by region" onchange="renderCompareSiteOptions()"></select>
       </div>
       <div>
+        <label data-t="lbl_regionmode">Hudud dalili</label>
+        <select id="cmpRegionMode" onchange="renderCompareSiteOptions()">
+          <option value="candidate" data-t="region_candidate">Nomzod (tasdiq emas)</option>
+          <option value="confirmed" data-t="region_confirmed">Faqat tasdiqlangan</option>
+        </select>
+      </div>
+      <div>
         <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
-        <select id="cmpSiteSelect">__OPTIONS_HTML__</select>
+        <select id="cmpSiteSelect" onchange="renderSiteClassificationDetails()">__OPTIONS_HTML__</select>
       </div>
       <div><button type="button" onclick="addSiteToCompare()" style="background:#334155;" data-t="btn_add">+ Ro'yxatga qo'shish</button></div>
       <div><button type="button" onclick="runCompare()" id="cmpBtn" style="background:#0f766e;" data-t="btn_cmp">Tanlanganlarni Solishtirish</button></div>
     </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin:10px 0;">
+      <div>
+        <label for="cmpOccupationConvention" data-t="lbl_occ_convention">Occupation date convention (separate from climate CE range)</label>
+        <select id="cmpOccupationConvention" onchange="renderCompareSiteOptions()">
+          <option value="">—</option>
+          <option value="BCE">BCE</option>
+          <option value="CE">CE</option>
+          <option value="cal_yr_BP">cal yr BP (1950 reference)</option>
+        </select>
+      </div>
+      <div>
+        <label for="cmpOccupationStart" data-t="lbl_occ_start">Occupation interval start (older)</label>
+        <input id="cmpOccupationStart" type="number" step="any" oninput="renderCompareSiteOptions()">
+      </div>
+      <div>
+        <label for="cmpOccupationEnd" data-t="lbl_occ_end">Occupation interval end (younger)</label>
+        <input id="cmpOccupationEnd" type="number" step="any" oninput="renderCompareSiteOptions()">
+      </div>
+    </div>
+    <p id="cmpFilterStatus" role="status" style="margin:0 0 8px;color:#92400e;font-size:12px;"></p>
+    <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Tanlangan yodgorliklar tarixiy vohaga avtomatik biriktirilmaydi. Ushbu tugma faqat Farg‘ona–Choch–Iloq dalillar reyestrini taqqoslaydi.</p>
+    <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+      <b>Farg‘ona vodiysi ↔ Choch–Iloq vohasi: dalillar qiyosi</b>
+      <pre id="oasisEvidenceOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
+    </div>
+    <p id="siteClassificationDetails" style="margin:0 0 12px;color:#475569;font-size:12px;"></p>
     <div id="selectedChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
     <div id="compareResultArea" style="display:none; margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -1145,11 +1310,17 @@ const I18N = {
     th_yr: "Yil (CE)", th_ens: "Ansambl T (±σ)", th_feels: "Real his qil. T", th_p: "Yog'in (mm)", th_q: "Daryo Q", th_crop: "Eng mos ekin",
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
-    cmp_d: "Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):",
+    cmp_d: "Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.",
     lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
-    lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
-    btn_add: "+ Ro'yxatga qo'shish",
-    btn_cmp: "Tanlanganlarni Solishtirish",
+    lbl_regionmode: "Hudud dalili",
+    region_candidate: "Nomzod (tasdiq emas)",
+    region_confirmed: "Faqat tasdiqlangan",
+    lbl_occ_convention: "Mashg‘ulot sanasi (iqlim CE oralig‘idan alohida)",
+    lbl_occ_start: "Mashg‘ulot oralig‘i boshlanishi (qadimgi)",
+    lbl_occ_end: "Mashg‘ulot oralig‘i tugashi (so‘nggi)",
+    lbl_cmpsel: "Yodgorliklar katalogi (voha mansubligi hali tasdiqlanmagan)",
+    btn_add: "+ Nomzod yodgorlikni tanlash",
+    btn_cmp: "Farg‘ona–Choch–Iloq dalillarini solishtirish",
     lbl_m1: "1-Grafik aspekti:", lbl_m2: "2-Grafik aspekti:",
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
@@ -1244,8 +1415,14 @@ const I18N = {
     th_yr: "Year (CE)", th_ens: "Ensemble T (±σ)", th_feels: "Feels-Like T", th_p: "Precip (mm)", th_q: "River Q", th_crop: "Best Crop",
     th_w: "Winter (Min / Mean / Max)", th_sp: "Spring (Min / Mean / Max)", th_su: "Summer (Min / Mean / Max)", th_au: "Autumn (Min / Mean / Max)",
     cmp_t: "Cross-Oasis Comparative Analysis (All Sites & All Climate/Agro Aspects)",
-    cmp_d: "Select and add any archaeological site from the full list below (Start, End, and Step years are taken from the top panel):",
+    cmp_d: "The climate analysis CE range comes from the top panel. Archaeological occupation is filtered separately and only documented phases are eligible.",
     lbl_cmpregion: "Select oasis or historical region",
+    lbl_regionmode: "Geographic evidence",
+    region_candidate: "Candidate screening (not confirmed)",
+    region_confirmed: "Confirmed membership only",
+    lbl_occ_convention: "Occupation date convention (separate from climate CE range)",
+    lbl_occ_start: "Occupation interval start (older)",
+    lbl_occ_end: "Occupation interval end (younger)",
     lbl_cmpsel: "Select Archaeological Site (Full List)",
     btn_add: "+ Add to List",
     btn_cmp: "Compare Selected Sites",
@@ -1451,7 +1628,7 @@ function translateSiteName(nameStr) {
     .replace("Toshkent vohasi", "Tashkent Oasis")
     .replace("Samarqand / So'g'd", "Samarkand / Sogd")
     .replace("Buxoro vohasi", "Bukhara Oasis")
-    .replace(/Surxondaryo \/ Baqtriya/g, "Surkhandarya / Bactria")
+    .replace(/Surxondaryo \\/ Baqtriya/g, "Surkhandarya / Bactria")
     .replace("Xorazm vohasi", "Khorezm Oasis");
 }
 
@@ -1628,25 +1805,153 @@ function renderRegionFilter() {
   select.value = [...select.options].some(o => o.value === previous) ? previous : "all";
 }
 
+function occupationFilterFromControls() {
+  const convention = document.getElementById("cmpOccupationConvention")?.value || "";
+  const startText = document.getElementById("cmpOccupationStart")?.value || "";
+  const endText = document.getElementById("cmpOccupationEnd")?.value || "";
+  const status = document.getElementById("cmpFilterStatus");
+  if (!convention && !startText && !endText) {
+    if (status) status.textContent = "";
+    return null;
+  }
+  if (!convention || !startText || !endText) {
+    if (status) status.textContent = currentLang === "en"
+      ? "Enter the date convention and both occupation interval bounds."
+      : "Sana usuli va mashg‘ulot oralig‘ining ikkala chegarasini kiriting.";
+    return undefined;
+  }
+  const start = Number(startText), end = Number(endText);
+  const toAxis = (year) => {
+    if (!Number.isFinite(year)) return null;
+    if (convention === "BCE" && Number.isInteger(year) && year >= 1) return 1 - year;
+    if (convention === "CE" && Number.isInteger(year) && year >= 1) return year;
+    if (convention === "cal_yr_BP") return 1950 - year;
+    return null;
+  };
+  const startAxis = toAxis(start), endAxis = toAxis(end);
+  if (startAxis === null || endAxis === null || startAxis > endAxis) {
+    if (status) status.textContent = currentLang === "en"
+      ? "Invalid occupation interval. BCE/CE uses whole years from 1 (no year 0); start must be older than end."
+      : "Mashg‘ulot oralig‘i noto‘g‘ri. BCE/CE 1-yildan boshlanadi (0-yil yo‘q); boshlanish tugashdan qadimiy bo‘lishi kerak.";
+    return undefined;
+  }
+  if (status) status.textContent = "";
+  return {
+    convention,
+    start,
+    end,
+    bp_reference_year: 1950,
+    startAxis,
+    endAxis
+  };
+}
+
+function siteMatchesOccupationFilter(site, filter) {
+  const chronology = site.occupation_chronology || {};
+  return (chronology.phases || []).some(phase => {
+    if (phase.status !== "documented" || !phase.date_range) return false;
+    const interval = phase.date_range;
+    const phaseConvention = interval.convention;
+    const convert = year => {
+      if (!Number.isFinite(Number(year))) return null;
+      const value = Number(year);
+      if (phaseConvention === "BCE" && Number.isInteger(value) && value >= 1) return 1 - value;
+      if (phaseConvention === "CE" && Number.isInteger(value) && value >= 1) return value;
+      if (phaseConvention === "cal_yr_BP") return Number(interval.bp_reference_year || 1950) - value;
+      return null;
+    };
+    const older = convert(interval.start), younger = convert(interval.end);
+    const olderUncertainty = Number(interval.start_uncertainty || 0);
+    const youngerUncertainty = Number(interval.end_uncertainty || 0);
+    if (older === null || younger === null || older > younger ||
+        !Number.isFinite(olderUncertainty) || !Number.isFinite(youngerUncertainty) ||
+        olderUncertainty < 0 || youngerUncertainty < 0) return false;
+    return older - olderUncertainty <= filter.endAxis &&
+      younger + youngerUncertainty >= filter.startAxis;
+  });
+}
+
 function renderCompareSiteOptions() {
   const select = document.getElementById("cmpSiteSelect");
   const regionSelect = document.getElementById("cmpRegionFilter");
   if (!select) return;
   const filter = regionSelect ? regionSelect.value : "all";
+  const regionMode = document.getElementById("cmpRegionMode")?.value || "candidate";
+  const occupationFilter = occupationFilterFromControls();
   const previous = select.value;
   const entries = Object.entries(PRESETS).filter(([key, site]) => {
-    if (filter === "all") return true;
-    return site.region_id === filter || (site.candidate_region_ids || []).includes(filter);
+    if (key !== site.site_id) return false;
+    if (filter !== "all") {
+      const geography = site.geography || {};
+      if (regionMode === "confirmed") {
+        if (!(geography.confirmed_region_ids || []).includes(filter)) return false;
+      } else if (!(site.candidate_region_ids || []).includes(filter)) return false;
+    }
+    if (occupationFilter === undefined) return false;
+    if (occupationFilter && !siteMatchesOccupationFilter(site, occupationFilter)) return false;
+    return true;
   });
   select.innerHTML = "";
   entries.forEach(([key, site]) => {
-    const status = site.classification_status === "verified" ? (currentLang === "en" ? "verified" : "tasdiqlangan") : (currentLang === "en" ? "needs review" : "tekshiruv kerak");
+    const geography = site.geography || {};
+    const status = geography.status === "confirmed"
+      ? (currentLang === "en" ? "confirmed" : "tasdiqlangan")
+      : geography.status === "candidate"
+        ? (currentLang === "en" ? "candidate only" : "faqat nomzod")
+        : (currentLang === "en" ? "unassigned / review" : "tasniflanmagan / tekshiruv");
     const option = document.createElement("option");
     option.value = key;
     option.textContent = site.name + " — " + status;
     select.appendChild(option);
   });
   if (entries.some(([key]) => key === previous)) select.value = previous;
+  if (occupationFilter && entries.length === 0) {
+    const status = document.getElementById("cmpFilterStatus");
+    if (status) status.textContent = currentLang === "en"
+      ? "No selected-registry sites have documented occupation phases overlapping this interval. Unresolved chronology is not inferred."
+      : "Ushbu oralig‘iga mos hujjatlashtirilgan mashg‘ulot bosqichi yo‘q. Noma’lum xronologiya taxmin qilinmaydi.";
+  } else if (filter !== "all" && entries.length === 0) {
+    const status = document.getElementById("cmpFilterStatus");
+    if (status) status.textContent = regionMode === "confirmed"
+      ? (currentLang === "en"
+        ? "No site has verified membership for this region; candidate screening is not treated as confirmation."
+        : "Bu hudud uchun tasdiqlangan mansublik yo‘q; nomzod tekshiruvi tasdiq hisoblanmaydi.")
+      : (currentLang === "en"
+        ? "No site falls in the catalog's coarse candidate screen for this region."
+        : "Bu hudud uchun katalogdagi qo‘pol nomzod chegarasiga tushadigan sayt yo‘q.");
+  }
+  renderSiteClassificationDetails();
+}
+
+function renderSiteClassificationDetails() {
+  const box = document.getElementById("siteClassificationDetails");
+  const select = document.getElementById("cmpSiteSelect");
+  if (!box || !select) return;
+  const site = PRESETS[select.value];
+  if (!site) {
+    box.textContent = currentLang === "en"
+      ? "Site identity, geographic review status, source citation, and occupation chronology are shown here."
+      : "Yodgorlik identifikatori, hududiy tekshiruv holati, manba va mashg‘ulot xronologiyasi shu yerda ko‘rsatiladi.";
+    return;
+  }
+  const geography = site.geography || {};
+  const confirmed = (geography.confirmed_region_ids || [])
+    .map(regionId => regionLabel(regionId)).join(", ") || (currentLang === "en" ? "none" : "yo‘q");
+  const candidates = (geography.candidate_regions || [])
+    .map(region => `${regionLabel(region.region_id)} (${region.level}; ${currentLang === "en" ? "candidate only" : "faqat nomzod"})`)
+    .join(", ") || (currentLang === "en" ? "none" : "yo‘q");
+  const source = geography.source || {};
+  const reference = source.reference || (currentLang === "en" ? "No citation supplied" : "Havola berilmagan");
+  const chronology = site.occupation_chronology || {};
+  const phaseCount = (chronology.phases || []).length;
+  box.textContent = [
+    `ID: ${site.site_id} (legacy ${site.legacy_master_site_id})`,
+    `${currentLang === "en" ? "Confirmed regions" : "Tasdiqlangan hududlar"}: ${confirmed}`,
+    `${currentLang === "en" ? "Candidate regions" : "Nomzod hududlar"}: ${candidates}`,
+    `${currentLang === "en" ? "Geographic status" : "Hudud holati"}: ${geography.status || "unassigned"}; citation ${geography.citation_status || "unverified"}`,
+    `${currentLang === "en" ? "Source reference" : "Manba"}: ${reference}`,
+    `${currentLang === "en" ? "Occupation chronology" : "Mashg‘ulot xronologiyasi"}: ${chronology.status || "unresolved"} (${phaseCount} ${currentLang === "en" ? "documented phases" : "bosqich"})`
+  ].join(" · ");
 }
 
 function setLang(lang) {
@@ -1778,7 +2083,7 @@ window.uzpToggleNextTable = function(btn) {
   tbl.style.display = isHidden ? "" : "none";
   btn.textContent = isHidden ? "Yig'ish" : "Ochish";
 };
-<\/script>
+<\\/script>
 </body></html>`);
     newWin.document.close();
   }
@@ -1881,9 +2186,17 @@ window.uzpToggleNextTable = function(btn) {
         var lon = Number(s.lon != null ? s.lon : s.longitude);
         if (Number.isFinite(lat) && Number.isFinite(lon)) {
           bounds.push([lat, lon]);
-          var title = String(s.name || s.site || "Site").replace(/</g, "&lt;");
+          var title = String(s.name || s.site || "Site").replace(/[&<>"]/g, function (c) {
+            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+          });
+          var status = String((s.geography && s.geography.status) || "unassigned");
+          var reference = String((s.geography && s.geography.source && s.geography.source.reference) || "No verifiable citation")
+            .replace(/[&<>"]/g, function (c) {
+              return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+            });
           L.circleMarker([lat, lon], { radius: 4.5, weight: 1.4, fillOpacity: 0.85 })
-            .bindPopup("<strong>" + title + "</strong><br/>" + lat.toFixed(4) + ", " + lon.toFixed(4))
+            .bindPopup("<strong>" + title + "</strong><br/>" + lat.toFixed(4) + ", " + lon.toFixed(4) +
+              "<br/>" + status + "<br/>" + reference)
             .addTo(group);
         }
       });
@@ -1893,10 +2206,10 @@ window.uzpToggleNextTable = function(btn) {
     }
   }
 
-  fetch("/data/master_220_sites.json?v=" + Date.now())
+  fetch("/api/site_registry?v=" + Date.now())
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      var list = Array.isArray(d) ? d : (d && Array.isArray(d.sites) ? d.sites : []);
+      var list = d && Array.isArray(d.sites) ? d.sites : [];
       var tries = 0;
       var iv = setInterval(function () {
         tries++;
@@ -1914,8 +2227,8 @@ function openAnalysis() {
   document.getElementById("sourceSingleView").style.display = "none";
   document.getElementById("analysisView").style.display = "block";
   window.scrollTo({ top: 0, behavior: "smooth" });
-  if (!initializedAnalysis) {
-    initializedAnalysis = true;
+  if (!window.__uzpacAnalysisInitialized) {
+    window.__uzpacAnalysisInitialized = true;
     renderCompareChips();
     loadFeedback();
     document.getElementById("outputArea").style.display = "none";
@@ -2293,10 +2606,10 @@ function exportAllResultsPdf() {
       </tr>
     `).join("");
 
-    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteName, series]) =>
+    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteId, series]) =>
       (series.years || []).map((year, i) => `
         <tr>
-          <td>${translateSiteName(siteName)}</td><td>${year} CE</td>
+          <td>${translateSiteName(series.name || siteId)}</td><td>${year} CE</td>
           <td>${series.T?.[i] ?? "—"}°C</td>
           <td>${series.Feels?.[i] ?? "—"}°C</td>
           <td>${series.P?.[i] ?? "—"} mm</td>
@@ -2543,24 +2856,159 @@ function renderAnalysisData(data) {
   drawLineChart("seasonChart", sn.map(r => r.year_CE), sn.map(r => r.Yoz_max), sn.map(r => r.Qish_min), "#e11d48", "#0284c7", currentLang === "en" ? "Summer Max (°C)" : "Yoz Max (°C)", currentLang === "en" ? "Winter Min (°C)" : "Qish Min (°C)");
 }
 
+async function readApiJson(resp) {
+  const contentType = (resp.headers.get("content-type") || "").toLowerCase();
+  if (!contentType.includes("application/json")) {
+    throw new Error(`Server returned HTTP ${resp.status} with a non-JSON response.`);
+  }
+  let data;
+  try {
+    data = await resp.json();
+  } catch (e) {
+    throw new Error(`Server returned HTTP ${resp.status}, but its JSON response was incomplete or invalid.`);
+  }
+  if (!resp.ok || (data && data.ok === false)) {
+    const rawError = data && data.error;
+    const message = (typeof rawError === "string" ? data.message : rawError && rawError.message)
+      || (data && data.message)
+      || `Request failed with HTTP ${resp.status}.`;
+    throw new Error(message);
+  }
+  return data;
+}
+
+function renderDataAnalysisReport(data) {
+  const panel = document.getElementById("calculationReadinessPanel");
+  const inventory = data.data_analysis || {};
+  const lines = [
+    "MODE: DATA_ANALYSIS",
+    "STATUS: DESCRIPTIVE DATA INVENTORY",
+    "SCIENTIFIC RECONSTRUCTION: false",
+    "CALCULATION EXECUTED: false",
+    "REQUESTED PERIOD: " + (inventory.requested_period_ce?.start ?? "?") + "–" + (inventory.requested_period_ce?.end ?? "?") + " CE",
+    "DATASET REGISTRY ENTRIES: " + (inventory.dataset_count ?? 0),
+    "FORMULA REGISTRY: " + (inventory.formula_registry?.formula_count ?? data.formula_diagnostics?.length ?? 0),
+    "SCIENTIFICALLY CALIBRATED MODELS: " + (inventory.calibration?.scientifically_calibrated_models ?? "not recorded"),
+    "EXPLORATORY ALLOWLIST: " + (inventory.formula_registry?.exploratory_allowlisted_count ?? "not reported") + " formulas; runtime implementations: " + (inventory.formula_registry?.runtime_implemented_count ?? "not reported"),
+    "ML READINESS: " + (data.ml_readiness?.status ?? "not reported"),
+    "PHASE 3/4: " + (data.calibration_validation?.scientific_status ?? "not reported"),
+    "SCIENTIFICALLY CALIBRATED MODELS: " + (data.calibration_validation?.scientifically_calibrated_models ?? 0),
+    "BAYESIAN READINESS: " + (data.calibration_validation?.uncertainty?.bayesian_hierarchical_readiness?.status ?? "not reported"),
+    "",
+    "DATASETS:"
+  ];
+  for (const item of (inventory.datasets || [])) {
+    lines.push("• " + item.dataset_id + " | " + (item.provenance_class || "class not recorded") + " | " + item.status);
+    lines.push("  Coverage: " + item.coverage_for_requested_period + " | rows: " + (item.rows ?? "not recorded"));
+    if (item.proxy_statistics) {
+      const stats = item.proxy_statistics;
+      lines.push("  Nominal CE coverage: " + stats.nominal_calendar_coverage.start + " to " + stats.nominal_calendar_coverage.end);
+      lines.push("  Descriptive proxy stats (" + stats.value_unit + "): " + JSON.stringify(stats.full_series_statistics));
+      lines.push("  Requested-period rows: " + stats.requested_period_rows_nominal);
+      lines.push("  Chronology uncertainty: " + stats.chronology_uncertainty);
+    }
+    for (const issue of (item.known_issues || [])) lines.push("  Limitation: " + issue);
+  }
+  lines.push("", "FORMULA DIAGNOSTICS:");
+  for (const item of (data.formula_diagnostics || [])) {
+    lines.push("• " + item.id + " | " + item.status + " | " + item.permission + " | " + (item.finding || ""));
+  }
+  lines.push("", inventory.interpretation || "Coverage labels are descriptive and do not prove data absence.");
+  lines.push("CALIBRATION: " + (inventory.calibration?.calibration_performed_scope || "not recorded"));
+  lines.push("INDEPENDENT VALIDATION: " + (inventory.calibration?.independent_validation_scope || "not recorded"));
+  panel.textContent = lines.join("\\n");
+  panel.style.display = "block";
+}
+
+function renderOasisEvidenceReport(data) {
+  const area = document.getElementById("oasisEvidenceResultArea");
+  const output = document.getElementById("oasisEvidenceOutput");
+  const lines = [
+    "STATUS: " + data.status,
+    "PERIOD: " + data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE",
+    "NUMERICAL COMPARISON ALLOWED: " + data.comparison_allowed,
+    "",
+    "COMPARISON UNITS:"
+  ];
+  for (const unit of (data.comparison_units || [])) {
+    lines.push("• " + (unit.name?.uz || unit.id) + " (" + unit.id + ")");
+    lines.push("  Membership: " + unit.site_membership_status);
+    lines.push("  Historical period: " + unit.historical_period_scope);
+    lines.push("  Geometry: " + unit.geometry_status + "; confirmed polygon: " + unit.confirmed_polygon_available);
+    lines.push("  Numeric comparison: " + unit.numeric_regional_comparison);
+    for (const site of (unit.site_candidates || [])) {
+      lines.push("  Candidate site: " + site.name + " [" + site.site_id + "] @ " + site.latitude + ", " + site.longitude + " | " + site.membership_status + " | citation=" + (site.citation_status || "not recorded"));
+    }
+    for (const group of (unit.evidence_groups || [])) lines.push("  " + group.id + ": " + group.status);
+    for (const note of (unit.notes || [])) lines.push("  Limitation: " + note);
+  }
+  lines.push("", "SOURCE CATALOG (review status retained):");
+  for (const source of (data.source_catalog || [])) {
+    lines.push("• " + source.source_id + " | " + source.title + " | " + (source.year || "year n/a") + " | " + source.review_status + " | " + (source.url || source.doi || ""));
+  }
+  lines.push("", "REGIONAL EVIDENCE RECORDS:");
+  for (const source of (data.regional_evidence_records || [])) lines.push("• " + source.id + " | " + source.status + " | " + source.citation);
+  lines.push("", "REGISTERED DATASETS:");
+  for (const item of (data.dataset_evidence || [])) {
+    lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status + " | " + item.coverage_for_requested_period + " | region=" + item.region_assignment);
+  }
+  lines.push("", "REASON: " + data.reason);
+  lines.push("Legacy model outputs used: " + data.legacy_model_outputs_used);
+  output.textContent = lines.join("\\n");
+  area.style.display = "block";
+}
+
+async function runExploratoryCalculation() {
+  const button = document.querySelector("#exploratoryControls button");
+  const panel = document.getElementById("calculationReadinessPanel");
+  const errorBox = document.getElementById("analysisErrorBox");
+  try {
+    const supplied = JSON.parse(document.getElementById("exploratoryRequestJson").value || "{}");
+    const request = {
+      ...supplied,
+      formula_id: document.getElementById("exploratoryFormulaId").value.trim(),
+      explicit_opt_in: document.getElementById("exploratoryOptIn").checked
+    };
+    button.disabled = true;
+    const response = await fetch("/api/exploratory_calculate", {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(request)
+    });
+    const data = await response.json();
+    if (!response.ok || data.error) throw new Error(data.message || data.error || ("HTTP " + response.status));
+    panel.textContent = JSON.stringify(data, null, 2);
+    panel.style.display = "block";
+    errorBox.style.display = "none";
+  } catch (error) {
+    errorBox.textContent = "Exploratory calculation blocked: " + (error.message || String(error));
+    errorBox.style.display = "block";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function runAll() {
   const btn = document.getElementById("runBtn");
-  btn.disabled = true; btn.innerText = currentLang === "en" ? "Computing..." : "Hisoblanmoqda...";
+  const errorBox = document.getElementById("analysisErrorBox");
+  const panel = document.getElementById("calculationReadinessPanel");
+  btn.disabled = true;
+  btn.innerText = currentLang === "en" ? "Analyzing registered data..." : "Mavjud ma’lumotlar tahlil qilinmoqda...";
+  errorBox.style.display = "none";
+  document.getElementById("outputArea").style.display = "none";
+  panel.style.display = "none";
   const q = new URLSearchParams({
-    name: document.getElementById("siteName").value, lat: document.getElementById("lat").value,
-    lon: document.getElementById("lon").value, start: document.getElementById("start").value,
-    end: document.getElementById("end").value, step: document.getElementById("step").value
+    start: document.getElementById("start").value,
+    end: document.getElementById("end").value
   });
   try {
-    const resp = await fetch("/api/run_all?" + q.toString());
-    const data = await resp.json();
-    renderAnalysisData(data);
-    runFreeAiBot();
-    refreshExportPanel();
-  } catch (e) {
-    alert("Error: " + e);
+    const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
+    const data = await readApiJson(resp);
+    renderDataAnalysisReport(data);
+  } catch (error) {
+    errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
+    errorBox.style.display = "block";
   } finally {
-    btn.disabled = false; btn.innerText = tStr("btn_run");
+    btn.disabled = false;
+    btn.innerText = tStr("btn_run");
   }
 }
 
@@ -2581,15 +3029,16 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   names.forEach((n, idx) => {
     const c = colors[idx % colors.length];
     const arr = seriesObj[n][metricKey];
+    const siteName = seriesObj[n].name || n;
     let d = "";
     arr.forEach((val, i) => {
       const x = padL + i * xStep, y = yScale(val);
       d += (i === 0 ? "M" : "L") + x.toFixed(1) + "," + y.toFixed(1) + " ";
-      paths += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="${c}"><title>${translateSiteName(n)} (${years[i]} CE): ${val}</title></circle>`;
+      paths += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.7" fill="${c}"><title>${translateSiteName(siteName)} (${years[i]} CE): ${val}</title></circle>`;
     });
     paths += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2"/>`;
     const lx = padL + (idx % 3) * 138, ly = idx < 3 ? 10 : 21;
-    legends += `<rect x="${lx}" y="${ly-5}" width="8" height="4" fill="${c}"/><text x="${lx+11}" y="${ly}" font-size="9.5" fill="#1e293b">${translateSiteName(n).split(" ")[0]}</text>`;
+    legends += `<rect x="${lx}" y="${ly-5}" width="8" height="4" fill="${c}"/><text x="${lx+11}" y="${ly}" font-size="9.5" fill="#1e293b">${translateSiteName(siteName).split(" ")[0]}</text>`;
   });
   const labelEvery = Math.max(1, Math.ceil(years.length / 7));
   years.forEach((yr, i) => {
@@ -2601,7 +3050,7 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   svg.innerHTML = `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#cbd5e1"/><text x="5" y="${padT+6}" font-size="10" fill="#64748b">${maxV.toFixed(1)}</text><text x="5" y="${h-padB}" font-size="10" fill="#64748b">${minV.toFixed(1)}</text>${paths}${legends}${xLabels}`;
 }
 
-let selectedCompareKeys = ["site_0", "site_1", "site_2", "site_3", "site_4"];
+let selectedCompareKeys = [];
 let lastCompareData = null;
 
 function renderCompareChips() {
@@ -2649,7 +3098,11 @@ function renderCompareData(data) {
   `;
   document.getElementById("cmpTableBody").innerHTML = data.summary.map(r => `
     <tr>
-      <td><b>${translateSiteName(r.name)}</b><br><small style="color:#64748b">${r.lat}°N, ${r.lon}°E</small></td>
+      <td><b>${translateSiteName(r.name)}</b><br><small style="color:#64748b">${r.site_id} · ${r.lat}°N, ${r.lon}°E</small>
+        <br><small style="color:#64748b">${r.geography_status}: ${r.candidate_region_ids || r.region_id || "unassigned"}</small>
+        <br><small style="color:#64748b">${r.classification_reference || (currentLang === "en" ? "No citation supplied" : "Havola berilmagan")} (${r.classification_citation_status})</small>
+        <br><small style="color:#64748b">${currentLang === "en" ? "Occupation chronology" : "Mashg‘ulot xronologiyasi"}: ${r.occupation_chronology_status}</small>
+      </td>
       <td><b>${uzpFmtScore(r.soil_score)}</b>/100</td>
       <td style="background:#fef2f2;"><b>${r.avg_T_C}°C</b></td>
       <td>${r.avg_Feels_C}°C</td>
@@ -2666,45 +3119,65 @@ function renderCompareData(data) {
 }
 
 async function runCompare() {
-  if (selectedCompareKeys.length < 2) { alert(currentLang === "en" ? "Select at least 2 sites." : "Kamida 2 ta yodgorlikni tanlang."); return; }
   const btn = document.getElementById("cmpBtn");
-  btn.disabled = true; btn.innerText = currentLang === "en" ? "Comparing..." : "Solishtirilmoqda...";
+  const status = document.getElementById("cmpFilterStatus");
+  btn.disabled = true;
+  btn.innerText = currentLang === "en" ? "Comparing evidence..." : "Dalillar taqqoslanmoqda...";
+  if (status) status.textContent = "";
   const q = new URLSearchParams({
-    sites: selectedCompareKeys.join(","),
     start: document.getElementById("start").value,
-    end: document.getElementById("end").value,
-    step: document.getElementById("step").value
+    end: document.getElementById("end").value
   });
   try {
-    const resp = await fetch("/api/compare?" + q.toString());
-    const data = await resp.json();
-    renderCompareData(data);
-  } catch (e) {
-    alert("Error: " + e);
+    const resp = await fetch("/api/oasis_comparison?" + q.toString(), {cache:"no-store"});
+    const data = await readApiJson(resp);
+    renderOasisEvidenceReport(data);
+  } catch (error) {
+    if (status) status.textContent = "Comparison unavailable: " + (error.message || String(error));
   } finally {
-    btn.disabled = false; btn.innerText = tStr("btn_cmp");
+    btn.disabled = false;
+    btn.innerText = tStr("btn_cmp");
   }
 }
 
 let lastFeedbackItems = null;
 function renderFeedbackItems(items) {
-  lastFeedbackItems = items;
+  lastFeedbackItems = Array.isArray(items) ? items : [];
   const boxes = [document.getElementById("fbList"), document.getElementById("wFbList")].filter(Boolean);
   if (!boxes.length) return;
-  if (!items.length) {
-    boxes.forEach(b => b.innerHTML = `<div style="font-size:12.5px; color:#64748b; font-style:italic;">${tStr("empty_fb")}</div>`);
-    return;
-  }
-  const htmlStr = items.map(it => `
-    <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #0f766e; border-radius:8px; padding:11px 14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
-        <div><b style="font-size:13px; color:#0f172a;">${it.author}</b> <span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:10px; margin-left:6px;">${it.category}</span></div>
-        <span style="font-size:11.5px; color:#64748b;">${it.created_at}</span>
-      </div>
-      <div style="font-size:13px; color:#334155; line-height:1.5; white-space:pre-wrap;">${it.text}</div>
-    </div>
-  `).join("");
-  boxes.forEach(b => b.innerHTML = htmlStr);
+  boxes.forEach(box => {
+    box.replaceChildren();
+    if (!lastFeedbackItems.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "font-size:12.5px;color:#64748b;font-style:italic;";
+      empty.textContent = tStr("empty_fb");
+      box.appendChild(empty);
+      return;
+    }
+    lastFeedbackItems.forEach(it => {
+      const card = document.createElement("div");
+      card.style.cssText = "background:#f8fafc;border:1px solid #e2e8f0;border-left:4px solid #0f766e;border-radius:8px;padding:11px 14px;";
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;flex-wrap:wrap;gap:6px;";
+      const identity = document.createElement("div");
+      const author = document.createElement("b");
+      author.style.cssText = "font-size:13px;color:#0f172a;";
+      author.textContent = String(it.author ?? "");
+      const category = document.createElement("span");
+      category.style.cssText = "font-size:11px;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:10px;margin-left:6px;";
+      category.textContent = String(it.category ?? "");
+      identity.append(author, category);
+      const created = document.createElement("span");
+      created.style.cssText = "font-size:11.5px;color:#64748b;";
+      created.textContent = String(it.created_at ?? "");
+      header.append(identity, created);
+      const body = document.createElement("div");
+      body.style.cssText = "font-size:13px;color:#334155;line-height:1.5;white-space:pre-wrap;";
+      body.textContent = String(it.text ?? "");
+      card.append(header, body);
+      box.appendChild(card);
+    });
+  });
 }
 
 async function loadFeedback() {
@@ -3043,7 +3516,7 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 })();
 </script>
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
-<script src="/uzp_i18n.js?v=1.0.0" defer></script>
+<script src="/uzp_i18n.js?v=1.1.1" defer></script>
 </body>
 </html>
 """
@@ -3051,7 +3524,38 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 
 class UnifiedPaleoHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
-        pass
+        LOGGER.info("%s - %s", self.address_string(), format % args)
+
+    def _acquire_analysis_lock(self):
+        if ANALYSIS_LOCK.acquire(blocking=False):
+            return True
+        self._send_api_error(
+            APIError(
+                "Another analysis is already running. Retry after it completes.",
+                "analysis_busy",
+                503,
+            )
+        )
+        return False
+
+    def _log_analysis_failure(self, endpoint, exc):
+        LOGGER.exception(
+            "Analysis endpoint %s failed (%s): %s",
+            endpoint,
+            type(exc).__name__,
+            exc,
+        )
+        self._send_api_error(classify_analysis_exception(exc))
+
+    def _send_api_error(self, error):
+        status, payload = error_payload(error)
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         # UZP_SIDEBAR_ROUTE_START
@@ -3060,7 +3564,31 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
-        if _uzp_path == "/uzp_sidebar.js?v=1797020347":
+        if _uzp_path == "/healthz":
+            body = json.dumps({"status": "ok", "version": __version__}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if _uzp_path == "/data/master_220_sites.json":
+            from pathlib import Path as _UzpPath
+            _sites_path = _UzpPath(__file__).resolve().parent / "data" / "master_220_sites.json"
+            if not _sites_path.is_file():
+                self.send_error(404, "Site registry not found")
+                return
+            _sites_bytes = _sites_path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "public, max-age=300")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(_sites_bytes)))
+            self.end_headers()
+            self.wfile.write(_sites_bytes)
+            return
+        if _uzp_path == "/uzp_sidebar.js":
             from pathlib import Path as _UzpPath
             _uzp_js = _UzpPath(__file__).resolve().parent / "frontend" / "uzp_sidebar.js"
             if _uzp_js.exists():
@@ -3104,17 +3632,36 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path == "/":
             presets, options_html = load_presets_and_options()
-            page = HTML_PAGE.replace("__PRESETS_JSON__", json.dumps(presets, ensure_ascii=False))
+            presets_json = json.dumps(presets, ensure_ascii=False).replace("<", "\\u003c")
+            page = HTML_PAGE.replace("__PRESETS_JSON__", presets_json)
             page = page.replace("__OPTIONS_HTML__", options_html)
             regions_path = os.path.join(os.path.dirname(__file__), "data", "archaeological_regions.json")
             with open(regions_path, "r", encoding="utf-8") as rf:
                 regions_catalog = json.load(rf)
-            page = page.replace("__REGIONS_JSON__", json.dumps(regions_catalog, ensure_ascii=False))
+            regions_json = json.dumps(regions_catalog, ensure_ascii=False).replace("<", "\\u003c")
+            page = page.replace("__REGIONS_JSON__", regions_json)
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             self.wfile.write(page.encode("utf-8"))
 
+
+        elif parsed.path == "/api/site_registry":
+            try:
+                sites, regions = load_site_registry()
+                payload = json.dumps(
+                    {"sites": sites, "regions": regions}, ensure_ascii=False
+                ).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/site_registry", exc)
+            return
 
         elif parsed.path == "/api/sites_map":
 
@@ -3167,78 +3714,97 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
             return
 
+        elif parsed.path == "/api/data_analysis":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                start_ce = int(qs.get("start", ["300"])[0])
+                end_ce = int(qs.get("end", ["400"])[0])
+                payload = json.dumps(build_data_analysis(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/data_analysis", exc)
+
+        elif parsed.path == "/api/oasis_comparison":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                start_ce = int(qs.get("start", ["300"])[0])
+                end_ce = int(qs.get("end", ["400"])[0])
+                payload = json.dumps(build_oasis_comparison(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/oasis_comparison", exc)
+
+        elif parsed.path == "/api/calibration_validation":
+            try:
+                payload = json.dumps(build_calibration_validation_report(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/calibration_validation", exc)
+
+        elif parsed.path == "/api/ml_readiness":
+            try:
+                payload = json.dumps(build_ml_readiness(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/ml_readiness", exc)
+
+        elif parsed.path == "/api/calculation_readiness":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                readiness = assess_calculation_readiness(qs)
+                payload = json.dumps(readiness, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except ValueError as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/calculation_readiness", exc)
+
         elif parsed.path == "/api/run_all":
-            qs = urllib.parse.parse_qs(parsed.query)
-            name = qs.get("name", ["Axsikent"])[0]
-            lat = float(qs.get("lat", [40.88])[0])
-            lon = float(qs.get("lon", [71.45])[0])
-            s_ce = int(qs.get("start", [300])[0])
-            e_ce = int(qs.get("end", [400])[0])
-            step = max(1, int(qs.get("step", [10])[0]))
-
-            ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
-            ml_csv = ml_html.replace(".html", ".csv")
-            season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
-            season_csv = season_html.replace(".html", ".csv")
-            soil_provenance = ProvenanceRun(
-                site_name=name,
-                latitude=lat,
-                longitude=lon,
-                start_year=s_ce,
-                end_year=e_ce,
-            )
-            soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
-
-            with open(ml_csv, "r", encoding="utf-8") as f:
-                ml_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "RF_T_C": float(r["RF_T_C"]),
-                    "GBR_T_C": float(r["GBR_T_C"]),
-                    "GPR_T_C": float(r["GPR_T_C"]),
-                    "Ensemble_T_C": float(r["Ensemble_T_C"]),
-                    "Uncertainty_C": float(r["Uncertainty_C"]),
-                    "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
-                    "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
-                    "River_Q_m3s": float(r["River_Q_m3s"]),
-                    "Best_Crop": r["Best_Crop"],
-                } for r in csv.DictReader(f)]
-
-            with open(season_csv, "r", encoding="utf-8") as f:
-                season_records = [{
-                    "year_CE": int(r["year_CE"]),
-                    "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
-                    "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
-                    "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
-                    "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
-                } for r in csv.DictReader(f)]
-
-            payload = json.dumps({
-                "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
-                "soil_score": soil_score,
-                "soil_provenance": soil_provenance.to_dict(),
-                "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
-                "ml_records": ml_records, "season_records": season_records
-            }, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(payload)
+            self._send_api_error(ScientificInputUnavailable(
+                "Legacy all-in-one reconstruction is disabled. Use /api/data_analysis for "
+                "descriptive real-data inventory and /api/exploratory_calculate for explicitly "
+                "allowlisted, labelled exploratory calculations."
+            ))
+            return
         elif parsed.path == "/api/compare":
-            qs = urllib.parse.parse_qs(parsed.query)
-            keys = qs.get("sites", ["axsikent,qanqa,chilhujra,afrosiyob,poykent"])[0].split(",")
-            s_ce = int(qs.get("start", [300])[0])
-            e_ce = int(qs.get("end", [400])[0])
-            step = max(1, int(qs.get("step", [10])[0]))
-            out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
-            payload = json.dumps({
-                "start": s_ce, "end": e_ce,
-                "html": out_html, "csv": out_csv,
-                "summary": summary, "series": series
-            }, ensure_ascii=False).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(payload)
+            self._send_api_error(ScientificInputUnavailable(
+                "Legacy site comparison is disabled because it depended on unvalidated reconstruction outputs. "
+                "Use /api/oasis_comparison for evidence-based Fergana–Chach–Ilak comparison."
+            ))
+            return
         elif parsed.path == "/api/feedback":
             os.makedirs("data", exist_ok=True)
             fb_path = "data/suggestions.json"
@@ -3252,38 +3818,96 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(items, ensure_ascii=False).encode("utf-8"))
         elif parsed.path == "/download":
             qs = urllib.parse.parse_qs(parsed.query)
-            fpath = qs.get("file", [""])[0]
-            if fpath.startswith("results/") and os.path.exists(fpath):
-                self.send_response(200)
-                ctype = "text/csv; charset=utf-8" if fpath.endswith(".csv") else "text/html; charset=utf-8"
-                self.send_header("Content-Type", ctype)
-                self.end_headers()
-                with open(fpath, "rb") as f:
-                    self.wfile.write(f.read())
-            else:
+            requested = qs.get("file", [""])[0]
+            try:
+                candidate = resolve_result_download(requested, "results")
+            except (FileNotFoundError, OSError):
                 self.send_response(404)
                 self.end_headers()
+                return
+            self.send_response(200)
+            ctype = "text/csv; charset=utf-8" if candidate.suffix.lower() == ".csv" else "text/html; charset=utf-8"
+            self.send_header("Content-Type", ctype)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            with candidate.open("rb") as stream:
+                self.wfile.write(stream.read())
+        else:
+            self.send_error(404, "Route not found")
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/exploratory_calculate":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if length <= 0 or length > 1_048_576:
+                    raise ExploratoryCalculationBlocked("Exploratory request size is invalid.")
+                request = json.loads(self.rfile.read(length).decode("utf-8"))
+                result = run_exploratory_calculation(request)
+                payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except ExploratoryCalculationBlocked as exc:
+                payload = json.dumps({"ok": False, "error": "exploratory_calculation_blocked", "message": str(exc)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(422)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                payload = json.dumps({"ok": False, "error": "invalid_exploratory_request", "message": str(exc)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            return
         if parsed.path == "/api/feedback":
-            length = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if length <= 0 or length > 16_384:
+                    raise ValueError("feedback request size is invalid")
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                if not isinstance(body, dict):
+                    raise ValueError("feedback payload must be a JSON object")
+                text_value = str(body.get("text", "")).strip()
+                if not text_value:
+                    raise ValueError("feedback text is required")
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError):
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "error": "invalid_feedback"}).encode("utf-8"))
+                return
             os.makedirs("data", exist_ok=True)
-            fb_path = "data/suggestions.json"
+            fb_path = Path("data/suggestions.json")
             items = []
-            if os.path.exists(fb_path):
-                with open(fb_path, "r", encoding="utf-8") as f:
-                    items = json.load(f)
+            if fb_path.exists():
+                try:
+                    loaded = json.loads(fb_path.read_text(encoding="utf-8"))
+                    if isinstance(loaded, list):
+                        items = loaded
+                except (OSError, json.JSONDecodeError):
+                    self.send_response(503)
+                    self.end_headers()
+                    return
             entry = {
                 "author": str(body.get("author", "Anonim"))[:80],
                 "category": str(body.get("category", "Umumiy"))[:80],
-                "text": str(body.get("text", ""))[:1500],
+                "text": text_value[:1500],
                 "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
             }
             items.insert(0, entry)
-            with open(fb_path, "w", encoding="utf-8") as f:
-                json.dump(items, f, ensure_ascii=False, indent=2)
+            temp_path = fb_path.with_suffix(".json.tmp")
+            temp_path.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+            os.replace(temp_path, fb_path)
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
@@ -3292,8 +3916,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get('PORT', '8080'))
-    server = HTTPServer(("0.0.0.0", port), UnifiedPaleoHandler)
-    url = f"http://127.0.0.1:{port}"
-    print(f"UzPaC Yagona Web-Platforma ishga tushdi: {url}")
-    threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+    server = ThreadingHTTPServer(("0.0.0.0", port), UnifiedPaleoHandler)
+    server.daemon_threads = True
+    print(f"UzPaC web server listening on 0.0.0.0:{port} (version {__version__})")
     server.serve_forever()

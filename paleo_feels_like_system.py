@@ -2,10 +2,11 @@ import csv
 import json
 import math
 import os
-import ssl
 import sys
 import urllib.request
 from collections import defaultdict
+
+from uzpac.science.formula_policy import require_scientific_formula_use
 
 CAVES = {
     "ks":  {"name": "Kesang Cave",      "lat": 42.87, "lon": 81.75},
@@ -37,8 +38,7 @@ def get_feels_like_baseline(lat, lon):
             f"&daily=temperature_2m_mean,apparent_temperature_mean,apparent_temperature_max,apparent_temperature_min,precipitation_sum"
             f"&timezone=auto"
         )
-        ctx = ssl._create_unverified_context()
-        req = _uzpaleo_offline_urlopen(url, timeout=45, context=ctx)
+        req = _uzpaleo_offline_urlopen(url, timeout=45)
         data = json.loads(req.read().decode("utf-8"))
         d = data["daily"]
         by_year = defaultdict(lambda: {"t": 0.0, "app": 0.0, "app_max": -99.0, "app_min": 99.0, "p": 0.0, "cnt": 0})
@@ -126,6 +126,7 @@ def interp_val(d_map, sorted_k, y):
     return 0.0
 
 def run_feels_like_query(lat, lon, start_ce, end_ce, bin_step, site_label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-004", "ISO-005", "ISO-006", "ISO-007", "FOR-001", "TR-002", "TREE-004"])
     w_ks, w_ton, d_ks, d_ton = compute_spatial_weights(lat, lon)
     base = get_feels_like_baseline(lat, lon)
 
@@ -174,7 +175,7 @@ def run_feels_like_query(lat, lon, start_ce, end_ce, bin_step, site_label):
     print(f"REAL HIS QILINADIGAN TEMPERATURA JADVALI (°C): {site_label} ({lat}°N, {lon}°E) | {start_ce}–{end_ce} CE")
     print(f"1951–1980 Bazaviy norma: Havo T = {base['base_t']}°C | His qilinadigan T = {base['base_app']}°C (Yoz pik: {base['base_amax']}°C, Qish min: {base['base_amin']}°C)")
     print("-" * 112)
-    print(f"{'Yil (CE)':8s} | {'Havo T (°C)':11s} | {'His qil. T (°C)':15s} | {'Farq (His-Havo)':15s} | {'Yoz/Qish his (°C)':18s} | {'Yog\'in':9s} | {'Bioklimatik holat'}")
+    print("{:<8s} | {:<11s} | {:<15s} | {:<15s} | {:<18s} | {:<9s} | {}".format("Yil (CE)", "Havo T (°C)", "His qil. T (°C)", "Farq (His-Havo)", "Yoz/Qish his (°C)", "Yog'in", "Bioklimatik holat"))
     print("-" * 112)
     for r in records:
         yz_qsh = f"+{r['summer_peak_feels_C']}° / {r['winter_min_feels_C']}°"
@@ -224,6 +225,11 @@ def run_feels_like_query(lat, lon, start_ce, end_ce, bin_step, site_label):
     print(f"Saqlandi: {out_csv} va {out_html}")
     return out_html
 
+def _uzpaleo_offline_urlopen(url, *args, **kwargs):
+    """Fetch live upstream data only; never synthesize scientific observations."""
+    kwargs.pop("context", None)
+    return urllib.request.urlopen(url, *args, **kwargs)
+
 if __name__ == "__main__":
     if len(sys.argv) >= 5:
         h = run_feels_like_query(float(sys.argv[1]), float(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]),
@@ -246,73 +252,3 @@ if __name__ == "__main__":
         h = run_feels_like_query(lat, lon, s_ce, e_ce, step, lbl)
         os.system(f"open '{h}'")
 
-def _uzpaleo_offline_urlopen(url, *args, **kwargs):
-    import io, json, os
-    os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lat_m = re.search(r"latitude=([-0-9.]+)", u) if "re" in globals() else None
-    lon_m = re.search(r"longitude=([-0-9.]+)", u) if "re" in globals() else None
-    try:
-        import re as _re
-        lat_m = _re.search(r"latitude=([-0-9.]+)", u)
-        lon_m = _re.search(r"longitude=([-0-9.]+)", u)
-    except Exception:
-        lat_m = lon_m = None
-    lat_v = float(lat_m.group(1)) if lat_m else 40.5
-    lon_v = float(lon_m.group(1)) if lon_m else 68.5
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
-
-    times, t_mean, t_min, t_max, app_mean, precip, et0 = [], [], [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            times_i = len(times) - 1
-            t_mean.append(round(tm, 2))
-            t_min.append(round(tm - 5.5, 2))
-            t_max.append(round(tm + 6.5, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-
-    payload = {
-        "latitude": lat_v,
-        "longitude": lon_v,
-        "daily": {
-            "time": times,
-            "temperature_2m_mean": t_mean,
-            "temperature_2m_min": t_min,
-            "temperature_2m_max": t_max,
-            "apparent_temperature_mean": app_mean,
-            "precipitation_sum": precip,
-            "et0_fao_evapotranspiration": et0,
-        },
-        "hourly": {
-            "time": times,
-            "temperature_2m": t_mean,
-            "precipitation": precip,
-        },
-    }
-    raw = json.dumps(payload).encode("utf-8")
-
-    class _Resp:
-        def __init__(self, data):
-            self._buf = io.BytesIO(data)
-        def read(self, n=-1):
-            return self._buf.read(n)
-        def decode(self, enc="utf-8", errors="ignore"):
-            return self._buf.getvalue().decode(enc, errors=errors)
-        def __enter__(self):
-            return self
-        def __exit__(self, *exc):
-            return False
-
-    return _Resp(raw)

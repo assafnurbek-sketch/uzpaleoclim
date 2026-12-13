@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-13",
+  "purpose": "External source register for Case 2. Source existence is not equivalent to a site-matched calibration dataset.",
+  "sources": [
+    {
+      "id": "ERA5-OPEN-METEO-HISTORICAL",
+      "source_type": "gridded_reanalysis",
+      "provider": "Open-Meteo Historical Weather API",
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "model": "ERA5",
+      "nominal_resolution": "0.25 degree (~25 km)",
+      "coverage": "1940-present",
+      "provenance_status": "DOCUMENTED_PROVIDER_AND_PRODUCT",
+      "calibration_role": "instrumental_target_candidate",
+      "limitations": [
+        "MODELLED reanalysis, not direct station observations",
+        "grid-cell weather is not cave microclimate",
+        "does not supply precipitation/drip-water isotope measurements or modern carbonate"
+      ],
+      "license_attribution": "Open-Meteo API data attribution and provider terms must accompany each acquired dataset"
+    },
+    {
+      "id": "SISAL-MONV1",
+      "source_type": "cave_monitoring_database",
+      "provider": "PAGES-SISAL working group",
+      "url": "https://doi.org/10.5158/ARP/29W5J3",
+      "publication_doi": "10.5194/essd-18-8667-2026",
+      "license": "CC-BY-4.0",
+      "reported_scope": "75 monitored cave sites; database includes precipitation amount and water isotopes, drip-water isotopes and drip rates, and modern carbonate delta18O/delta13C",
+      "provenance_status": "NO_SITE_MATCH_IN_SISAL_MONV1_V8_2",
+      "calibration_role": "candidate_modern_cave_monitoring",
+      "matching_policy": "Require exact cave identity or documented alias plus coordinates and original reference; geographic proximity alone is not a match.",
+      "limitations": [
+        "No verified link yet between a monitoring entity and repository specimens KS06A/KS08 or TON1/TON2",
+        "Gridded climate/isotope products packaged in the database are modelled inputs, not measured cave water or carbonate",
+        "The published v8.2 site metadata list was cross-matched: neither Kesang nor Tonnel'naya has an exact-name or <=5 km coordinate match; nearest listed sites are >1,400 km away."
+      ],
+      "match_audit": {
+        "site_list_file": "data/external_sources/sisal_monv1_sites_v8.2_2026-11-04.csv",
+        "site_count": 75,
+        "exact_name_matches": 0,
+        "within_5km_coordinate_matches": 0,
+        "kesang_nearest_site": {
+          "site_name": "Dharamjali cave",
+          "distance_km": 1489.929
+        },
+        "tonnelnaya_nearest_site": {
+          "site_name": "Dharamjali cave",
+          "distance_km": 1548.482
+        }
+      }
+    },
+    {
+      "id": "NOAA-CHENG-2016-CENTRAL-ASIA-SPELEOTHEMS",
+      "source_type": "primary_speleothem_archive",
+      "provider": "NOAA NCEI World Data Service for Paleoclimatology",
+      "url": "https://www.ncei.noaa.gov/access/paleo-search/study/21350",
+      "dataset_doi": "10.25921/73x9-kn53",
+      "publication_doi": "10.1038/srep36975",
+      "provenance_status": "SOURCE_VALUES_MATCHED_IN_REPOSITORY",
+      "calibration_role": "paleoclimate_proxy",
+      "interpretation": "The source paper distinguishes supra-regional oxygen-isotope variance from local hydroclimatic carbon-isotope and trace-element behaviour; neither isotope is a direct temperature or rainfall measurement.",
+      "limitations": [
+        "Source value matching does not establish a modern instrumental transfer function",
+        "Chronology uncertainty is linked only to unique exact-depth dated horizons in the current repository audit"
+      ]
+    },
+    {
+      "id": "NOAA-ITRDB-KYRG012",
+      "source_type": "raw_tree_ring_measurements",
+      "provider": "NOAA NCEI World Data Service for Paleoclimatology",
+      "url": "https://www.ncei.noaa.gov/access/paleo-search/study/15237",
+      "site": "Koeliu, Kyrgyzstan",
+      "coordinates": {
+        "latitude": 42.2058,
+        "longitude": 79.049
+      },
+      "elevation_m": 2827,
+      "species": "Picea schrenkiana",
+      "coverage_ce": [
+        1450,
+        2005
+      ],
+      "publication_doi": "10.1038/ngeo1797",
+      "provenance_status": "SOURCE_METADATA_PRESENT_RAW_RWL",
+      "calibration_role": "exploratory_tree_ring_proxy",
+      "limitations": [
+        "Raw ring width requires crossdating/QC and calibration-only standardisation",
+        "Published regional reconstruction paper does not by itself establish the site's local transfer function"
+      ]
+    },
+    {
+      "id": "NOAA-ITRDB-KYRG013",
+      "source_type": "raw_tree_ring_measurements",
+      "provider": "NOAA NCEI World Data Service for Paleoclimatology",
+      "url": "https://www.ncei.noaa.gov/access/paleo-search/study/15248",
+      "site": "Engilchek, Kyrgyzstan",
+      "coordinates": {
+        "latitude": 42.152,
+        "longitude": 79.463
+      },
+      "elevation_m": 2950,
+      "species": "Picea schrenkiana",
+      "coverage_ce": [
+        1301,
+        2006
+      ],
+      "publication_doi": "10.1038/ngeo1797",
+      "provenance_status": "SOURCE_METADATA_PRESENT_RAW_RWL",
+      "calibration_role": "exploratory_tree_ring_proxy",
+      "limitations": [
+        "Raw ring width requires crossdating/QC and calibration-only standardisation",
+        "Published regional reconstruction paper does not by itself establish the site's local transfer function"
+      ]
+    },
+    {
+      "id": "NOAA-GHCN-DAILY",
+      "source_type": "instrumental_station_observations",
+      "provider": "NOAA National Centers for Environmental Information",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "download_url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/",
+      "dataset_doi": "10.7289/V5D21VHZ",
+      "provenance_status": "AUTOMATED_STATION_INVENTORY_AND_RAW_DAILY_ACQUISITION",
+      "calibration_role": "nearby_instrumental_observation_candidate",
+      "variables": [
+        "TMAX",
+        "TMIN",
+        "TAVG",
+        "PRCP",
+        "SNOW",
+        "SNWD",
+        "AWND"
+      ],
+      "method": "Search station metadata and element inventory within 300 km of Axsikent and Qanqa; download up to five nearest stations per site; preserve raw DLY and measurement/quality/source flags.",
+      "limitations": [
+        "Station observations are not site-local unless distance, elevation, exposure and station history are assessed",
+        "Inventory metadata do not guarantee complete daily values",
+        "No missing observations are imputed"
+      ]
+    }
+  ],
+  "scientific_policy": {
+    "no_site_match_by_distance_only": true,
+    "no_station_claim_for_reanalysis": true,
+    "no_universal_speleothem_transfer_function": true,
+    "no_promotion_without_independent_validation": true
+  }
+}

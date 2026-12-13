@@ -70,6 +70,8 @@ def load_primap_series(csv_path="data/Guetschow_et_al_2026-PRIMAP-hist_v2.8_fina
 
 
 def build_forcing_and_scenarios(world_vals, uzb_vals):
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use(["GHG-003", "GHG-004", "GHG-006"])
     ref_src = world_vals if world_vals else uzb_vals
     if not ref_src:
         raise ValueError("PRIMAP faylidan yillik GHG qatori ajratilmadi")
@@ -116,6 +118,8 @@ def build_forcing_and_scenarios(world_vals, uzb_vals):
 
 
 def apply_ghg_to_220_sites():
+    from uzpac.science.formula_policy import require_scientific_formula_use
+    require_scientific_formula_use(["GHG-003", "GHG-004", "GHG-006"])
     world_vals, uzb_vals = load_primap_series()
     hist_df, future_df = build_forcing_and_scenarios(world_vals, uzb_vals)
 

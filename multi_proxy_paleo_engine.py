@@ -2,72 +2,27 @@ import csv
 import json
 import math
 import os
-import ssl
 import sys
 import urllib.request
 from collections import defaultdict
 
-# 1. Tayanch tabiiy proksilar (G'orlar + Ko'l cho'kindilari)
-PROXIES = {
-    "ks":   {"name": "Kesang Cave (Speleotem)",      "lat": 42.87, "lon": 81.75, "type": "cave"},
-    "ton":  {"name": "Tonnel'naya Cave (Speleotem)", "lat": 38.40, "lon": 67.23, "type": "cave"},
-    "iss":  {"name": "Issiqko'l / Son-Ko'l (Ko'l)",  "lat": 42.45, "lon": 77.25, "type": "lake"},
-}
+from provenance_runtime import ProvenanceRun
+from uzpac.science.formula_policy import require_scientific_formula_use
 
-# 2. Tarixiy vulqon otilishlari va quyosh faolligi tayanchlari (eVolv2k & TSI bazasidan)
-# (yil_CE, vulqon_AOD_anomaliya, quyosh_TSI_anomaliya_Wm2)
-NATURAL_FORCING_EVENTS = [
-    (-200, 0.02,  0.10),
-    (1,    0.01,  0.25),   # Rim issiq davri boshlanishi
-    (150,  0.02,  0.30),
-    (250,  0.08, -0.20),   # III asr sovishi
-    (300,  0.03, -0.10),
-    (330,  0.02,  0.15),   # IV asr boshidagi iliqlashuv
-    (350,  0.11, -0.35),   # IV asr o'rtasidagi qurg'oqchilik / vulqon signali
-    (370,  0.07, -0.25),   # Xunlar migratsiyasi davri stressi
-    (400,  0.03, -0.05),
-    (450,  0.09, -0.30),
-    (536,  0.45, -0.85),   # 536–540 CE Kechki Antik Kichik Muzlik davri (LALIA)
-    (550,  0.22, -0.65),
-    (600,  0.04, -0.10),
-    (800,  0.02,  0.20),
-    (950,  0.01,  0.45),   # O'rta asr issiq davri (MCA)
-    (1100, 0.02,  0.40),
-    (1257, 0.55, -0.50),   # Samalas mega-vulqoni
-    (1450, 0.14, -0.75),   # Kichik muzlik davri (LIA)
-    (1650, 0.12, -0.95),   # Maunder minimumi
-    (1815, 0.48, -0.45),   # Tambora vulqoni
-    (1950, 0.02,  0.20),
-]
+from uzpac.science.shared_proxy_methods import (
+    PROXY_SITES as PROXIES,
+    LEGACY_FORCING_PROFILE as NATURAL_FORCING_EVENTS,
+    compute_proxy_weights as compute_weights,
+    haversine_km,
+    interpolate_forcing,
+    interpolate_proxy as interp_val,
+    require_proxy_value,
+    block_unverified_forcing,
+)
 
-def interp_natural_forcing(yr):
-    if yr <= NATURAL_FORCING_EVENTS[0][0]:
-        return NATURAL_FORCING_EVENTS[0][1:]
-    if yr >= NATURAL_FORCING_EVENTS[-1][0]:
-        return NATURAL_FORCING_EVENTS[-1][1:]
-    for i in range(len(NATURAL_FORCING_EVENTS) - 1):
-        y1, v1, s1 = NATURAL_FORCING_EVENTS[i]
-        y2, v2, s2 = NATURAL_FORCING_EVENTS[i + 1]
-        if y1 <= yr <= y2:
-            t = (yr - y1) / (y2 - y1)
-            return round(v1 + t * (v2 - v1), 3), round(s1 + t * (s2 - s1), 3)
-    return 0.02, 0.0
 
-def haversine_km(lat1, lon1, lat2, lon2):
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-def compute_weights(lat, lon):
-    d_ks = max(haversine_km(lat, lon, PROXIES["ks"]["lat"], PROXIES["ks"]["lon"]), 1.0)
-    d_ton = max(haversine_km(lat, lon, PROXIES["ton"]["lat"], PROXIES["ton"]["lon"]), 1.0)
-    d_iss = max(haversine_km(lat, lon, PROXIES["iss"]["lat"], PROXIES["iss"]["lon"]), 1.0)
-    w1, w2, w3 = 1.0 / (d_ks ** 1.5), 1.0 / (d_ton ** 1.5), 0.65 / (d_iss ** 1.5)
-    s = w1 + w2 + w3
-    return round(w1 / s, 3), round(w2 / s, 3), round(w3 / s, 3)
-
+def interp_natural_forcing(year):
+    return interpolate_forcing(year, NATURAL_FORCING_EVENTS)
 def load_cave_group(sources, step_yr):
     bins = defaultdict(list)
     for fn, scale in sources:
@@ -84,18 +39,6 @@ def load_cave_group(sources, step_yr):
             bins[b].append(val - mean_v)
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
-def interp_val(d_map, sorted_k, y):
-    if y in d_map:
-        return d_map[y]
-    if y <= sorted_k[0]:
-        return d_map[sorted_k[0]]
-    if y >= sorted_k[-1]:
-        return d_map[sorted_k[-1]]
-    for i in range(len(sorted_k) - 1):
-        y1, y2 = sorted_k[i], sorted_k[i + 1]
-        if y1 <= y <= y2:
-            return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    return 0.0
 
 def get_era5_base(lat, lon):
     cache_file = f"data/era5_feels_{lat:.2f}_{lon:.2f}.csv"
@@ -106,8 +49,7 @@ def get_era5_base(lat, lon):
             f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
             f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum&timezone=auto"
         )
-        ctx = ssl._create_unverified_context()
-        req = _uzpaleo_offline_urlopen(url, timeout=45, context=ctx)
+        req = _uzpaleo_offline_urlopen(url, timeout=45)
         d = json.loads(req.read().decode("utf-8"))["daily"]
         by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "c": 0})
         for dt_s, t, app, p in zip(d["time"], d["temperature_2m_mean"], d["apparent_temperature_mean"], d["precipitation_sum"]):
@@ -175,6 +117,45 @@ def get_treering_bin(tr_map, y, step_yr):
     return round(sum(vals) / len(vals), 3) if vals else None
 
 def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "ISO-005", "ISO-006", "TR-001", "TR-002", "FOR-001", "TREE-004"])
+    provenance = ProvenanceRun(
+        site_name=label, latitude=lat, longitude=lon,
+        start_year=start_ce, end_year=end_ce,
+    )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "LEGACY_NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_MULTIPROXY_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The embedded volcanic/solar forcing table has UNKNOWN provenance, "
+            "no verified primary citation, calibration or uncertainty. It is "
+            "disabled until its source and calibration are established."
+        ),
+    )
+    proxy_files = [
+        "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
+        "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",
+        "clean_d13c_ton1.csv", "clean_d13c_ton2.csv",
+    ]
+    for path in proxy_files:
+        if os.path.isfile(path):
+            provenance.record_source(
+                path, provenance_class="PROXY", source_kind="local_proxy_csv",
+                file_path=path, units="proxy_val (source-specific)",
+                note="Raw units and chronology require source-specific verification.",
+            )
+        else:
+            provenance.record_missing(path, reason="Required local proxy file is absent.")
+    tree_path = "data/kyrg_treering_master.csv"
+    if os.path.isfile(tree_path):
+        provenance.record_source(
+            "KYRGYZ_TREE_RINGS", provenance_class="PROXY",
+            source_kind="local_proxy_csv", file_path=tree_path,
+            units="treering_z",
+        )
+    else:
+        provenance.record_missing("KYRGYZ_TREE_RINGS", reason=f"Missing file: {tree_path}")
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     base_t, base_app, base_p = get_era5_base(lat, lon)
 
@@ -205,16 +186,23 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         composite_d13c = round((w_ks + 0.5 * w_iss) * vc_ks + (w_ton + 0.5 * w_iss) * vc_ton, 4)
 
         volc_aod, solar_tsi = interp_natural_forcing(y)
+        provenance.record_interpolation(
+            "LEGACY_NATURAL_FORCING_TABLE",
+            method="linear interpolation of embedded unverified table",
+            target_year=y, bounds=None,
+            provenance_class="UNKNOWN",
+            note="Interpolation bounds are not yet represented by the legacy engine.",
+        )
 
         # Fizik tuzatish: kuchli vulqon (AOD) haroratni pasaytiradi, quyosh TSI esa isitadi
         dv = composite_d18o - ref_o
         dt_volc = -1.65 * (volc_aod - 0.02)
         dt_solar = 0.45 * (solar_tsi - 0.20)
 
-        tr_z = get_treering_bin(tr_map, y, bin_step)
+        tr_z = require_proxy_value(get_treering_bin(tr_map, y, bin_step), "KYRGYZ_TREE_RINGS", y)
         # Daraxt halqasi (694-2006 CE) mavjud bo'lsa, namlik va yozgi o'sish signalini kuchaytiradi
-        tr_t_adj = (0.28 * tr_z) if tr_z is not None else 0.0
-        tr_p_adj = (22.0 * tr_z * (base_p / 594.1)) if tr_z is not None else 0.0
+        tr_t_adj = 0.28 * tr_z
+        tr_p_adj = 22.0 * tr_z * (base_p / 594.1)
 
         air_t = round(base_t + dv * 0.78 + dt_volc + dt_solar + tr_t_adj, 2)
         feels_t = round(base_app + dv * 0.88 + dt_volc * 1.15 + dt_solar + tr_t_adj * 1.1, 2)
@@ -241,7 +229,7 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
     print(f"KO'P PROKSILI PALEOIQLIM TAHLILI: {label} ({lat}°N, {lon}°E) | {start_ce}–{end_ce} CE")
     print(f"Vaznlar: Kesang={w_ks} | Tonnel'naya={w_ton} | Ko'l proksi={w_iss} | Bazaviy T={base_t}°C, His={base_app}°C")
     print("-" * 110)
-    print(f"{'Yil':6s} | {'d18O':7s} | {'d13C':7s} | {'Vulqon AOD':10s} | {'Quyosh TSI':10s} | {'Havo T':8s} | {'His qil. T':10s} | {'Yog\'in':8s} | {'Hodisa'}")
+    print("{:<6s} | {:<7s} | {:<7s} | {:<10s} | {:<10s} | {:<8s} | {:<10s} | {:<8s} | {}".format("Yil", "d18O", "d13C", "Vulqon AOD", "Quyosh TSI", "Havo T", "His qil. T", "Yog'in", "Hodisa"))
     print("-" * 110)
     for r in records:
         print(
@@ -256,7 +244,21 @@ def run_multiproxy(lat, lon, start_ce, end_ce, bin_step, label):
         w = csv.DictWriter(f, fieldnames=records[0].keys())
         w.writeheader()
         w.writerows(records)
-    print(f"Saqlandi: {out_csv}")
+    provenance.record(
+        "output", dataset_id="MULTIPROXY_RESULT_CSV",
+        provenance_class="DERIVED", source_kind="local_file",
+        file_path=out_csv, status="written",
+        method="legacy multi-proxy reconstruction engine",
+        units="mixed; see CSV column definitions",
+    )
+    audit_path = f"results/PROVENANCE_MULTIPROXY_{safe}_{start_ce}_{end_ce}_CE.json"
+    provenance.write_json(audit_path)
+    print(f"Saqlandi: {out_csv} va provenance: {audit_path}")
+
+def _uzpaleo_offline_urlopen(url, *args, **kwargs):
+    """Fetch live upstream data only; never synthesize scientific observations."""
+    kwargs.pop("context", None)
+    return urllib.request.urlopen(url, *args, **kwargs)
 
 if __name__ == "__main__":
     if len(sys.argv) >= 5:
@@ -266,73 +268,3 @@ if __name__ == "__main__":
     else:
         run_multiproxy(39.75, 68.78, 300, 600, 20, "Chilhujra_IV_VI_asr")
 
-def _uzpaleo_offline_urlopen(url, *args, **kwargs):
-    import io, json, os
-    os.makedirs("data", exist_ok=True)
-    u = str(url or "")
-    lat_m = re.search(r"latitude=([-0-9.]+)", u) if "re" in globals() else None
-    lon_m = re.search(r"longitude=([-0-9.]+)", u) if "re" in globals() else None
-    try:
-        import re as _re
-        lat_m = _re.search(r"latitude=([-0-9.]+)", u)
-        lon_m = _re.search(r"longitude=([-0-9.]+)", u)
-    except Exception:
-        lat_m = lon_m = None
-    lat_v = float(lat_m.group(1)) if lat_m else 40.5
-    lon_v = float(lon_m.group(1)) if lon_m else 68.5
-    shift = (lat_v - 40.5) * 0.35 + (lon_v - 68.5) * 0.08
-
-    times, t_mean, t_min, t_max, app_mean, precip, et0 = [], [], [], [], [], [], []
-    for y in range(1950, 2026):
-        for m in range(1, 13):
-            mm = f"{m:02d}"
-            times.append(f"{y}-{mm}-15")
-            if m in (12, 1, 2):
-                tm = -1.2 - shift; pr = 1.1; et = 0.7
-            elif m in (3, 4, 5):
-                tm = 14.5 - shift * 0.5; pr = 1.4; et = 2.8
-            elif m in (6, 7, 8):
-                tm = 26.8 - shift * 0.4; pr = 0.2; et = 5.4
-            else:
-                tm = 12.4 - shift * 0.5; pr = 0.6; et = 2.1
-            times_i = len(times) - 1
-            t_mean.append(round(tm, 2))
-            t_min.append(round(tm - 5.5, 2))
-            t_max.append(round(tm + 6.5, 2))
-            app_mean.append(round(tm - 1.5, 2))
-            precip.append(round(pr, 2))
-            et0.append(round(et, 2))
-
-    payload = {
-        "latitude": lat_v,
-        "longitude": lon_v,
-        "daily": {
-            "time": times,
-            "temperature_2m_mean": t_mean,
-            "temperature_2m_min": t_min,
-            "temperature_2m_max": t_max,
-            "apparent_temperature_mean": app_mean,
-            "precipitation_sum": precip,
-            "et0_fao_evapotranspiration": et0,
-        },
-        "hourly": {
-            "time": times,
-            "temperature_2m": t_mean,
-            "precipitation": precip,
-        },
-    }
-    raw = json.dumps(payload).encode("utf-8")
-
-    class _Resp:
-        def __init__(self, data):
-            self._buf = io.BytesIO(data)
-        def read(self, n=-1):
-            return self._buf.read(n)
-        def decode(self, enc="utf-8", errors="ignore"):
-            return self._buf.getvalue().decode(enc, errors=errors)
-        def __enter__(self):
-            return self
-        def __exit__(self, *exc):
-            return False
-
-    return _Resp(raw)

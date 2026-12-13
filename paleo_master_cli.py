@@ -8,55 +8,26 @@ import sys
 import urllib.request
 from collections import defaultdict
 
+from uzpac.science.temporal_validation import is_daily_time_axis
+
 from provenance_runtime import ProvenanceRun
+from uzpac.science.formula_policy import require_scientific_formula_use
 
-PROXIES = {
-    "ks":  {"name": "Kesang Cave",      "lat": 42.87, "lon": 81.75},
-    "ton": {"name": "Tonnel'naya Cave", "lat": 38.40, "lon": 67.23},
-    "iss": {"name": "Issiqko'l Basin",  "lat": 42.45, "lon": 77.25},
-}
+from uzpac.science.shared_proxy_methods import (
+    PROXY_SITES as PROXIES,
+    LEGACY_FORCING_PROFILE as NATURAL_FORCING,
+    compute_proxy_weights as compute_weights,
+    haversine_km,
+    interpolate_forcing,
+    interpolate_proxy as interp_val,
+    require_proxy_value,
+    block_unverified_forcing,
+)
 
-NATURAL_FORCING = [
-    (-200, 0.02, 0.10), (1, 0.01, 0.25), (150, 0.02, 0.30), (250, 0.08, -0.20),
-    (300, 0.03, -0.10), (330, 0.02, 0.15), (350, 0.11, -0.35), (370, 0.07, -0.25),
-    (400, 0.03, -0.05), (450, 0.09, -0.30), (536, 0.45, -0.85), (550, 0.22, -0.65),
-    (600, 0.04, -0.10), (800, 0.02, 0.20), (950, 0.01, 0.45), (1100, 0.02, 0.40),
-    (1257, 0.55, -0.50), (1450, 0.14, -0.75), (1650, 0.12, -0.95), (1815, 0.48, -0.45),
-    (1950, 0.02, 0.20),
-]
 
-def interp_forcing(yr):
-    if yr < NATURAL_FORCING[0][0] or yr > NATURAL_FORCING[-1][0]:
-        raise ValueError(
-            f"Natural-forcing table covers {NATURAL_FORCING[0][0]}..{NATURAL_FORCING[-1][0]} CE; "
-            f"requested {yr} is outside coverage."
-        )
-    if yr == NATURAL_FORCING[0][0]:
-        return NATURAL_FORCING[0][1:]
-    if yr == NATURAL_FORCING[-1][0]:
-        return NATURAL_FORCING[-1][1:]
-    for i in range(len(NATURAL_FORCING) - 1):
-        y1, v1, s1 = NATURAL_FORCING[i]
-        y2, v2, s2 = NATURAL_FORCING[i + 1]
-        if y1 <= yr <= y2:
-            t = (yr - y1) / (y2 - y1)
-            return round(v1 + t * (v2 - v1), 3), round(s1 + t * (s2 - s1), 3)
-    return 0.02, 0.0
+def interp_forcing(year):
+    return interpolate_forcing(year, NATURAL_FORCING)
 
-def haversine_km(lat1, lon1, lat2, lon2):
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = math.radians(lat2 - lat1), math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-def compute_weights(lat, lon):
-    d_ks = max(haversine_km(lat, lon, PROXIES["ks"]["lat"], PROXIES["ks"]["lon"]), 1.0)
-    d_ton = max(haversine_km(lat, lon, PROXIES["ton"]["lat"], PROXIES["ton"]["lon"]), 1.0)
-    d_iss = max(haversine_km(lat, lon, PROXIES["iss"]["lat"], PROXIES["iss"]["lon"]), 1.0)
-    w1, w2, w3 = 1.0 / (d_ks ** 1.5), 1.0 / (d_ton ** 1.5), 0.65 / (d_iss ** 1.5)
-    s = w1 + w2 + w3
-    return round(w1 / s, 3), round(w2 / s, 3), round(w3 / s, 3)
 
 def get_soil_profile(lat, lon, provenance=None):
     os.makedirs("data", exist_ok=True)
@@ -117,22 +88,56 @@ def get_soil_profile(lat, lon, provenance=None):
     prof["bonitet"] = round(max(15.0, min(100.0, soc_s + clay_s + ph_s)), 1)
     return prof
 
+def _read_verified_era5_master(cache_file, sidecar, expected_url, lat, lon):
+    """Return matching provenance metadata, or None for any unverified cache."""
+    import hashlib
+
+    if not os.path.isfile(cache_file) or not os.path.isfile(sidecar):
+        return None
+    try:
+        with open(sidecar, "r", encoding="utf-8") as fp:
+            metadata = json.load(fp)
+        digest = hashlib.sha256()
+        with open(cache_file, "rb") as fp:
+            for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if (
+            metadata.get("provider") != "Open-Meteo Archive API"
+            or metadata.get("model") != "ERA5-Seamless"
+            or metadata.get("url") != expected_url
+            or metadata.get("latitude") != float(lat)
+            or metadata.get("longitude") != float(lon)
+            or not metadata.get("retrieved_utc")
+            or not metadata.get("temporal_coverage")
+            or metadata.get("derived_from") != "daily archive variables aggregated to annual values"
+            or metadata.get("csv_sha256") != digest.hexdigest()
+        ):
+            return None
+        return metadata
+    except (OSError, ValueError, TypeError):
+        return None
+
+
 def get_era5_full(lat, lon):
+    """Load annual ERA5-model data only when its cache provenance matches its bytes."""
+    import hashlib
+
     os.makedirs("data", exist_ok=True)
     cache_file = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
-    daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
-    if os.path.exists(cache_file) and not os.path.exists(daily_cache + ".provenance.json"):
-        raise RuntimeError(
-            "Legacy ERA5 master CSV has no verified provenance; it is not accepted. "
-            "Replace it with a fresh archive download before analysis."
-        )
-    if not os.path.exists(cache_file):
-        print(f"ERA5 (Harorat, His qilinadigan T, Yog'in, ET0) yuklanmoqda ({lat}°N, {lon}°E)...")
-        url = (
-            f"https://archive-api.open-meteo.com/v1/archive?"
-            f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
-            f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration&timezone=auto"
-        )
+    master_sidecar = cache_file + ".provenance.json"
+    url = (
+        f"https://archive-api.open-meteo.com/v1/archive?"
+        f"latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2025-12-31"
+        f"&daily=temperature_2m_mean,apparent_temperature_mean,precipitation_sum,et0_fao_evapotranspiration"
+        f"&timezone=auto&models=era5_seamless"
+    )
+
+    cache_is_verified = _read_verified_era5_master(
+        cache_file, master_sidecar, url, lat, lon
+    ) is not None
+
+    if not cache_is_verified:
+        print(f"Open-Meteo Archive API (ERA5-Seamless model) yuklanmoqda ({lat}°N, {lon}°E)...")
         d = _pm_safe_era5_daily(url, lat, lon)
         by_y = defaultdict(lambda: {"t": 0.0, "app": 0.0, "p": 0.0, "et0": 0.0, "c": 0})
         for dt_s, t, app, p, et in zip(d["time"], d["temperature_2m_mean"], d["apparent_temperature_mean"], d["precipitation_sum"], d["et0_fao_evapotranspiration"]):
@@ -145,19 +150,36 @@ def get_era5_full(lat, lon):
                 by_y[yr]["p"] += float(p)
             if et is not None:
                 by_y[yr]["et0"] += float(et)
-        with open(cache_file, "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["year", "temp_C", "feels_C", "precip_mm", "et0_mm"])
-            w.writeheader()
+        with open(cache_file, "w", newline="", encoding="utf-8") as fp:
+            writer = csv.DictWriter(fp, fieldnames=["year", "temp_C", "feels_C", "precip_mm", "et0_mm"])
+            writer.writeheader()
             for yr in sorted(by_y.keys()):
-                c = by_y[yr]["c"]
-                if c > 300:
-                    w.writerow({
+                count = by_y[yr]["c"]
+                if count > 300:
+                    writer.writerow({
                         "year": yr,
-                        "temp_C": round(by_y[yr]["t"] / c, 3),
-                        "feels_C": round(by_y[yr]["app"] / c, 3),
+                        "temp_C": round(by_y[yr]["t"] / count, 3),
+                        "feels_C": round(by_y[yr]["app"] / count, 3),
                         "precip_mm": round(by_y[yr]["p"], 1),
                         "et0_mm": round(by_y[yr]["et0"], 1),
                     })
+        digest = hashlib.sha256()
+        with open(cache_file, "rb") as fp:
+            for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                digest.update(chunk)
+        with open(master_sidecar, "w", encoding="utf-8") as fp:
+            json.dump({
+                "provider": "Open-Meteo Archive API",
+                "model": "ERA5-Seamless",
+                "url": url,
+                "latitude": float(lat),
+                "longitude": float(lon),
+                "temporal_coverage": [min(by_y), max(by_y)] if by_y else None,
+                "derived_from": "daily archive variables aggregated to annual values",
+                "csv_sha256": digest.hexdigest(),
+                "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
+            }, fp, ensure_ascii=False, indent=2)
+
     rows = []
     with open(cache_file, "r", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -192,22 +214,6 @@ def load_cave_group(sources, step_yr):
             bins[b].append(val - mean_v)
     return {b: sum(v) / len(v) for b, v in sorted(bins.items())}
 
-def interp_val(d_map, sorted_k, y):
-    """Linearly interpolate only inside proxy coverage; never extrapolate."""
-    if not d_map or not sorted_k:
-        raise ValueError("Cannot interpolate: proxy series is empty.")
-    if y in d_map:
-        return d_map[y]
-    if y < sorted_k[0] or y > sorted_k[-1]:
-        raise ValueError(
-            f"Requested year {y} is outside proxy coverage "
-            f"{sorted_k[0]}..{sorted_k[-1]}; extrapolation is disabled."
-        )
-    for i in range(len(sorted_k) - 1):
-        y1, y2 = sorted_k[i], sorted_k[i + 1]
-        if y1 <= y <= y2:
-            return d_map[y1] + ((y - y1) / (y2 - y1)) * (d_map[y2] - d_map[y1])
-    raise ValueError(f"No interpolation interval found for year {y}.")
 
 def load_treerings():
     tr = {}
@@ -218,36 +224,46 @@ def load_treerings():
     return tr
 
 def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
+    require_scientific_formula_use(["ISO-001", "ISO-002", "ISO-003", "ISO-004", "ISO-005", "ISO-006", "TR-001", "TR-002", "FOR-001", "HYD-001", "HYD-002", "AGRO-001", "AGRO-002", "SOIL-001", "ML-001", "ML-002", "TREE-004"])
     provenance = ProvenanceRun(
         site_name=label, latitude=lat, longitude=lon,
         start_year=start_ce, end_year=end_ce,
+    )
+    safe_label = "".join(ch if ch.isalnum() else "_" for ch in label).strip("_") or "site"
+    block_unverified_forcing(
+        provenance,
+        "NATURAL_FORCING_TABLE",
+        f"results/PROVENANCE_BLOCKED_{safe_label}_{start_ce}_{end_ce}_CE.json",
+        note=(
+            "The embedded volcanic/solar forcing table has UNKNOWN provenance, "
+            "no verified primary citation, calibration or uncertainty. It is "
+            "disabled until its source and calibration are established."
+        ),
     )
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
 
     soil = get_soil_profile(lat, lon, provenance=provenance)
 
     era5_cache = f"data/era5_master_{lat:.2f}_{lon:.2f}.csv"
-    safe_daily_cache = f"data/era5_safe_daily_{lat:.2f}_{lon:.2f}.json"
-    era5_master_existed = os.path.exists(era5_cache)
-    safe_daily_existed = os.path.exists(safe_daily_cache)
     base_t, base_app, base_p, base_et0 = get_era5_full(lat, lon)
-    era5_class = (
-        "UNKNOWN" if era5_master_existed or safe_daily_existed else "SYNTHETIC"
-    )
+    with open(era5_cache + ".provenance.json", "r", encoding="utf-8") as fp:
+        era5_metadata = json.load(fp)
     provenance.record_source(
-        "ERA5_1951_1980_BASELINE", provenance_class=era5_class,
-        source_kind="local_cache" if era5_master_existed else (
-            "unverified_daily_cache" if safe_daily_existed else "synthetic_generator"
-        ),
-        file_path=era5_cache if os.path.exists(era5_cache) else None,
-        method="1951-1980 annual means derived from daily/monthly series",
-        temporal_coverage="1950-2025",
-        note=(
-            "The fallback generator creates monthly midpoint values, not daily observations; "
-            "the code's ERA5 label does not establish that these values came from ERA5."
-            if era5_class == "SYNTHETIC" else
-            "Cache has no provenance sidecar; original upstream source cannot be verified."
-        ),
+        "ERA5_1951_1980_BASELINE",
+        provenance_class="RECONSTRUCTED",
+        source_kind="open_meteo_archive_era5_seamless_annual_cache",
+        source_ref=era5_metadata["provider"],
+        file_path=era5_cache,
+        method="1951-1980 baseline calculated from daily archive variables; annual cache hash verified",
+        temporal_coverage=era5_metadata.get("temporal_coverage"),
+        version="ERA5-Seamless model via Open-Meteo Archive API",
+        units="temperature: °C; precipitation and ET0: mm/year",
+        parameters={
+            "model": era5_metadata.get("model"),
+            "url": era5_metadata.get("url"),
+            "csv_sha256": era5_metadata.get("csv_sha256"),
+        },
+        note="Provider/model and CSV content hash were checked by get_era5_full before use.",
     )
 
     cave_sources = [
@@ -327,13 +343,6 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
 
     # GloFAS loader records the actual cache/synthetic/default path in this run.
     base_q = get_glofas_baseline(lat, lon, provenance=provenance)
-    provenance.record_source(
-        "NATURAL_FORCING_TABLE", provenance_class="UNKNOWN",
-        source_kind="hard_coded_parameter_table",
-        method="piecewise linear interpolation",
-        temporal_coverage=f"{NATURAL_FORCING[0][0]} to {NATURAL_FORCING[-1][0]} CE",
-        note="Values are embedded in source code; no dataset citation or version metadata is attached.",
-    )
 
     ks_ok, ton_ok = sorted(ks_o.keys()), sorted(ton_o.keys())
     ks_ck, ton_ck = sorted(ks_c.keys()), sorted(ton_c.keys())
@@ -351,18 +360,21 @@ def run_master_analysis(lat, lon, start_ce, end_ce, step_yr, label):
 
         half = max(1, step_yr // 2)
         tr_vals = [tr_map[yr] for yr in range(y - half, y + half + 1) if yr in tr_map]
-        tr_z = round(sum(tr_vals) / len(tr_vals), 3) if tr_vals else None
+        tr_z = require_proxy_value(
+            round(sum(tr_vals) / len(tr_vals), 3) if tr_vals else None,
+            "KYRGYZ_TREE_RINGS", y,
+        )
 
         volc_aod, _ = interp_forcing(y)
-        solar_tsi = interp_series(solar_map, y) if solar_map else interp_forcing(y)[1]
-        gul_anom = interp_series(guliya_map, y) if guliya_map else 0.0
+        solar_tsi = interp_series(solar_map, y)
+        gul_anom = interp_series(guliya_map, y)
 
         dv = d18o - ref_o
         dt_volc = -1.65 * (volc_aod - 0.02)
         dt_sol = 0.35 * solar_tsi
         dt_gul = 0.12 * gul_anom
-        tr_t_adj = (0.28 * tr_z) if tr_z is not None else 0.0
-        tr_p_adj = (22.0 * tr_z * (base_p / 594.1)) if tr_z is not None else 0.0
+        tr_t_adj = 0.28 * tr_z
+        tr_p_adj = 22.0 * tr_z * (base_p / 594.1)
 
         air_t = round(base_t + dv * 0.75 + dt_volc + dt_sol + dt_gul + tr_t_adj, 2)
         feels_t = round(base_app + dv * 0.85 + dt_volc * 1.15 + dt_sol + dt_gul + tr_t_adj * 1.1, 2)
@@ -484,6 +496,7 @@ if __name__ == "__main__":
 
 def _pm_safe_era5_daily(url, lat, lon):
     """Fetch real archive data; never synthesize daily climate observations."""
+    import hashlib
     import json
     import os
     from urllib.request import urlopen
@@ -491,21 +504,47 @@ def _pm_safe_era5_daily(url, lat, lon):
     os.makedirs("data", exist_ok=True)
     cpath = f"data/era5_safe_daily_{float(lat):.2f}_{float(lon):.2f}.json"
     sidecar = cpath + ".provenance.json"
-    if os.path.exists(cpath):
-        if not os.path.exists(sidecar):
-            raise RuntimeError(
-                "Unverified daily climate cache rejected; remove or replace it "
-                "with a source-verified cache before analysis."
+    if os.path.exists(cpath) and os.path.exists(sidecar):
+        try:
+            with open(sidecar, "r", encoding="utf-8") as fp:
+                metadata = json.load(fp)
+            digest = hashlib.sha256()
+            with open(cpath, "rb") as fp:
+                for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            cache_matches = (
+                metadata.get("source") == "Open-Meteo Archive API"
+                and metadata.get("model") == "ERA5-Seamless"
+                and metadata.get("url") == url
+                and metadata.get("latitude") == float(lat)
+                and metadata.get("longitude") == float(lon)
+                and metadata.get("retrieved_utc")
+                and metadata.get("variables")
+                and metadata.get("daily_json_sha256") == digest.hexdigest()
             )
-        with open(sidecar, "r", encoding="utf-8") as fp:
-            metadata = json.load(fp)
-        if metadata.get("source") != "Open-Meteo Archive API" or metadata.get("url") != url:
-            raise RuntimeError("Daily climate cache provenance does not match the requested source and URL.")
-        with open(cpath, "r", encoding="utf-8") as fp:
-            cached = json.load(fp)
-        if not isinstance(cached, dict) or not cached.get("time"):
-            raise RuntimeError("Verified daily climate cache is empty or malformed.")
-        return cached
+            if cache_matches:
+                with open(cpath, "r", encoding="utf-8") as fp:
+                    cached = json.load(fp)
+                required_cached = (
+                    "time", "temperature_2m_mean", "apparent_temperature_mean",
+                    "precipitation_sum", "et0_fao_evapotranspiration",
+                )
+                lengths = {
+                    len(cached[key]) for key in required_cached
+                    if isinstance(cached, dict) and isinstance(cached.get(key), list)
+                } if isinstance(cached, dict) else set()
+                if (
+                    isinstance(cached, dict)
+                    and all(isinstance(cached.get(key), list) for key in required_cached)
+                    and len(lengths) == 1
+                    and cached["time"]
+                    and is_daily_time_axis(cached["time"])
+                    and metadata.get("temporal_coverage") == [cached["time"][0], cached["time"][-1]]
+                ):
+                    return cached
+        except (OSError, ValueError, TypeError):
+            pass
+        print("Unverified or stale daily climate cache ignored; requesting a fresh archive response.")
 
     with urlopen(url, timeout=60) as response:
         payload = json.loads(response.read().decode("utf-8"))
@@ -519,15 +558,23 @@ def _pm_safe_era5_daily(url, lat, lon):
     lengths = {len(daily[key]) for key in required}
     if len(lengths) != 1 or not daily["time"]:
         raise RuntimeError("Archive API daily variables have inconsistent or empty lengths.")
+    if not is_daily_time_axis(daily["time"]):
+        raise RuntimeError("Archive API returned a non-daily or discontinuous time axis.")
     with open(cpath, "w", encoding="utf-8") as fp:
         json.dump(daily, fp)
+    digest = hashlib.sha256()
+    with open(cpath, "rb") as fp:
+        for chunk in iter(lambda: fp.read(1024 * 1024), b""):
+            digest.update(chunk)
     with open(sidecar, "w", encoding="utf-8") as fp:
         json.dump({
             "source": "Open-Meteo Archive API",
+            "model": "ERA5-Seamless",
             "url": url,
             "latitude": float(lat),
             "longitude": float(lon),
             "temporal_coverage": [daily["time"][0], daily["time"][-1]],
+            "daily_json_sha256": digest.hexdigest(),
             "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
             "variables": list(required),
         }, fp, indent=2)

@@ -5,11 +5,20 @@ on:
   push:
     branches:
       - main
-      - work/scientific-foundation-registry
+      - "work/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scientific-validation-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   python-validation:
+    if: ${{ !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -17,7 +26,151 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile Python sources
-        run: python -m compileall -q audit_site_registry.py paleo_master_cli.py paleo_agro_system.py ml_paleo_ensemble.py integrate_all_external_sources.py seasonal_paleo.py provenance_runtime.py tests
-      - name: Run scientific regression tests
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,ml]"
+      - name: Compile supported runtime and new package
+        run: |
+          python -m compileall -q \
+            app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
+            paleo_master_cli.py multi_proxy_paleo_engine.py paleo_agro_system.py ml_paleo_ensemble.py \
+            integrate_all_external_sources.py seasonal_paleo.py paleo_query.py \
+            paleo_feels_like_system.py site_paleo_analyzer.py reconstruct_historical_era.py \
+            core_calibration_220.py build_and_calibrate_220.py calibrate_and_export.py \
+            calibrate_uzb_meteo.py integrate_treerings.py ghg_multi_gas_model.py \
+            ghg_primap_module.py uz_paleo_forecast.py multi_step_forecast.py \
+            predict_baseline.py build_holocene_composite.py build_dual_ssp_dashboard.py \
+            train_co2_ssp_model.py build_final_dashboard.py agro_ghg_220.py \
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/run_case8_final_integration.py scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py
+      - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
+      - name: Audit NOAA δ18O source preservation and chronology links
+        run: python scripts/audit_d18o_sources.py
+      - name: Audit NOAA δ13C source preservation and chronology links
+        run: python scripts/audit_d13c_sources.py
+      - name: Audit Phase-6 chronology uncertainty and Bayesian readiness
+        run: |
+          python scripts/audit_phase6_chronology_uncertainty.py \
+            --json-out "$RUNNER_TEMP/phase6-chronology-uncertainty.json" \
+            --markdown-out "$RUNNER_TEMP/phase6-chronology-uncertainty.md"
+      - name: Upload Phase-6 chronology uncertainty report
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase6-chronology-uncertainty
+          path: |
+            ${{ runner.temp }}/phase6-chronology-uncertainty.json
+            ${{ runner.temp }}/phase6-chronology-uncertainty.md
+          if-no-files-found: error
+          retention-days: 90
+      - name: Audit complete data inventory and chronology metadata
+        run: |
+          python scripts/audit_phase1_data.py \
+            --json-out "$RUNNER_TEMP/phase1-data-audit.json" \
+            --markdown-out "$RUNNER_TEMP/phase1-data-audit.md"
+      - name: Upload phase 1 audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase1-data-audit
+          path: |
+            ${{ runner.temp }}/phase1-data-audit.json
+            ${{ runner.temp }}/phase1-data-audit.md
+          if-no-files-found: error
+          retention-days: 30
+      - name: Check JavaScript syntax
+        run: python tests/check_js_syntax.py
+      - name: Validate scientific JSON contracts
+        run: |
+          python scripts/validate_contracts.py
+          python scripts/validate_oasis_geography.py
+          python scripts/validate_oasis_comparison_registry.py
+      - name: Validate phase 2 formula registry
+        run: python scripts/validate_formula_registry.py
+      - name: Validate phase 3 instrumental calibration audit
+        run: python scripts/validate_calibration_audit.py
+      - name: Fetch fixed PAGES2k v2.0.0 Kyrgyz tree-ring reference series
+        run: |
+          python scripts/fetch_pages2k_reference_series.py \
+            --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration/pages2k_reference"
+      - name: Run reproducible instrumental raw-RWL sensitivity experiment
+        run: |
+          python scripts/run_phase3_tree_ring_calibration.py \
+            --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration"
+      - name: Calibrate all PAGES2k v2.0.0 Kyrgyz proxy series against ERA5
+        run: |
+          python scripts/run_phase3_pages2k_calibration.py \
+            --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration"
+      - name: Run independent Phase-4 statistical back-tests
+        run: |
+          python scripts/run_phase4_independent_backtest.py \
+            --input-dir "$RUNNER_TEMP/phase3-instrumental-calibration" \
+            --output-dir "$RUNNER_TEMP/phase4-independent-backtest"
+      - name: Upload phase 3 calibration data and results
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase3-instrumental-calibration
+          path: ${{ runner.temp }}/phase3-instrumental-calibration
+          if-no-files-found: error
+          retention-days: 90
+      - name: Run Phase-7 controlled synthetic pseudoproxy suite
+        run: |
+          python scripts/phase7_pseudoproxy_experiments.py \
+            --suite --bootstrap-replicates 40 \
+            --output-dir "$RUNNER_TEMP/phase7-pseudoproxy"
+      - name: Upload Phase-7 pseudoproxy experiment matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase7-pseudoproxy-experiments
+          path: |
+            ${{ runner.temp }}/phase7-pseudoproxy/phase7_ppe_suite.json
+            ${{ runner.temp }}/phase7-pseudoproxy/phase7_ppe_suite.csv
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload phase 4 independent back-test report
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-independent-backtest
+          path: ${{ runner.temp }}/phase4-independent-backtest
+          if-no-files-found: error
+          retention-days: 90
+      - name: Lint new domain/API package and audit code
+        run: |
+          python -m ruff check \
+            uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
+            tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
+            tests/test_formula_registry.py tests/test_calculation_modes.py tests/test_ml_readiness.py tests/test_ml_benchmark.py tests/test_calibration_audit.py tests/test_oasis_geography.py tests/test_oasis_source_radar.py tests/test_oasis_dem_metrics.py tests/test_historical_map_georeferencing.py \
+            tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
+            tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py tests/test_phase7_pseudoproxy_experiments.py tests/test_formula_policy.py tests/test_fao56.py tests/test_era5_acquisition.py tests/test_crop_water_balance.py tests/test_catchment_water_balance.py tests/test_radiative_forcing.py \
+            uzpac/science/fao56.py uzpac/science/crop_water_balance.py uzpac/science/catchment_water_balance.py uzpac/science/radiative_forcing.py scripts/fetch_era5_daily_sites.py uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/run_phase4_independent_backtest.py scripts/audit_phase1_data.py \
+            scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
+            scripts/run_phase3_pages2k_calibration.py \
+            scripts/validate_contracts.py scripts/validate_formula_registry.py \
+            scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py \
+            scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py \
+            scripts/run_case8_final_integration.py tests/test_case8_final_integration.py \
+            uzpac/api/evidence_analysis.py uzpac/science/exploratory_execution.py \
+            tests/test_evidence_analysis.py tests/test_exploratory_execution.py \
+            uzpac/api/calibration_validation.py uzpac/science/monte_carlo_uncertainty.py \
+            tests/test_calibration_validation_report.py tests/test_monte_carlo_uncertainty.py
+
+      - name: Build Case 8 final integration manifest
+        run: |
+          python scripts/run_case8_final_integration.py \
+            --output-dir "$RUNNER_TEMP/case8-final-integration"
+      - name: Upload Case 8 integration report and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: case8-final-integration
+          path: |
+            ${{ runner.temp }}/case8-final-integration/case8_integration_manifest.json
+            ${{ runner.temp }}/case8-final-integration/case8_integration_report.md
+          if-no-files-found: error
+          retention-days: 90

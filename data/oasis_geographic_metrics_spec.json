@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0.0",
+  "spec_id": "uzpac_oasis_geographic_metrics",
+  "status": "methodology_and_pipeline_contract_not_measured_outputs",
+  "geometry_gate": {
+    "required_review_status": "reviewed_period_specific",
+    "required_metadata": [
+      "region_id",
+      "crs",
+      "source_map_id",
+      "source_reference",
+      "map_scale",
+      "georeferencing_control_points",
+      "georeferencing_rmse",
+      "digitisation_method",
+      "digitised_by",
+      "reviewer",
+      "positional_uncertainty_m",
+      "valid_period_start",
+      "valid_period_end",
+      "geometry_sha256",
+      "licence",
+      "review_status"
+    ],
+    "rule": "Metrics are blocked for candidate or unreviewed boundaries. Modern DEM-derived terrain metrics describe present-day topography unless palaeogeomorphic change is independently assessed."
+  },
+  "raster_requirements": {
+    "dem": "Documented DEM product/version, acquisition epoch, vertical datum, horizontal CRS, pixel size, nodata and licence.",
+    "crs": "Polygon and raster must be transformed to a projected CRS with metre units before area and slope calculations.",
+    "mask": "Use only valid raster pixels intersecting the reviewed polygon; report valid-pixel count and polygon coverage fraction."
+  },
+  "metrics": [
+    {
+      "id": "valid_pixel_area_km2",
+      "method": "count valid DEM pixels multiplied by projected pixel area; this is a raster-supported estimate, not exact vector polygon area",
+      "uncertainty": "boundary rasterisation, pixel resolution, DEM nodata coverage and projected grid distortion; report separately from vector area"
+    },
+    {
+      "id": "elevation_mean_m",
+      "method": "zonal mean over valid DEM pixels",
+      "uncertainty": "DEM vertical accuracy plus boundary and pixel-resolution effects"
+    },
+    {
+      "id": "elevation_median_m",
+      "method": "zonal median over valid DEM pixels",
+      "uncertainty": "DEM vertical accuracy plus boundary and pixel-resolution effects"
+    },
+    {
+      "id": "elevation_min_m",
+      "method": "zonal minimum; flag sensitivity to isolated pixels",
+      "uncertainty": "DEM vertical accuracy and outlier sensitivity"
+    },
+    {
+      "id": "elevation_max_m",
+      "method": "zonal maximum; flag sensitivity to isolated pixels",
+      "uncertainty": "DEM vertical accuracy and outlier sensitivity"
+    },
+    {
+      "id": "elevation_std_m",
+      "method": "population standard deviation of valid DEM pixels",
+      "uncertainty": "DEM vertical accuracy and spatial autocorrelation"
+    },
+    {
+      "id": "slope_mean_deg",
+      "method": "derive slope from DEM gradients using georeferenced pixel dimensions",
+      "uncertainty": "DEM resolution, vertical error, resampling and edge effects"
+    },
+    {
+      "id": "slope_median_deg",
+      "method": "median of valid slope pixels",
+      "uncertainty": "DEM resolution, vertical error, resampling and edge effects"
+    }
+  ],
+  "future_layers": [
+    {
+      "id": "hydrology",
+      "metrics": [
+        "sub_basin_ids",
+        "river_length_km",
+        "drainage_density_km_per_km2",
+        "distance_to_dated_palaeochannel_km"
+      ],
+      "guardrail": "Modern rivers and HydroBASINS/HydroRIVERS are modern physical context only; dated palaeochannels need independent archaeological/geomorphological evidence."
+    },
+    {
+      "id": "climate",
+      "metrics": [
+        "period_mean_temperature_c",
+        "seasonal_precipitation_mm",
+        "aridity_index",
+        "potential_evapotranspiration_mm"
+      ],
+      "guardrail": "Use named station/reanalysis products and explicit time windows; no instrumental baseline may be labelled ancient climate."
+    },
+    {
+      "id": "soil",
+      "metrics": [
+        "soc_g_kg",
+        "ph_h2o",
+        "sand_pct",
+        "silt_pct",
+        "clay_pct",
+        "bulk_density_g_cm3"
+      ],
+      "guardrail": "SoilGrids is modelled modern prediction; palaeosol/field measurements are separate evidence classes."
+    },
+    {
+      "id": "vegetation",
+      "metrics": [
+        "landcover_class_area_km2",
+        "pollen_taxa_frequency",
+        "phytolith_assemblage",
+        "charcoal_concentration",
+        "plant_macroremain_counts"
+      ],
+      "guardrail": "Modern remote sensing must remain separate from dated palaeobotanical evidence."
+    },
+    {
+      "id": "human_water_management",
+      "metrics": [
+        "dated_canal_length_km",
+        "irrigated_area_km2",
+        "settlement_density_per_km2"
+      ],
+      "guardrail": "Require period-specific archaeological/historical evidence and explicit dating uncertainty."
+    }
+  ],
+  "output_policy": {
+    "include": [
+      "region_id",
+      "period",
+      "geometry_source_id",
+      "dem_source_id",
+      "crs",
+      "pixel_size",
+      "valid_pixel_count",
+      "coverage_fraction",
+      "metrics",
+      "uncertainty",
+      "processing_version",
+      "created_at_utc"
+    ],
+    "unknown_policy": "unknown_not_zero",
+    "no_synthetic_values": true
+  }
+}

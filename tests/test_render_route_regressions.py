@@ -1,0 +1,250 @@
+import io
+import json
+import urllib.error
+import unittest
+from http.server import HTTPServer
+from unittest.mock import patch
+
+import app_web
+from app_web import (
+    ANALYSIS_LOCK,
+    UnifiedPaleoHandler,
+    classify_analysis_exception,
+)
+from uzpac.api.errors import APIError
+
+
+class FakeHandler:
+    def __init__(self, path):
+        self.path = path
+        self.status = None
+        self.headers = {}
+        self.body = io.BytesIO()
+        self.wfile = self.body
+        self.errors = []
+
+    def send_response(self, status):
+        self.status = status
+
+    def send_header(self, name, value):
+        self.headers[name] = value
+
+    def end_headers(self):
+        pass
+
+    def send_error(self, status, message=None):
+        self.status = status
+        self.errors.append(message or "")
+
+    def _send_api_error(self, error):
+        status, payload = app_web.error_payload(error)
+        self.send_response(status)
+        body = json.dumps(payload).encode("utf-8")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.wfile.write(body)
+
+    def _acquire_analysis_lock(self):
+        return UnifiedPaleoHandler._acquire_analysis_lock(self)
+
+
+class RenderRouteRegressionTests(unittest.TestCase):
+    def test_sidebar_script_route_ignores_cache_query(self):
+        handler = FakeHandler("/uzp_sidebar.js?v=1797020347")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        self.assertIn("javascript", handler.headers["Content-Type"])
+        self.assertGreater(len(handler.body.getvalue()), 1000)
+
+    def test_site_registry_json_has_an_explicit_get_route(self):
+        handler = FakeHandler("/data/master_220_sites.json?v=1797071456115")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        self.assertIn("application/json", handler.headers["Content-Type"])
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(len(payload["sites"]), 220)
+        self.assertIn("has_ml_csv", payload["sites"][0])
+        self.assertIn("ml_file", payload["sites"][0])
+
+    def test_compare_presets_expose_only_canonical_ids_and_review_data(self):
+        presets, options = app_web.load_presets_and_options()
+        self.assertEqual(len(presets), 220)
+        self.assertIn("uzpac_site_001", presets)
+        self.assertNotIn("site_0", presets)
+        self.assertIn("uzpac_site_001", options)
+        self.assertEqual(presets["uzpac_site_001"]["geography"]["status"], "candidate")
+        self.assertEqual(
+            presets["uzpac_site_001"]["occupation_chronology"]["status"],
+            "unresolved",
+        )
+
+    def test_canonical_site_registry_api_serves_ids_and_review_metadata(self):
+        handler = FakeHandler("/api/site_registry")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(len(payload["sites"]), 220)
+        self.assertEqual(payload["sites"][0]["site_id"], "uzpac_site_001")
+        self.assertEqual(payload["sites"][0]["legacy_master_site_id"], 1)
+        self.assertEqual(payload["sites"][0]["geography"]["status"], "candidate")
+        self.assertEqual(
+            payload["sites"][0]["occupation_chronology"],
+            {"status": "unresolved", "phases": []},
+        )
+        self.assertTrue(payload["regions"]["regions"])
+
+    def test_root_page_uses_canonical_registry_and_separate_occupation_filter(self):
+        self.assertIn('fetch("/api/site_registry")', app_web.HTML_PAGE)
+        self.assertIn('id="cmpOccupationConvention"', app_web.HTML_PAGE)
+        self.assertIn('id="cmpOccupationStart"', app_web.HTML_PAGE)
+        self.assertIn('id="cmpOccupationEnd"', app_web.HTML_PAGE)
+
+    def test_compare_period_filter_fails_closed_for_unresolved_chronology(self):
+        handler = FakeHandler(
+            "/api/compare?sites=uzpac_site_001,uzpac_site_002"
+            "&start=300&end=400&step=10"
+            "&occupation_convention=BCE&occupation_start=100&occupation_end=50"
+        )
+        with patch.object(app_web, "run_multi_site_comparison") as compare:
+            UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 422)
+        self.assertEqual(payload["error"], "scientific_input_unavailable")
+        self.assertIn("Legacy site comparison is disabled", payload["message"])
+        compare.assert_not_called()
+
+    def test_compare_period_filter_accepts_documented_phases_in_partial_chronology(self):
+        site = {
+            "site_id": "uzpac_site_001",
+            "occupation_chronology": {
+                "status": "needs_review",
+                "phases": [{
+                    "status": "documented",
+                    "date_range": {
+                        "convention": "BCE",
+                        "start": 100,
+                        "end": 50,
+                    },
+                }],
+            },
+        }
+        handler = FakeHandler(
+            "/api/compare?sites=uzpac_site_001"
+            "&start=300&end=400&step=10"
+            "&occupation_convention=BCE&occupation_start=100&occupation_end=50"
+        )
+        with (
+            patch.object(app_web, "load_site_registry", return_value=([site], {})),
+            patch.object(
+                app_web, "run_multi_site_comparison",
+                return_value=("<p>ok</p>", "csv", [], {}),
+            ) as compare,
+        ):
+            UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 422)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertIn("Legacy site comparison is disabled", payload["message"])
+        compare.assert_not_called()
+
+    def test_data_analysis_api_returns_descriptive_inventory_only(self):
+        handler = FakeHandler("/api/data_analysis?start=300&end=400")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["mode"], "data_analysis")
+        self.assertEqual(payload["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
+        self.assertFalse(payload["calculation_executed"])
+        self.assertFalse(payload["scientific_reconstruction"])
+        self.assertEqual(payload["data_analysis"]["formula_registry"]["formula_count"], 48)
+
+    def test_oasis_comparison_api_returns_evidence_matrix_not_numeric_ranking(self):
+        handler = FakeHandler("/api/oasis_comparison?start=300&end=400")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["status"], "EVIDENCE_INVENTORY_ONLY")
+        self.assertFalse(payload["comparison_allowed"])
+        self.assertEqual(len(payload["comparison_units"]), 2)
+
+    def test_calibration_validation_api_exposes_phase3_phase4_gates(self):
+        handler = FakeHandler("/api/calibration_validation")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["scientifically_calibrated_models"], 0)
+        self.assertFalse(payload["release_gate"]["scientific_approval"])
+        self.assertEqual(
+            payload["archive_specific_calibration"]["speleothem_delta18o_delta13c"]["status"],
+            "BLOCKED_NO_MODERN_OVERLAP_ESTABLISHED",
+        )
+
+    def test_ml_readiness_api_does_not_use_unverified_training_caches(self):
+        handler = FakeHandler("/api/ml_readiness")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["status"], "BLOCKED_NO_VERIFIED_TRAINING_MATRIX")
+        self.assertFalse(payload["training_matrix_available"])
+
+    def test_health_route_reports_running_version(self):
+        handler = FakeHandler("/healthz")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["status"], "ok")
+        self.assertEqual(payload["version"], "1.1.1")
+
+    def test_unknown_get_route_returns_404_instead_of_empty_response(self):
+        handler = FakeHandler("/this-route-does-not-exist")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 404)
+
+    def test_open_analysis_uses_initialized_window_state(self):
+        self.assertIn("window.__uzpacAnalysisInitialized", app_web.HTML_PAGE)
+        self.assertNotIn("if (!initializedAnalysis)", app_web.HTML_PAGE)
+
+    def test_server_uses_threaded_http_server(self):
+        self.assertTrue(issubclass(app_web.ThreadingHTTPServer, HTTPServer))
+
+    def test_analysis_lock_rejects_a_second_concurrent_analysis(self):
+        handler = FakeHandler("/api/run_all")
+        handler._send_api_error = lambda error: setattr(handler, "captured_error", error)
+        self.assertTrue(ANALYSIS_LOCK.acquire(blocking=False))
+        try:
+            self.assertFalse(UnifiedPaleoHandler._acquire_analysis_lock(handler))
+            self.assertIsInstance(handler.captured_error, APIError)
+            self.assertEqual(handler.captured_error.status, 503)
+            self.assertEqual(handler.captured_error.code, "analysis_busy")
+        finally:
+            ANALYSIS_LOCK.release()
+
+
+class AnalysisErrorClassificationTests(unittest.TestCase):
+    def test_proxy_coverage_failure_is_a_scientific_input_error(self):
+        error = classify_analysis_exception(
+            ValueError("ML training blocked: proxy coverage is insufficient.")
+        )
+        self.assertEqual(error.status, 422)
+        self.assertEqual(error.code, "scientific_input_unavailable")
+
+    def test_unknown_site_selection_is_a_client_error(self):
+        error = classify_analysis_exception(
+            ValueError("Unknown archaeological site IDs: site_9")
+        )
+        self.assertEqual(error.status, 400)
+        self.assertEqual(error.code, "invalid_request")
+
+    def test_upstream_timeout_is_service_unavailable(self):
+        error = classify_analysis_exception(
+            urllib.error.URLError("timed out")
+        )
+        self.assertEqual(error.status, 503)
+        self.assertEqual(error.code, "upstream_data_unavailable")
+
+    def test_unexpected_error_remains_an_internal_server_error(self):
+        error = classify_analysis_exception(RuntimeError("unexpected numerical bug"))
+        self.assertEqual(error.status, 500)
+        self.assertEqual(error.code, "internal_analysis_error")
+
+
+if __name__ == "__main__":
+    unittest.main()

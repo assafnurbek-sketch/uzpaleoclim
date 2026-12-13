@@ -5,6 +5,10 @@ import math
 import os
 import urllib.request
 
+from uzpac.science.formula_policy import require_scientific_formula_use
+
+require_scientific_formula_use(["CAL-004", "ISO-001", "ISO-002"])
+
 METEO_CSV = "data/uzb_meteo_1950_2025.csv"
 
 # 1. 1950-2025 O'zbekiston harorat va yog'ingarchilik ma'lumotlarini olish (Open-Meteo ERA5)
@@ -130,7 +134,7 @@ with open("regional_holocene_d18o.csv", "r", encoding="utf-8") as f:
     d18o_now = [float(r["proxy_val"]) for r in csv.DictReader(f)][-1]
 
 cal_rows = []
-print(f"{'Ssenariy':18s} | {'Yil':4s} | {'d18O':7s} | {'dT vs 1951-80':13s} | {'Prognoz T (°C)':14s} | {'Yog\'in (mm)':11s} | {'Yog\'in (%)':10s}")
+print("{:<18s} | {:<4s} | {:<7s} | {:<13s} | {:<14s} | {:<11s} | {:<10s}".format("Ssenariy", "Yil", "d18O", "dT vs 1951-80", "Prognoz T (°C)", "Yog'in (mm)", "Yog'in (%)"))
 print("-" * 94)
 
 for r in proj_in:
