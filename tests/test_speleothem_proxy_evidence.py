@@ -1,0 +1,65 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.build_speleothem_proxy_evidence import (
+    SOURCE_SERIES,
+    build_proxy_records,
+    parse_noaa_speleothem_file,
+    write_proxy_product,
+)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class SpeleothemProxyEvidenceTests(unittest.TestCase):
+    def test_all_registered_noaa_files_parse_with_both_isotopes(self):
+        for source in SOURCE_SERIES:
+            with self.subTest(core=source["core_id"]):
+                rows = parse_noaa_speleothem_file(ROOT / source["path"])
+                self.assertGreater(len(rows), 1)
+                self.assertTrue(any(row["d18OcarbVPDB"] is not None for row in rows))
+                self.assertTrue(any(row["d13CcarbVPDB"] is not None for row in rows))
+                self.assertTrue(all(row["age_calBP"] is not None for row in rows))
+
+    def test_ks08_6_published_series_has_46_paired_isotope_observations(self):
+        rows = parse_noaa_speleothem_file(ROOT / "data/kesang2016ks08-6iso-noaa.txt")
+        self.assertEqual(len(rows), 46)
+        self.assertEqual(rows[0]["age_calBP"], 852)
+        self.assertEqual(rows[-1]["age_calBP"], 1318)
+        self.assertAlmostEqual(rows[0]["d18OcarbVPDB"], -7.15)
+        self.assertAlmostEqual(rows[0]["d13CcarbVPDB"], -1.85)
+
+    def test_proxy_product_keeps_cores_and_isotopes_separate(self):
+        records, manifest = build_proxy_records(ROOT)
+        keys = {(row["site_id"], row["core_id"], row["proxy_id"]) for row in records}
+        self.assertEqual(len(keys), len(SOURCE_SERIES) * 2)
+        self.assertEqual(manifest["status"], "PUBLISHED_PROXY_DATA_USABLE_FOR_PALEO_INTERPRETATION")
+        self.assertEqual(manifest["calibration_status"], "INSTRUMENTAL_TRANSFER_FUNCTION_PENDING")
+        self.assertFalse(manifest["synthetic_observations_created"])
+        self.assertTrue(all(row["climate_variable_conversion"] == "NONE" for row in records))
+        self.assertTrue(all(row["interpolation"] == "NONE" for row in records))
+        self.assertTrue(all(row["cross_core_averaging"] == "NONE" for row in records))
+        self.assertTrue(all(row["age_uncertainty_status"] == "NOT_ATTACHED_TO_THIS_ISOTOPE_ROW" for row in records))
+
+    def test_within_core_standardized_values_are_centered_without_cross_core_mixing(self):
+        records, manifest = build_proxy_records(ROOT)
+        groups = {}
+        for row in records:
+            groups.setdefault((row["site_id"], row["core_id"], row["proxy_id"]), []).append(row["within_core_z"])
+        self.assertEqual(len(groups), len(SOURCE_SERIES) * 2)
+        for values in groups.values():
+            self.assertAlmostEqual(sum(values) / len(values), 0.0, places=6)
+
+    def test_product_writer_creates_reproducible_csv_and_manifest(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            result = write_proxy_product(temp_dir, ROOT)
+            self.assertTrue(Path(result["csv_path"]).is_file())
+            self.assertTrue(Path(result["manifest_path"]).is_file())
+            self.assertGreater(result["observation_count"], 0)
+            self.assertEqual(result["series_count"], len(SOURCE_SERIES) * 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
