@@ -12,6 +12,7 @@ from typing import Any
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.science.exploratory_execution import EXPLORATORY_ALLOWLIST, IMPLEMENTED_FORMULAS
 from uzpac.api.calibration_validation import build_calibration_validation_report
+from uzpac.api.result_synthesis import synthesize_data_analysis
 from scripts.build_speleothem_proxy_evidence import build_proxy_records
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -222,6 +223,7 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     formula_summary["runtime_unimplemented_count"] = len(EXPLORATORY_ALLOWLIST - IMPLEMENTED_FORMULAS)
     formula_summary["exploratory_allowlisted_ids"] = sorted(EXPLORATORY_ALLOWLIST)
     formula_summary["runtime_implemented_ids"] = sorted(IMPLEMENTED_FORMULAS)
+    result["analysis_conclusion"] = synthesize_data_analysis(result)
     return result
 
 
@@ -274,7 +276,8 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             "notes": configured.get("notes", []),
         })
 
-    inventory = build_data_analysis(start_ce, end_ce)["data_analysis"]
+    analysis_payload = build_data_analysis(start_ce, end_ce)
+    inventory = analysis_payload["data_analysis"]
     datasets = inventory.get("datasets", [])
     formula_registry = _load_json("data/formula_registry.json")
     formulas = formula_registry.get("formulas", [])
@@ -373,7 +376,7 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
     for collection in (regional_records, regional_outside_period, regional_period_unresolved):
         collection.sort(key=lambda item: str(item.get("id", "")))
 
-    return {
+    oasis_result = {
         "analysis_kind": "CROSS_OASIS_EVIDENCE_COMPARISON",
         "status": "EVIDENCE_INVENTORY_ONLY",
         "scientific_status": "NOT_SCIENTIFICALLY_VALIDATED",
@@ -422,6 +425,11 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
         "dataset_interpretation": inventory.get("interpretation"),
         "legacy_model_outputs_used": False,
     }
+    oasis_result["analysis_conclusion"] = synthesize_data_analysis({
+        **analysis_payload,
+        "oasis_comparison": oasis_result,
+    })
+    return oasis_result
 
 
 def build_ml_readiness() -> dict[str, Any]:

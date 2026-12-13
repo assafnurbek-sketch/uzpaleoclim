@@ -24,6 +24,10 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertFalse(result["calculation_executed"])
         self.assertFalse(result["scientific_reconstruction"])
         self.assertFalse(result["execution_allowed"])
+        self.assertEqual(result["analysis_conclusion"]["algorithm"], "EVIDENCE_GATED_NARRATIVE_V1")
+        self.assertFalse(result["analysis_conclusion"]["is_climate_reconstruction"])
+        self.assertIn("uz", result["analysis_conclusion"]["conclusions"])
+        self.assertIn("en", result["analysis_conclusion"]["conclusions"])
 
     def test_speleothem_proxy_evidence_returns_real_observations_without_climate_conversion(self):
         result = build_speleothem_proxy_evidence(632, 1098)
@@ -52,6 +56,24 @@ class EvidenceAnalysisTests(unittest.TestCase):
             "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
         )
 
+    def test_data_analysis_proxy_rows_are_scoped_to_selected_300_400_period(self):
+        result = build_data_analysis(300, 400)
+        proxy = result["speleothem_proxy_evidence"]
+        self.assertEqual(proxy["requested_period_ce"], {"start": 300, "end": 400})
+        self.assertEqual(proxy["requested_period_observations"], 4)
+        selected_series = [item for item in proxy["series"] if item["selected_observations"]]
+        self.assertEqual(len(selected_series), 2)
+        self.assertEqual(
+            {
+                (item["core_id"], item["proxy_id"], item["selected_observations"])
+                for item in selected_series
+            },
+            {
+                ("TON-2", "SPELEOTHEM_DELTA18O", 2),
+                ("TON-2", "SPELEOTHEM_DELTA13C", 2),
+            },
+        )
+
     def test_oasis_comparison_uses_open_ended_geography_registry(self):
         result = build_oasis_comparison(1998, 2014)
         self.assertEqual(result["status"], "EVIDENCE_INVENTORY_ONLY")
@@ -73,6 +95,8 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertTrue(all(item["selected_period_status"] in {"OVERLAPS_REQUESTED_CE_PERIOD", "REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD"} for item in result["regional_evidence_records"]))
         self.assertTrue(result["regional_evidence_period_unresolved"])
         self.assertTrue(result["historical_map_catalog"])
+        self.assertEqual(result["analysis_conclusion"]["algorithm"], "EVIDENCE_GATED_NARRATIVE_V1")
+        self.assertIn("regional_assignment_unresolved", result["analysis_conclusion"]["limitations_codes"])
 
     def test_ml_readiness_does_not_promote_pending_or_legacy_caches(self):
         result = build_ml_readiness()
