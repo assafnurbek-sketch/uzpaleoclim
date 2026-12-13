@@ -3,8 +3,51 @@
   "radar_id": "uzpac_oasis_source_radar",
   "purpose": "Discover candidate scholarly publications, historical maps, GIS layers and environmental datasets for Uzbekistan oasis research. Discovery never auto-verifies a source or polygon.",
   "providers": [
-    {"id":"crossref","api":"https://api.crossref.org/works","type":"scholarly_metadata","enabled":true,"max_results_per_query":12,"required_fields":["DOI_or_URL","title","authors","published_year","container_title"],"review_required":true},
-    {"id":"openalex","api":"https://api.openalex.org/works","type":"scholarly_metadata","enabled":true,"max_results_per_query":12,"required_fields":["work_id","title","publication_year","authorships","landing_page_or_doi"],"review_required":true}
+    {
+      "id": "crossref",
+      "api": "https://api.crossref.org/works",
+      "type": "scholarly_metadata",
+      "enabled": true,
+      "max_results_per_query": 12,
+      "required_fields": [
+        "DOI_or_URL",
+        "title",
+        "authors",
+        "published_year",
+        "container_title"
+      ],
+      "review_required": true
+    },
+    {
+      "id": "openalex",
+      "api": "https://api.openalex.org/works",
+      "type": "scholarly_metadata",
+      "enabled": true,
+      "max_results_per_query": 12,
+      "required_fields": [
+        "work_id",
+        "title",
+        "publication_year",
+        "authorships",
+        "landing_page_or_doi"
+      ],
+      "review_required": true
+    },
+    {
+      "id": "datacite",
+      "api": "https://api.datacite.org/dois",
+      "type": "research_data_and_scholarly_metadata",
+      "enabled": true,
+      "max_results_per_query": 12,
+      "required_fields": [
+        "DOI",
+        "title",
+        "creators",
+        "publication_year",
+        "resource_type"
+      ],
+      "review_required": true
+    }
   ],
   "search_topics": [
     "Uzbekistan historical geography oasis archaeology",
@@ -22,7 +65,26 @@
     "Uzbekistan historical maps georeferencing oasis GIS",
     "Central Asia paleosols soil carbon stable isotopes Holocene"
   ],
-  "source_classes": ["peer_reviewed_article","academic_monograph","historical_map","archaeological_report","gazetteer","geospatial_dataset","climate_dataset","soil_dataset","hydrology_dataset","palaeobotanical_dataset"],
-  "review_workflow": ["discovered","deduplicated","metadata_checked","full_text_or_map_reviewed","geospatially_assessed","chronology_assessed","accepted_or_rejected"],
+  "source_classes": [
+    "peer_reviewed_article",
+    "academic_monograph",
+    "historical_map",
+    "archaeological_report",
+    "gazetteer",
+    "geospatial_dataset",
+    "climate_dataset",
+    "soil_dataset",
+    "hydrology_dataset",
+    "palaeobotanical_dataset"
+  ],
+  "review_workflow": [
+    "discovered",
+    "deduplicated",
+    "metadata_checked",
+    "full_text_or_map_reviewed",
+    "geospatially_assessed",
+    "chronology_assessed",
+    "accepted_or_rejected"
+  ],
   "promotion_policy": "Only a human-reviewed source with stable citation, relevant period, geographic scope, access/licence and evidential role can be promoted into the source catalogue. An article mentioning a place does not prove a boundary."
 }
