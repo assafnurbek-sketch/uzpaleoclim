@@ -17,6 +17,7 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertEqual(ks06a["proxy_statistics"]["full_series_statistics"]["n"], 134)
         self.assertEqual(ks06a["proxy_statistics"]["requested_period_rows_nominal"], 0)
         self.assertEqual(ks06a["proxy_statistics"]["chronology_uncertainty"], "NOT_FULLY_PROPAGATED")
+        self.assertEqual(ks06a["proxy_statistics"]["age_column_metadata_status"], "REGISTRY_COLUMN_MISMATCH")
         self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["ready_to_execute"])
         self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
