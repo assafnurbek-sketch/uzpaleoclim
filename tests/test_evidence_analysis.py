@@ -24,6 +24,10 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertFalse(result["calculation_executed"])
         self.assertFalse(result["scientific_reconstruction"])
         self.assertFalse(result["execution_allowed"])
+        self.assertEqual(result["analysis_conclusion"]["algorithm"], "EVIDENCE_GATED_RULES_V1")
+        self.assertFalse(result["analysis_conclusion"]["is_climate_reconstruction"])
+        self.assertIn("uz", result["analysis_conclusion"]["conclusions"])
+        self.assertIn("en", result["analysis_conclusion"]["conclusions"])
 
     def test_speleothem_proxy_evidence_returns_real_observations_without_climate_conversion(self):
         result = build_speleothem_proxy_evidence(632, 1098)
@@ -91,6 +95,8 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertTrue(all(item["selected_period_status"] in {"OVERLAPS_REQUESTED_CE_PERIOD", "REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD"} for item in result["regional_evidence_records"]))
         self.assertTrue(result["regional_evidence_period_unresolved"])
         self.assertTrue(result["historical_map_catalog"])
+        self.assertEqual(result["analysis_conclusion"]["algorithm"], "EVIDENCE_GATED_RULES_V1")
+        self.assertIn("regional_assignment_unresolved", result["analysis_conclusion"]["limitations_codes"])
 
     def test_ml_readiness_does_not_promote_pending_or_legacy_caches(self):
         result = build_ml_readiness()
