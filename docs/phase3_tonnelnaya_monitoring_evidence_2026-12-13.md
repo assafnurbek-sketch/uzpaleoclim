@@ -169,7 +169,7 @@ NOAA also exposes the Cai et al. (2017) Kesang Holocene speleothem archive (data
 
 ## 10. New usable proxy-evidence pipeline
 
-Added `scripts/build_speleothem_proxy_evidence.py` and regression tests in `tests/test_speleothem_proxy_evidence.py`. The pipeline reads NOAA source tables for TON-1, TON-2, KS06A-H, KS08-2-H and KS08-6, and produces:
+Added `scripts/build_speleothem_proxy_evidence.py` and regression tests in `tests/test_speleothem_proxy_evidence.py`. The pipeline reads NOAA source tables for TON-1, TON-2, KS06A-H, KS08-2-H and KS08-6. It normalizes the Kesang H-series age column from cal ka BP to cal yr BP using the source-declared unit, and retains the other series' cal yr BP ages. The five cores provide 6,489 measurements per isotope (12,978 isotope-observation rows total) and ten independent core/isotope series. It produces:
 
 - `speleothem_proxy_evidence_indices.csv`: separate δ18O and δ13C rows for each core, original ‰ VPDB values, cal yr BP ages and within-core standardized values.
 - `speleothem_proxy_evidence_manifest.json`: source series counts, coverage, interpretation contract and limitations.
@@ -182,6 +182,6 @@ The pipeline deliberately does **not**:
 - interpolate missing observations or extrapolate beyond a record;
 - invent per-row age uncertainties.
 
-Each core and isotope remains an independent evidence stream. The within-core z-score is a relative standardized proxy value, not a physical climate variable and not an absolute cross-core comparison. The scientific-validation workflow now runs this product and uploads it as the `speleothem-proxy-evidence` artifact.
+Each core and isotope remains an independent evidence stream. The within-core z-score is a relative standardized proxy value, not a physical climate variable and not an absolute cross-core comparison. No source age or isotope value is altered; only the declared age unit is normalized for a common output axis. The scientific-validation workflow now runs this product and uploads it as the `speleothem-proxy-evidence` artifact.
 
 **Updated status:** δ18O and δ13C are eligible as published proxy evidence for paleo interpretation. Only the site-specific modern instrumental transfer-function calibration remains pending. The count of scientifically calibrated transfer-function models remains **0**.
