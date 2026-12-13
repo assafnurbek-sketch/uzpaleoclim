@@ -192,8 +192,8 @@ def build_case18(root: Path) -> dict[str, Any]:
         }
         for row in regional
         if row["archaeobotany"].get("sample_count_note")
-        and "Table 1" in row["archaeobotany"]["sample_count_note"]
-        and "results text" in row["archaeobotany"]["sample_count_note"]
+        and "table 1" in row["archaeobotany"]["sample_count_note"].lower()
+        and "results text" in row["archaeobotany"]["sample_count_note"].lower()
     ]
     return {
         "case_id": 18,
