@@ -1981,34 +1981,7 @@ function renderAnalysisData(data) {
 }
 
 async function runAll() {
-  const btn = document.getElementById("runBtn");
-  const errorBox = document.getElementById("analysisErrorBox");
-  btn.disabled = true; btn.innerText = currentLang === "en" ? "Computing..." : "Hisoblanmoqda...";
-  if (errorBox) errorBox.style.display = "none";
-  document.getElementById("outputArea").style.display = "none";
-  const q = new URLSearchParams({
-    name: document.getElementById("siteName").value, lat: document.getElementById("lat").value,
-    lon: document.getElementById("lon").value, start: document.getElementById("start").value,
-    end: document.getElementById("end").value, step: document.getElementById("step").value
-  });
-  try {
-    const resp = await fetch("/api/run_all?" + q.toString());
-    const data = await resp.json();
-    if (!resp.ok || data.error) {
-      throw new Error(data.error || ("Analysis request failed with HTTP " + resp.status));
-    }
-    renderAnalysisData(data);
-    runFreeAiBot();
-    refreshExportPanel();
-  } catch (e) {
-    const message = e && e.message ? e.message : String(e);
-    if (errorBox) {
-      errorBox.innerText = (currentLang === "en" ? "Analysis unavailable: " : "Tahlil mavjud emas: ") + message;
-      errorBox.style.display = "block";
-    }
-  } finally {
-    btn.disabled = false; btn.innerText = tStr("btn_run");
-  }
+  return runCalculationMode();
 }
 
 function drawMultiSeries(svgId, seriesObj, metricKey) {
