@@ -82,6 +82,18 @@ class Case2PipelineReportTests(unittest.TestCase):
             )
             self.assertTrue(report["global_scientific_gate"]["no_synthetic_observations_created"])
 
+    def test_sisal_v82_has_no_site_match_for_repository_caves(self):
+        from scripts.audit_sisal_monitoring_match import audit
+
+        report = audit()
+        self.assertEqual(report["site_metadata_rows"], 75)
+        self.assertEqual(len(report["results"]), 2)
+        for result in report["results"]:
+            with self.subTest(site=result["proxy_site_id"]):
+                self.assertEqual(result["status"], "NO_EXACT_MONITORING_SITE_MATCH")
+                self.assertEqual(result["matched_site_ids"], [])
+                self.assertGreater(result["nearest_sisal_site"]["distance_km"], 1000)
+
     def test_report_explains_synthetic_benchmark_limit(self):
         report = {
             "overall_status": "PIPELINE_COMPLETED_WITH_SCIENTIFIC_BLOCKERS",
