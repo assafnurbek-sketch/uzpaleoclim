@@ -199,6 +199,15 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertEqual(payload["report"]["scientific_reconstruction_status"], "BLOCKED")
         self.assertEqual(handler.headers["Cache-Control"], "no-store")
 
+    def test_analysis_results_are_rendered_as_structured_bilingual_report(self):
+        self.assertIn('id="analysisInterpretationReport"', app_web.HTML_PAGE)
+        self.assertIn("REPORT_I18N", app_web.HTML_PAGE)
+        self.assertIn("Analysis results and scientific conclusions", app_web.HTML_PAGE)
+        self.assertIn("Tahlil natijalari va ilmiy xulosa", app_web.HTML_PAGE)
+        self.assertIn("lastInterpretationReport) renderAnalysisInterpretationReport", app_web.HTML_PAGE)
+        self.assertIn('fetch("/api/analysis_report?', app_web.HTML_PAGE)
+        self.assertIn("lastSpeleothemProxyData) renderSpeleothemProxySummary", app_web.HTML_PAGE)
+
     def test_analysis_report_api_requires_explicit_period(self):
         handler = FakeHandler("/api/analysis_report")
         UnifiedPaleoHandler.do_GET(handler)
