@@ -148,7 +148,7 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     # Speleothem evidence is an independent archive inventory. Its period
     # filter belongs to the dedicated speleothem panel, not the site-analysis
     # window supplied to this endpoint.
-    proxy_evidence = build_speleothem_proxy_evidence()
+    proxy_evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
     result["speleothem_proxy_evidence"] = {
         key: value for key, value in proxy_evidence.items() if key not in {"records", "manifest"}
     }
