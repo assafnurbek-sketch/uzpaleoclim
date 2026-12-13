@@ -148,7 +148,7 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     # Speleothem evidence is an independent archive inventory. Its period
     # filter belongs to the dedicated speleothem panel, not the site-analysis
     # window supplied to this endpoint.
-    proxy_evidence = build_speleothem_proxy_evidence()
+    proxy_evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
     result["speleothem_proxy_evidence"] = {
         key: value for key, value in proxy_evidence.items() if key not in {"records", "manifest"}
     }
@@ -182,9 +182,33 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
         if isinstance(item, dict) and item.get("id")
     }
     groups = registry.get("evidence_groups")
-    units = registry.get("comparison_units")
-    if not isinstance(groups, list) or not isinstance(units, list):
+    configured_units = registry.get("comparison_units")
+    geography_units = geography_registry.get("regions")
+    if not isinstance(groups, list) or not isinstance(configured_units, list) or not isinstance(geography_units, list):
         raise ValueError("Oasis comparison registry is missing comparison units or evidence groups.")
+    # The geography registry is the open-ended national inventory. The older
+    # comparison registry only contains two initial case studies; do not let
+    # that pilot list hard-code the platform's available regions.
+    configured_by_id = {item.get("id"): item for item in configured_units if isinstance(item, dict) and item.get("id")}
+    units = []
+    for geography_unit in geography_units:
+        if not isinstance(geography_unit, dict) or not geography_unit.get("id"):
+            continue
+        configured = configured_by_id.get(geography_unit["id"], {})
+        units.append({
+            **geography_unit,
+            **configured,
+            "id": geography_unit["id"],
+            "name": configured.get("name") or {
+                "uz": geography_unit.get("name_uz", geography_unit["id"]),
+                "en": geography_unit.get("name_en", geography_unit["id"]),
+            },
+            "unit_type": configured.get("unit_type") or geography_unit.get("unit_type", "historical_region"),
+            "current_region_geometry_status": configured.get("current_region_geometry_status") or geography_unit.get("geometry_status", "not_documented"),
+            "site_membership_status": configured.get("site_membership_status") or geography_unit.get("site_membership_status", "unresolved"),
+            "hydrology_summary": configured.get("hydrology_summary") or geography_unit.get("hydro_systems", []),
+            "notes": configured.get("notes", []),
+        })
 
     inventory = build_data_analysis(start_ce, end_ce)["data_analysis"]
     datasets = inventory.get("datasets", [])
@@ -288,7 +312,7 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
         "regional_evidence_records": [
             item for item in regional_evidence.get("records", [])
             if isinstance(item, dict)
-            and set(item.get("region_ids", [])) & {"fergana_valley", "tashkent_oasis"}
+            and set(item.get("region_ids", [])) & {unit.get("id") for unit in comparison_units}
         ],
         "historical_map_catalog": map_catalog.get("records", []),
         "historical_map_catalog_status": map_catalog.get("status"),
