@@ -771,7 +771,7 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
 
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
-    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
+    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.</p>
     <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
@@ -940,9 +940,9 @@ const I18N = {
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
     cmp_d: "Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):",
-    lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
-    btn_add: "+ Ro'yxatga qo'shish",
-    btn_cmp: "Tanlanganlarni Solishtirish",
+    lbl_cmpsel: "Yodgorliklar katalogi (voha mansubligi hali tasdiqlanmagan)",
+    btn_add: "+ Nomzod yodgorlikni tanlash",
+    btn_cmp: "Farg‘ona–Choch–Iloq dalillarini solishtirish",
     lbl_m1: "1-Grafik aspekti:", lbl_m2: "2-Grafik aspekti:",
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
@@ -2689,6 +2689,9 @@ async function runCalculationMode() {
       lines.push("REQUESTED PERIOD: " + inventory.requested_period_ce.start + "–" + inventory.requested_period_ce.end + " CE");
       lines.push("FORMULA REGISTRY: " + inventory.formula_registry.formula_count + " entries");
       lines.push("SCIENTIFICALLY CALIBRATED MODELS: " + inventory.calibration.scientifically_calibrated_models);
+      lines.push("EXPLORATORY ALLOWLIST: " + (inventory.formula_registry.exploratory_allowlisted_count ?? "not reported") + "; runtime implementations: " + (inventory.formula_registry.runtime_implemented_count ?? "not reported"));
+      lines.push("ML READINESS: " + (data.ml_readiness?.status ?? "not reported"));
+      for (const blocker of (data.ml_readiness?.blockers || [])) lines.push("  ML blocker: " + blocker);
       for (const item of inventory.datasets || []) {
         lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status);
         lines.push("  Coverage: " + item.coverage_for_requested_period + " | rows: " + (item.rows ?? "not recorded"));
