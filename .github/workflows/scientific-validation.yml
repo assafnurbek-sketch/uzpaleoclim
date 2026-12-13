@@ -166,7 +166,7 @@ jobs:
         with:
           name: case8-final-integration
           path: |
-            \${{ runner.temp }}/case8-final-integration/case8_integration_manifest.json
-            \${{ runner.temp }}/case8-final-integration/case8_integration_report.md
+            ${{ runner.temp }}/case8-final-integration/case8_integration_manifest.json
+            ${{ runner.temp }}/case8-final-integration/case8_integration_report.md
           if-no-files-found: error
           retention-days: 90
