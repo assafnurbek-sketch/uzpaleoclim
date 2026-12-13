@@ -20,7 +20,7 @@ Regional information enters reconstruction workflows as contextual covariates, s
 A site can receive confirmed regional context only when its region membership has a citable source and the evidence is chronologically compatible. A coordinate-in-bounding-box match returns a candidate only and cannot be passed to a scientific reconstruction as confirmed background context.
 
 ## Source radar
-The weekly source radar searches Crossref and OpenAlex for publications using national and region-specific topics. It deduplicates DOI/work records and uploads a review queue. Metadata hits do not prove a historical boundary, site attribution or dataset suitability. Human review must record full-text/map inspection, chronology, geographic relevance, access/licence, evidence class and acceptance/rejection rationale.
+The weekly source radar searches Crossref and OpenAlex for publications and DataCite for research-data records using national and region-specific topics. It deduplicates DOI/work records and uploads a review queue. Metadata hits do not prove a historical boundary, site attribution or dataset suitability. Human review must record full-text/map inspection, chronology, geographic relevance, access/licence, evidence class and acceptance/rejection rationale.
 
 ## Initial candidate data sources
 - ERA5-Land: modern gridded land reanalysis, not historical observation; cite the CDS catalogue and Copernicus attribution: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land and https://confluence.ecmwf.int/pages/viewpage.action?pageId=462906181.
