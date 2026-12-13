@@ -38,6 +38,12 @@ class EvidenceAnalysisTests(unittest.TestCase):
                 "BLOCKED_UNTIL_REGIONALLY_ASSIGNED_EVIDENCE_EXISTS",
             )
         self.assertTrue(all(item["region_assignment"] == "NOT_ESTABLISHED" for item in result["dataset_evidence"]))
+        self.assertTrue(result["source_catalog"])
+        self.assertTrue(result["regional_evidence_records"])
+        self.assertTrue(result["historical_map_catalog"])
+        for unit in result["comparison_units"]:
+            self.assertTrue(unit["site_candidates"])
+            self.assertTrue(all(site["membership_status"] == "UNRESOLVED_CANDIDATE_ONLY" for site in unit["site_candidates"]))
 
     def test_ml_readiness_does_not_promote_pending_or_legacy_caches(self):
         result = build_ml_readiness()
