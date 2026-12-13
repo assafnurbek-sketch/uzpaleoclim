@@ -15,9 +15,11 @@ from pathlib import Path
 from typing import Any
 
 REQUIRED_REVIEW_FIELDS = {
-    "region_id", "source_map_id", "source_reference", "valid_period_start",
-    "valid_period_end", "review_status", "georeferencing_rmse",
-    "positional_uncertainty_m", "geometry_sha256",
+    "region_id", "geometry", "crs", "source_map_id", "source_reference",
+    "map_scale", "georeferencing_control_points", "georeferencing_rmse",
+    "digitisation_method", "digitised_by", "reviewer", "positional_uncertainty_m",
+    "valid_period_start", "valid_period_end", "geometry_sha256", "licence",
+    "review_status",
 }
 
 
@@ -75,6 +77,12 @@ def compute_metrics(
             geometry_crs, dataset.crs, geometry, precision=8
         )
         image, transform = mask(dataset, [projected_geometry], crop=True, filled=False)
+        from rasterio.features import geometry_mask
+        polygon_pixels = geometry_mask(
+            [projected_geometry], out_shape=image.shape[-2:],
+            transform=transform, invert=True, all_touched=False,
+        )
+        polygon_pixel_count = int(polygon_pixels.sum())
         values = np.ma.asarray(image[0], dtype="float64")
         valid = ~np.ma.getmaskarray(values)
         data = values.filled(np.nan)
@@ -100,7 +108,9 @@ def compute_metrics(
             "valid_pixel_count": valid_count,
             "pixel_area_m2": pixel_area,
             "valid_pixel_area_km2": coverage / 1_000_000,
-            "coverage_fraction": None,
+            "coverage_fraction": (
+                valid_count / polygon_pixel_count if polygon_pixel_count else None
+            ),
             "elevation_mean_m": float(np.mean(valid_values)),
             "elevation_median_m": float(np.median(valid_values)),
             "elevation_min_m": float(np.min(valid_values)),
@@ -118,6 +128,9 @@ def compute_metrics(
                 "end": metadata["valid_period_end"],
             },
             "geometry_source_id": metadata["source_map_id"],
+            "geometry_crs_at_review": metadata["crs"],
+            "geometry_map_scale": metadata["map_scale"],
+            "geometry_licence": metadata["licence"],
             "geometry_source_reference": metadata["source_reference"],
             "geometry_review_status": metadata["review_status"],
             "geometry_georeferencing_rmse": metadata["georeferencing_rmse"],
