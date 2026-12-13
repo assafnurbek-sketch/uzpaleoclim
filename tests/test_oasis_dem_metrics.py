@@ -2,7 +2,7 @@ import hashlib
 import json
 import unittest
 
-from scripts.metrics_oasis_dem import REQUIRED_REVIEW_FIELDS, validate_review
+from scripts.metrics_oasis_dem import validate_review
 
 
 class OasisDemMetricGateTests(unittest.TestCase):
@@ -13,7 +13,15 @@ class OasisDemMetricGateTests(unittest.TestCase):
         }
         self.metadata = {
             "region_id": "test_oasis",
+            "geometry": self.geometry,
+            "crs": "EPSG:32642",
             "source_map_id": "MAP-001",
+            "map_scale": "1:50000",
+            "georeferencing_control_points": [{"id": "cp1", "x": 1, "y": 2}],
+            "digitisation_method": "manual",
+            "digitised_by": "researcher",
+            "reviewer": "reviewer",
+            "licence": "CC-BY-4.0",
             "source_reference": "https://example.org/map",
             "valid_period_start": 700,
             "valid_period_end": 900,
