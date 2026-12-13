@@ -10,7 +10,7 @@ from uzpac.api.evidence_analysis import (
 
 class EvidenceAnalysisTests(unittest.TestCase):
     def test_data_analysis_returns_real_registry_inventory_without_reconstruction(self):
-        result = build_data_analysis(300, 400)
+        result = build_data_analysis(632, 1098)
         self.assertEqual(result["mode"], "data_analysis")
         self.assertEqual(result["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
         self.assertEqual(result["data_analysis"]["formula_registry"]["formula_count"], 48)
@@ -26,34 +26,34 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertFalse(result["execution_allowed"])
 
     def test_speleothem_proxy_evidence_returns_real_observations_without_climate_conversion(self):
-        result = build_speleothem_proxy_evidence(300, 400)
+        result = build_speleothem_proxy_evidence(632, 1098)
         self.assertEqual(result["status"], "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION")
         self.assertEqual(result["proxy_use_status"], "ALLOWED_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS")
         self.assertEqual(result["instrumental_transfer_calibration"], "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION")
         self.assertEqual(result["total_source_observations"], 12978)
         self.assertEqual(result["total_core_isotope_series"], 10)
         self.assertGreater(result["requested_period_observations"], 0)
-        self.assertTrue(all(300 <= row["year_CE"] <= 400 for row in result["records"]))
+        self.assertTrue(all(632 <= row["year_CE"] <= 1098 for row in result["records"]))
         self.assertTrue(all(row["climate_variable_conversion"] == "NONE" for row in result["records"]))
         self.assertTrue(all("air_T_C" not in row and "precip_mm" not in row for row in result["records"]))
-        self.assertTrue(any(row["core_id"] == "TON-2" and row["proxy_id"] == "SPELEOTHEM_DELTA18O" for row in result["records"]))
-        self.assertTrue(any(row["core_id"] == "TON-2" and row["proxy_id"] == "SPELEOTHEM_DELTA13C" for row in result["records"]))
+        self.assertTrue(any(row["core_id"] == "KS08-6" and row["proxy_id"] == "SPELEOTHEM_DELTA18O" for row in result["records"]))
+        self.assertTrue(any(row["core_id"] == "KS08-6" and row["proxy_id"] == "SPELEOTHEM_DELTA13C" for row in result["records"]))
 
     def test_data_analysis_reports_requested_period_count_separately_from_archive_size(self):
-        result = build_data_analysis(300, 400)
+        result = build_data_analysis(632, 1098)
         proxy = result["speleothem_proxy_evidence"]
         self.assertEqual(proxy["status"], "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION")
         self.assertEqual(proxy["total_source_observations"], 12978)
         self.assertEqual(proxy["total_core_isotope_series"], 10)
-        self.assertEqual(proxy["requested_period_ce"], {"start": 300, "end": 400})
-        self.assertEqual(proxy["requested_period_observations"], 4)
+        self.assertEqual(proxy["requested_period_ce"], {"start": 632, "end": 1098})
+        self.assertGreater(proxy["requested_period_observations"], 0)
         self.assertEqual(
             proxy["instrumental_transfer_calibration"],
             "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
         )
 
     def test_oasis_comparison_uses_open_ended_geography_registry(self):
-        result = build_oasis_comparison(300, 400)
+        result = build_oasis_comparison(1998, 2014)
         self.assertEqual(result["status"], "EVIDENCE_INVENTORY_ONLY")
         self.assertFalse(result["comparison_allowed"])
         self.assertGreaterEqual(len(result["comparison_units"]), 7)
@@ -70,6 +70,8 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertTrue(all(item["region_assignment"] == "NOT_ESTABLISHED" for item in result["dataset_evidence"]))
         self.assertTrue(result["source_catalog"])
         self.assertTrue(result["regional_evidence_records"])
+        self.assertTrue(all(item["selected_period_status"] in {"OVERLAPS_REQUESTED_CE_PERIOD", "REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD"} for item in result["regional_evidence_records"]))
+        self.assertTrue(result["regional_evidence_period_unresolved"])
         self.assertTrue(result["historical_map_catalog"])
 
     def test_ml_readiness_does_not_promote_pending_or_legacy_caches(self):

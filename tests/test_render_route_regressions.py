@@ -146,7 +146,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         compare.assert_not_called()
 
     def test_data_analysis_api_returns_descriptive_inventory_only(self):
-        handler = FakeHandler("/api/data_analysis?start=300&end=400")
+        handler = FakeHandler("/api/data_analysis?start=650&end=700")
         UnifiedPaleoHandler.do_GET(handler)
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(handler.status, 200)
@@ -155,6 +155,98 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertFalse(payload["calculation_executed"])
         self.assertFalse(payload["scientific_reconstruction"])
         self.assertEqual(payload["data_analysis"]["formula_registry"]["formula_count"], 48)
+        self.assertEqual(
+            payload["speleothem_proxy_evidence"]["requested_period_ce"],
+            {"start": 650, "end": 700},
+        )
+        self.assertEqual(
+            payload["speleothem_proxy_evidence"]["total_source_observations"], 12978
+        )
+
+    def test_analysis_apis_reject_missing_period_instead_of_using_a_default(self):
+        for path in ("/api/data_analysis", "/api/oasis_comparison"):
+            handler = FakeHandler(path)
+            UnifiedPaleoHandler.do_GET(handler)
+            self.assertNotEqual(handler.status, 200, path)
+            payload = json.loads(handler.body.getvalue().decode("utf-8"))
+            self.assertIn("start and end", str(payload).lower())
+
+    def test_main_analysis_form_has_no_default_site_or_fixed_period(self):
+        self.assertNotIn('id="siteName" value="Axsikent', app_web.HTML_PAGE)
+        self.assertNotIn('id="start" type="number" value="300"', app_web.HTML_PAGE)
+        self.assertNotIn('id="end" type="number" value="400"', app_web.HTML_PAGE)
+        self.assertIn('value="" selected disabled', app_web.load_presets_and_options()[1])
+
+    def test_speleothem_panel_uses_the_shared_main_analysis_period(self):
+        self.assertNotIn('id="speleothemStart"', app_web.HTML_PAGE)
+        self.assertNotIn('id="speleothemEnd"', app_web.HTML_PAGE)
+        self.assertIn('document.getElementById("start").value.trim()', app_web.HTML_PAGE)
+        self.assertIn('await analyzeSpeleothemProxyEvidence();', app_web.HTML_PAGE)
+
+    def test_regional_evidence_is_separated_by_requested_period(self):
+        handler = FakeHandler("/api/oasis_comparison?start=1998&end=2014")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["requested_period_ce"], {"start": 1998, "end": 2014})
+        for record in payload["regional_evidence_records"]:
+            self.assertIn(
+                record["selected_period_status"],
+                {
+                    "OVERLAPS_REQUESTED_CE_PERIOD",
+                    "REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD",
+                },
+            )
+            for value in record.get("reported_values", []):
+                self.assertTrue(1998 <= value["year"] <= 2014)
+        self.assertGreater(
+            payload["regional_evidence_period_counts"]["period_unresolved"], 0
+        )
+
+    def test_proxy_records_are_filtered_and_sorted_for_requested_period(self):
+        from uzpac.api.evidence_analysis import build_speleothem_proxy_evidence
+
+        evidence = build_speleothem_proxy_evidence(632, 1098)
+        records = evidence["records"]
+        self.assertTrue(records)
+        self.assertTrue(all(632 <= row["year_CE"] <= 1098 for row in records))
+        keys = [
+            (row["year_CE"], row["site_id"], row["core_id"], row["proxy_id"],
+             str(row.get("sample_id", "")))
+            for row in records
+        ]
+        self.assertEqual(keys, sorted(keys))
+        series_keys = [
+            (row["site_id"], row["core_id"], row["proxy_id"])
+            for row in evidence["series"]
+        ]
+        self.assertEqual(series_keys, sorted(series_keys))
+
+    def test_ui_region_catalog_uses_all_oasis_geography_registry_units(self):
+        catalog = app_web.load_oasis_region_catalog()
+        region_ids = {item["id"] for item in catalog["regions"]}
+        self.assertEqual(len(region_ids), 13)
+        self.assertTrue({
+            "fergana_valley",
+            "tashkent_oasis",
+            "qashqadaryo_kesh_nakhshab",
+            "aral_amudarya_delta_uz",
+            "sherabad_oasis",
+        }.issubset(region_ids))
+        qashqadaryo = next(
+            item for item in catalog["regions"]
+            if item["id"] == "qashqadaryo_kesh_nakhshab"
+        )
+        self.assertEqual(qashqadaryo["site_registry_legacy_ids"], ["qashqadaryo"])
+
+    def test_root_page_uses_no_store_and_registry_driven_region_catalog(self):
+        handler = FakeHandler("/")
+        UnifiedPaleoHandler.do_GET(handler)
+        page = handler.body.getvalue().decode("utf-8")
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(handler.headers["Cache-Control"], "no-store")
+        self.assertIn('"id": "sherabad_oasis"', page)
+        self.assertIn("Hududiy dalillarni ko‘rish", page)
 
     def test_oasis_comparison_api_returns_evidence_matrix_not_numeric_ranking(self):
         handler = FakeHandler("/api/oasis_comparison?start=300&end=400")
@@ -163,9 +255,15 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertEqual(handler.status, 200)
         self.assertEqual(payload["status"], "EVIDENCE_INVENTORY_ONLY")
         self.assertFalse(payload["comparison_allowed"])
-        self.assertGreaterEqual(len(payload["comparison_units"]), 7)
+        self.assertEqual(len(payload["comparison_units"]), 13)
         comparison_ids = {item["id"] for item in payload["comparison_units"]}
-        self.assertTrue({"fergana_valley", "tashkent_oasis"}.issubset(comparison_ids))
+        self.assertTrue({
+            "fergana_valley",
+            "tashkent_oasis",
+            "qashqadaryo_kesh_nakhshab",
+            "aral_amudarya_delta_uz",
+            "sherabad_oasis",
+        }.issubset(comparison_ids))
 
     def test_calibration_validation_api_exposes_phase3_phase4_gates(self):
         handler = FakeHandler("/api/calibration_validation")

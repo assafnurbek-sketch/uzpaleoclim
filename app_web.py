@@ -99,7 +99,7 @@ def classify_analysis_exception(exc):
 
 def load_presets_and_options():
     presets = {}
-    opts = []
+    opts = ['<option value="" selected disabled>-- Hudud yoki yodgorlikni tanlang --</option>']
     if os.path.exists(
         os.path.join(os.path.dirname(__file__), "data", "uzb_archaeological_sites.json")
     ):
@@ -134,6 +134,28 @@ def load_presets_and_options():
             )
     opts.append('<option value="custom">-- Ixtiyoriy koordinata --</option>')
     return presets, "\n          ".join(opts)
+
+
+def load_oasis_region_catalog():
+    """Expose the national oasis/historical-region registry to the UI filter."""
+    path = os.path.join(
+        os.path.dirname(__file__), "data", "oasis_geography_registry.json"
+    )
+    with open(path, "r", encoding="utf-8") as region_file:
+        registry = json.load(region_file)
+    regions = []
+    for item in registry.get("regions", []):
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        regions.append({
+            "id": item["id"],
+            "name": {
+                "uz": item.get("name_uz") or item["id"],
+                "en": item.get("name_en") or item["id"],
+            },
+            "site_registry_legacy_ids": item.get("site_registry_legacy_ids", []),
+        })
+    return {"regions": regions}
 
 
 HTML_PAGE = """<!doctype html>
@@ -446,7 +468,7 @@ function initUzpSidebarAndInfo() {
       sources: {
         title: "🌐 Ochiq Ilmiy Manbalar (Open Data Sources)",
         items: [
-          "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi (-300–2026 CE rekonstruksiyasi uchun).",
+          "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi; tahlil qamrovi tanlangan davr va manba mavjudligiga bog'liq.",
           "<strong>2. Copernicus ERA5-Land:</strong> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq to'lqin ekstremumlari.",
           "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100 ball) ko'rsatkichlari.",
           "<strong>4. FAO EcoCrop:</strong> Tarixiy harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligi.",
@@ -477,7 +499,7 @@ function initUzpSidebarAndInfo() {
       sources: {
         title: "🌐 Open Scientific Data Sources",
         items: [
-          "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing (-300–2026 CE reconstruction).",
+          "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing; coverage depends on the selected period and available source records.",
           "<strong>2. Copernicus ERA5-Land:</strong> Winter, Spring, Summer, and Autumn T_min, T_mean, T_max, and heatwave/cold-spell extremes.",
           "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and soil fertility scores (0–100) across oases and basins.",
           "<strong>4. FAO EcoCrop:</strong> Crop suitability modeling for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate regimes.",
@@ -761,23 +783,23 @@ initUzpSidebarAndInfo();
       </div>
       <div>
         <label data-t="lbl_name">Joy nomi</label>
-        <input id="siteName" value="Axsikent (Farg'ona vodiysi)">
+        <input id="siteName" value="" placeholder="Tanlangan obyekt nomi">
       </div>
       <div>
         <label data-t="lbl_lat">Kenglik (Lat °N)</label>
-        <input id="lat" type="number" step="0.01" value="40.88">
+        <input id="lat" type="number" step="0.01" value="" placeholder="Kenglik">
       </div>
       <div>
         <label data-t="lbl_lon">Uzunlik (Lon °E)</label>
-        <input id="lon" type="number" step="0.01" value="71.45">
+        <input id="lon" type="number" step="0.01" value="" placeholder="Uzunlik">
       </div>
       <div>
         <label data-t="lbl_start">Boshlanish (CE)</label>
-        <input id="start" type="number" value="300">
+        <input id="start" type="number" required placeholder="Boshlanish yili">
       </div>
       <div>
         <label data-t="lbl_end">Tugash (CE)</label>
-        <input id="end" type="number" value="400">
+        <input id="end" type="number" required placeholder="Tugash yili">
       </div>
       <div>
         <label data-t="lbl_step">Qadam (yil)</label>
@@ -990,11 +1012,8 @@ initUzpSidebarAndInfo();
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
     <h3 style="margin-top:0;">G‘or izotop proksilari / Speleothem isotope proxies</h3>
-    <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Davrni bo‘sh qoldirsangiz barcha nashr qilingan qatorlar tahlil qilinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0;">
-      <div><label for="speleothemStart">Boshlanish yili (CE; manfiy = CE dan oldin)</label><input id="speleothemStart" type="number" placeholder="Barcha davr"></div>
-      <div><label for="speleothemEnd">Tugash yili (CE; manfiy = CE dan oldin)</label><input id="speleothemEnd" type="number" placeholder="Barcha davr"></div>
-    </div>
+    <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Faqat yuqorida tanlangan davr ichidagi manba kuzatuvlari olinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
+    <p style="font-size:12px;color:#64748b;margin:12px 0;">Bu bo‘lim yuqoridagi asosiy tahlil oynasida tanlangan boshlanish va tugash yillaridan foydalanadi. Alohida yoki yashirin davr qo‘llanmaydi.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" id="speleothemAnalyzeBtn" onclick="analyzeSpeleothemProxyEvidence()">Proksi qatorlarini tahlil qilish</button>
       <button type="button" id="speleothemProxyExportBtn" onclick="downloadSpeleothemProxyEvidence()">CSV yuklab olish</button>
@@ -1325,7 +1344,7 @@ const I18N = {
     th_yr: "Yil (CE)", th_ens: "Ansambl T (±σ)", th_feels: "Real his qil. T", th_p: "Yog'in (mm)", th_q: "Daryo Q", th_crop: "Eng mos ekin",
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
-    cmp_d: "Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.",
+    cmp_d: "Milliy geografik reyestrdagi barcha voha, vodiy va tarixiy hududlar bo‘yicha manbalar, yodgorlik nomzodlari, proksi qamrovi va vaqt oralig‘i dalillarini ko‘rsatadi. Tasdiqlanmagan chegaralar taxmin qilinmaydi.",
     lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
     lbl_regionmode: "Hudud dalili",
     region_candidate: "Nomzod (tasdiq emas)",
@@ -1335,7 +1354,7 @@ const I18N = {
     lbl_occ_end: "Mashg‘ulot oralig‘i tugashi (so‘nggi)",
     lbl_cmpsel: "Yodgorliklar katalogi (voha mansubligi hali tasdiqlanmagan)",
     btn_add: "+ Nomzod yodgorlikni tanlash",
-    btn_cmp: "Farg‘ona–Choch–Iloq dalillarini solishtirish",
+    btn_cmp: "Hududiy dalillarni ko‘rish",
     lbl_m1: "1-Grafik aspekti:", lbl_m2: "2-Grafik aspekti:",
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
@@ -1806,8 +1825,13 @@ function applyLangToDom() {
 }
 
 function regionLabel(regionId) {
-  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId);
+  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId || (r.site_registry_legacy_ids || []).includes(regionId));
   return region ? ((region.name && region.name[currentLang]) || region.id) : regionId;
+}
+
+function regionFilterIds(regionId) {
+  const region = (REGION_CATALOG.regions || []).find(r => r.id === regionId);
+  return region ? [region.id, ...(region.site_registry_legacy_ids || [])] : [regionId];
 }
 
 function renderRegionFilter() {
@@ -1898,9 +1922,10 @@ function renderCompareSiteOptions() {
     if (key !== site.site_id) return false;
     if (filter !== "all") {
       const geography = site.geography || {};
+      const filterIds = regionFilterIds(filter);
       if (regionMode === "confirmed") {
-        if (!(geography.confirmed_region_ids || []).includes(filter)) return false;
-      } else if (!(site.candidate_region_ids || []).includes(filter)) return false;
+        if (!(geography.confirmed_region_ids || []).some(id => filterIds.includes(id))) return false;
+      } else if (!(site.candidate_region_ids || []).some(id => filterIds.includes(id))) return false;
     }
     if (occupationFilter === undefined) return false;
     if (occupationFilter && !siteMatchesOccupationFilter(site, occupationFilter)) return false;
@@ -2261,9 +2286,15 @@ function showWelcome() {
 
 function applyPreset() {
   const k = document.getElementById("preset").value;
+  if (!PRESETS[k]) {
+    document.getElementById("siteName").value = "";
+    document.getElementById("lat").value = "";
+    document.getElementById("lon").value = "";
+    return;
+  }
   if (PRESETS[k]) {
     const p = PRESETS[k];
-    document.getElementById("sitename").value = p.name;
+    document.getElementById("siteName").value = p.name;
     document.getElementById("lat").value = p.lat;
     document.getElementById("lon").value = p.lon;
     const out = document.getElementById("outputArea");
@@ -2970,8 +3001,16 @@ function renderOasisEvidenceReport(data) {
   for (const source of (data.source_catalog || [])) {
     lines.push("• " + source.source_id + " | " + source.title + " | " + (source.year || "year n/a") + " | " + source.review_status + " | " + (source.url || source.doi || ""));
   }
-  lines.push("", "REGIONAL EVIDENCE RECORDS:");
-  for (const source of (data.regional_evidence_records || [])) lines.push("• " + source.id + " | " + source.status + " | " + source.citation);
+  const periodCounts = data.regional_evidence_period_counts || {};
+  lines.push("", "REGIONAL EVIDENCE FOR REQUESTED PERIOD:");
+  lines.push("Matched: " + (periodCounts.matched ?? 0)
+    + " | Outside selected period: " + (periodCounts.outside ?? 0)
+    + " | Period unresolved (not counted as selected): " + (periodCounts.period_unresolved ?? 0));
+  for (const source of (data.regional_evidence_records || [])) lines.push("• " + source.id + " | " + source.selected_period_status + " | " + source.citation);
+  lines.push("", "OUTSIDE REQUESTED PERIOD (kept separate):");
+  for (const source of (data.regional_evidence_outside_requested_period || [])) lines.push("• " + source.id + " | " + source.selected_period_status);
+  lines.push("", "PERIOD UNRESOLVED (not used as selected-period evidence):");
+  for (const source of (data.regional_evidence_period_unresolved || [])) lines.push("• " + source.id + " | " + source.study_period + " | " + source.selected_period_status);
   lines.push("", "REGISTERED DATASETS:");
   for (const item of (data.dataset_evidence || [])) {
     lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status + " | " + item.coverage_for_requested_period + " | region=" + item.region_assignment);
@@ -3011,22 +3050,17 @@ async function runExploratoryCalculation() {
 }
 
 function speleothemPeriodQuery() {
-  const start = document.getElementById("speleothemStart").value.trim();
-  const end = document.getElementById("speleothemEnd").value.trim();
-  if (Boolean(start) !== Boolean(end)) {
-    throw new Error("Davrni cheklash uchun boshlanish va tugash yilini ikkalasini ham kiriting.");
+  const start = document.getElementById("start").value.trim();
+  const end = document.getElementById("end").value.trim();
+  if (!start || !end) {
+    throw new Error("Avval asosiy tahlil bo‘limida boshlanish va tugash yilini kiriting.");
   }
-  const query = new URLSearchParams();
-  if (start && end) {
-    const startYear = Number(start);
-    const endYear = Number(end);
-    if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
-      throw new Error("CE davri butun sonlardan iborat bo‘lishi va boshlanish yili tugash yilidan katta bo‘lmasligi kerak.");
-    }
-    query.set("start", String(startYear));
-    query.set("end", String(endYear));
+  const startYear = Number(start);
+  const endYear = Number(end);
+  if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
+    throw new Error("CE davri butun sonlardan iborat bo‘lishi va boshlanish yili tugash yilidan katta bo‘lmasligi kerak.");
   }
-  return query;
+  return new URLSearchParams({start: String(startYear), end: String(endYear)});
 }
 
 function renderSpeleothemProxySummary(data) {
@@ -3108,29 +3142,40 @@ async function downloadSpeleothemProxyEvidence() {
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", analyzeSpeleothemProxyEvidence, {once:true});
-} else {
-  analyzeSpeleothemProxyEvidence();
+const speleothemSummaryTarget = document.getElementById("speleothemProxySummary");
+if (speleothemSummaryTarget) {
+  speleothemSummaryTarget.textContent = "Natijalarni ko‘rish uchun yuqorida tahlil davrini tanlang va hisoblashni boshlang.";
 }
 
 async function runAll() {
   const btn = document.getElementById("runBtn");
   const errorBox = document.getElementById("analysisErrorBox");
   const panel = document.getElementById("calculationReadinessPanel");
+  const startRaw = document.getElementById("start").value.trim();
+  const endRaw = document.getElementById("end").value.trim();
+  const startYear = Number(startRaw);
+  const endYear = Number(endRaw);
+  if (!startRaw || !endRaw || !Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
+    errorBox.textContent = currentLang === "en"
+      ? "Enter a valid start and end year. No default historical period is assumed."
+      : "Boshlanish va tugash yilini to‘liq va to‘g‘ri kiriting. Standart tarixiy davr avtomatik tanlanmaydi.";
+    errorBox.style.display = "block";
+    return;
+  }
   btn.disabled = true;
   btn.innerText = currentLang === "en" ? "Analyzing registered data..." : "Mavjud ma’lumotlar tahlil qilinmoqda...";
   errorBox.style.display = "none";
   document.getElementById("outputArea").style.display = "none";
   panel.style.display = "none";
   const q = new URLSearchParams({
-    start: document.getElementById("start").value,
-    end: document.getElementById("end").value
+    start: String(startYear),
+    end: String(endYear)
   });
   try {
     const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
     renderDataAnalysisReport(data);
+    await analyzeSpeleothemProxyEvidence();
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
     errorBox.style.display = "block";
@@ -3249,13 +3294,16 @@ function renderCompareData(data) {
 async function runCompare() {
   const btn = document.getElementById("cmpBtn");
   const status = document.getElementById("cmpFilterStatus");
+  let q;
+  try {
+    q = speleothemPeriodQuery();
+  } catch (error) {
+    if (status) status.textContent = error.message || String(error);
+    return;
+  }
   btn.disabled = true;
   btn.innerText = currentLang === "en" ? "Comparing evidence..." : "Dalillar taqqoslanmoqda...";
   if (status) status.textContent = "";
-  const q = new URLSearchParams({
-    start: document.getElementById("start").value,
-    end: document.getElementById("end").value
-  });
   try {
     const resp = await fetch("/api/oasis_comparison?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
@@ -3376,7 +3424,7 @@ function runFreeAiBot() {
   const isEn = (currentLang === "en");
   const out = document.getElementById("botOutputBox");
   const btn = document.getElementById("botRunBtn");
-  const siteRaw = (document.getElementById("siteName")?.value || "Axsikent").trim();
+  const siteRaw = (document.getElementById("siteName")?.value || "tanlangan hudud").trim();
   const cleanPlace = siteRaw.replace(/\\(.*?\\)/g, "").trim();
   const qRaw = (document.getElementById("botQueryInput")?.value || "").trim().toLowerCase();
   const topic = document.getElementById("botTopicSelect")?.value || "archaeology paleoclimate";
@@ -3763,13 +3811,12 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             presets_json = json.dumps(presets, ensure_ascii=False).replace("<", "\\u003c")
             page = HTML_PAGE.replace("__PRESETS_JSON__", presets_json)
             page = page.replace("__OPTIONS_HTML__", options_html)
-            regions_path = os.path.join(os.path.dirname(__file__), "data", "archaeological_regions.json")
-            with open(regions_path, "r", encoding="utf-8") as rf:
-                regions_catalog = json.load(rf)
+            regions_catalog = load_oasis_region_catalog()
             regions_json = json.dumps(regions_catalog, ensure_ascii=False).replace("<", "\\u003c")
             page = page.replace("__REGIONS_JSON__", regions_json)
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(page.encode("utf-8"))
 
@@ -3894,8 +3941,12 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/data_analysis":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             try:
-                start_ce = int(qs.get("start", ["300"])[0])
-                end_ce = int(qs.get("end", ["400"])[0])
+                start_raw = qs.get("start", [""])[0].strip()
+                end_raw = qs.get("end", [""])[0].strip()
+                if not start_raw or not end_raw:
+                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                start_ce = int(start_raw)
+                end_ce = int(end_raw)
                 payload = json.dumps(build_data_analysis(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -3912,8 +3963,12 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/oasis_comparison":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             try:
-                start_ce = int(qs.get("start", ["300"])[0])
-                end_ce = int(qs.get("end", ["400"])[0])
+                start_raw = qs.get("start", [""])[0].strip()
+                end_raw = qs.get("end", [""])[0].strip()
+                if not start_raw or not end_raw:
+                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                start_ce = int(start_raw)
+                end_ce = int(end_raw)
                 payload = json.dumps(build_oasis_comparison(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")

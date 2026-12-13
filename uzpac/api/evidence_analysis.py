@@ -27,6 +27,56 @@ def _load_json(relative_path: str) -> dict[str, Any]:
     return value
 
 
+def _classify_regional_evidence_period(
+    records: list[dict[str, Any]], start_ce: int, end_ce: int
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Separate period-matched, out-of-period, and undated regional evidence.
+
+    Only explicit CE bounds or machine-readable reported years are used.
+    Free-text period descriptions are not guessed or converted.
+    """
+    matched: list[dict[str, Any]] = []
+    outside: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    for source in records:
+        if not isinstance(source, dict):
+            continue
+        record = dict(source)
+        lower = record.get("period_start_ce")
+        upper = record.get("period_end_ce")
+        if type(lower) is int and type(upper) is int:
+            if lower <= end_ce and upper >= start_ce:
+                record["selected_period_status"] = "OVERLAPS_REQUESTED_CE_PERIOD"
+                matched.append(record)
+            else:
+                record["selected_period_status"] = "OUTSIDE_REQUESTED_CE_PERIOD"
+                outside.append(record)
+            continue
+
+        reported = record.get("reported_values")
+        year_values = [
+            value for value in reported
+            if isinstance(value, dict) and type(value.get("year")) is int
+        ] if isinstance(reported, list) else []
+        if year_values:
+            selected_values = [
+                value for value in year_values
+                if start_ce <= value["year"] <= end_ce
+            ]
+            if selected_values:
+                record["reported_values"] = selected_values
+                record["selected_period_status"] = "REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD"
+                matched.append(record)
+            else:
+                record["selected_period_status"] = "REPORTED_YEARS_OUTSIDE_REQUESTED_CE_PERIOD"
+                outside.append(record)
+            continue
+
+        record["selected_period_status"] = "PERIOD_NOT_MACHINE_READABLE"
+        unresolved.append(record)
+    return matched, outside, unresolved
+
+
 def build_speleothem_proxy_evidence(
     start_ce: int | None = None,
     end_ce: int | None = None,
@@ -55,6 +105,12 @@ def build_speleothem_proxy_evidence(
             selected.append(row)
             key = (row["site_id"], row["core_id"], row["proxy_id"])
             counts.setdefault(key, []).append(row)
+
+    # Stable chronological ordering makes exports and API responses reproducible.
+    selected.sort(key=lambda row: (
+        row["year_CE"], row["site_id"], row["core_id"], row["proxy_id"],
+        str(row.get("sample_id", "")),
+    ))
 
     series = []
     for source_series in manifest["series"]:
@@ -98,6 +154,9 @@ def build_speleothem_proxy_evidence(
             "maximum_value": max(values) if values else None,
         })
 
+    series.sort(key=lambda item: (
+        item["site_id"], item["core_id"], item["proxy_id"]
+    ))
     all_starts = [item["available_period_ce"]["start"] for item in series]
     all_ends = [item["available_period_ce"]["end"] for item in series]
     return {
@@ -143,6 +202,11 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     result["scientific_reconstruction"] = False
     result["calculation_executed"] = False
     result["legacy_reconstruction_used"] = False
+    inventory = result.get("data_analysis", {})
+    if isinstance(inventory.get("datasets"), list):
+        inventory["datasets"].sort(
+            key=lambda item: str(item.get("dataset_id", ""))
+        )
     result["ml_readiness"] = build_ml_readiness()
     result["calibration_validation"] = build_calibration_validation_report()
     # Speleothem evidence is an independent archive inventory. Its period
@@ -162,7 +226,7 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
 
 
 def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
-    """Compare evidence availability for Fergana and Chach–Ilak without guessing.
+    """Compare evidence availability across registered Central Asian regions.
 
     This is an evidence/readiness comparison, not a numerical climate ranking.
     """
@@ -246,6 +310,7 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             if isinstance(site, dict)
             and unit_id in (site.get("candidate_region_ids") or [])
         ]
+        candidate_sites.sort(key=lambda item: str(item.get("site_id", "")))
         geographic_record = geography_by_id.get(unit_id, {})
         comparison_units.append({
             "id": unit_id,
@@ -296,6 +361,18 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             "known_issues": item.get("known_issues", []),
         })
 
+    dataset_evidence.sort(key=lambda item: str(item.get("dataset_id", "")))
+    relevant_regional_records = [
+        item for item in regional_evidence.get("records", [])
+        if isinstance(item, dict)
+        and set(item.get("region_ids", [])) & {unit.get("id") for unit in comparison_units}
+    ]
+    regional_records, regional_outside_period, regional_period_unresolved = (
+        _classify_regional_evidence_period(relevant_regional_records, start_ce, end_ce)
+    )
+    for collection in (regional_records, regional_outside_period, regional_period_unresolved):
+        collection.sort(key=lambda item: str(item.get("id", "")))
+
     return {
         "analysis_kind": "CROSS_OASIS_EVIDENCE_COMPARISON",
         "status": "EVIDENCE_INVENTORY_ONLY",
@@ -309,11 +386,14 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
         },
         "comparison_units": comparison_units,
         "source_catalog": registry.get("source_catalog", []),
-        "regional_evidence_records": [
-            item for item in regional_evidence.get("records", [])
-            if isinstance(item, dict)
-            and set(item.get("region_ids", [])) & {unit.get("id") for unit in comparison_units}
-        ],
+        "regional_evidence_records": regional_records,
+        "regional_evidence_outside_requested_period": regional_outside_period,
+        "regional_evidence_period_unresolved": regional_period_unresolved,
+        "regional_evidence_period_counts": {
+            "matched": len(regional_records),
+            "outside": len(regional_outside_period),
+            "period_unresolved": len(regional_period_unresolved),
+        },
         "historical_map_catalog": map_catalog.get("records", []),
         "historical_map_catalog_status": map_catalog.get("status"),
         "evidence_groups": [
