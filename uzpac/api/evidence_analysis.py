@@ -1,0 +1,191 @@
+"""Read-only evidence inventory endpoints for UzPaC analysis modes.
+
+These reports summarize registered datasets and comparison evidence. They never
+run proxy-to-climate transfer functions or infer historical regional membership.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from uzpac.api.calculation_readiness import assess_calculation_readiness
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load_json(relative_path: str) -> dict[str, Any]:
+    path = (ROOT / relative_path).resolve()
+    if ROOT not in path.parents or not path.is_file():
+        raise ValueError(f"Required evidence registry is unavailable: {relative_path}")
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"Evidence registry must be a JSON object: {relative_path}")
+    return value
+
+
+def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
+    """Return descriptive dataset statistics and formula diagnostics only."""
+    if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
+        raise ValueError("A valid inclusive CE interval is required.")
+    query = {
+        "mode": ["data_analysis"],
+        "start": [str(start_ce)],
+        "end": [str(end_ce)],
+        "explicit_opt_in": ["false"],
+        "inputs_verified": ["false"],
+    }
+    result = assess_calculation_readiness(query)
+    result["analysis_kind"] = "DESCRIPTIVE_DATA_INVENTORY"
+    result["scientific_reconstruction"] = False
+    result["calculation_executed"] = False
+    result["legacy_reconstruction_used"] = False
+    return result
+
+
+def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
+    """Compare evidence availability for Fergana and Chach–Ilak without guessing.
+
+    This is an evidence/readiness comparison, not a numerical climate ranking.
+    """
+    if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
+        raise ValueError("A valid inclusive CE interval is required.")
+
+    registry = _load_json("data/oasis_comparison_registry.json")
+    groups = registry.get("evidence_groups")
+    units = registry.get("comparison_units")
+    if not isinstance(groups, list) or not isinstance(units, list):
+        raise ValueError("Oasis comparison registry is missing comparison units or evidence groups.")
+
+    inventory = build_data_analysis(start_ce, end_ce)["data_analysis"]
+    datasets = inventory.get("datasets", [])
+    formula_registry = _load_json("data/formula_registry.json")
+    formulas = formula_registry.get("formulas", [])
+    exploratory_ids = [
+        item.get("id") for item in formulas
+        if isinstance(item, dict)
+        and item.get("mode_permissions", {}).get("exploratory_reconstruction") == "ALLOW_LABELLED"
+    ]
+
+    evidence_by_id = {
+        item.get("id"): item for item in groups if isinstance(item, dict) and item.get("id")
+    }
+    comparison_units = []
+    for unit in units:
+        if not isinstance(unit, dict):
+            continue
+        unit_id = unit.get("id")
+        notes = unit.get("notes", [])
+        comparison_units.append({
+            "id": unit_id,
+            "name": unit.get("name"),
+            "unit_type": unit.get("unit_type"),
+            "site_membership_status": unit.get("site_membership_status", "unresolved"),
+            "historical_period_scope": unit.get("historical_period_scope", "not_yet_fixed"),
+            "geometry_status": unit.get("current_region_geometry_status", "not_documented"),
+            "confirmed_polygon_available": bool(unit.get("confirmed_polygon")),
+            "hydrology_summary": unit.get("hydrology_summary"),
+            "notes": notes,
+            "evidence_groups": [
+                {
+                    "id": group_id,
+                    "status": evidence_by_id.get(group_id, {}).get("status", "NOT_REGISTERED"),
+                    "acceptance_rule": evidence_by_id.get(group_id, {}).get("acceptance_rule"),
+                }
+                for group_id in (
+                    "historical_geography", "gis_geometry", "site_membership",
+                    "climate_hydrology_soil", "proxy_and_chronology", "common_time_window"
+                )
+            ],
+            "numeric_regional_comparison": "BLOCKED_UNTIL_REGIONALLY_ASSIGNED_EVIDENCE_EXISTS",
+        })
+
+    # Dataset records remain unassigned unless the source registry explicitly
+    # supplies a region identifier. Coordinate-box candidates are not promoted.
+    dataset_evidence = []
+    for item in datasets:
+        if not isinstance(item, dict):
+            continue
+        dataset_evidence.append({
+            "dataset_id": item.get("dataset_id"),
+            "path": item.get("path"),
+            "provenance_class": item.get("provenance_class"),
+            "status": item.get("status"),
+            "coverage_for_requested_period": item.get("coverage_for_requested_period"),
+            "nominal_coverage": item.get("nominal_coverage"),
+            "region_assignment": (
+                item.get("region_id") if item.get("region_id") else "NOT_ESTABLISHED"
+            ),
+            "known_issues": item.get("known_issues", []),
+        })
+
+    return {
+        "analysis_kind": "CROSS_OASIS_EVIDENCE_COMPARISON",
+        "status": "EVIDENCE_INVENTORY_ONLY",
+        "scientific_status": "NOT_SCIENTIFICALLY_VALIDATED",
+        "requested_period_ce": {"start": start_ce, "end": end_ce},
+        "comparison_registry": {
+            "id": registry.get("registry_id"),
+            "status": registry.get("status"),
+            "updated_at": registry.get("updated_at"),
+            "purpose": registry.get("purpose"),
+        },
+        "comparison_units": comparison_units,
+        "evidence_groups": [
+            {
+                "id": item.get("id"),
+                "status": item.get("status"),
+                "acceptance_rule": item.get("acceptance_rule"),
+            }
+            for item in groups if isinstance(item, dict)
+        ],
+        "dataset_evidence": dataset_evidence,
+        "formula_registry": {
+            "formula_count": formula_registry.get("formula_count"),
+            "exploratory_allowlisted_ids": exploratory_ids,
+            "scientifically_verified_count": sum(
+                1 for item in formulas
+                if isinstance(item, dict) and item.get("status") == "SCIENTIFICALLY_VERIFIED"
+            ),
+        },
+        "comparison_allowed": False,
+        "reason": (
+            "The registry does not establish authoritative period-specific oasis polygons, "
+            "cited site membership, regionally assigned proxy series, or a verified common "
+            "time window. A numerical climate ranking would therefore be unsupported."
+        ),
+        "dataset_interpretation": inventory.get("interpretation"),
+        "legacy_model_outputs_used": False,
+    }
+
+
+def build_ml_readiness() -> dict[str, Any]:
+    """Report the current real-data ML gate without fabricating a training matrix."""
+    datasets = _load_json("data/dataset_registry.json").get("datasets", [])
+    calibration = _load_json("data/calibration_registry.json")
+    calibration_policy = calibration.get("policy", {})
+    candidates = [
+        item for item in datasets
+        if isinstance(item, dict) and item.get("dataset_id") == "UZPAC-ERA5-DAILY-SITES-1950-2025"
+    ]
+    blockers = [
+        "No verified, complete target-plus-feature training matrix is registered in the repository.",
+        "The site ERA5 daily acquisition artifact is recorded as pending, not as a verified repository input.",
+        "Legacy ERA5 daily/annual/seasonal caches are explicitly marked NOT_VERIFIED and are not eligible for ML training.",
+        "Proxy chronology and archive-specific calibration remain incomplete; proxy series cannot be treated as direct instrumental targets.",
+    ]
+    return {
+        "status": "BLOCKED_NO_VERIFIED_TRAINING_MATRIX",
+        "models_available_in_pipeline": ["RandomForestRegressor", "GradientBoostingRegressor", "GaussianProcessRegressor"],
+        "benchmark_pipeline": "uzpac.science.ml_benchmark.benchmark_exploratory_models",
+        "training_matrix_available": False,
+        "scientifically_calibrated_models": calibration_policy.get("scientifically_calibrated_models", 0),
+        "scientific_approval": False,
+        "candidate_acquisition_records": candidates,
+        "blockers": blockers,
+        "claim_level": "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED",
+        "note": (
+            "The leakage-aware benchmark code and readiness checks exist, but no repository-verified "
+            "training matrix is available. The API does not substitute synthetic test data."
+        ),
+    }
