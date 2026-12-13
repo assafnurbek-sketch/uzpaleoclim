@@ -45,7 +45,8 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(proxy["status"], "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION")
         self.assertEqual(proxy["total_source_observations"], 12978)
         self.assertEqual(proxy["total_core_isotope_series"], 10)
-        self.assertGreater(proxy["requested_period_observations"], 0)
+        self.assertIsNone(proxy["requested_period_ce"])
+        self.assertEqual(proxy["requested_period_observations"], proxy["total_source_observations"])
         self.assertEqual(
             proxy["instrumental_transfer_calibration"],
             "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
