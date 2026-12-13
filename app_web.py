@@ -2912,7 +2912,7 @@ function renderDataAnalysisReport(data) {
   lines.push("", inventory.interpretation || "Coverage labels are descriptive and do not prove data absence.");
   lines.push("CALIBRATION: " + (inventory.calibration?.calibration_performed_scope || "not recorded"));
   lines.push("INDEPENDENT VALIDATION: " + (inventory.calibration?.independent_validation_scope || "not recorded"));
-  panel.textContent = lines.join("\n");
+  panel.textContent = lines.join("\\n");
   panel.style.display = "block";
 }
 
@@ -2941,7 +2941,7 @@ function renderOasisEvidenceReport(data) {
   }
   lines.push("", "REASON: " + data.reason);
   lines.push("Legacy model outputs used: " + data.legacy_model_outputs_used);
-  output.textContent = lines.join("\n");
+  output.textContent = lines.join("\\n");
   area.style.display = "block";
 }
 
