@@ -4,7 +4,7 @@
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
   "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
-  "purpose": "Read-only inventory plus reproducible exploratory calibration experiments. Exploratory fits and chronological holdout evaluation are recorded, but no proxy family is scientifically approved or promoted for production reconstruction.",
+  "purpose": "Read-only evidence inventory plus reproducible exploratory calibration experiments and published-proxy interpretation products. Published proxy observations may be used for paleo interpretation under proxy-specific evidence and chronology limits; no target-site instrumental transfer function has been scientifically calibrated.",
   "policy": {
     "calibration_performed": true,
     "calibration_performed_scope": "Exploratory tree-ring experiments only: raw RWL KYRG012-KYRG015 and separate PAGES2k v2.0.0 Kyrgyz trsgi series. New outputs are CI artifacts; existing source and result files are untouched.; a new 1950–2025 daily ERA5 site data acquisition and local FAO-56 ET0 calculation pipeline is added as a reproducible CI artifact, not a station-calibrated result.",
@@ -16,7 +16,7 @@
     "no_coefficients_replaced": true,
     "no_synthetic_observations_created": true,
     "no_existing_results_overwritten": true,
-    "eligibility_rule": "A dataset remains blocked for production use until source/provenance, units, temporal cadence, spatial match, chronology and uncertainty are independently verified and the model passes scientific review.",
+    "eligibility_rule": "A dataset's instrumental transfer calibration remains blocked until source/provenance, units, temporal cadence, spatial match, chronology and uncertainty are independently verified and the proxy-specific transfer model passes scientific review. This does not prohibit source-matched published proxy records from being used as paleo evidence under their interpretation contract.",
     "status_semantics": "Audit classifications and exploratory experiment states only; not a runtime execution gate and not a claim of scientifically validated calibration.",
     "proxy_use_policy": "Published speleothem proxy series may be used for paleo proxy interpretation when provenance, units, chronology and proxy-specific interpretation are preserved. Missing modern monitoring blocks site-specific instrumental transfer calibration only; it does not block proxy evidence use.",
     "transfer_calibration_policy": "Do not infer absolute temperature or precipitation from δ18O/δ13C without target-site modern monitoring, proxy-specific transfer functions and independent validation."
