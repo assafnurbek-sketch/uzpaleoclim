@@ -124,7 +124,7 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
         )
         self.assertIsInstance(error, ScientificInputUnavailable)
         self.assertEqual(error.status, 422)
-        self.assertIn("scientific verification", error.message)
+        self.assertIn("scientific verification", error.message.casefold())
 
     def test_importing_external_sources_does_not_write_cache(self):
         repo_root = Path(__file__).resolve().parents[1]
