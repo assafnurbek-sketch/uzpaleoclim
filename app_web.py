@@ -990,8 +990,16 @@ initUzpSidebarAndInfo();
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
     <h3 style="margin-top:0;">G‘or izotop proksilari / Speleothem isotope proxies</h3>
-    <p style="font-size:12px;color:#64748b;">Nashr qilingan δ¹⁸O va δ¹³C qatorlarini tanlangan CE davri bo‘yicha alohida yadro va proksi sifatida yuklab olish. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
-    <button type="button" id="speleothemProxyExportBtn" onclick="downloadSpeleothemProxyEvidence()">δ¹⁸O / δ¹³C proksi CSV yuklab olish</button>
+    <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Davrni bo‘sh qoldirsangiz barcha nashr qilingan qatorlar tahlil qilinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0;">
+      <div><label for="speleothemStart">Boshlanish yili (CE; manfiy = CE dan oldin)</label><input id="speleothemStart" type="number" placeholder="Barcha davr"></div>
+      <div><label for="speleothemEnd">Tugash yili (CE; manfiy = CE dan oldin)</label><input id="speleothemEnd" type="number" placeholder="Barcha davr"></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" id="speleothemAnalyzeBtn" onclick="analyzeSpeleothemProxyEvidence()">Proksi qatorlarini tahlil qilish</button>
+      <button type="button" id="speleothemProxyExportBtn" onclick="downloadSpeleothemProxyEvidence()">CSV yuklab olish</button>
+    </div>
+    <div id="speleothemProxySummary" aria-live="polite" style="font-size:12px;margin-top:12px;overflow-x:auto;">Tahlil yuklanmoqda…</div>
     <div id="speleothemProxyExportStatus" style="font-size:12px;color:#64748b;margin-top:8px;"></div>
   </div>
   <div id="exploratoryControls" class="card" style="margin:14px 0;">
@@ -3002,32 +3010,108 @@ async function runExploratoryCalculation() {
   }
 }
 
+function speleothemPeriodQuery() {
+  const start = document.getElementById("speleothemStart").value.trim();
+  const end = document.getElementById("speleothemEnd").value.trim();
+  if (Boolean(start) !== Boolean(end)) {
+    throw new Error("Davrni cheklash uchun boshlanish va tugash yilini ikkalasini ham kiriting.");
+  }
+  const query = new URLSearchParams();
+  if (start && end) {
+    const startYear = Number(start);
+    const endYear = Number(end);
+    if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
+      throw new Error("CE davri butun sonlardan iborat bo‘lishi va boshlanish yili tugash yilidan katta bo‘lmasligi kerak.");
+    }
+    query.set("start", String(startYear));
+    query.set("end", String(endYear));
+  }
+  return query;
+}
+
+function renderSpeleothemProxySummary(data) {
+  const target = document.getElementById("speleothemProxySummary");
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", [String.fromCharCode(34)]:"&quot;", "'":"&#39;"
+  })[char]);
+  const period = data.requested_period_ce
+    ? data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE"
+    : "barcha mavjud nashr qilingan davrlar";
+  const coverage = data.archive_coverage_ce_envelope;
+  const number = value => value == null ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:3});
+  const rows = data.series.map(item => `<tr>
+    <td>${escapeHtml(item.site_id)}</td>
+    <td>${escapeHtml(item.core_id)}</td>
+    <td>${escapeHtml(item.proxy_id)}</td>
+    <td style="text-align:right">${number(item.selected_observations)} / ${number(item.available_observations)}</td>
+    <td>${escapeHtml(number(item.available_period_ce.start) + "–" + number(item.available_period_ce.end))}</td>
+    <td>${item.selected_period_ce ? escapeHtml(number(item.selected_period_ce.start) + "–" + number(item.selected_period_ce.end)) : "—"}</td>
+    <td>${item.mean_value == null ? "—" : number(item.mean_value) + " " + escapeHtml(item.measurement_unit)}</td>
+    <td>${item.population_sd == null ? "—" : number(item.population_sd)}</td>
+    <td>${item.minimum_value == null ? "—" : number(item.minimum_value) + " … " + number(item.maximum_value)}</td>
+  </tr>`).join("");
+  target.innerHTML = `
+    <p><strong>Tanlangan qamrov:</strong> ${escapeHtml(period)} · <strong>qatorlar:</strong> ${number(data.requested_period_observations)} / ${number(data.total_source_observations)} · <strong>mustaqil qatorlar:</strong> ${number(data.total_core_isotope_series)}</p>
+    <p><strong>Arxiv qamrovi:</strong> ${number(coverage.start)}–${number(coverage.end)} (manfiy yillar CE dan oldingi davr; umumiy tashqi chegaralar, uzluksiz qamrov emas).</p>
+    <p>${escapeHtml(data.interpretation_note)} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;">
+      <thead><tr style="text-align:left;border-bottom:1px solid #cbd5e1;">
+        <th>G‘or</th><th>Yadro</th><th>Proksi</th><th style="text-align:right">Tanlangan / jami</th><th>Mavjud qamrov</th><th>Tanlangan qamrov</th><th>O‘rtacha</th><th>SD</th><th>Min–max</th>
+      </tr></thead><tbody>${rows}</tbody>
+    </table>
+    <p style="color:#64748b;margin-top:8px;">Statistikalar har bir yadro–izotop qatori ichida alohida hisoblangan. Qatorlar birlashtirilmagan; natijalar harorat yoki yog‘in miqdori emas.</p>`;
+}
+
+async function analyzeSpeleothemProxyEvidence() {
+  const button = document.getElementById("speleothemAnalyzeBtn");
+  const target = document.getElementById("speleothemProxySummary");
+  button.disabled = true;
+  target.textContent = "Nashr qilingan proksi qatorlari tahlil qilinmoqda…";
+  try {
+    const query = speleothemPeriodQuery();
+    const suffix = query.toString() ? "?" + query.toString() : "";
+    const response = await fetch("/api/speleothem_proxy_evidence.json" + suffix, {cache:"no-store"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    renderSpeleothemProxySummary(await response.json());
+  } catch (error) {
+    target.textContent = error.message || String(error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function downloadSpeleothemProxyEvidence() {
   const button = document.getElementById("speleothemProxyExportBtn");
   const status = document.getElementById("speleothemProxyExportStatus");
-  const start = document.getElementById("start").value;
-  const end = document.getElementById("end").value;
   button.disabled = true;
   status.textContent = currentLang === "en" ? "Preparing source-matched isotope proxy rows..." : "Manbaga mos izotop proksi qatorlari tayyorlanmoqda...";
   try {
-    const query = new URLSearchParams({start, end});
-    const response = await fetch("/api/speleothem_proxy_evidence.csv?" + query.toString(), {cache:"no-store"});
+    const query = speleothemPeriodQuery();
+    const suffix = query.toString() ? "?" + query.toString() : "";
+    const response = await fetch("/api/speleothem_proxy_evidence.csv" + suffix, {cache:"no-store"});
     if (!response.ok) throw new Error("HTTP " + response.status);
     const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "speleothem_proxy_evidence_" + start + "_" + end + "_CE.csv";
+    link.download = "speleothem_proxy_evidence_" +
+      (query.get("start") ?? "all") + "_" + (query.get("end") ?? "all") + "_CE.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
     status.textContent = currentLang === "en" ? "Proxy CSV prepared. Rows are source observations, not climate estimates." : "Proksi CSV tayyor. Qatorlar manba kuzatuvlari, iqlim baholari emas.";
   } catch (error) {
-    status.textContent = (currentLang === "en" ? "Proxy export unavailable: " : "Proksi eksporti mavjud emas: ") + (error.message || String(error));
+    status.textContent = (error.message || String(error));
   } finally {
     button.disabled = false;
   }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", analyzeSpeleothemProxyEvidence, {once:true});
+} else {
+  analyzeSpeleothemProxyEvidence();
 }
 
 async function runAll() {
@@ -3758,36 +3842,54 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
             return
 
-        elif parsed.path == "/api/speleothem_proxy_evidence.csv":
+        elif parsed.path in {"/api/speleothem_proxy_evidence.csv", "/api/speleothem_proxy_evidence.json"}:
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             try:
-                start_ce = int(qs.get("start", ["300"])[0])
-                end_ce = int(qs.get("end", ["400"])[0])
+                start_raw = qs.get("start", [""])[0].strip()
+                end_raw = qs.get("end", [""])[0].strip()
+                if bool(start_raw) != bool(end_raw):
+                    raise ValueError("Provide both CE bounds, or leave both empty for the full archive.")
+                start_ce = int(start_raw) if start_raw else None
+                end_ce = int(end_raw) if end_raw else None
                 evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
-                fields = [
-                    "site_id", "site_name", "core_id", "proxy_id", "age_calBP", "year_CE",
-                    "age_reference", "depth_mm", "measurement_value", "measurement_unit",
-                    "within_core_z", "standardization", "age_uncertainty_status", "source_file",
-                    "source_doi", "interpretation", "not_a_direct_measure",
-                    "climate_variable_conversion", "interpolation", "cross_core_averaging",
-                ]
-                buffer = io.StringIO()
-                writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction="ignore")
-                writer.writeheader()
-                writer.writerows(evidence["records"])
-                payload = buffer.getvalue().encode("utf-8-sig")
-                self.send_response(200)
-                self.send_header("Content-Type", "text/csv; charset=utf-8")
-                self.send_header("Content-Disposition", "attachment; filename=speleothem_proxy_evidence.csv")
-                self.send_header("Cache-Control", "no-store")
-                self.send_header("X-Content-Type-Options", "nosniff")
-                self.send_header("Content-Length", str(len(payload)))
-                self.end_headers()
-                self.wfile.write(payload)
+                if parsed.path.endswith(".json"):
+                    summary = {
+                        key: value for key, value in evidence.items()
+                        if key not in {"records", "manifest"}
+                    }
+                    payload = json.dumps(summary, ensure_ascii=False).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("X-Content-Type-Options", "nosniff")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                else:
+                    fields = [
+                        "site_id", "site_name", "core_id", "proxy_id", "age_calBP", "year_CE",
+                        "age_reference", "depth_mm", "measurement_value", "measurement_unit",
+                        "within_core_z", "standardization", "age_uncertainty_status", "source_file",
+                        "source_doi", "interpretation", "not_a_direct_measure",
+                        "climate_variable_conversion", "interpolation", "cross_core_averaging",
+                    ]
+                    buffer = io.StringIO()
+                    writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction="ignore")
+                    writer.writeheader()
+                    writer.writerows(evidence["records"])
+                    payload = buffer.getvalue().encode("utf-8-sig")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Disposition", "attachment; filename=speleothem_proxy_evidence.csv")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("X-Content-Type-Options", "nosniff")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
             except (ValueError, TypeError) as exc:
                 self._send_api_error(RequestValidationError(str(exc)))
             except Exception as exc:
-                self._log_analysis_failure("/api/speleothem_proxy_evidence.csv", exc)
+                self._log_analysis_failure(parsed.path, exc)
 
         elif parsed.path == "/api/data_analysis":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)

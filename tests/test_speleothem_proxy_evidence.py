@@ -8,6 +8,7 @@ from scripts.build_speleothem_proxy_evidence import (
     parse_noaa_speleothem_file,
     write_proxy_product,
 )
+from uzpac.api.evidence_analysis import build_speleothem_proxy_evidence
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +93,39 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
                 self.assertIsNone(uncertainty)
                 self.assertIsNotNone(row["lower_bracketing_age_calBP"])
                 self.assertIsNotNone(row["upper_bracketing_age_calBP"])
+
+    def test_api_defaults_to_full_archive_instead_of_a_fixed_300_400_ce_window(self):
+        evidence = build_speleothem_proxy_evidence()
+        self.assertIsNone(evidence["requested_period_ce"])
+        self.assertEqual(
+            evidence["requested_period_observations"],
+            evidence["total_source_observations"],
+        )
+        self.assertEqual(evidence["total_core_isotope_series"], len(SOURCE_SERIES) * 2)
+        self.assertEqual(len(evidence["series"]), len(SOURCE_SERIES) * 2)
+        self.assertTrue(all(item["selected_observations"] > 0 for item in evidence["series"]))
+        self.assertIsNotNone(evidence["archive_coverage_ce_envelope"]["start"])
+        self.assertIsNotNone(evidence["archive_coverage_ce_envelope"]["end"])
+
+    def test_api_period_filter_is_optional_and_does_not_change_source_archive(self):
+        full = build_speleothem_proxy_evidence()
+        selected = build_speleothem_proxy_evidence(300, 400)
+        self.assertEqual(selected["requested_period_ce"], {"start": 300, "end": 400})
+        self.assertEqual(selected["total_source_observations"], full["total_source_observations"])
+        self.assertEqual(selected["requested_period_observations"], 4)
+        populated = [
+            (item["core_id"], item["proxy_id"], item["selected_observations"])
+            for item in selected["series"] if item["selected_observations"]
+        ]
+        self.assertEqual(len(populated), 2)
+        self.assertTrue(all(core == "TON-2" and count == 2 for core, _proxy, count in populated))
+        self.assertEqual(len(selected["series"]), len(full["series"]))
+
+    def test_api_rejects_a_single_period_bound(self):
+        with self.assertRaises(ValueError):
+            build_speleothem_proxy_evidence(300, None)
+        with self.assertRaises(ValueError):
+            build_speleothem_proxy_evidence(None, 400)
 
     def test_within_core_standardized_values_are_centered_without_cross_core_mixing(self):
         records, _manifest = build_proxy_records(ROOT)
