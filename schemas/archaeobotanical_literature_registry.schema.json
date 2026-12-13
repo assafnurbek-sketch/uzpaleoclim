@@ -172,9 +172,16 @@
                   },
                   "additionalProperties": false
                 }
+              },
+              "sample_count_reports": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
               }
             },
-            "additionalProperties": true
+            "additionalProperties": false
           },
           "limitations": {
             "type": "array",
