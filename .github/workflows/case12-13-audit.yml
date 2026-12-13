@@ -1,0 +1,34 @@
+name: Case 12-13 proxy chronology and formula audit
+
+on:
+  push:
+    branches: [main, "feature/case12-13-proxy-chronology-formula-audit"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run read-only Case 12-13 audit
+        run: python scripts/audit_case12_13_proxy_chronology_formulas.py --output-dir artifacts/case12-13
+      - name: Run audit tests
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+          python -m pytest -q tests/test_case12_13_audit.py
+      - name: Upload reproducible audit bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: case12-13-proxy-chronology-formula-audit
+          path: artifacts/case12-13/
+          if-no-files-found: error
+          retention-days: 90
