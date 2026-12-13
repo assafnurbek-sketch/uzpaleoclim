@@ -109,7 +109,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(handler.status, 422)
         self.assertEqual(payload["error"], "scientific_input_unavailable")
-        self.assertIn("Occupation chronology is unresolved", payload["message"])
+        self.assertIn("Legacy site comparison is disabled", payload["message"])
         compare.assert_not_called()
 
     def test_compare_period_filter_accepts_documented_phases_in_partial_chronology(self):
@@ -140,8 +140,50 @@ class RenderRouteRegressionTests(unittest.TestCase):
             ) as compare,
         ):
             UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 422)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertIn("Legacy site comparison is disabled", payload["message"])
+        compare.assert_not_called()
+
+    def test_data_analysis_api_returns_descriptive_inventory_only(self):
+        handler = FakeHandler("/api/data_analysis?start=300&end=400")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(handler.status, 200)
-        compare.assert_called_once_with(["uzpac_site_001"], 300, 400, 10)
+        self.assertEqual(payload["mode"], "data_analysis")
+        self.assertEqual(payload["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
+        self.assertFalse(payload["calculation_executed"])
+        self.assertFalse(payload["scientific_reconstruction"])
+        self.assertEqual(payload["data_analysis"]["formula_registry"]["formula_count"], 48)
+
+    def test_oasis_comparison_api_returns_evidence_matrix_not_numeric_ranking(self):
+        handler = FakeHandler("/api/oasis_comparison?start=300&end=400")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["status"], "EVIDENCE_INVENTORY_ONLY")
+        self.assertFalse(payload["comparison_allowed"])
+        self.assertEqual(len(payload["comparison_units"]), 2)
+
+    def test_calibration_validation_api_exposes_phase3_phase4_gates(self):
+        handler = FakeHandler("/api/calibration_validation")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["scientifically_calibrated_models"], 0)
+        self.assertFalse(payload["release_gate"]["scientific_approval"])
+        self.assertEqual(
+            payload["archive_specific_calibration"]["speleothem_delta18o_delta13c"]["status"],
+            "BLOCKED_NO_MODERN_OVERLAP_ESTABLISHED",
+        )
+
+    def test_ml_readiness_api_does_not_use_unverified_training_caches(self):
+        handler = FakeHandler("/api/ml_readiness")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["status"], "BLOCKED_NO_VERIFIED_TRAINING_MATRIX")
+        self.assertFalse(payload["training_matrix_available"])
 
     def test_health_route_reports_running_version(self):
         handler = FakeHandler("/healthz")

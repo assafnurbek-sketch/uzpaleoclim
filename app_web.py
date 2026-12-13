@@ -10,14 +10,14 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from uzpaleoclim import UZB_PRESETS
-from ml_paleo_ensemble import run_ml_reconstruction
-from seasonal_paleo import run_seasonal_paleo
+# Compatibility patch points for tests and external integrations; current UI routes do not call these legacy calculations.
 from compare_sites import run_multi_site_comparison
-from soil_self_healing import get_soilgrids_profile
-from provenance_runtime import ProvenanceRun
+from ml_paleo_ensemble import run_ml_reconstruction
 from uzpac.api.security import resolve_result_download
-from uzpac.api.requests import parse_analysis_query, parse_compare_query
 from uzpac.api.calculation_readiness import assess_calculation_readiness
+from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness
+from uzpac.api.calibration_validation import build_calibration_validation_report
+from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
     APIError,
     InternalAnalysisError,
@@ -30,7 +30,6 @@ from uzpac.science.formula_policy import ScientificFormulaBlocked
 from uzpac import __version__
 from uzpac.site_registry import (
     load_site_registry,
-    site_matches_occupation_filter,
 )
 
 
@@ -987,6 +986,18 @@ initUzpSidebarAndInfo();
   </div>
 
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
+  <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
+  <div id="exploratoryControls" class="card" style="margin:14px 0;">
+    <h3 style="margin-top:0;">Exploratory hisoblash / EXPLORATORY ONLY</h3>
+    <p style="font-size:12px;color:#64748b;">Faqat formula registrida ALLOW_LABELLED ruxsati va runtime allowlist mavjud bo‘lsa bajariladi. Manba metama’lumotlari foydalanuvchi tomonidan deklaratsiya qilinadi, mustaqil tekshirilmaydi.</p>
+    <div class="grid">
+      <div><label for="exploratoryFormulaId">Formula ID</label><input id="exploratoryFormulaId" value="ISO-006"></div>
+      <div><label for="exploratoryOptIn">Explicit opt-in</label><label style="display:flex;gap:8px;align-items:center;"><input id="exploratoryOptIn" type="checkbox" style="width:auto;"> EXPLORATORY deb belgilashga roziman</label></div>
+    </div>
+    <label for="exploratoryRequestJson">Inputs, parameters va source_metadata (JSON)</label>
+    <textarea id="exploratoryRequestJson" rows="7" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"inputs":{},"parameters":{},"source_metadata":{"source_id":"...","source_reference":"DOI or URL","source_version":"...","retrieval_date_utc":"YYYY-MM-DD","units":"...","temporal_support":"...","spatial_support":"..."}}'></textarea>
+    <button type="button" onclick="runExploratoryCalculation()" style="margin-top:8px;">Eksperimental hisoblashni bajarish</button>
+  </div>
   <div id="outputArea" style="display:none;">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -1087,7 +1098,7 @@ initUzpSidebarAndInfo();
 
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
-    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
+    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
@@ -1127,6 +1138,11 @@ initUzpSidebarAndInfo();
       </div>
     </div>
     <p id="cmpFilterStatus" role="status" style="margin:0 0 8px;color:#92400e;font-size:12px;"></p>
+    <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Tanlangan yodgorliklar tarixiy vohaga avtomatik biriktirilmaydi. Ushbu tugma faqat Farg‘ona–Choch–Iloq dalillar reyestrini taqqoslaydi.</p>
+    <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+      <b>Farg‘ona vodiysi ↔ Choch–Iloq vohasi: dalillar qiyosi</b>
+      <pre id="oasisEvidenceOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
+    </div>
     <p id="siteClassificationDetails" style="margin:0 0 12px;color:#475569;font-size:12px;"></p>
     <div id="selectedChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
     <div id="compareResultArea" style="display:none; margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
@@ -1294,7 +1310,7 @@ const I18N = {
     th_yr: "Yil (CE)", th_ens: "Ansambl T (±σ)", th_feels: "Real his qil. T", th_p: "Yog'in (mm)", th_q: "Daryo Q", th_crop: "Eng mos ekin",
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
-    cmp_d: "Iqlim tahlilining CE oralig‘i yuqoridagi paneldan olinadi. Arxeologik mashg‘ulot oralig‘i alohida filtrlanadi va faqat hujjatlashtirilgan bosqichlar bilan ishlaydi.",
+    cmp_d: "Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.",
     lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
     lbl_regionmode: "Hudud dalili",
     region_candidate: "Nomzod (tasdiq emas)",
@@ -1302,9 +1318,9 @@ const I18N = {
     lbl_occ_convention: "Mashg‘ulot sanasi (iqlim CE oralig‘idan alohida)",
     lbl_occ_start: "Mashg‘ulot oralig‘i boshlanishi (qadimgi)",
     lbl_occ_end: "Mashg‘ulot oralig‘i tugashi (so‘nggi)",
-    lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
-    btn_add: "+ Ro'yxatga qo'shish",
-    btn_cmp: "Tanlanganlarni Solishtirish",
+    lbl_cmpsel: "Yodgorliklar katalogi (voha mansubligi hali tasdiqlanmagan)",
+    btn_add: "+ Nomzod yodgorlikni tanlash",
+    btn_cmp: "Farg‘ona–Choch–Iloq dalillarini solishtirish",
     lbl_m1: "1-Grafik aspekti:", lbl_m2: "2-Grafik aspekti:",
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
@@ -2861,31 +2877,138 @@ async function readApiJson(resp) {
   return data;
 }
 
+function renderDataAnalysisReport(data) {
+  const panel = document.getElementById("calculationReadinessPanel");
+  const inventory = data.data_analysis || {};
+  const lines = [
+    "MODE: DATA_ANALYSIS",
+    "STATUS: DESCRIPTIVE DATA INVENTORY",
+    "SCIENTIFIC RECONSTRUCTION: false",
+    "CALCULATION EXECUTED: false",
+    "REQUESTED PERIOD: " + (inventory.requested_period_ce?.start ?? "?") + "–" + (inventory.requested_period_ce?.end ?? "?") + " CE",
+    "DATASET REGISTRY ENTRIES: " + (inventory.dataset_count ?? 0),
+    "FORMULA REGISTRY: " + (inventory.formula_registry?.formula_count ?? data.formula_diagnostics?.length ?? 0),
+    "SCIENTIFICALLY CALIBRATED MODELS: " + (inventory.calibration?.scientifically_calibrated_models ?? "not recorded"),
+    "EXPLORATORY ALLOWLIST: " + (inventory.formula_registry?.exploratory_allowlisted_count ?? "not reported") + " formulas; runtime implementations: " + (inventory.formula_registry?.runtime_implemented_count ?? "not reported"),
+    "ML READINESS: " + (data.ml_readiness?.status ?? "not reported"),
+    "PHASE 3/4: " + (data.calibration_validation?.scientific_status ?? "not reported"),
+    "SCIENTIFICALLY CALIBRATED MODELS: " + (data.calibration_validation?.scientifically_calibrated_models ?? 0),
+    "BAYESIAN READINESS: " + (data.calibration_validation?.uncertainty?.bayesian_hierarchical_readiness?.status ?? "not reported"),
+    "",
+    "DATASETS:"
+  ];
+  for (const item of (inventory.datasets || [])) {
+    lines.push("• " + item.dataset_id + " | " + (item.provenance_class || "class not recorded") + " | " + item.status);
+    lines.push("  Coverage: " + item.coverage_for_requested_period + " | rows: " + (item.rows ?? "not recorded"));
+    if (item.proxy_statistics) {
+      const stats = item.proxy_statistics;
+      lines.push("  Nominal CE coverage: " + stats.nominal_calendar_coverage.start + " to " + stats.nominal_calendar_coverage.end);
+      lines.push("  Descriptive proxy stats (" + stats.value_unit + "): " + JSON.stringify(stats.full_series_statistics));
+      lines.push("  Requested-period rows: " + stats.requested_period_rows_nominal);
+      lines.push("  Chronology uncertainty: " + stats.chronology_uncertainty);
+    }
+    for (const issue of (item.known_issues || [])) lines.push("  Limitation: " + issue);
+  }
+  lines.push("", "FORMULA DIAGNOSTICS:");
+  for (const item of (data.formula_diagnostics || [])) {
+    lines.push("• " + item.id + " | " + item.status + " | " + item.permission + " | " + (item.finding || ""));
+  }
+  lines.push("", inventory.interpretation || "Coverage labels are descriptive and do not prove data absence.");
+  lines.push("CALIBRATION: " + (inventory.calibration?.calibration_performed_scope || "not recorded"));
+  lines.push("INDEPENDENT VALIDATION: " + (inventory.calibration?.independent_validation_scope || "not recorded"));
+  panel.textContent = lines.join("\\n");
+  panel.style.display = "block";
+}
+
+function renderOasisEvidenceReport(data) {
+  const area = document.getElementById("oasisEvidenceResultArea");
+  const output = document.getElementById("oasisEvidenceOutput");
+  const lines = [
+    "STATUS: " + data.status,
+    "PERIOD: " + data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE",
+    "NUMERICAL COMPARISON ALLOWED: " + data.comparison_allowed,
+    "",
+    "COMPARISON UNITS:"
+  ];
+  for (const unit of (data.comparison_units || [])) {
+    lines.push("• " + (unit.name?.uz || unit.id) + " (" + unit.id + ")");
+    lines.push("  Membership: " + unit.site_membership_status);
+    lines.push("  Historical period: " + unit.historical_period_scope);
+    lines.push("  Geometry: " + unit.geometry_status + "; confirmed polygon: " + unit.confirmed_polygon_available);
+    lines.push("  Numeric comparison: " + unit.numeric_regional_comparison);
+    for (const site of (unit.site_candidates || [])) {
+      lines.push("  Candidate site: " + site.name + " [" + site.site_id + "] @ " + site.latitude + ", " + site.longitude + " | " + site.membership_status + " | citation=" + (site.citation_status || "not recorded"));
+    }
+    for (const group of (unit.evidence_groups || [])) lines.push("  " + group.id + ": " + group.status);
+    for (const note of (unit.notes || [])) lines.push("  Limitation: " + note);
+  }
+  lines.push("", "SOURCE CATALOG (review status retained):");
+  for (const source of (data.source_catalog || [])) {
+    lines.push("• " + source.source_id + " | " + source.title + " | " + (source.year || "year n/a") + " | " + source.review_status + " | " + (source.url || source.doi || ""));
+  }
+  lines.push("", "REGIONAL EVIDENCE RECORDS:");
+  for (const source of (data.regional_evidence_records || [])) lines.push("• " + source.id + " | " + source.status + " | " + source.citation);
+  lines.push("", "REGISTERED DATASETS:");
+  for (const item of (data.dataset_evidence || [])) {
+    lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status + " | " + item.coverage_for_requested_period + " | region=" + item.region_assignment);
+  }
+  lines.push("", "REASON: " + data.reason);
+  lines.push("Legacy model outputs used: " + data.legacy_model_outputs_used);
+  output.textContent = lines.join("\\n");
+  area.style.display = "block";
+}
+
+async function runExploratoryCalculation() {
+  const button = document.querySelector("#exploratoryControls button");
+  const panel = document.getElementById("calculationReadinessPanel");
+  const errorBox = document.getElementById("analysisErrorBox");
+  try {
+    const supplied = JSON.parse(document.getElementById("exploratoryRequestJson").value || "{}");
+    const request = {
+      ...supplied,
+      formula_id: document.getElementById("exploratoryFormulaId").value.trim(),
+      explicit_opt_in: document.getElementById("exploratoryOptIn").checked
+    };
+    button.disabled = true;
+    const response = await fetch("/api/exploratory_calculate", {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(request)
+    });
+    const data = await response.json();
+    if (!response.ok || data.error) throw new Error(data.message || data.error || ("HTTP " + response.status));
+    panel.textContent = JSON.stringify(data, null, 2);
+    panel.style.display = "block";
+    errorBox.style.display = "none";
+  } catch (error) {
+    errorBox.textContent = "Exploratory calculation blocked: " + (error.message || String(error));
+    errorBox.style.display = "block";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function runAll() {
   const btn = document.getElementById("runBtn");
   const errorBox = document.getElementById("analysisErrorBox");
-  btn.disabled = true; btn.innerText = currentLang === "en" ? "Computing..." : "Hisoblanmoqda...";
-  if (errorBox) errorBox.style.display = "none";
+  const panel = document.getElementById("calculationReadinessPanel");
+  btn.disabled = true;
+  btn.innerText = currentLang === "en" ? "Analyzing registered data..." : "Mavjud ma’lumotlar tahlil qilinmoqda...";
+  errorBox.style.display = "none";
   document.getElementById("outputArea").style.display = "none";
+  panel.style.display = "none";
   const q = new URLSearchParams({
-    name: document.getElementById("siteName").value, lat: document.getElementById("lat").value,
-    lon: document.getElementById("lon").value, start: document.getElementById("start").value,
-    end: document.getElementById("end").value, step: document.getElementById("step").value
+    start: document.getElementById("start").value,
+    end: document.getElementById("end").value
   });
   try {
-    const resp = await fetch("/api/run_all?" + q.toString());
+    const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
-    renderAnalysisData(data);
-    runFreeAiBot();
-    refreshExportPanel();
-  } catch (e) {
-    const message = e && e.message ? e.message : String(e);
-    if (errorBox) {
-      errorBox.innerText = (currentLang === "en" ? "Analysis unavailable: " : "Tahlil mavjud emas: ") + message;
-      errorBox.style.display = "block";
-    }
+    renderDataAnalysisReport(data);
+  } catch (error) {
+    errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
+    errorBox.style.display = "block";
   } finally {
-    btn.disabled = false; btn.innerText = tStr("btn_run");
+    btn.disabled = false;
+    btn.innerText = tStr("btn_run");
   }
 }
 
@@ -2927,9 +3050,7 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   svg.innerHTML = `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#cbd5e1"/><text x="5" y="${padT+6}" font-size="10" fill="#64748b">${maxV.toFixed(1)}</text><text x="5" y="${h-padB}" font-size="10" fill="#64748b">${minV.toFixed(1)}</text>${paths}${legends}${xLabels}`;
 }
 
-let selectedCompareKeys = [
-  "uzpac_site_001", "uzpac_site_002", "uzpac_site_003", "uzpac_site_004", "uzpac_site_005"
-];
+let selectedCompareKeys = [];
 let lastCompareData = null;
 
 function renderCompareChips() {
@@ -2998,34 +3119,24 @@ function renderCompareData(data) {
 }
 
 async function runCompare() {
-  if (selectedCompareKeys.length < 2) { alert(currentLang === "en" ? "Select at least 2 sites." : "Kamida 2 ta yodgorlikni tanlang."); return; }
-  const occupationFilter = occupationFilterFromControls();
-  if (occupationFilter === undefined) return;
   const btn = document.getElementById("cmpBtn");
-  btn.disabled = true; btn.innerText = currentLang === "en" ? "Comparing..." : "Solishtirilmoqda...";
+  const status = document.getElementById("cmpFilterStatus");
+  btn.disabled = true;
+  btn.innerText = currentLang === "en" ? "Comparing evidence..." : "Dalillar taqqoslanmoqda...";
+  if (status) status.textContent = "";
   const q = new URLSearchParams({
-    sites: selectedCompareKeys.join(","),
     start: document.getElementById("start").value,
-    end: document.getElementById("end").value,
-    step: document.getElementById("step").value
+    end: document.getElementById("end").value
   });
-  if (occupationFilter) {
-    q.set("occupation_convention", occupationFilter.convention);
-    q.set("occupation_start", String(occupationFilter.start));
-    q.set("occupation_end", String(occupationFilter.end));
-    q.set("occupation_bp_reference_year", String(occupationFilter.bp_reference_year));
-  }
   try {
-    const resp = await fetch("/api/compare?" + q.toString());
+    const resp = await fetch("/api/oasis_comparison?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
-    renderCompareData(data);
-  } catch (e) {
-    const status = document.getElementById("cmpFilterStatus");
-    const error = "Error: " + (e && e.message ? e.message : e);
-    if (status) status.textContent = error;
-    else alert(error);
+    renderOasisEvidenceReport(data);
+  } catch (error) {
+    if (status) status.textContent = "Comparison unavailable: " + (error.message || String(error));
   } finally {
-    btn.disabled = false; btn.innerText = tStr("btn_cmp");
+    btn.disabled = false;
+    btn.innerText = tStr("btn_cmp");
   }
 }
 
@@ -3603,6 +3714,67 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
             return
 
+        elif parsed.path == "/api/data_analysis":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                start_ce = int(qs.get("start", ["300"])[0])
+                end_ce = int(qs.get("end", ["400"])[0])
+                payload = json.dumps(build_data_analysis(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/data_analysis", exc)
+
+        elif parsed.path == "/api/oasis_comparison":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                start_ce = int(qs.get("start", ["300"])[0])
+                end_ce = int(qs.get("end", ["400"])[0])
+                payload = json.dumps(build_oasis_comparison(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/oasis_comparison", exc)
+
+        elif parsed.path == "/api/calibration_validation":
+            try:
+                payload = json.dumps(build_calibration_validation_report(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/calibration_validation", exc)
+
+        elif parsed.path == "/api/ml_readiness":
+            try:
+                payload = json.dumps(build_ml_readiness(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/ml_readiness", exc)
+
         elif parsed.path == "/api/calculation_readiness":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             try:
@@ -3621,146 +3793,18 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self._log_analysis_failure("/api/calculation_readiness", exc)
 
         elif parsed.path == "/api/run_all":
-            # Deactivated by Case 6: this legacy endpoint could expose unvalidated
-            # reconstruction outputs. Keep the implementation below in history,
-            # but route users to the guarded three-mode readiness API.
-            self._send_api_error(UpstreamDataUnavailable(
-                "Legacy all-in-one calculation is disabled. Use /api/calculation_readiness "
-                "to inspect data coverage and scientific readiness."
+            self._send_api_error(ScientificInputUnavailable(
+                "Legacy all-in-one reconstruction is disabled. Use /api/data_analysis for "
+                "descriptive real-data inventory and /api/exploratory_calculate for explicitly "
+                "allowlisted, labelled exploratory calculations."
             ))
             return
-            qs = urllib.parse.parse_qs(parsed.query)
-            try:
-                request = parse_analysis_query(qs)
-            except APIError as error:
-                self._send_api_error(error)
-                return
-            if not self._acquire_analysis_lock():
-                return
-            try:
-                try:
-                    name = request["name"]
-                    lat, lon = request["lat"], request["lon"]
-                    s_ce, e_ce, step = request["start"], request["end"], request["step"]
-                    ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
-                    ml_csv = ml_html.replace(".html", ".csv")
-                    season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
-                    season_csv = season_html.replace(".html", ".csv")
-                    soil_provenance = ProvenanceRun(
-                        site_name=name,
-                        latitude=lat,
-                        longitude=lon,
-                        start_year=s_ce,
-                        end_year=e_ce,
-                    )
-                    soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
-        
-                    with open(ml_csv, "r", encoding="utf-8") as f:
-                        ml_records = [{
-                            "year_CE": int(r["year_CE"]),
-                            "RF_T_C": float(r["RF_T_C"]),
-                            "GBR_T_C": float(r["GBR_T_C"]),
-                            "GPR_T_C": float(r["GPR_T_C"]),
-                            "Ensemble_T_C": float(r["Ensemble_T_C"]),
-                            "Uncertainty_C": float(r["Uncertainty_C"]),
-                            "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
-                            "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
-                            "River_Q_m3s": float(r["River_Q_m3s"]),
-                            "Best_Crop": r["Best_Crop"],
-                        } for r in csv.DictReader(f)]
-        
-                    with open(season_csv, "r", encoding="utf-8") as f:
-                        season_records = [{
-                            "year_CE": int(r["year_CE"]),
-                            "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
-                            "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
-                            "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
-                            "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
-                        } for r in csv.DictReader(f)]
-        
-                    payload = json.dumps({
-                        "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
-                        "soil_score": soil_score,
-                        "soil_provenance": soil_provenance.to_dict(),
-                        "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
-                        "ml_records": ml_records, "season_records": season_records
-                    }, ensure_ascii=False).encode("utf-8")
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self.end_headers()
-                    self.wfile.write(payload)
-                except APIError as error:
-                    self._send_api_error(error)
-                except Exception as exc:
-                    self._log_analysis_failure("/api/run_all", exc)
-
-            finally:
-                ANALYSIS_LOCK.release()
         elif parsed.path == "/api/compare":
-            qs = urllib.parse.parse_qs(parsed.query)
-            try:
-                request = parse_compare_query(qs)
-            except APIError as error:
-                self._send_api_error(error)
-                return
-            if not self._acquire_analysis_lock():
-                return
-            try:
-                try:
-                    keys = request["sites"]
-                    occupation_filter = request["occupation_filter"]
-                    if occupation_filter:
-                        canonical_sites, _ = load_site_registry()
-                        sites_by_id = {site["site_id"]: site for site in canonical_sites}
-                        unknown = [site_id for site_id in keys if site_id not in sites_by_id]
-                        if unknown:
-                            raise RequestValidationError(
-                                "Occupation filter requires canonical site IDs: "
-                                + ", ".join(unknown[:10])
-                            )
-                        unresolved = [
-                            site_id for site_id in keys
-                            if not any(
-                                phase.get("status") == "documented"
-                                for phase in sites_by_id[site_id]["occupation_chronology"].get(
-                                    "phases", []
-                                )
-                            )
-                        ]
-                        if unresolved:
-                            raise ScientificInputUnavailable(
-                                "Occupation chronology is unresolved for selected site IDs: "
-                                + ", ".join(unresolved[:10])
-                            )
-                        nonmatching = [
-                            site_id for site_id in keys
-                            if not site_matches_occupation_filter(
-                                sites_by_id[site_id], occupation_filter
-                            )
-                        ]
-                        if nonmatching:
-                            raise ScientificInputUnavailable(
-                                "Selected sites have no documented occupation phase overlapping "
-                                "the requested occupation range: " + ", ".join(nonmatching[:10])
-                            )
-                    s_ce, e_ce, step = request["start"], request["end"], request["step"]
-                    out_html, out_csv, summary, series = run_multi_site_comparison(keys, s_ce, e_ce, step)
-                    payload = json.dumps({
-                        "start": s_ce, "end": e_ce,
-                        "html": out_html, "csv": out_csv,
-                        "summary": summary, "series": series
-                    }, ensure_ascii=False).encode("utf-8")
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self.end_headers()
-                    self.wfile.write(payload)
-                except APIError as error:
-                    self._send_api_error(error)
-                except Exception as exc:
-                    self._log_analysis_failure("/api/compare", exc)
-
-            finally:
-                ANALYSIS_LOCK.release()
+            self._send_api_error(ScientificInputUnavailable(
+                "Legacy site comparison is disabled because it depended on unvalidated reconstruction outputs. "
+                "Use /api/oasis_comparison for evidence-based Fergana–Chach–Ilak comparison."
+            ))
+            return
         elif parsed.path == "/api/feedback":
             os.makedirs("data", exist_ok=True)
             fb_path = "data/suggestions.json"
@@ -3793,6 +3837,38 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/exploratory_calculate":
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if length <= 0 or length > 1_048_576:
+                    raise ExploratoryCalculationBlocked("Exploratory request size is invalid.")
+                request = json.loads(self.rfile.read(length).decode("utf-8"))
+                result = run_exploratory_calculation(request)
+                payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except ExploratoryCalculationBlocked as exc:
+                payload = json.dumps({"ok": False, "error": "exploratory_calculation_blocked", "message": str(exc)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(422)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                payload = json.dumps({"ok": False, "error": "invalid_exploratory_request", "message": str(exc)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            return
         if parsed.path == "/api/feedback":
             try:
                 length = int(self.headers.get("Content-Length", 0))

@@ -654,8 +654,8 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
           <option value="scientific_reconstruction">3. Ilmiy tasdiqlangan rekonstruksiya / Scientific reconstruction</option>
         </select>
       </label>
-      <label>Formula ID (ixtiyoriy; vergul bilan)
-        <input id="calculationFormulaIds" type="text" placeholder="Masalan: TR-004, ISO-001" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
+      <label>Formula ID (bitta ID; masalan ISO-006)
+        <input id="calculationFormulaIds" type="text" placeholder="ISO-006" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
       </label>
     </div>
     <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px;">
@@ -663,6 +663,11 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
       Eksperimental natijalarni EXPLORATORY deb belgilashga roziman / Explicit exploratory opt-in
     </label>
     <p style="font-size:12px; color:#64748b; margin:8px 0 0;">Ilmiy rekonstruksiya faqat serverda tasdiqlangan manba, qamrov, kalibrlash va mustaqil validatsiya dalillari mavjud bo‘lsa ruxsat etiladi. Ushbu interfeys ularni o‘zi tasdiqlamaydi.</p>
+    <div style="margin-top:12px;">
+      <label for="exploratoryRequestJson">Exploratory input JSON (inputs, parameters, source_metadata)</label>
+      <textarea id="exploratoryRequestJson" rows="7" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"inputs":{},"parameters":{},"source_metadata":{"source_id":"...","source_reference":"DOI or URL","source_version":"...","retrieval_date_utc":"YYYY-MM-DD","units":"...","temporal_support":"...","spatial_support":"..."}}'></textarea>
+      <button type="button" onclick="runExploratoryCalculation()" style="margin-top:8px;">Run labelled exploratory calculation</button>
+    </div>
   </div>
   <div id="calculationReadinessPanel" class="card" style="display:none; margin-top:14px; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
@@ -766,7 +771,7 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
 
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
-    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
+    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.</p>
     <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpsel">Yodgorlikni tanlang (To'liq ro'yxat)</label>
@@ -776,6 +781,10 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
       <div><button type="button" onclick="runCompare()" id="cmpBtn" style="background:#0f766e;" data-t="btn_cmp">Tanlanganlarni Solishtirish</button></div>
     </div>
     <div id="selectedChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
+    <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+      <b>Fergana Valley ↔ Chach–Ilak: evidence comparison</b>
+      <pre id="oasisEvidenceOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
+    </div>
     <div id="compareResultArea" style="display:none; margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
         <b id="cmpTitle" style="font-size:15px;"></b>
@@ -931,9 +940,9 @@ const I18N = {
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
     cmp_d: "Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):",
-    lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
-    btn_add: "+ Ro'yxatga qo'shish",
-    btn_cmp: "Tanlanganlarni Solishtirish",
+    lbl_cmpsel: "Yodgorliklar katalogi (voha mansubligi hali tasdiqlanmagan)",
+    btn_add: "+ Nomzod yodgorlikni tanlash",
+    btn_cmp: "Farg‘ona–Choch–Iloq dalillarini solishtirish",
     lbl_m1: "1-Grafik aspekti:", lbl_m2: "2-Grafik aspekti:",
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
@@ -1972,34 +1981,7 @@ function renderAnalysisData(data) {
 }
 
 async function runAll() {
-  const btn = document.getElementById("runBtn");
-  const errorBox = document.getElementById("analysisErrorBox");
-  btn.disabled = true; btn.innerText = currentLang === "en" ? "Computing..." : "Hisoblanmoqda...";
-  if (errorBox) errorBox.style.display = "none";
-  document.getElementById("outputArea").style.display = "none";
-  const q = new URLSearchParams({
-    name: document.getElementById("siteName").value, lat: document.getElementById("lat").value,
-    lon: document.getElementById("lon").value, start: document.getElementById("start").value,
-    end: document.getElementById("end").value, step: document.getElementById("step").value
-  });
-  try {
-    const resp = await fetch("/api/run_all?" + q.toString());
-    const data = await resp.json();
-    if (!resp.ok || data.error) {
-      throw new Error(data.error || ("Analysis request failed with HTTP " + resp.status));
-    }
-    renderAnalysisData(data);
-    runFreeAiBot();
-    refreshExportPanel();
-  } catch (e) {
-    const message = e && e.message ? e.message : String(e);
-    if (errorBox) {
-      errorBox.innerText = (currentLang === "en" ? "Analysis unavailable: " : "Tahlil mavjud emas: ") + message;
-      errorBox.style.display = "block";
-    }
-  } finally {
-    btn.disabled = false; btn.innerText = tStr("btn_run");
-  }
+  return runCalculationMode();
 }
 
 function drawMultiSeries(svgId, seriesObj, metricKey) {
@@ -2039,7 +2021,7 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   svg.innerHTML = `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#cbd5e1"/><text x="5" y="${padT+6}" font-size="10" fill="#64748b">${maxV.toFixed(1)}</text><text x="5" y="${h-padB}" font-size="10" fill="#64748b">${minV.toFixed(1)}</text>${paths}${legends}${xLabels}`;
 }
 
-let selectedCompareKeys = ["site_0", "site_1", "site_2", "site_3", "site_4"];
+let selectedCompareKeys = [];
 let lastCompareData = null;
 
 function renderCompareChips() {
@@ -2103,24 +2085,59 @@ function renderCompareData(data) {
   redrawCompareCharts();
 }
 
+function renderOasisEvidenceReport(data) {
+  const area = document.getElementById("oasisEvidenceResultArea");
+  const output = document.getElementById("oasisEvidenceOutput");
+  const lines = [
+    "STATUS: " + data.status,
+    "PERIOD: " + data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE",
+    "NUMERICAL COMPARISON ALLOWED: " + data.comparison_allowed,
+    "",
+    "COMPARISON UNITS:"
+  ];
+  for (const unit of data.comparison_units || []) {
+    lines.push("• " + (unit.name?.en || unit.id) + " (" + unit.id + ")");
+    lines.push("  Membership: " + unit.site_membership_status);
+    lines.push("  Historical period: " + unit.historical_period_scope);
+    lines.push("  Geometry: " + unit.geometry_status + "; confirmed polygon: " + unit.confirmed_polygon_available);
+    lines.push("  Numeric comparison: " + unit.numeric_regional_comparison);
+    for (const site of unit.site_candidates || []) {
+      lines.push("  Candidate site: " + site.name + " [" + site.site_id + "] @ " + site.latitude + ", " + site.longitude + " | " + site.membership_status + " | citation=" + (site.citation_status || "not recorded"));
+    }
+    for (const group of unit.evidence_groups || []) lines.push("  " + group.id + ": " + group.status);
+    for (const note of unit.notes || []) lines.push("  Limitation: " + note);
+  }
+  lines.push("", "SOURCE CATALOG (review status retained):");
+  for (const source of data.source_catalog || []) lines.push("• " + source.source_id + " | " + source.title + " | " + (source.year || "year n/a") + " | " + source.review_status + " | " + (source.url || source.doi || ""));
+  lines.push("", "REGIONAL EVIDENCE RECORDS:");
+  for (const source of data.regional_evidence_records || []) lines.push("• " + source.id + " | " + source.status + " | " + source.citation);
+  lines.push("", "REGISTERED DATASETS:");
+  for (const item of data.dataset_evidence || []) {
+    lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status + " | " + item.coverage_for_requested_period + " | region=" + item.region_assignment);
+  }
+  lines.push("", "REASON: " + data.reason);
+  output.textContent = lines.join("\n");
+  area.style.display = "block";
+}
+
 async function runCompare() {
-  if (selectedCompareKeys.length < 2) { alert(currentLang === "en" ? "Select at least 2 sites." : "Kamida 2 ta yodgorlikni tanlang."); return; }
   const btn = document.getElementById("cmpBtn");
-  btn.disabled = true; btn.innerText = currentLang === "en" ? "Comparing..." : "Solishtirilmoqda...";
-  const q = new URLSearchParams({
-    sites: selectedCompareKeys.join(","),
-    start: document.getElementById("start").value,
-    end: document.getElementById("end").value,
-    step: document.getElementById("step").value
-  });
+  btn.disabled = true;
+  btn.innerText = currentLang === "en" ? "Comparing evidence..." : "Dalillar taqqoslanmoqda...";
   try {
-    const resp = await fetch("/api/compare?" + q.toString());
-    const data = await resp.json();
-    renderCompareData(data);
-  } catch (e) {
-    alert("Error: " + e);
+    const q = new URLSearchParams({
+      start: document.getElementById("start").value,
+      end: document.getElementById("end").value
+    });
+    const response = await fetch("/api/oasis_comparison?" + q.toString(), {cache:"no-store"});
+    const data = await response.json();
+    if (!response.ok || data.error || data.ok === false) throw new Error(data.message || data.error || ("HTTP " + response.status));
+    renderOasisEvidenceReport(data);
+  } catch (error) {
+    alert("Comparison unavailable: " + (error.message || String(error)));
   } finally {
-    btn.disabled = false; btn.innerText = tStr("btn_cmp");
+    btn.disabled = false;
+    btn.innerText = tStr("btn_cmp");
   }
 }
 
@@ -2619,7 +2636,6 @@ async function runCalculationMode() {
   const errorBox = document.getElementById("analysisErrorBox");
   const mode = document.getElementById("calculationMode").value;
   const params = new URLSearchParams({
-    mode,
     start: document.getElementById("start").value,
     end: document.getElementById("end").value
   });
@@ -2627,70 +2643,95 @@ async function runCalculationMode() {
   if (formulaIds) params.set("formula_ids", formulaIds);
   params.set("explicit_opt_in", document.getElementById("exploratoryOptIn").checked ? "true" : "false");
   button.disabled = true;
-  button.textContent = currentLang === "en" ? "Checking readiness..." : "Tayyorlik tekshirilmoqda...";
+  button.textContent = currentLang === "en" ? "Analyzing..." : "Tahlil qilinmoqda...";
   errorBox.style.display = "none";
   panel.style.display = "none";
   document.getElementById("outputArea").style.display = "none";
   try {
-    const response = await fetch("/api/calculation_readiness?" + params.toString(), { cache: "no-store" });
+    const endpoint = mode === "data_analysis" ? "/api/data_analysis?" : "/api/calculation_readiness?";
+    const response = await fetch(endpoint + params.toString(), { cache: "no-store" });
     const data = await response.json();
-    if (!response.ok || data.error) throw new Error(data.error || ("HTTP " + response.status));
+    if (!response.ok || data.error || data.ok === false) throw new Error(data.message || data.error || ("HTTP " + response.status));
     const lines = [];
     lines.push("MODE: " + data.mode);
     lines.push("SCIENTIFIC STATUS: " + data.scientific_status);
     lines.push("POLICY ELIGIBLE: " + data.policy_eligible);
     lines.push("EXECUTION ALLOWED: " + data.execution_allowed);
-    lines.push("READY TO EXECUTE: " + data.ready_to_execute);
-    lines.push("INPUT VERIFICATION: " + data.request_scope.input_verification);
     lines.push("OUTPUT CLASSIFICATION: " + data.output_classification);
+    lines.push("INPUT VERIFICATION: " + (data.request_scope?.input_verification || "NOT_PERFORMED"));
     lines.push("");
     lines.push("BLOCKERS:");
-    lines.push(...(data.blockers.length ? data.blockers.map(x => "• " + x) : ["• None reported by formula policy"]));
+    lines.push(...((data.blockers || []).length ? data.blockers.map(x => "• " + x) : ["• No formula-policy blockers reported"]));
     if (data.data_analysis) {
       const inventory = data.data_analysis;
       lines.push("");
       lines.push("DATA INVENTORY: " + inventory.dataset_count + " registry entries");
       lines.push("REQUESTED PERIOD: " + inventory.requested_period_ce.start + "–" + inventory.requested_period_ce.end + " CE");
-      lines.push("FORMULA REGISTRY: " + inventory.formula_registry.formula_count + " entries; " + inventory.formula_registry.diagnostics_only + " diagnostics-only");
+      lines.push("FORMULA REGISTRY: " + inventory.formula_registry.formula_count + " entries");
       lines.push("SCIENTIFICALLY CALIBRATED MODELS: " + inventory.calibration.scientifically_calibrated_models);
-      lines.push("");
-      lines.push("DATASETS:");
-      for (const item of inventory.datasets) {
+      lines.push("EXPLORATORY ALLOWLIST: " + (inventory.formula_registry.exploratory_allowlisted_count ?? "not reported") + "; runtime implementations: " + (inventory.formula_registry.runtime_implemented_count ?? "not reported"));
+      lines.push("ML READINESS: " + (data.ml_readiness?.status ?? "not reported"));
+      lines.push("PHASE 3/4: " + (data.calibration_validation?.scientific_status ?? "not reported"));
+      lines.push("SCIENTIFICALLY CALIBRATED MODELS: " + (data.calibration_validation?.scientifically_calibrated_models ?? 0));
+      lines.push("BAYESIAN READINESS: " + (data.calibration_validation?.uncertainty?.bayesian_hierarchical_readiness?.status ?? "not reported"));
+      for (const blocker of (data.ml_readiness?.blockers || [])) lines.push("  ML blocker: " + blocker);
+      for (const item of inventory.datasets || []) {
         lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status);
-        lines.push("  Rows: " + (item.rows ?? "not recorded") + " | Site: " + (item.site || "not recorded") + " | Coverage: " + item.coverage_for_requested_period);
-        if (item.nominal_coverage) lines.push("  Registered period: " + item.nominal_coverage);
+        lines.push("  Coverage: " + item.coverage_for_requested_period + " | rows: " + (item.rows ?? "not recorded"));
         if (item.proxy_statistics) {
           const ps = item.proxy_statistics;
-          lines.push("  Proxy CE coverage: " + ps.nominal_calendar_coverage.start + " to " + ps.nominal_calendar_coverage.end);
-          lines.push("  Descriptive values (" + ps.value_unit + "): " + JSON.stringify(ps.full_series_statistics));
-          lines.push("  Rows in requested period (nominal chronology): " + ps.requested_period_rows_nominal);
-          if (ps.requested_period_statistics_nominal) lines.push("  Period values: " + JSON.stringify(ps.requested_period_statistics_nominal));
+          lines.push("  CE coverage: " + ps.nominal_calendar_coverage.start + " to " + ps.nominal_calendar_coverage.end);
+          lines.push("  Statistics (" + ps.value_unit + "): " + JSON.stringify(ps.full_series_statistics));
+          lines.push("  Requested-period rows: " + ps.requested_period_rows_nominal);
           lines.push("  Chronology uncertainty: " + ps.chronology_uncertainty);
-          lines.push("  Age-column metadata: " + ps.age_column_metadata_status + " (registry: " + (ps.registered_age_column || "not recorded") + "; file: " + ps.age_column_used + ")");
         }
-        if (item.known_issues && item.known_issues.length) lines.push("  Gaps: " + item.known_issues.join(" "));
+        for (const issue of item.known_issues || []) lines.push("  Limitation: " + issue);
       }
-      lines.push("");
-      lines.push(inventory.interpretation);
-      lines.push("");
-      lines.push("CALIBRATION AUDIT: " + (inventory.calibration.calibration_performed_scope || "Scope not recorded"));
-      lines.push("INDEPENDENT VALIDATION: " + (inventory.calibration.independent_validation_scope || "Scope not recorded"));
+      lines.push("", inventory.interpretation);
     }
-    lines.push("");
-    lines.push("FORMULA DIAGNOSTICS:");
-    for (const item of data.formula_diagnostics) {
+    lines.push("", "FORMULA DIAGNOSTICS:");
+    for (const item of (data.formula_diagnostics || [])) {
       lines.push("• " + item.id + " | " + item.status + " | " + item.permission + " | " + (item.finding || ""));
     }
     panel.textContent = lines.join("\n");
     panel.style.display = "block";
   } catch (error) {
-    errorBox.textContent = (currentLang === "en" ? "Readiness check unavailable: " : "Tayyorlik tekshiruvi mavjud emas: ") + (error.message || String(error));
+    errorBox.textContent = (currentLang === "en" ? "Analysis unavailable: " : "Tahlil mavjud emas: ") + (error.message || String(error));
     errorBox.style.display = "block";
   } finally {
     button.disabled = false;
     button.textContent = tStr("btn_run");
   }
 }
+
+async function runExploratoryCalculation() {
+  const button = document.querySelector("#calculationModeControls button[onclick='runExploratoryCalculation()']");
+  const panel = document.getElementById("calculationReadinessPanel");
+  const errorBox = document.getElementById("analysisErrorBox");
+  try {
+    const supplied = JSON.parse(document.getElementById("exploratoryRequestJson").value || "{}");
+    const request = {
+      ...supplied,
+      formula_id: document.getElementById("calculationFormulaIds").value.trim(),
+      explicit_opt_in: document.getElementById("exploratoryOptIn").checked
+    };
+    button.disabled = true;
+    const response = await fetch("/api/exploratory_calculate", {
+      method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(request)
+    });
+    const data = await response.json();
+    if (!response.ok || data.error || data.ok === false) throw new Error(data.message || data.error || ("HTTP " + response.status));
+    panel.textContent = JSON.stringify(data, null, 2);
+    panel.style.display = "block";
+    errorBox.style.display = "none";
+  } catch (error) {
+    errorBox.textContent = "Exploratory calculation blocked: " + (error.message || String(error));
+    errorBox.style.display = "block";
+  } finally {
+    button.disabled = false;
+  }
+}
+
 </script>
 </body>
 </html>

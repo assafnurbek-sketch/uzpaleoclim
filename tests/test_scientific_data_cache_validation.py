@@ -142,27 +142,23 @@ class ApiErrorResponseTests(unittest.TestCase):
 
     def test_run_all_endpoint_returns_json_when_scientific_data_is_unavailable(self):
         handler = FakeResponseHandler("/api/run_all?lat=40.88&lon=71.45")
-        with patch.object(
-            app_web,
-            "run_ml_reconstruction",
-            side_effect=UpstreamDataUnavailable("GloFAS source unavailable."),
-        ):
+        with patch.object(app_web, "run_ml_reconstruction") as legacy_calculation:
             UnifiedPaleoHandler.do_GET(handler)
         payload = json.loads(handler.wfile.getvalue().decode("utf-8"))
-        self.assertEqual(handler.status, 503)
-        self.assertEqual(payload["error"], "upstream_data_unavailable")
+        self.assertEqual(handler.status, 422)
+        self.assertEqual(payload["error"], "scientific_input_unavailable")
+        self.assertIn("Legacy all-in-one reconstruction is disabled", payload["message"])
+        legacy_calculation.assert_not_called()
 
     def test_compare_endpoint_returns_json_when_analysis_raises(self):
         handler = FakeResponseHandler("/api/compare?sites=site_0,site_1")
-        with patch.object(
-            app_web,
-            "run_multi_site_comparison",
-            side_effect=UpstreamDataUnavailable("ERA5 data unavailable."),
-        ):
+        with patch.object(app_web, "run_multi_site_comparison") as legacy_comparison:
             UnifiedPaleoHandler.do_GET(handler)
         payload = json.loads(handler.wfile.getvalue().decode("utf-8"))
-        self.assertEqual(handler.status, 503)
-        self.assertIn("ERA5", payload["message"])
+        self.assertEqual(handler.status, 422)
+        self.assertEqual(payload["error"], "scientific_input_unavailable")
+        self.assertIn("Legacy site comparison is disabled", payload["message"])
+        legacy_comparison.assert_not_called()
 
     def test_frontend_uses_checked_json_reader_for_both_analysis_routes(self):
         source = (Path(__file__).resolve().parents[1] / "app_web.py").read_text(encoding="utf-8")
