@@ -54,6 +54,35 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         self.assertTrue(all(row["cross_core_averaging"] == "NONE" for row in records))
         self.assertTrue(all(row["age_uncertainty_status"] == "NOT_ATTACHED_TO_THIS_ISOTOPE_ROW" for row in records))
 
+    def test_source_reported_chronology_is_attached_only_at_exact_depths(self):
+        records, _manifest = build_proxy_records(ROOT)
+        self.assertTrue(records)
+        allowed = {
+            "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH",
+            "DIRECT_DATED_HORIZON",
+            "BRACKETED_NO_UNCERTAINTY_PROPAGATION",
+            "BRACKET_CROSSES_HIATUS",
+            "AT_HIATUS_BOUNDARY",
+            "OUTSIDE_DATED_HORIZON_RANGE",
+            "NO_CHRONOLOGY_HORIZONS",
+        }
+        for row in records:
+            self.assertIn(row["age_uncertainty_status"], allowed)
+            uncertainty = row["age_uncertainty_2sigma_years"]
+            if uncertainty is not None:
+                self.assertGreaterEqual(uncertainty, 0)
+                self.assertEqual(
+                    row["age_uncertainty_status"],
+                    "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH",
+                )
+            if row["core_id"] == "KS08-6":
+                self.assertEqual(row["age_uncertainty_status"], "NO_CHRONOLOGY_HORIZONS")
+                self.assertIsNone(uncertainty)
+            if row["age_uncertainty_status"] == "BRACKETED_NO_UNCERTAINTY_PROPAGATION":
+                self.assertIsNone(uncertainty)
+                self.assertIsNotNone(row["lower_bracketing_age_calBP"])
+                self.assertIsNotNone(row["upper_bracketing_age_calBP"])
+
     def test_within_core_standardized_values_are_centered_without_cross_core_mixing(self):
         records, _manifest = build_proxy_records(ROOT)
         groups = {}
