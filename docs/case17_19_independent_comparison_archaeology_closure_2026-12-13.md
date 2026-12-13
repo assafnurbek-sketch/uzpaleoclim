@@ -24,7 +24,7 @@ Tan et al. (2024) maqolasi Talisman δ18O qatorining Kesang va Tonnel’naya spe
 ### Axsikent va Qanqa
 
 - Axsikent bo‘yicha 2019-yilgi qazishma maqolasi, Abduvaliev (2025) va Anarbayev (2026) manbalari arxeologik topografiya, obyektlar, me’moriy qatlamlar va umumiy xronologiya uchun bibliografik dalil sifatida qayd etildi.
-- Qanqa bo‘yicha Kubaev & Yusupova (2024), UNESCO Tentative List UZ-12 va Uzbekistan Travel sahifasi yodgorlik konteksti uchun qayd etildi. UNESCO yozuvidagi 4-asr BCE–13-asr CE oralig‘i tentative nomination tavsifidan olingan.
+- Qanqa bo‘yicha Kubaev & Yusupova (2024) hamda UNESCO Tentative List UZ-12 yodgorlik konteksti uchun qayd etildi. UNESCO yozuvidagi 4-asr BCE–13-asr CE oralig‘i tentative nomination tavsifidan olingan.
 - Ko‘rib chiqilgan ushbu manbalarda Axsikent yoki Qanqa uchun namuna darajasidagi flotatsiya, sedimenti hajmi, o‘simlik taksonlari soni yoki bevosita o‘simlik qoldig‘i radiokarbon sanalari keltirilmagan. Mavjud repository katalogidagi null qiymatlar saqlanadi; 0 ga aylantirilmaydi.
 
 ### Farg‘ona vodiysi va Pomir bo‘yicha haqiqiy archaeobotanical comparator
@@ -43,7 +43,7 @@ Usul: bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm; laborator
 
 - Case 1–19 uchun engineering status va scientific status alohida jamlanadi.
 - Case 6 uchun joriy docs inventarida mustaqil Case 6 hujjati topilmadi; bu faqat hujjatlashtirish bo‘shlig‘i sifatida qayd etiladi.
-- Formula registry: 48 formula/metod oilasi; calibration registry: ilmiy tasdiqlangan model soni 0.
+- Formula registry: 48 formula/metod oilasi; calibration registry: ilmiy tasdiqlangan model soni 0. δ18O va δ13C bo‘yicha 6 443 qiymatning NOAA manbasiga mosligi qayd etilgan, ammo noyob exact-depth 2σ xronologiya bog‘lanishi mos ravishda 85 va 84 ta kuzatuv bilangina cheklangan. Daraxt halqalari 1 313 yillik qatorni (694–2006 CE) qamraydi; 326 yilda faqat bitta sayt bor, 4 sayt yozuvida balandlik yetishmaydi.
 - Case 17: mustaqil comparator metadata tekshirildi, lekin raqamli taqqoslash bajarilmadi.
 - Case 18: 5 ta Axsikent/Qanqa kontekst manbasi va 3 ta regional archaeobotanical site yozuvi qayd etildi; Axsikent/Qanqa sample-level bo‘shlig‘i saqlanadi.
 - Case 19 yakuniy qarori: **dasturiy va hujjatli Case 17–19 ishlari tugallangan; UzPaC ilmiy rekonstruksiya release’i bloklangan.**
