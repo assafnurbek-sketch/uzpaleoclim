@@ -34,11 +34,18 @@ def clean_text(value: Any) -> str:
 
 
 def canonical_source_key(record: dict[str, Any]) -> str:
-    value = (record.get("source_id") or record.get("url") or record.get("title", "")).lower().strip()
-    value = re.sub(r"^https?://(dx\.)?doi\.org/", "", value)
-    value = re.sub(r"^doi:", "", value)
-    return value
-
+    source_id = clean_text(record.get("source_id")).lower().strip()
+    url = clean_text(record.get("url")).lower().strip()
+    title = clean_text(record.get("title")).lower().strip()
+    if source_id.startswith("doi:"):
+        source_id = source_id[4:].strip()
+    source_id = re.sub(r"^https?://(dx\\.)?doi\\.org/", "", source_id)
+    if source_id:
+        return source_id
+    if url:
+        doi_url = re.sub(r"^https?://(dx\\.)?doi\\.org/", "", url)
+        return doi_url or url
+    return "title:" + title if title else ""
 
 def crossref_candidates(query: str, rows: int) -> list[dict[str, Any]]:
     params = urllib.parse.urlencode({
