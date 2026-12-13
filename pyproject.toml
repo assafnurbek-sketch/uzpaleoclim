@@ -16,5 +16,23 @@ ml = ["numpy>=1.26,<3", "scikit-learn>=1.5,<2"]
 [tool.setuptools.packages.find]
 include = ["uzpac*"]
 
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [
+  ".git",
+  ".venv",
+  "__pycache__",
+  "data",
+  "results",
+  "add_*.py",
+  "fix_*.py",
+  "make_*.py",
+  "move_*.py",
+  "replace_*.py",
+  "restore_*.py",
+  "upgrade_*.py",
+]
+
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
