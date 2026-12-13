@@ -18,6 +18,9 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertEqual(ks06a["proxy_statistics"]["requested_period_rows_nominal"], 0)
         self.assertEqual(ks06a["proxy_statistics"]["chronology_uncertainty"], "NOT_FULLY_PROPAGATED")
         self.assertEqual(ks06a["proxy_statistics"]["age_column_metadata_status"], "REGISTRY_COLUMN_MISMATCH")
+        self.assertEqual(ks06a["coverage_for_requested_period"], "NO_OVERLAP")
+        guliya = next(item for item in result["data_analysis"]["datasets"] if item["dataset_id"] == "UZPAC-GULIYA-ICE")
+        self.assertEqual(guliya["coverage_for_requested_period"], "NO_OVERLAP")
         self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["ready_to_execute"])
         self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
@@ -39,6 +42,18 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertFalse(result["policy_eligible"])
         self.assertTrue(any("opt-in" in item for item in result["blockers"]))
         self.assertFalse(result["execution_allowed"])
+
+    def test_explicit_exploratory_opt_in_never_enables_execution(self):
+        result = assess_calculation_readiness({
+            "mode": ["exploratory_reconstruction"],
+            "formula_ids": ["TR-004"],
+            "explicit_opt_in": ["true"],
+        })
+        self.assertTrue(result["policy_eligible"])
+        self.assertEqual(result["output_classification"], "EXPLORATORY_ONLY_NOT_EXECUTED")
+        self.assertFalse(result["ready_to_execute"])
+        self.assertFalse(result["execution_allowed"])
+        self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
 
     def test_client_cannot_assert_inputs_verified(self):
         with self.assertRaisesRegex(ValueError, "server-controlled"):
