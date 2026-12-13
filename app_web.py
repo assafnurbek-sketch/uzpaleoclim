@@ -3294,13 +3294,16 @@ function renderCompareData(data) {
 async function runCompare() {
   const btn = document.getElementById("cmpBtn");
   const status = document.getElementById("cmpFilterStatus");
+  let q;
+  try {
+    q = speleothemPeriodQuery();
+  } catch (error) {
+    if (status) status.textContent = error.message || String(error);
+    return;
+  }
   btn.disabled = true;
   btn.innerText = currentLang === "en" ? "Comparing evidence..." : "Dalillar taqqoslanmoqda...";
   if (status) status.textContent = "";
-  const q = new URLSearchParams({
-    start: document.getElementById("start").value,
-    end: document.getElementById("end").value
-  });
   try {
     const resp = await fetch("/api/oasis_comparison?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
