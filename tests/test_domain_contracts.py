@@ -80,6 +80,42 @@ class EvidenceContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             manifest.to_dict()
 
+    def test_run_manifest_records_confirmed_regional_context(self):
+        context = {
+            "region_id": "fergana_valley",
+            "membership_status": "confirmed_with_citation",
+            "membership_evidence_id": "SRC-001",
+            "period": {"start": 300, "end": 400, "date_convention": "CE"},
+            "feature_values": {"elevation_mean_m": 500},
+            "model_role": "contextual_covariates_and_stratification",
+            "proxy_adjustment_applied": False,
+            "regional_correction_coefficients": None,
+        }
+        manifest = RunManifest(
+            site_id="uzpac_site_001", site_name="Axsikent",
+            latitude=40.88, longitude=71.45, start_year=300, end_year=400,
+            code_version="test-sha", method=method_card(), regional_context=context,
+        )
+        self.assertEqual(manifest.to_dict()["regional_context"]["region_id"], "fergana_valley")
+
+    def test_run_manifest_rejects_candidate_context_injection(self):
+        context = {
+            "region_id": "fergana_valley",
+            "membership_status": "candidate",
+            "period": {"start": 300, "end": 400, "date_convention": "CE"},
+            "feature_values": {"elevation_mean_m": 500},
+            "model_role": "candidate_context_only_not_injected",
+            "proxy_adjustment_applied": False,
+            "regional_correction_coefficients": None,
+        }
+        manifest = RunManifest(
+            site_id="uzpac_site_001", site_name="Axsikent",
+            latitude=40.88, longitude=71.45, start_year=300, end_year=400,
+            code_version="test-sha", method=method_card(), regional_context=context,
+        )
+        with self.assertRaises(ValueError):
+            manifest.to_dict()
+
 
 class APIErrorTaxonomyTests(unittest.TestCase):
     def test_error_classes_do_not_conflate_request_and_science_failures(self):
