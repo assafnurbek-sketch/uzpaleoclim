@@ -28,13 +28,28 @@
       "publication_doi": "10.5194/essd-18-8667-2026",
       "license": "CC-BY-4.0",
       "reported_scope": "75 monitored cave sites; database includes precipitation amount and water isotopes, drip-water isotopes and drip rates, and modern carbonate delta18O/delta13C",
-      "provenance_status": "SOURCE_CONFIRMED_SITE_MATCH_PENDING",
+      "provenance_status": "NO_SITE_MATCH_IN_SISAL_MONV1_V8_2",
       "calibration_role": "candidate_modern_cave_monitoring",
       "matching_policy": "Require exact cave identity or documented alias plus coordinates and original reference; geographic proximity alone is not a match.",
       "limitations": [
         "No verified link yet between a monitoring entity and repository specimens KS06A/KS08 or TON1/TON2",
-        "Gridded climate/isotope products packaged in the database are modelled inputs, not measured cave water or carbonate"
-      ]
+        "Gridded climate/isotope products packaged in the database are modelled inputs, not measured cave water or carbonate",
+        "The published v8.2 site metadata list was cross-matched: neither Kesang nor Tonnel'naya has an exact-name or <=5 km coordinate match; nearest listed sites are >1,400 km away."
+      ],
+      "match_audit": {
+        "site_list_file": "data/external_sources/sisal_monv1_sites_v8.2_2026-11-04.csv",
+        "site_count": 75,
+        "exact_name_matches": 0,
+        "within_5km_coordinate_matches": 0,
+        "kesang_nearest_site": {
+          "site_name": "Dharamjali cave",
+          "distance_km": 1489.929
+        },
+        "tonnelnaya_nearest_site": {
+          "site_name": "Dharamjali cave",
+          "distance_km": 1548.482
+        }
+      }
     },
     {
       "id": "NOAA-CHENG-2016-CENTRAL-ASIA-SPELEOTHEMS",
