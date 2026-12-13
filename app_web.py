@@ -99,7 +99,7 @@ def classify_analysis_exception(exc):
 
 def load_presets_and_options():
     presets = {}
-    opts = []
+    opts = ['<option value="" selected disabled>-- Hudud yoki yodgorlikni tanlang --</option>']
     if os.path.exists(
         os.path.join(os.path.dirname(__file__), "data", "uzb_archaeological_sites.json")
     ):
@@ -468,7 +468,7 @@ function initUzpSidebarAndInfo() {
       sources: {
         title: "🌐 Ochiq Ilmiy Manbalar (Open Data Sources)",
         items: [
-          "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi (-300–2026 CE rekonstruksiyasi uchun).",
+          "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi; tahlil qamrovi tanlangan davr va manba mavjudligiga bog'liq.",
           "<strong>2. Copernicus ERA5-Land:</strong> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq to'lqin ekstremumlari.",
           "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100 ball) ko'rsatkichlari.",
           "<strong>4. FAO EcoCrop:</strong> Tarixiy harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligi.",
@@ -783,23 +783,23 @@ initUzpSidebarAndInfo();
       </div>
       <div>
         <label data-t="lbl_name">Joy nomi</label>
-        <input id="siteName" value="Axsikent (Farg'ona vodiysi)">
+        <input id="siteName" value="" placeholder="Tanlangan obyekt nomi">
       </div>
       <div>
         <label data-t="lbl_lat">Kenglik (Lat °N)</label>
-        <input id="lat" type="number" step="0.01" value="40.88">
+        <input id="lat" type="number" step="0.01" value="" placeholder="Kenglik">
       </div>
       <div>
         <label data-t="lbl_lon">Uzunlik (Lon °E)</label>
-        <input id="lon" type="number" step="0.01" value="71.45">
+        <input id="lon" type="number" step="0.01" value="" placeholder="Uzunlik">
       </div>
       <div>
         <label data-t="lbl_start">Boshlanish (CE)</label>
-        <input id="start" type="number" value="300">
+        <input id="start" type="number" required placeholder="Boshlanish yili">
       </div>
       <div>
         <label data-t="lbl_end">Tugash (CE)</label>
-        <input id="end" type="number" value="400">
+        <input id="end" type="number" required placeholder="Tugash yili">
       </div>
       <div>
         <label data-t="lbl_step">Qadam (yil)</label>
@@ -2289,9 +2289,15 @@ function showWelcome() {
 
 function applyPreset() {
   const k = document.getElementById("preset").value;
+  if (!PRESETS[k]) {
+    document.getElementById("siteName").value = "";
+    document.getElementById("lat").value = "";
+    document.getElementById("lon").value = "";
+    return;
+  }
   if (PRESETS[k]) {
     const p = PRESETS[k];
-    document.getElementById("sitename").value = p.name;
+    document.getElementById("siteName").value = p.name;
     document.getElementById("lat").value = p.lat;
     document.getElementById("lon").value = p.lon;
     const out = document.getElementById("outputArea");
@@ -3146,14 +3152,25 @@ async function runAll() {
   const btn = document.getElementById("runBtn");
   const errorBox = document.getElementById("analysisErrorBox");
   const panel = document.getElementById("calculationReadinessPanel");
+  const startRaw = document.getElementById("start").value.trim();
+  const endRaw = document.getElementById("end").value.trim();
+  const startYear = Number(startRaw);
+  const endYear = Number(endRaw);
+  if (!startRaw || !endRaw || !Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
+    errorBox.textContent = currentLang === "en"
+      ? "Enter a valid start and end year. No default historical period is assumed."
+      : "Boshlanish va tugash yilini to‘liq va to‘g‘ri kiriting. Standart tarixiy davr avtomatik tanlanmaydi.";
+    errorBox.style.display = "block";
+    return;
+  }
   btn.disabled = true;
   btn.innerText = currentLang === "en" ? "Analyzing registered data..." : "Mavjud ma’lumotlar tahlil qilinmoqda...";
   errorBox.style.display = "none";
   document.getElementById("outputArea").style.display = "none";
   panel.style.display = "none";
   const q = new URLSearchParams({
-    start: document.getElementById("start").value,
-    end: document.getElementById("end").value
+    start: String(startYear),
+    end: String(endYear)
   });
   try {
     const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
@@ -3404,7 +3421,7 @@ function runFreeAiBot() {
   const isEn = (currentLang === "en");
   const out = document.getElementById("botOutputBox");
   const btn = document.getElementById("botRunBtn");
-  const siteRaw = (document.getElementById("siteName")?.value || "Axsikent").trim();
+  const siteRaw = (document.getElementById("siteName")?.value || "tanlangan hudud").trim();
   const cleanPlace = siteRaw.replace(/\\(.*?\\)/g, "").trim();
   const qRaw = (document.getElementById("botQueryInput")?.value || "").trim().toLowerCase();
   const topic = document.getElementById("botTopicSelect")?.value || "archaeology paleoclimate";
@@ -3921,8 +3938,12 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/data_analysis":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             try:
-                start_ce = int(qs.get("start", ["300"])[0])
-                end_ce = int(qs.get("end", ["400"])[0])
+                start_raw = qs.get("start", [""])[0].strip()
+                end_raw = qs.get("end", [""])[0].strip()
+                if not start_raw or not end_raw:
+                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                start_ce = int(start_raw)
+                end_ce = int(end_raw)
                 payload = json.dumps(build_data_analysis(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -3939,8 +3960,12 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/oasis_comparison":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             try:
-                start_ce = int(qs.get("start", ["300"])[0])
-                end_ce = int(qs.get("end", ["400"])[0])
+                start_raw = qs.get("start", [""])[0].strip()
+                end_raw = qs.get("end", [""])[0].strip()
+                if not start_raw or not end_raw:
+                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                start_ce = int(start_raw)
+                end_ce = int(end_raw)
                 payload = json.dumps(build_oasis_comparison(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
