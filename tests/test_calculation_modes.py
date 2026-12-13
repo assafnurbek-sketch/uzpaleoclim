@@ -65,6 +65,7 @@ class CalculationModeTests(unittest.TestCase):
             explicit_opt_in=True,
             inputs_verified=True,
         )
+        self.assertFalse(result["policy_eligible"])
         self.assertFalse(result["execution_allowed"])
         self.assertTrue(any("ISO-001" in item for item in result["blockers"]))
 
@@ -72,7 +73,7 @@ class CalculationModeTests(unittest.TestCase):
         result = assess_calculation_mode(
             "scientific_reconstruction", ["ISO-001"], inputs_verified=True
         )
-        self.assertFalse(result["policy_allowed"])
+        self.assertFalse(result["policy_eligible"])
         self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["reconstruction_claims_allowed"])
 
