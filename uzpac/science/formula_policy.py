@@ -46,7 +46,7 @@ def require_scientific_formula_use(
 
     records = payload.get("formulas")
     if (
-        payload.get("schema_version") != "1.0.0"
+        payload.get("schema_version") != "1.1.0"
         or not isinstance(records, list)
         or not records
         or payload.get("formula_count") != len(records)
