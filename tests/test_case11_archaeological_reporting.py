@@ -1,5 +1,8 @@
 from __future__ import annotations
-import hashlib, json, tempfile, unittest
+import hashlib
+import json
+import tempfile
+import unittest
 from pathlib import Path
 from scripts.run_case11_archaeological_reporting import ROOT, build_report, write_bundle
 
@@ -24,9 +27,9 @@ class Case11ReportingTests(unittest.TestCase):
  def test_sha_manifest_and_parameter_history(self):
   r=build_report(ROOT,commit_sha="test",run_id="hash-test")
   with tempfile.TemporaryDirectory() as d:
-   out=Path(d); first=write_bundle(r,out); r2=build_report(ROOT,commit_sha="test",run_id="hash-test-2"); second=write_bundle(r2,out)
+   out=Path(d); first=write_bundle(r,out); r2=build_report(ROOT,commit_sha="test",run_id="hash-test-2"); second=write_bundle(r2,out)  # noqa: E701, E702
    self.assertEqual(len((out/"parameter_history.jsonl").read_text().splitlines()),2)
    self.assertEqual(len(first["inputs"]),len(r["input_sha256"]))
-   for item in second["outputs"]: self.assertEqual(item["sha256"],hashlib.sha256((out/item["path"]).read_bytes()).hexdigest())
-   m=json.loads((out/"sha256_manifest.json").read_text()); self.assertEqual(m["parameters"]["start_ce"],300); self.assertIn("site_ids",m["parameters"])
-if __name__=="__main__": unittest.main()
+   for item in second["outputs"]: self.assertEqual(item["sha256"],hashlib.sha256((out/item["path"]).read_bytes()).hexdigest())  # noqa: E701, E702
+   m=json.loads((out/"sha256_manifest.json").read_text()); self.assertEqual(m["parameters"]["start_ce"],300); self.assertIn("site_ids",m["parameters"])  # noqa: E701, E702
+if __name__=="__main__": unittest.main()  # noqa: E701, E702
