@@ -24,6 +24,23 @@ These are catalogue-level leads, not verified map assets. In particular, a polit
 7. Give every geometry a validity interval and evidence class. A map's publication date is not automatically the date of every feature it depicts.
 8. Require an independent reviewer before a geometry becomes `reviewed_period_specific`.
 
+## Reproducible map georeferencing
+
+`scripts/georeference_historical_map.py` runs an affine first-order georeferencing workflow with GDAL. Supply a preserved source scan and a metadata JSON containing map identity/date/scale/sheet, target projected CRS, licence, at least three non-collinear GCPs and at least two independent check points. Each point has `pixel`, `line`, `x` and `y` coordinates. The script calculates GCP fit RMSE and independent check-point RMSE, writes a georeferenced GeoTIFF and a provenance report, and always leaves `review_status=source_derived_under_review`.
+
+Example:
+
+```bash
+python scripts/georeference_historical_map.py \
+  --source-scan sources/maps/1914_turkestan_sheet.tif \
+  --metadata sources/maps/1914_turkestan_sheet.gcp.json \
+  --output working/georeferenced/1914_turkestan_sheet.tif \
+  --report working/reports/1914_turkestan_sheet.georef.json \
+  --work-dir working/gdal
+```
+
+This requires GDAL command-line tools (`gdal_translate`, `gdalwarp`, `gdalinfo`) and NumPy. The script intentionally does not choose an acceptable RMSE threshold or approve the output. Inspect residual spatial patterns, control/check point distribution, transformation suitability, scan distortion, map semantics and uncertainty before review. It uses a first-order affine transform; maps with substantial paper/scan distortion may require a separately justified transformation and independent review.
+
 ## Geographic measurements
 
 `data/oasis_geographic_metrics_spec.json` defines the metric contract. `scripts/metrics_oasis_dem.py` computes descriptive elevation and slope statistics from a projected, metre-based DEM, but only after the input polygon passes the period-specific review gate and geometry checksum check.
