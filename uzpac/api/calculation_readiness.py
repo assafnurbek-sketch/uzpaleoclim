@@ -69,7 +69,7 @@ def _documented_coverage(record: dict) -> tuple[int | None, int | None]:
         return start, end
     coverage = record.get("nominal_coverage") or record.get("status")
     if isinstance(coverage, str):
-        match = re.search(r"(-?\d{3,4})\s*[-–]\s*(-?\d{3,4})", coverage)
+        match = re.search(r"(-?\d{3,4})\s*[-–_]\s*(-?\d{3,4})", coverage)
         if match:
             first, last = int(match.group(1)), int(match.group(2))
             if first <= last:
