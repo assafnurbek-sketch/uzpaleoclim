@@ -10,7 +10,7 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertEqual(result["request_scope"]["formula_count"], 48)
         self.assertEqual(len(result["formula_diagnostics"]), 48)
         self.assertEqual(result["request_scope"]["input_verification"], "NOT_PERFORMED")
-        self.assertEqual(result["data_analysis"]["dataset_count"], 25)
+        self.assertEqual(result["data_analysis"]["dataset_count"], 27)
         self.assertEqual(result["data_analysis"]["requested_period_ce"], {"start": 300, "end": 400})
         self.assertEqual(result["data_analysis"]["calibration"]["scientifically_calibrated_models"], 0)
         ks06a = next(item for item in result["data_analysis"]["datasets"] if item["dataset_id"] == "UZPAC-KS06A-D18O")

@@ -1,0 +1,403 @@
+{
+  "registry_version": "0.1.0",
+  "scope": "Published historical and palaeohydrological evidence for Central Asia. This is an evidence catalogue, not a continuous hydrological reconstruction or discharge dataset.",
+  "evidence_policy": {
+    "preserve_source_chronology_and_units": true,
+    "distinguish_observed_proxy_archaeological_and_historical_evidence": true,
+    "no_interpolation_between_discrete_events": true,
+    "no_conversion_of_lake_level_or_channel_morphology_to_discharge_without_a_validated_hydraulic_model": true,
+    "conflicting_published_reconstructions_must_remain_separate": true,
+    "modern_human_water_abstraction_must_be_separated_from_preindustrial_variability": true
+  },
+  "records": [
+    {
+      "evidence_id": "ARAL-HOLOCENE-KRIVONOGOV-2010",
+      "basin": "Aral Sea",
+      "evidence_type": [
+        "lake_level_reconstruction",
+        "sedimentology",
+        "radiocarbon",
+        "archaeology"
+      ],
+      "temporal_scope": "Holocene overview; detailed trend reconstruction for approximately the last 2000 years",
+      "method": "Three sediment boreholes, two outcrops, associated archaeological sites and 25 radiocarbon dates",
+      "published_interpretation": [
+        {
+          "period": "4th–11th centuries CE",
+          "interpretation": "Early Medieval highstand",
+          "reported_level_m_asl": 52
+        },
+        {
+          "period": "12th–15th centuries CE",
+          "interpretation": "Medieval Kerderi lowstand",
+          "reported_level_m_asl": 29
+        },
+        {
+          "period": "16th–20th centuries CE",
+          "interpretation": "Later highstand",
+          "reported_level_m_asl": 53
+        },
+        {
+          "period": "near BC/AD",
+          "interpretation": "Lowstand reported; level not well established",
+          "reported_level_m_asl": null
+        }
+      ],
+      "limitations": [
+        "Discrete stratigraphic and archaeological evidence, not a continuous annual lake-level series.",
+        "Events outside the best-documented interval are inferred from sparse data.",
+        "Reported levels are study-specific reconstructions and must not be averaged with alternative publications."
+      ],
+      "source": {
+        "citation": "Krivonogov, S.K. et al. (2010). Environmental Changes of the Aral Sea (Central Asia) in the Holocene: Major Trends. Radiocarbon 52(2), 555–568.",
+        "doi": "10.1017/S0033822200045598",
+        "url": "https://doi.org/10.1017/S0033822200045598"
+      },
+      "status": "PUBLISHED_SECONDARY_SYNTHESIS_EVIDENCE"
+    },
+    {
+      "evidence_id": "ARAL-LAST-2KA-BOOMER-2009",
+      "basin": "Aral Sea",
+      "evidence_type": [
+        "lake_sediment_multi_proxy",
+        "geomorphology",
+        "archaeology",
+        "historical_sources"
+      ],
+      "temporal_scope": "Last approximately 2000 years",
+      "method": "Multi-proxy sediment-core analysis integrated with geomorphology and archaeological evidence",
+      "published_interpretation": [
+        {
+          "period": "approximately AD 0–400",
+          "interpretation": "Regressive phase"
+        },
+        {
+          "period": "approximately AD 900–1350",
+          "interpretation": "Regressive phase"
+        },
+        {
+          "period": "approximately AD 1500–1650",
+          "interpretation": "Regressive phase"
+        },
+        {
+          "period": "approximately AD 1800–present",
+          "interpretation": "Regressive phase"
+        }
+      ],
+      "limitations": [
+        "The study revises earlier proposed maximum lake levels; its estimates differ from other published reconstructions.",
+        "Lake-level change is not uniquely attributable to climate: river-course diversion and irrigation may contribute.",
+        "Do not use the phase labels as annual or exact boundary dates."
+      ],
+      "source": {
+        "citation": "Boomer, I. et al. (2009). Advances in understanding the late Holocene history of the Aral Sea region. Quaternary International.",
+        "doi": "10.1016/j.quaint.2008.03.007",
+        "url": "https://doi.org/10.1016/j.quaint.2008.03.007"
+      },
+      "status": "PUBLISHED_MULTI_PROXY_RECONSTRUCTION"
+    },
+    {
+      "evidence_id": "ARAL-2KA-FLUCTUATING-2014",
+      "basin": "Aral Sea",
+      "evidence_type": [
+        "geomorphology",
+        "sedimentology",
+        "palaeoenvironment",
+        "geoarchaeology",
+        "historical_sources"
+      ],
+      "temporal_scope": "Last 2000 years",
+      "method": "Multidisciplinary synthesis of published and new geomorphological, sedimentological, palaeoenvironmental, geoarchaeological and historical data",
+      "published_interpretation": [
+        {
+          "period": "approximately 2.1–1.3 ka cal BP",
+          "interpretation": "Deep regression; estimated level approximately 10 m a.s.l."
+        },
+        {
+          "period": "approximately 1.45–1.1 ka cal BP",
+          "interpretation": "Transgression; estimated level approximately 52 m a.s.l."
+        },
+        {
+          "period": "approximately 1.1–0.35 ka cal BP",
+          "interpretation": "Deep regression; estimated level approximately 29 m a.s.l."
+        },
+        {
+          "period": "approximately 0.45–0.05 ka cal BP",
+          "interpretation": "Transgression; estimated level approximately 54 m a.s.l."
+        }
+      ],
+      "limitations": [
+        "Published phase boundaries and levels are synthesis estimates with differing evidence streams.",
+        "Chronological intervals are approximate and must retain cal BP convention.",
+        "Human water use and river diversions are considered alongside climate forcing."
+      ],
+      "source": {
+        "citation": "The fluctuating Aral Sea: A multidisciplinary-based history of the last two thousand years (2014). Gondwana Research 26(1), 284–300.",
+        "doi": "10.1016/j.gr.2014.02.004",
+        "url": "https://doi.org/10.1016/j.gr.2014.02.004"
+      },
+      "status": "PUBLISHED_MULTIDISCIPLINARY_SYNTHESIS"
+    },
+    {
+      "evidence_id": "OTRAR-ARYS-HYDROMORPHIC-2020",
+      "basin": "Syr Darya–Arys / Otrar oasis",
+      "evidence_type": [
+        "fluvial_geomorphology",
+        "OSL_dating",
+        "irrigation_canal_archaeology",
+        "hydroclimatic_interpretation"
+      ],
+      "temporal_scope": "First two millennia CE; key dated phases reported for 7th–early 9th centuries and 1350–1550 CE",
+      "method": "Radiometric dating of canal abandonment and reconstruction of Arys river channel dynamics",
+      "published_interpretation": [
+        {
+          "period": "7th–early 9th centuries CE",
+          "interpretation": "Fluvial aggradation; associated with wetter conditions, higher river flows and flourishing floodwater farming"
+        },
+        {
+          "period": "9th–early 14th centuries CE",
+          "interpretation": "Major channel incision (approximately 5 m) in the Arys valley; associated by authors with warm/dry conditions and reduced water availability"
+        },
+        {
+          "period": "1350–1550 CE",
+          "interpretation": "Renewed fluvial aggradation; associated with wetter conditions and high-flow episodes"
+        }
+      ],
+      "limitations": [
+        "The study area is Otrar oasis at the Syr Darya–Arys confluence in southern Kazakhstan; do not generalize its exact timing to all Central Asian basins.",
+        "Channel incision/aggradation and canal abandonment are geomorphic/archaeological indicators, not direct discharge measurements.",
+        "The authors argue against attributing irrigation-network abandonment primarily to invasion-related destruction."
+      ],
+      "source": {
+        "citation": "Toonen, W.H.J. et al. (2020). A hydromorphic reevaluation of the forgotten river civilizations of Central Asia. PNAS 117(52), 32982–32988.",
+        "doi": "10.1073/pnas.2009553117",
+        "url": "https://doi.org/10.1073/pnas.2009553117"
+      },
+      "status": "PUBLISHED_PRIMARY_GEOARCHAEOLOGICAL_STUDY"
+    },
+    {
+      "evidence_id": "SAMARKAND-ZERAVSHAN-IRRIGATION-2012",
+      "basin": "Middle Zeravshan Valley / Samarkand oasis",
+      "evidence_type": [
+        "irrigation_archaeology",
+        "radiocarbon",
+        "sedimentology",
+        "flood_modelling"
+      ],
+      "temporal_scope": "Early historic period; key canal development reported in the 2nd century CE",
+      "method": "Archaeological survey, radiocarbon dating of 13 bone/charcoal samples from three sites, sedimentary analysis and numerical overland-flow modelling",
+      "published_interpretation": [
+        {
+          "period": "2nd century CE",
+          "interpretation": "Dargom and Yanghiaryk canals south of Samarkand existed and were mainly developed; they were not connected to Afrasiab's main feeding canal at that time"
+        },
+        {
+          "period": "2nd century CE",
+          "interpretation": "Flood damage at Afrasiab site SAM-174 was unlikely to have been caused by a natural flood according to the study's model"
+        }
+      ],
+      "limitations": [
+        "The inference concerns the southern flank of the Middle Zeravshan Valley, not every canal in the Samarkand oasis.",
+        "Canal chronology is not a direct measurement of Zeravshan discharge or annual water volume.",
+        "The paper's publication metadata should be retained exactly; DOI points to Radiocarbon 54(1), 91–105 (2012)."
+      ],
+      "source": {
+        "citation": "Malatesta, L.C. et al. (2012). Dating the Irrigation System of the Samarkand Oasis: A Geoarchaeological Study. Radiocarbon 54(1), 91–105.",
+        "doi": "10.2458/azu_js_rc.v54i1.15839",
+        "url": "https://doi.org/10.2458/azu_js_rc.v54i1.15839"
+      },
+      "status": "PUBLISHED_GEOARCHAEOLOGICAL_STUDY"
+    },
+    {
+      "evidence_id": "AMU-DELTA-PALEOCHANNELS-DODSON-2015",
+      "basin": "Amu Darya lower basin / Khorezm and southern delta",
+      "evidence_type": [
+        "palaeochannel_mapping",
+        "delta_subdelta_evolution",
+        "palaeolakes",
+        "geoarchaeology",
+        "radiocarbon_sediment_context"
+      ],
+      "temporal_scope": "Late Pleistocene to historical periods; site-specific environmental evidence from the early Holocene through the first centuries CE",
+      "method": "Synthesis of archaeological, historical and environmental evidence; field sediment sections and radiocarbon dating around Akchakhan-kala; mapped ancient distributaries",
+      "published_interpretation": [
+        {
+          "period": "Neolithic, approximately 6000–3000 BCE",
+          "interpretation": "Settlement evidence occurs along western delta arms towards the Sarykamysh depression and Uzboy; authors infer a wetter regional environment, but this does not date each channel independently."
+        },
+        {
+          "period": "Bronze Age",
+          "interpretation": "The Uzboy appears to have dried and settlement focus shifted towards Akchadarya and its confluence with southern Syr Darya branches; this is a broad archaeological-geographical interpretation."
+        },
+        {
+          "period": "late 3rd/early 2nd century BCE to 2nd century CE",
+          "interpretation": "Akchakhan-kala occupied; sedimentary evidence indicates earlier wet/lacustrine conditions and subsequent drying around the site's occupation/abandonment interval. A southward Amu Darya shift is one proposed explanation, not uniquely demonstrated."
+        },
+        {
+          "period": "mid-20th century",
+          "interpretation": "The southern delta channels and lake environments were altered by river canalization and later irrigation development."
+        }
+      ],
+      "limitations": [
+        "Akchadarya, Daudan, Daryalik, Uzboy and other channel names refer to different distributaries/sub-deltas; they must not be collapsed into one continuous channel.",
+        "Archaeological settlement distributions are indirect indicators of water availability and channel activity, not direct discharge measurements.",
+        "Radiocarbon samples date local sedimentary materials and environmental contexts; they do not automatically date the full river course or a channel avulsion.",
+        "The authors state that a southward river shift, lake-level change and climate change remain alternative or interacting explanations for local drying."
+      ],
+      "source": {
+        "citation": "Dodson, J., Betts, A.V.G., Amirov, S.S. & Yagodin, V.N. (2015). The nature of fluctuating lakes in the southern Amu-dar'ya delta. Palaeogeography, Palaeoclimatology, Palaeoecology 437, 63–73.",
+        "doi": "10.1016/j.palaeo.2015.06.026",
+        "url": "https://doi.org/10.1016/j.palaeo.2015.06.026"
+      },
+      "status": "PUBLISHED_PRIMARY_GEOARCHAEOLOGICAL_AND_SEDIMENTARY_STUDY"
+    },
+    {
+      "evidence_id": "UZBOY-HYDROLOGICAL-REVIEW-LETOLLE-2007",
+      "basin": "Amu Darya–Sarykamysh–Uzboy / Caspian drainage",
+      "evidence_type": [
+        "relict_channel_hydrology",
+        "geomorphology_synthesis",
+        "hydraulic_estimation",
+        "climate_and_human_diversion_hypotheses"
+      ],
+      "temporal_scope": "Post-Würm deglaciation to late Holocene/historical episodes; paper discusses the last approximately 11,000 years",
+      "method": "Hydrological synthesis of published geological, geomorphological and historical evidence, with theoretical channel-capacity estimates",
+      "published_interpretation": [
+        {
+          "period": "Post-Würm / postglacial episodes",
+          "interpretation": "Authors propose that the approximately 750 km Uzboy channel was reactivated on several occasions during wetter climatic episodes and/or when people diverted the Amu Darya westward."
+        },
+        {
+          "period": "Late Holocene episodes",
+          "interpretation": "Authors estimate that the Uzboy could not convey all Amu Darya flow and discuss a channel-capacity range of approximately 20–30 km³/year under their stated reconstruction assumptions; this is a model-based estimate, not a measured ancient discharge."
+        }
+      ],
+      "limitations": [
+        "The paper presents a hydrological interpretation and theoretical estimates; no continuous ancient discharge observations exist.",
+        "Climate-driven reactivation and deliberate human diversion are both proposed mechanisms and are not uniquely resolved for every episode.",
+        "Uzboy's relation to Sarykamysh, Aral and Caspian basins changed through time; a single permanent river outlet must not be assumed.",
+        "Capacity estimates depend on reconstructed channel geometry and assumptions; do not ingest as observed flow or use as calibration targets without independent validation."
+      ],
+      "source": {
+        "citation": "Létolle, R., Micklin, P., Aladin, N. & Plotnikov, I. (2007). Uzboy and the Aral regressions: A hydrological approach. Quaternary International 173–174, 125–136.",
+        "doi": "10.1016/j.quaint.2007.03.003",
+        "url": "https://doi.org/10.1016/j.quaint.2007.03.003"
+      },
+      "status": "PUBLISHED_HYDROLOGICAL_SYNTHESIS_WITH_MODEL_DEPENDENT_ESTIMATES"
+    },
+    {
+      "evidence_id": "SYR-DARYA-DELTA-CHANNELS-KRIVONOGOV-2014",
+      "basin": "Syr Darya lower basin / Aral Sea delta",
+      "evidence_type": [
+        "palaeochannel_mapping",
+        "delta_geomorphology",
+        "archaeological_chronology",
+        "radiocarbon_sediment_core"
+      ],
+      "temporal_scope": "Holocene delta evolution; detailed proposed channel activity spans approximately 4–3 ka cal BP to the 18th–19th centuries CE",
+      "method": "Satellite-image mapping of dry-bottom palaeochannels, sediment-core analysis and radiocarbon dating integrated with archaeological settlement chronology",
+      "published_interpretation": [
+        {
+          "period": "approximately 4–3 ka cal BP",
+          "interpretation": "Inkardarya proposed as a main Syr Darya course in the late Neolithic/Bronze Age; later incorporated into the Janadarya system."
+        },
+        {
+          "period": "approximately 2.7–2.5 ka cal BP",
+          "interpretation": "Janadarya channel formation proposed; Kuvandarya appeared at approximately the same time."
+        },
+        {
+          "period": "approximately 2.3 ka cal BP",
+          "interpretation": "Settlements along the emptied Janadarya were abandoned, while Kuvandarya is described as carrying water and supporting local settlement."
+        },
+        {
+          "period": "approximately 1.1–0.9 ka cal BP",
+          "interpretation": "Lower Janadarya and Inkardarya reaches reported to have water; Janadarya is described as carrying abundant water at approximately 0.9–0.7 ka cal BP."
+        },
+        {
+          "period": "approximately 1.0 and 0.8–0.4 ka cal BP",
+          "interpretation": "Jankent and Kerderi branches respectively reported active, indicating possible simultaneous northern and southern courses."
+        },
+        {
+          "period": "18th–19th centuries CE",
+          "interpretation": "Janadarya and Kuvandarya channels described as episodically active up to this broad historical interval."
+        }
+      ],
+      "limitations": [
+        "Channel activation dates are partly inferred from archaeological site distributions and broad age ranges; not every palaeochannel has direct sediment dating.",
+        "The authors explicitly state that exact active periods of the ancient delta channels are not fully known.",
+        "Jankent/Kerderi braid evidence and older Inkardarya/Janadarya/Kuvandarya interpretations are not a single continuous discharge series.",
+        "Delta progradation, avulsion, natural sedimentation, irrigation and political-economic factors are discussed as interacting causes."
+      ],
+      "source": {
+        "citation": "Krivonogov, S.K. et al. (2014). The fluctuating Aral Sea: A multidisciplinary-based history of the last two thousand years. Gondwana Research 26(1), 284–300.",
+        "doi": "10.1016/j.gr.2014.02.004",
+        "url": "https://doi.org/10.1016/j.gr.2014.02.004"
+      },
+      "status": "PUBLISHED_MULTIDISCIPLINARY_SYNTHESIS_WITH_PARTLY_ARCHAEOLOGICAL_CHANNEL_CHRONOLOGY"
+    },
+    {
+      "evidence_id": "SYR-DARYA-RIGHT-BANK-DEOM-SALA-2022",
+      "basin": "Syr Darya delta right bank / Daryalyk Takyr–Telikol–Aschykol",
+      "evidence_type": [
+        "palaeochannel_survey",
+        "geoarchaeology",
+        "alluvial_geomorphology",
+        "historical_ethnography"
+      ],
+      "temporal_scope": "Late Pleistocene to modern; Holocene right-bank distributary activity is described as intermittent and not securely dated",
+      "method": "2018 geoarchaeological field survey and synthesis of geological, hydrological, archaeological, historical and ethnographic evidence across approximately 20,000 km²",
+      "published_interpretation": [
+        {
+          "period": "Late Pleistocene",
+          "interpretation": "Palaeohydrological reconstruction indicates synchronous fluvial activity of the Syr Darya, Chu and Sarysu systems."
+        },
+        {
+          "period": "Holocene",
+          "interpretation": "Right-bank branches of the Syr Darya delta were separated from the Chu–Sarysu confluence by alluvial deposits and were reactivated intermittently during flood events whose dates are not established."
+        },
+        {
+          "period": "Late Neolithic and Bronze Age",
+          "interpretation": "Surface archaeological finds indicate the densest occupation of the surveyed Daryalyk Takyr/Telikol region during these periods."
+        },
+        {
+          "period": "approximately 1870–1910 CE",
+          "interpretation": "Ethnographic evidence documents the final phase of occupation/use of the Telikol area."
+        }
+      ],
+      "limitations": [
+        "The paper describes a previously poorly explored right-bank area; the left and right delta banks have unequal research coverage.",
+        "The authors find insufficient empirical support for a long-lasting inundation of Daryalyk Takyr in the proposed Iron Age and medieval episodes from combined Syr Darya, Chu and Sarysu flow.",
+        "Holocene flood reactivation events are undated; they must not be assigned precise CE or cal BP intervals.",
+        "Pastoral occupation and seasonal lakes are not direct evidence of a perennial Syr Darya distributary or quantified discharge."
+      ],
+      "source": {
+        "citation": "Deom, J.-M. & Sala, R. (2022). The arid regions of Daryalyk Takyr and Telikol: Ethno-geoarchaeological study of a strategic transhumance rangeland on the right bank of the Syr Darya delta, Kazakhstan. Studia Quaternaria 39(2), 95–111.",
+        "doi": "10.24425/sq.2022.140886",
+        "url": "https://doi.org/10.24425/sq.2022.140886"
+      },
+      "status": "PUBLISHED_PRIMARY_GEOARCHAEOLOGICAL_FIELD_STUDY"
+    }
+  ],
+  "next_research_targets": [
+    {
+      "target": "Amu Darya delta sub-deltas, Akchadarya, Sarykamysh, Daudan/Daryalik and Uzboy",
+      "needed": "independent dating of individual channel segments, sediment-core transects, geomorphological mapping and source-critical historical chronology"
+    },
+    {
+      "target": "Syr Darya lower delta: Inkardarya, Janadarya, Kuvandarya, Karadarya, Jankent and Kerderi branches",
+      "needed": "directly dated palaeochannel fills, right-bank survey, archaeological crosswalks and quantified chronology uncertainty"
+    },
+    {
+      "target": "Zeravshan basin and Bukhara oasis",
+      "needed": "canal chronology, river discharge proxies, archaeological canal sections, historical records"
+    },
+    {
+      "target": "Fergana Valley rivers and irrigation",
+      "needed": "archaeological canal networks, dated alluvium/flood deposits, historical hydronymy and water-management records"
+    },
+    {
+      "target": "Oxus/Amu Darya and Syr Darya water balance",
+      "needed": "basin-scale precipitation, snow/glacier melt, evaporation, withdrawals and uncertainty"
+    }
+  ]
+}

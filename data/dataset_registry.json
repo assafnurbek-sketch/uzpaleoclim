@@ -1,6 +1,6 @@
 {
   "registry_version": "0.1.0",
-  "updated_at": "2026-12-12",
+  "updated_at": "2026-12-13",
   "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete.",
   "provenance_classes": [
     "OBSERVED",
@@ -593,6 +593,69 @@
       "temporal_resolution": "daily; daily mean relative humidity and wind from ERA5",
       "retrieval_script": "scripts/fetch_era5_daily_sites.py",
       "manifest_path": "CI artifact: uzpac-era5-daily-sites/uzpac_era5_daily_sites_manifest.json"
+    },
+    {
+      "dataset_id": "UZPAC-CENTRAL-ASIA-HISTORICAL-HYDROLOGY",
+      "path": "data/historical_hydrology_registry.json",
+      "provenance_class": "RECONSTRUCTED",
+      "domain": "historical_paleohydrology_geoarchaeology",
+      "status": "PUBLISHED_EVIDENCE_INVENTORY_NOT_CONTINUOUS_HYDROLOGICAL_OBSERVATIONS",
+      "variables": [
+        "basin",
+        "evidence_type",
+        "temporal_scope",
+        "published_interpretation",
+        "chronology",
+        "source",
+        "limitations",
+        "palaeochannel",
+        "delta_subdelta",
+        "channel_activity_interpretation",
+        "channel_chronology_uncertainty",
+        "river_diversion_hypothesis"
+      ],
+      "known_issues": [
+        "Records are discrete published evidence summaries, not continuous river-discharge or lake-level observations.",
+        "Aral Sea level reconstructions differ between publications and must remain source-specific.",
+        "Otrar/Arys and Samarkand canal evidence is geographically local and cannot be generalized to all Central Asia.",
+        "No discharge values or continuous time series are inferred from channel morphology or canal existence.",
+        "Amu Darya sub-deltas and Syr Darya distributaries have source-specific and partly archaeological chronologies; palaeochannel presence does not establish a dated continuous flow.",
+        "Uzboy channel-capacity values in published hydrological syntheses are model-dependent estimates, not measured palaeodischarge.",
+        "Some Syr Darya right-bank Holocene flood activations are explicitly undated; no calendar age is assigned.",
+        "Historical channel shifts may reflect interacting avulsion/sedimentation, climate, irrigation and political-economic factors; causal interpretations remain source-specific."
+      ],
+      "source_id": "historical_hydrology_registry.json",
+      "citation": "See source-specific citations in data/historical_hydrology_registry.json and docs/central_asian_historical_hydrology_baseline.md."
+    },
+    {
+      "dataset_id": "UZPAC-AMU-SYR-PALEOCHANNEL-SAMPLE-SITES",
+      "path": "data/amudarya_syrdarya_dated_sample_sites.geojson",
+      "provenance_class": "RECONSTRUCTED",
+      "domain": "palaeohydrology_geospatial_sample_sites",
+      "status": "PUBLISHED_COORDINATE_SAMPLE_POINTS_ONLY_NO_DIGITIZED_CHANNEL_LINES",
+      "variables": [
+        "basin",
+        "channel",
+        "sample_id",
+        "coordinates",
+        "sample_depth",
+        "material",
+        "radiocarbon_age",
+        "calibrated_age_interval",
+        "chronology_status",
+        "coordinate_provenance",
+        "chronology_reliability",
+        "geometry_reliability"
+      ],
+      "known_issues": [
+        "Coordinates are source-reported sample locations from Krivonogov et al. (2014), Table 4; positional accuracy is not reported.",
+        "Point locations are not palaeochannel centerlines and must not be used as if they were continuous river geometry.",
+        "Two Inkardarya wood radiocarbon dates are explicitly rejected in the source and have no usable calibrated age.",
+        "Published map figures are catalogued separately; vector linework is not yet available or georeferenced in the repository.",
+        "Chronology of a dated sediment sample applies to the sampled material/context and does not automatically date an entire channel reach."
+      ],
+      "source_id": "amudarya_syrdarya_spatial_inventory.json",
+      "citation": "Krivonogov et al. (2014), Table 4 and Fig. 12–15; Deom & Sala (2022), Figs. 1 and 3."
     }
   ]
 }

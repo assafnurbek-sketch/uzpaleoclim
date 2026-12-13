@@ -52,7 +52,17 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         self.assertTrue(all(row["climate_variable_conversion"] == "NONE" for row in records))
         self.assertTrue(all(row["interpolation"] == "NONE" for row in records))
         self.assertTrue(all(row["cross_core_averaging"] == "NONE" for row in records))
-        self.assertTrue(all(row["age_uncertainty_status"] == "NOT_ATTACHED_TO_THIS_ISOTOPE_ROW" for row in records))
+        self.assertTrue(any(row["age_uncertainty_status"] == "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH" for row in records))
+        self.assertTrue(all(
+            row["age_uncertainty_2sigma_years"] is None
+            or row["age_uncertainty_status"] == "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH"
+            for row in records
+        ))
+        self.assertTrue(all(
+            row["age_uncertainty_status"] == "NO_CHRONOLOGY_HORIZONS"
+            and row["age_uncertainty_2sigma_years"] is None
+            for row in records if row["core_id"] == "KS08-6"
+        ))
 
     def test_source_reported_chronology_is_attached_only_at_exact_depths(self):
         records, _manifest = build_proxy_records(ROOT)
