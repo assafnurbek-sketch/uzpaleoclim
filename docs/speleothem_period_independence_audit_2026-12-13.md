@@ -4,6 +4,20 @@
 
 The published speleothem source pipeline was not restricted to 300–400 CE. The restriction was introduced at the user-interface/API boundary: the export panel reused the platform-wide `start` and `end` inputs, and the CSV endpoint supplied 300 and 400 as fallback values when query parameters were absent. The panel itself only exposed a CSV download button, not a descriptive analysis.
 
+## Source time coverage observed in the repository
+
+The age columns in the five NOAA source tables were scanned directly. The following CE ranges are the minimum/maximum envelope of the dated rows in each source table; they do not imply continuous sampling:
+
+| Core | Source age rows | Available CE envelope |
+|---|---:|---:|
+| TON-1 | 3,820 | 132,109 BCE to 6,019 BCE |
+| TON-2 | 2,489 | 112,872 BCE to 2008 CE |
+| KS06A-H | 134 | 7,940 BCE to 1,620 BCE |
+| KS08-2-H | 51 | 13,059 BCE to 6,479 BCE |
+| KS08-6 | 46 | 632 to 1,098 CE |
+
+For the old 300–400 CE filter, the NOAA tables contain exactly two TON-2 observations: 328 CE (depth 2.50 mm; 1,622 cal yr BP) and 395 CE (depth 2.40 mm; 1,555 cal yr BP). Both contain δ18O and δ13C, so the former export contains four isotope rows in total. The other four cores have no observations in that interval.
+
 ## Algorithm and code inventory
 
 | File / function | Actual operation | Relationship to 300–400 CE | Decision |
