@@ -28,6 +28,23 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "ISO-001=UNVERIFIED"):
             require_scientific_formula_use(["ISO-001"])
 
+    def test_blocker_explains_registry_findings_without_approving_formulas(self):
+        formula_ids = [
+            "ISO-001", "ISO-003", "ISO-004", "ISO-005", "ISO-006",
+            "TR-001", "TR-002", "TR-003", "FOR-001", "TREE-004",
+        ]
+        with self.assertRaises(ScientificFormulaBlocked) as caught:
+            require_scientific_formula_use(formula_ids)
+
+        message = str(caught.exception)
+        self.assertIn("ISO-004 (Composite proxy weights)", message)
+        self.assertIn("ISO-005 (Proxy centering and binning)", message)
+        self.assertIn("TREE-004 (Centered proxy window)", message)
+        self.assertIn("INVALID_PROXY_CONSTRUCTION", message)
+        self.assertIn("Future observations", message)
+        self.assertIn("scientific gate remains closed", message)
+        self.assertNotIn("ISO-004 (δ13C)", message)
+
     def test_exploratory_formula_is_not_approved_for_reconstruction(self):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "AGRO-002"):
             require_scientific_formula_use(["AGRO-002"])
