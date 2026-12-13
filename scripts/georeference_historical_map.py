@@ -25,16 +25,24 @@ def load_points(payload: dict[str, Any], key: str, minimum: int) -> list[dict[st
     for index, point in enumerate(points):
         if not required.issubset(point):
             raise ValueError(f"{key}[{index}] must contain pixel, line, x and y.")
-        if not all(isinstance(point[field], (int, float)) for field in required):
-            raise ValueError(f"{key}[{index}] coordinates must be numeric.")
+        if not all(
+            isinstance(point[field], (int, float)) and math.isfinite(point[field])
+            for field in required
+        ):
+            raise ValueError(f"{key}[{index}] coordinates must be finite numeric values.")
     return points
 
 
 def validate_control_points(payload: dict[str, Any]) -> tuple[list[dict[str, float]], list[dict[str, float]]]:
-    required = ("source_map_id", "map_date", "map_scale", "target_crs", "licence", "map_sheet_or_plate")
+    required = (
+        "source_map_id", "map_date", "map_scale", "target_crs",
+        "target_crs_units", "licence", "map_sheet_or_plate",
+    )
     missing = [field for field in required if not payload.get(field)]
     if missing:
         raise ValueError("Map metadata missing: " + ", ".join(missing))
+    if payload.get("target_crs_units") not in {"metre", "meter", "metres", "meters"}:
+        raise ValueError("target_crs_units must identify projected metre units for RMSE reporting.")
     gcps = load_points(payload, "gcps", 3)
     checks = load_points(payload, "check_points", 2)
     pixel_locations = {(point["pixel"], point["line"]) for point in gcps}
