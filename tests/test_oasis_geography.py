@@ -6,6 +6,7 @@ from uzpac.domain.oasis_context import OasisContextError, build_oasis_context
 
 class OasisGeographyTests(unittest.TestCase):
     def setUp(self):
+        self.background_contract = {"dimensions": [{"variables": ["elevation_mean_m"]}]}
         self.registry = {
             "scope": {"country_code": "UZ"},
             "regions": [{
@@ -60,6 +61,7 @@ class OasisGeographyTests(unittest.TestCase):
             {"id": "test_oasis"}, membership_status="candidate",
             membership_evidence_id=None,
             period={"start": 500, "end": 800, "date_convention": "CE"},
+            background_contract=self.background_contract,
             feature_values={"elevation_mean_m": 500},
         )
         self.assertEqual(result["feature_values"], {})
