@@ -2,8 +2,16 @@
   "audit_date": "2026-12-13",
   "scope": "Primary-source follow-up on original cave monitoring, 2012 water-sample identity, and modern carbonate observations.",
   "tonnel_naya": {
-    "published_aliases": ["Tonnel'naya Cave", "Tonnelnaya Cave", "Ton cave"],
-    "site_coordinates_in_2016_paper": {"latitude": "38°24′N", "longitude": "67°14′E", "elevation_m": 3226},
+    "published_aliases": [
+      "Tonnel'naya Cave",
+      "Tonnelnaya Cave",
+      "Ton cave"
+    ],
+    "site_coordinates_in_2016_paper": {
+      "latitude": "38°24′N",
+      "longitude": "67°14′E",
+      "elevation_m": 3226
+    },
     "original_researcher_monitoring": {
       "source": "Cheng et al. (2016), Scientific Reports 6, 36975, DOI 10.1038/srep36975",
       "url": "https://www.nature.com/articles/srep36975",
@@ -23,8 +31,16 @@
     "2012_water_to_stalagmite_crosswalk": {
       "water_source": "Breitenbach et al. (2013), Proceedings of the 16th International Congress of Speleology, Vol. 2, pp. 485-487.",
       "water_campaign_date": "2012-08-10",
-      "water_sample_labels": ["2: several slow drips", "3: medium-fast drip", "4: very-fast drip", "5: cave lake"],
-      "stalagmites": {"TON-1": "collected in 2011", "TON-2": "collected in 2011"},
+      "water_sample_labels": [
+        "2: several slow drips",
+        "3: medium-fast drip",
+        "4: very-fast drip",
+        "5: cave lake"
+      ],
+      "stalagmites": {
+        "TON-1": "collected in 2011",
+        "TON-2": "collected in 2011"
+      },
       "assessment": "SITE_NAME_AND_REGION_COMPATIBLE; SPECIMEN_LEVEL_CROSSWALK_NOT_ESTABLISHED",
       "reasoning": [
         "The 2012 poster names Tonnelnaya Cave in the Hodja Gur Gur Ata/Baysun Tau region but gives no exact cave coordinate or TON-1/TON-2 specimen identifier for any water sample.",
@@ -57,5 +73,38 @@
     "source_measurements_copied": false,
     "synthetic_values_created": false,
     "existing_proxy_or_reconstruction_data_modified": false
+  },
+  "noaa_archive_data": {
+    "tonnel_naya_and_kesang": {
+      "source": "NOAA/WDS Paleoclimatology, Central Asia 500Kyr Speleothem Stable Isotope and Trace Element Data",
+      "doi": "10.25921/73x9-kn53",
+      "metadata_url": "https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/noaa-cave-21350/html",
+      "archive_files": [
+        "tonnelnaya2016ton1iso-noaa.txt",
+        "tonnelnaya2016ton1elem-noaa.txt",
+        "tonnelnaya2016ton2iso-noaa.txt",
+        "tonnelnaya2016ton2elem-noaa.txt",
+        "kesang2016ks08-6iso-noaa.txt",
+        "kesang2016ks08-2iso-noaa.txt",
+        "kesang2016ks08-2elem-noaa.txt",
+        "kesang2016ks06aiso-noaa.txt",
+        "kesang2016ks06biso-noaa.txt"
+      ],
+      "interpretation": "These are archived speleothem carbonate isotope/trace-element records. Their near-modern terminal age conventions do not make them farmed-calcite or cave-monitoring observations; the files are paleo-archive series.",
+      "modern_monitoring_eligibility": "NOT_A_MODERN_CARBONATE_MONITORING_SERIES"
+    },
+    "kesang_earlier_archive": {
+      "source": "NOAA/WDS Paleoclimatology, Kesang Cave Western China 500KYr Speleothem d18O Data",
+      "doi": "10.25921/2z5t-4658",
+      "metadata_url": "https://catalog.data.gov/dataset/noaa-wds-paleoclimatology-kesang-cave-western-china-500kyr-speleothem-d18o-data",
+      "archive_files": [
+        "kesang2012-ks08-2-h-noaa.txt",
+        "kesang2012-ks08-1-h-noaa.txt",
+        "kesang2012-ks06a-h-ii-noaa.txt",
+        "kesang2012-ks06a-h-i-noaa.txt",
+        "kesang2012-ks-comp-noaa.txt"
+      ],
+      "interpretation": "Paleospeleothem archive δ18O data, not modern/farmed carbonate monitoring."
+    }
   }
 }
