@@ -23,6 +23,17 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
                 self.assertTrue(any(row["d13CcarbVPDB"] is not None for row in rows))
                 self.assertTrue(all(row["age_calBP"] is not None for row in rows))
 
+    def test_kesang_ka_bp_source_ages_are_normalized_to_cal_yr_bp(self):
+        for source_path, expected_min, expected_max in (
+            ("data/kesang2016ks06a-hiso-noaa.txt", 3570, 9890),
+            ("data/kesang2016ks08-2-hiso-noaa.txt", 8429, 15009),
+        ):
+            with self.subTest(source=source_path):
+                rows = parse_noaa_speleothem_file(ROOT / source_path)
+                ages = [row["age_calBP"] for row in rows]
+                self.assertEqual(min(ages), expected_min)
+                self.assertEqual(max(ages), expected_max)
+
     def test_ks08_6_published_series_has_46_paired_isotope_observations(self):
         rows = parse_noaa_speleothem_file(ROOT / "data/kesang2016ks08-6iso-noaa.txt")
         self.assertEqual(len(rows), 46)
