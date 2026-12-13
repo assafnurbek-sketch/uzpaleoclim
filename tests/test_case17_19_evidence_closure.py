@@ -18,7 +18,7 @@ class Case1719Tests(unittest.TestCase):
     def test_real_registries_validate_and_fail_closed(self) -> None:
         case17, case18, case19 = build_reports(ROOT)
         self.assertFalse(case17["numeric_comparison_performed"])
-        self.assertEqual(case17["comparator_count"], 2)
+        self.assertEqual(case17["comparator_count"], 3)
         self.assertIsNone(
             case18["axsikent_qanqa_repository_gaps"]["uzpac_site_001"][
                 "sample_record_count"
@@ -34,6 +34,12 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(len(report["sample_count_discrepancies"]), 2)
         names = {row["site"] for row in report["sample_count_discrepancies"]}
         self.assertEqual(names, {"Obishir V", "Surungur"})
+        by_site = {row["site"]: row for row in report["sample_count_discrepancies"]}
+        self.assertEqual(
+            by_site["Obishir V"]["reported_sample_counts"],
+            {"Table 1": 14, "Results text": 13},
+        )
+        self.assertIsNone(by_site["Obishir V"]["reported_sample_count"])
 
     def test_no_regional_finds_are_reassigned_to_target_sites(self) -> None:
         report = build_case18(ROOT)
