@@ -3100,6 +3100,15 @@ function renderOasisEvidenceReport(data) {
     "",
     tr("HUDUDIY BIRLIKLAR", "REGIONAL UNITS")
   ];
+  const oasisSynthesis = data.analysis_conclusion?.conclusions?.[isEn ? "en" : "uz"];
+  if (oasisSynthesis) {
+    lines.push("", tr("ALGORITM ASOSIDAGI ILMIY XULOSA", "ALGORITHMIC SCIENTIFIC CONCLUSION"));
+    lines.push(oasisSynthesis.status_label || "");
+    for (const section of (oasisSynthesis.sections || [])) {
+      lines.push("", section.title || "");
+      for (const item of (section.items || [])) lines.push("• " + item);
+    }
+  }
   for (const unit of (data.comparison_units || [])) {
     const name = isEn ? (unit.name?.en || unit.id) : (unit.name?.uz || unit.id);
     const candidates = unit.site_candidates || [];
