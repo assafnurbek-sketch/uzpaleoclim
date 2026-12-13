@@ -3814,6 +3814,21 @@ document.addEventListener("click", (ev) => {
   setTimeout(tryApplyThreeStage, 300);
 })();
 // === NATIVE_ANOMALY_HOOK_END ===
+ 
+// Explicitly expose inline-handler entry points on window.
+// This keeps classic HTML onclick handlers independent of script lexical scope.
+[
+  "openAnalysis", "showWelcome", "applyPreset", "switchTab",
+  "runAll", "analyzeSpeleothemProxyEvidence", "downloadSpeleothemProxyEvidence",
+  "runExploratoryCalculation", "runFreeAiBot", "addSiteToCompare",
+  "runCompare", "exportAllResultsPdf", "downloadFullSessionJson",
+  "refreshExportPanel", "submitFeedback", "showSourceDetail", "removeCompareKey"
+].forEach(function(name) {
+  if (typeof window[name] !== "function" && typeof globalThis[name] === "function") {
+    window[name] = globalThis[name];
+  }
+});
+
 
 </script>
 
