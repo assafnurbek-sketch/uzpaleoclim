@@ -1012,7 +1012,7 @@ initUzpSidebarAndInfo();
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
     <h3 style="margin-top:0;">G‘or izotop proksilari / Speleothem isotope proxies</h3>
-    <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Davrni bo‘sh qoldirsangiz barcha nashr qilingan qatorlar tahlil qilinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
+    <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Faqat yuqorida tanlangan davr ichidagi manba kuzatuvlari olinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
     <p style="font-size:12px;color:#64748b;margin:12px 0;">Bu bo‘lim yuqoridagi asosiy tahlil oynasida tanlangan boshlanish va tugash yillaridan foydalanadi. Alohida yoki yashirin davr qo‘llanmaydi.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" id="speleothemAnalyzeBtn" onclick="analyzeSpeleothemProxyEvidence()">Proksi qatorlarini tahlil qilish</button>
