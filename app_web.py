@@ -1,6 +1,7 @@
 import csv
 import datetime
 import html
+import io
 import json
 import logging
 import os
@@ -15,7 +16,7 @@ from compare_sites import run_multi_site_comparison
 from ml_paleo_ensemble import run_ml_reconstruction
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
-from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness
+from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence
 from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
@@ -987,6 +988,12 @@ initUzpSidebarAndInfo();
 
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
+  <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
+    <h3 style="margin-top:0;">G‘or izotop proksilari / Speleothem isotope proxies</h3>
+    <p style="font-size:12px;color:#64748b;">Nashr qilingan δ¹⁸O va δ¹³C qatorlarini tanlangan CE davri bo‘yicha alohida yadro va proksi sifatida yuklab olish. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
+    <button type="button" id="speleothemProxyExportBtn" onclick="downloadSpeleothemProxyEvidence()">δ¹⁸O / δ¹³C proksi CSV yuklab olish</button>
+    <div id="speleothemProxyExportStatus" style="font-size:12px;color:#64748b;margin-top:8px;"></div>
+  </div>
   <div id="exploratoryControls" class="card" style="margin:14px 0;">
     <h3 style="margin-top:0;">Exploratory hisoblash / EXPLORATORY ONLY</h3>
     <p style="font-size:12px;color:#64748b;">Faqat formula registrida ALLOW_LABELLED ruxsati va runtime allowlist mavjud bo‘lsa bajariladi. Manba metama’lumotlari foydalanuvchi tomonidan deklaratsiya qilinadi, mustaqil tekshirilmaydi.</p>
@@ -2909,6 +2916,15 @@ function renderDataAnalysisReport(data) {
     }
     for (const issue of (item.known_issues || [])) lines.push("  Limitation: " + issue);
   }
+  const proxy = data.speleothem_proxy_evidence || {};
+  lines.push("", "SPELEOTHEM PROXY EVIDENCE:");
+  lines.push("  Status: " + (proxy.status || "not reported"));
+  lines.push("  Proxy use: " + (proxy.proxy_use_status || "not reported"));
+  lines.push("  Instrumental transfer calibration: " + (proxy.instrumental_transfer_calibration || "not reported"));
+  lines.push("  Records in selected period: " + (proxy.requested_period_observations ?? 0));
+  lines.push("  Independent core/isotope series: " + (proxy.total_core_isotope_series ?? 0));
+  lines.push("  Interpretation: δ18O = precipitation-isotope/moisture-source and circulation evidence; δ13C = local hydroecological evidence.");
+  lines.push("  These are proxy observations, not direct temperature or precipitation values.");
   lines.push("", "FORMULA DIAGNOSTICS:");
   for (const item of (data.formula_diagnostics || [])) {
     lines.push("• " + item.id + " | " + item.status + " | " + item.permission + " | " + (item.finding || ""));
@@ -2981,6 +2997,34 @@ async function runExploratoryCalculation() {
   } catch (error) {
     errorBox.textContent = "Exploratory calculation blocked: " + (error.message || String(error));
     errorBox.style.display = "block";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function downloadSpeleothemProxyEvidence() {
+  const button = document.getElementById("speleothemProxyExportBtn");
+  const status = document.getElementById("speleothemProxyExportStatus");
+  const start = document.getElementById("start").value;
+  const end = document.getElementById("end").value;
+  button.disabled = true;
+  status.textContent = currentLang === "en" ? "Preparing source-matched isotope proxy rows..." : "Manbaga mos izotop proksi qatorlari tayyorlanmoqda...";
+  try {
+    const query = new URLSearchParams({start, end});
+    const response = await fetch("/api/speleothem_proxy_evidence.csv?" + query.toString(), {cache:"no-store"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "speleothem_proxy_evidence_" + start + "_" + end + "_CE.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    status.textContent = currentLang === "en" ? "Proxy CSV prepared. Rows are source observations, not climate estimates." : "Proksi CSV tayyor. Qatorlar manba kuzatuvlari, iqlim baholari emas.";
+  } catch (error) {
+    status.textContent = (currentLang === "en" ? "Proxy export unavailable: " : "Proksi eksporti mavjud emas: ") + (error.message || String(error));
   } finally {
     button.disabled = false;
   }
@@ -3713,6 +3757,37 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"sites": sites_out}, ensure_ascii=False).encode("utf-8"))
 
             return
+
+        elif parsed.path == "/api/speleothem_proxy_evidence.csv":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                start_ce = int(qs.get("start", ["300"])[0])
+                end_ce = int(qs.get("end", ["400"])[0])
+                evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
+                fields = [
+                    "site_id", "site_name", "core_id", "proxy_id", "age_calBP", "year_CE",
+                    "age_reference", "depth_mm", "measurement_value", "measurement_unit",
+                    "within_core_z", "standardization", "age_uncertainty_status", "source_file",
+                    "source_doi", "interpretation", "not_a_direct_measure",
+                    "climate_variable_conversion", "interpolation", "cross_core_averaging",
+                ]
+                buffer = io.StringIO()
+                writer = csv.DictWriter(buffer, fieldnames=fields, extrasaction="ignore")
+                writer.writeheader()
+                writer.writerows(evidence["records"])
+                payload = ("\\ufeff" + buffer.getvalue()).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", "attachment; filename=speleothem_proxy_evidence.csv")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/speleothem_proxy_evidence.csv", exc)
 
         elif parsed.path == "/api/data_analysis":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
