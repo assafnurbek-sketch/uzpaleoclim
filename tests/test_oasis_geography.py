@@ -75,6 +75,9 @@ class OasisGeographyTests(unittest.TestCase):
             period={"start": 500, "end": 800, "date_convention": "CE"},
             background_contract=self.background_contract,
             feature_values={"elevation_mean_m": 500},
+            feature_sources={"elevation_mean_m": ["DEM-001"]},
+            feature_evidence_classes={"elevation_mean_m": "DEM_DERIVED"},
+            feature_uncertainty={"elevation_mean_m": {"std_m": 12}},
         )
         self.assertEqual(result["feature_values"]["elevation_mean_m"], 500)
         self.assertIsNone(result["regional_correction_coefficients"])
