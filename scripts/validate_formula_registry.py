@@ -66,6 +66,15 @@ def validate_registry() -> list[str]:
         for field in ("file", "symbol", "expression", "units", "status", "finding"):
             if not isinstance(formula.get(field), str) or not formula[field].strip():
                 errors.append(f"{prefix}.{field} must be non-empty text")
+        requirements = formula.get("case2_requirements")
+        if (
+            not isinstance(requirements, list)
+            or len(requirements) < 2
+            or any(not isinstance(item, str) or not item.strip() for item in requirements)
+        ):
+            errors.append(f"{prefix}.case2_requirements must contain at least two explicit evidence requirements")
+        if formula.get("case2_gate") != "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW":
+            errors.append(f"{prefix}.case2_gate must remain pending until independent review")
 
     critical = {
         "ISO-003", "TR-002", "HYD-002", "CAL-001",
