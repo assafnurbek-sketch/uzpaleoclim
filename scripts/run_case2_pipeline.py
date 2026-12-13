@@ -61,6 +61,7 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
     backtest = read_json(output / "phase4/phase4_independent_backtest.json", {})
     chronology = read_json(output / "phase6/phase6_chronology_uncertainty.json", {})
     ppe_files = sorted(p.name for p in (output / "phase7").glob("*") if p.is_file())
+    sisal_match = read_json(output / "sisal/sisal_monitoring_match.json", {})
 
     classification_counts = Counter(
         str(site.get("classification_status", "missing")) for site in sites
@@ -80,6 +81,8 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
         root / "data/calibration_registry.json",
         root / "data/uzb_archaeological_sites.json",
         root / "data/archaeological_regions.json",
+        root / "data/external_sources/sisal_monv1_sites_v8.2_2026-11-04.csv",
+        root / "data/external_sources/sisal_monv1_sites_v8.2_metadata.json",
         root / "data/kesang2016ks06a-hiso-noaa.txt",
         root / "data/kesang2016ks08-2-hiso-noaa.txt",
         root / "data/tonnelnaya2016ton1iso-noaa.txt",
@@ -134,6 +137,7 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
             },
             "status": "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED",
         },
+        "sisal_monitoring_match_audit": sisal_match,
         "speleothem_calibration": {
             "status": speleo_status,
             "reason": speleo_reason,
@@ -229,6 +233,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f'- Summary: {chrono}',
         f'- Bayesian readiness: {report["chronology_bayesian_readiness"]}',
         "- Source-reported marginal 2σ bounds are not a joint age-depth chronology ensemble; absent covariance is not fabricated.",
+        f'- SISAL_monv1 cross-match: {[(item.get("proxy_site_id"), item.get("status"), item.get("nearest_sisal_site", {}).get("distance_km")) for item in report.get("sisal_monitoring_match_audit", {}).get("results", [])]}',
         "",
         "## 5. Independent back-test and baselines",
         "",
@@ -296,6 +301,8 @@ def main() -> int:
         "scripts/audit_phase6_chronology_uncertainty.py", "--root", str(root),
         "--json-out", str(output / "phase6/phase6_chronology_uncertainty.json"),
         "--markdown-out", str(output / "phase6/phase6_chronology_uncertainty.md")))
+    steps.append(run(root, output, "Cross-match Kesang/Tonnelnaya against SISAL_monv1 monitoring sites",
+        "scripts/audit_sisal_monitoring_match.py", "--output", str(output / "sisal/sisal_monitoring_match.json")))
     steps.append(run(root, output, "Controlled pseudoproxy method suite (54 synthetic scenarios)",
         "scripts/phase7_pseudoproxy_experiments.py", "--suite", "--bootstrap-replicates", "40",
         "--output-dir", str(output / "phase7")))
