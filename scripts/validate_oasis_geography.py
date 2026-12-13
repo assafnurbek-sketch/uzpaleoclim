@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "data" / "oasis_geography_registry.json"
 RADAR = ROOT / "data" / "oasis_source_radar.json"
+MAP_CATALOG = ROOT / "data" / "oasis_historical_map_catalog.json"
+METRICS_SPEC = ROOT / "data" / "oasis_geographic_metrics_spec.json"
 
 REQUIRED_DIMENSIONS = {
     "elevation_relief", "hydrology", "continentality_aridity",
@@ -22,7 +24,7 @@ ALLOWED_GEOMETRY_STATUS = {
 }
 
 
-def validate(registry: dict, radar: dict) -> list[str]:
+def validate(registry: dict, radar: dict, map_catalog: dict | None = None, metrics_spec: dict | None = None) -> list[str]:
     errors: list[str] = []
     regions = registry.get("regions", [])
     ids = [region.get("id") for region in regions]
@@ -75,6 +77,24 @@ def validate(registry: dict, radar: dict) -> list[str]:
         errors.append("source radar must enable Crossref, OpenAlex and DataCite")
     if radar.get("promotion_policy", "").find("human-reviewed") < 0:
         errors.append("source promotion must require human review")
+    if map_catalog is not None:
+        records = map_catalog.get("records", [])
+        record_ids = [record.get("id") for record in records]
+        if not records or len(record_ids) != len(set(record_ids)):
+            errors.append("historical map catalog must contain unique, non-empty source lead ids")
+        if "not_verified_map_assets" not in map_catalog.get("status", ""):
+            errors.append("historical map catalog must retain its unverified-lead status")
+        for record in records:
+            if record.get("access_status") is None or record.get("catalogue_url") is None:
+                errors.append(f"{record.get('id')}: map lead needs access status and catalogue URL")
+    if metrics_spec is not None:
+        if metrics_spec.get("status") != "methodology_and_pipeline_contract_not_measured_outputs":
+            errors.append("geographic metrics spec must not claim measured outputs")
+        gate = metrics_spec.get("geometry_gate", {})
+        if gate.get("required_review_status") != "reviewed_period_specific":
+            errors.append("DEM metrics must require reviewed period-specific geometry")
+        if metrics_spec.get("output_policy", {}).get("unknown_policy") != "unknown_not_zero":
+            errors.append("geographic metric unknowns must remain unknown, not zero")
     return errors
 
 
@@ -83,7 +103,11 @@ def main() -> int:
         registry = json.load(stream)
     with RADAR.open(encoding="utf-8") as stream:
         radar = json.load(stream)
-    errors = validate(registry, radar)
+    with MAP_CATALOG.open(encoding="utf-8") as stream:
+        map_catalog = json.load(stream)
+    with METRICS_SPEC.open(encoding="utf-8") as stream:
+        metrics_spec = json.load(stream)
+    errors = validate(registry, radar, map_catalog, metrics_spec)
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
