@@ -165,6 +165,18 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertFalse(payload["comparison_allowed"])
         self.assertEqual(len(payload["comparison_units"]), 2)
 
+    def test_calibration_validation_api_exposes_phase3_phase4_gates(self):
+        handler = FakeHandler("/api/calibration_validation")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["scientifically_calibrated_models"], 0)
+        self.assertFalse(payload["release_gate"]["scientific_approval"])
+        self.assertEqual(
+            payload["archive_specific_calibration"]["speleothem_delta18o_delta13c"]["status"],
+            "BLOCKED_NO_MODERN_OVERLAP_ESTABLISHED",
+        )
+
     def test_ml_readiness_api_does_not_use_unverified_training_caches(self):
         handler = FakeHandler("/api/ml_readiness")
         UnifiedPaleoHandler.do_GET(handler)
