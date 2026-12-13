@@ -69,8 +69,7 @@ class MLReadinessTests(unittest.TestCase):
         self.assertTrue(any("no imputation is allowed" in item for item in result["blockers"]))
 
     def test_year_gaps_block_annual_training(self):
-        years = self.years[:]
-        years[20] += 1
+        years = self.years[:20] + [year + 1 for year in self.years[20:]]
         result = self.assess(years=years)
         self.assertEqual(result["status"], "BLOCKED")
         self.assertTrue(any("consecutive" in item for item in result["blockers"]))
