@@ -72,6 +72,8 @@ def assess_calculation_mode(
     """
     if mode not in SUPPORTED_MODES:
         raise CalculationModeError(f"Unsupported calculation mode: {mode}")
+    if type(explicit_opt_in) is not bool or type(inputs_verified) is not bool:
+        raise CalculationModeError("explicit_opt_in and inputs_verified must be boolean values.")
 
     payload, by_id = _load_registry(registry_path)
     if isinstance(formula_ids, str):
@@ -120,23 +122,22 @@ def assess_calculation_mode(
 
     policy_allowed = not blockers
     input_requirements = payload["calculation_modes"][mode].get("readiness_requires", [])
-    ready = policy_allowed and bool(inputs_verified)
+    checks_complete = policy_allowed and inputs_verified
     if policy_allowed and not inputs_verified:
         blockers.append("Required source, integrity, coverage and uncertainty checks have not been confirmed.")
     return {
         "mode": mode,
         "label": payload["calculation_modes"][mode]["label"],
-        "policy_allowed": policy_allowed,
-        "ready_to_execute": ready,
-        "execution_allowed": ready,
-        "reconstruction_claims_allowed": bool(
-            ready and mode == "scientific_reconstruction"
-        ),
+        "policy_eligible": policy_allowed,
+        "input_checks_reported_complete": inputs_verified,
+        "readiness_checks_complete": checks_complete,
+        "ready_to_execute": False,
+        "execution_allowed": False,
+        "execution_integration": "NOT_CONNECTED",
+        "reconstruction_claims_allowed": False,
         "formula_execution": payload["calculation_modes"][mode]["formula_execution"],
         "required_checks": input_requirements,
         "formula_diagnostics": diagnostics,
         "blockers": blockers,
-        "scientific_status": "NOT_SCIENTIFICALLY_VALIDATED"
-        if mode != "scientific_reconstruction" or not ready
-        else "SCIENTIFICALLY_VERIFIED",
+        "scientific_status": "NOT_SCIENTIFICALLY_VALIDATED",
     }
