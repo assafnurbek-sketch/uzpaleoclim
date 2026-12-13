@@ -1819,6 +1819,7 @@ function applyLangToDom() {
   });
   if (lastAnalysisData) renderAnalysisData(lastAnalysisData);
   if (lastInterpretationReport) renderAnalysisInterpretationReport(lastInterpretationReport);
+  if (lastSpeleothemProxyData) renderSpeleothemProxySummary(lastSpeleothemProxyData);
   if (lastCompareData) renderCompareData(lastCompareData);
   if (lastFeedbackItems) renderFeedbackItems(lastFeedbackItems);
   if (document.getElementById("sourcesView").style.display === "block") renderSourcesCards();
@@ -2928,6 +2929,7 @@ async function readApiJson(resp) {
 
 let lastInterpretationReport = null;
 let lastAnalysisReportPayload = null;
+let lastSpeleothemProxyData = null;
 
 const REPORT_I18N = {
   uz: {
@@ -2968,6 +2970,7 @@ const REPORT_I18N = {
     diagnostics: "Faqat diagnostika",
     blockedFormulas: "Ilmiy da’vo uchun bloklangan",
     noData: "Ma’lumot mavjud emas",
+    unit: "Birlik",
     exploratory: "Tavsifiy / izlanish bosqichi",
     validated: "Mustaqil validatsiyadan o‘tgan",
     blocked: "Ilmiy rekonstruksiya bloklangan",
@@ -3013,6 +3016,7 @@ const REPORT_I18N = {
     diagnostics: "Diagnostics only",
     blockedFormulas: "Blocked from scientific claims",
     noData: "No data available",
+    unit: "Unit",
     exploratory: "Descriptive / exploratory",
     validated: "Independently validated",
     blocked: "Scientific reconstruction blocked",
@@ -3103,13 +3107,18 @@ function renderAnalysisInterpretationReport(report) {
     <h3 style="margin:20px 0 9px;font-size:16px;">${labels.findings}</h3>${findings}
     <h3 style="margin:20px 0 9px;font-size:16px;">${labels.conclusions}</h3>${conclusions}
     <h3 style="margin:20px 0 9px;font-size:16px;">${labels.proxies}</h3>
-    ${proxyRows ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.site}</th><th>${labels.core}</th><th>${labels.proxy}</th><th>${labels.n}</th><th>${labels.mean}</th><th>${labels.sd}</th><th>${labels.min}–${labels.max}</th><th>Unit</th></tr></thead><tbody>${proxyRows}</tbody></table></div>` : `<p style="color:#64748b;">${labels.noProxy}</p>`}
+    ${proxyRows ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.site}</th><th>${labels.core}</th><th>${labels.proxy}</th><th>${labels.n}</th><th>${labels.mean}</th><th>${labels.sd}</th><th>${labels.min}–${labels.max}</th><th>${labels.unit}</th></tr></thead><tbody>${proxyRows}</tbody></table></div>` : `<p style="color:#64748b;">${labels.noProxy}</p>`}
     <h3 style="margin:20px 0 9px;font-size:16px;">${labels.datasets}</h3>
     <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.dataset}</th><th>${labels.sourceType}</th><th>${labels.sourceStatus}</th><th>${labels.coverage}</th><th>${labels.rows}</th></tr></thead><tbody>${datasetRows}</tbody></table></div>
     <h3 style="margin:20px 0 9px;font-size:16px;">${labels.regional}</h3>
     <p style="line-height:1.6;">${labels.allowed}: <strong>${regional.comparison_allowed ? labels.yes : labels.no}</strong><br>
     ${labels.candidates}: <strong>${reportEscape(reportNumber(regional.candidate_sites_unresolved,0))}</strong><br>
     ${labels.sources}: <strong>${reportEscape(reportNumber(regional.source_catalog_entries,0))}</strong>; ${labels.reviewed}: <strong>${reportEscape(reportNumber(regional.reviewed_sources,0))}</strong></p>
+    ${(report.regional_sources || []).length ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.sources}</th><th>Year</th><th>Status</th><th>DOI / URL</th></tr></thead><tbody>${report.regional_sources.map(item => {
+      const rawUrl = item.url || (item.doi ? "https://doi.org/" + item.doi : "");
+      const safeUrl = /^https?:\\/\\//i.test(String(rawUrl)) ? String(rawUrl) : "";
+      return `<tr><td>${reportEscape(item.title || item.source_id)}</td><td>${reportEscape(item.year || "—")}</td><td>${reportEscape(item.review_status || "—")}</td><td>${safeUrl ? `<a href="${reportEscape(safeUrl)}" target="_blank" rel="noopener noreferrer">${reportEscape(item.doi || item.url)}</a>` : reportEscape(item.doi || "—")}</td></tr>`;
+    }).join("")}</tbody></table></div>` : ""}
     <p style="font-size:12px;color:#475569;">${labels.formulas}: ${reportEscape(reportNumber(formula.count,0))}; ${labels.diagnostics}: ${reportEscape(reportNumber(formula.diagnostics_only,0))}; ${labels.blockedFormulas}: ${reportEscape(reportNumber(formula.blocked_from_scientific_claims,0))}.</p>
     <h3 style="margin:20px 0 9px;font-size:16px;">${labels.nextSteps}</h3>
     <ol style="padding-left:22px;line-height:1.6;">${(report.next_steps || []).map(item => `<li style="margin:6px 0;">${reportEscape(reportText(item.text))}</li>`).join("")}</ol>
@@ -3314,15 +3323,16 @@ async function analyzeSpeleothemProxyEvidence() {
   const button = document.getElementById("speleothemAnalyzeBtn");
   const target = document.getElementById("speleothemProxySummary");
   button.disabled = true;
-  target.textContent = "Nashr qilingan proksi qatorlari tahlil qilinmoqda…";
+  target.textContent = currentLang === "en" ? "Loading published proxy observations…" : "Nashr qilingan proksi qatorlari yuklanmoqda…";
   try {
     const query = speleothemPeriodQuery();
     const suffix = query.toString() ? "?" + query.toString() : "";
     const response = await fetch("/api/speleothem_proxy_evidence.json" + suffix, {cache:"no-store"});
     if (!response.ok) throw new Error("HTTP " + response.status);
-    renderSpeleothemProxySummary(await response.json());
+    lastSpeleothemProxyData = await response.json();
+    renderSpeleothemProxySummary(lastSpeleothemProxyData);
   } catch (error) {
-    target.textContent = error.message || String(error);
+    target.textContent = (currentLang === "en" ? "Proxy evidence could not be loaded. Technical detail: " : "Proksi dalillarini yuklab bo‘lmadi. Texnik tafsilot: ") + (error.message || String(error));
   } finally {
     button.disabled = false;
   }
