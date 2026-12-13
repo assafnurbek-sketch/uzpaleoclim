@@ -2951,7 +2951,7 @@ const REPORT_I18N = {
     sourceType: "Manba turi",
     sourceStatus: "Manba holati",
     coverage: "Davr qamrovi",
-    rows: "Qatorlar",
+    rows: "Reyestrdagi qatorlar",
     site: "Yodgorlik / obyekt",
     core: "Yadro",
     proxy: "Proksi",
@@ -2997,7 +2997,7 @@ const REPORT_I18N = {
     sourceType: "Source type",
     sourceStatus: "Source status",
     coverage: "Period coverage",
-    rows: "Rows",
+    rows: "Registry rows",
     site: "Site",
     core: "Core",
     proxy: "Proxy",
@@ -3051,6 +3051,46 @@ function reportStatusLabel(status) {
   return labels.exploratory;
 }
 
+function reportCodeLabel(code) {
+  const maps = {
+    uz: {
+      OVERLAP:"Tanlangan davr bilan kesishadi",
+      NO_OVERLAP:"Tanlangan davrdan tashqarida",
+      NOT_DOCUMENTED:"Qamrov hujjatlashtirilmagan",
+      VERIFIED:"Tasdiqlangan",
+      PARTIALLY_VERIFIED:"Qisman tasdiqlangan",
+      NOT_VERIFIED:"Tasdiqlanmagan",
+      PENDING:"Kutilmoqda",
+      PROXY:"Proksi ma’lumoti",
+      INSTRUMENTAL:"Instrumental ma’lumot",
+      ARCHAEOLOGICAL:"Arxeologik dalil",
+      REVIEWED:"Ko‘rib chiqilgan",
+      ACCEPTED:"Qabul qilingan",
+      NOT_REVIEWED:"Ko‘rib chiqilmagan",
+      SPELEOTHEM_DELTA18O:"Speleotema δ¹⁸O",
+      SPELEOTHEM_DELTA13C:"Speleotema δ¹³C"
+    },
+    en: {
+      OVERLAP:"Overlaps selected period",
+      NO_OVERLAP:"Outside selected period",
+      NOT_DOCUMENTED:"Coverage not documented",
+      VERIFIED:"Verified",
+      PARTIALLY_VERIFIED:"Partially verified",
+      NOT_VERIFIED:"Not verified",
+      PENDING:"Pending",
+      PROXY:"Proxy data",
+      INSTRUMENTAL:"Instrumental data",
+      ARCHAEOLOGICAL:"Archaeological evidence",
+      REVIEWED:"Reviewed",
+      ACCEPTED:"Accepted",
+      NOT_REVIEWED:"Not reviewed",
+      SPELEOTHEM_DELTA18O:"Speleothem δ¹⁸O",
+      SPELEOTHEM_DELTA13C:"Speleothem δ¹³C"
+    }
+  };
+  return (maps[currentLang] && maps[currentLang][code]) || code || REPORT_I18N[currentLang].noData;
+}
+
 function renderAnalysisInterpretationReport(report) {
   const panel = document.getElementById("analysisInterpretationReport");
   if (!panel || !report) return;
@@ -3075,7 +3115,7 @@ function renderAnalysisInterpretationReport(report) {
   const proxyRows = (report.proxy_series || []).map(item => `
     <tr>
       <td>${reportEscape(item.site_id)}</td><td>${reportEscape(item.core_id)}</td>
-      <td>${reportEscape(item.proxy_id)}</td><td style="text-align:right">${reportEscape(reportNumber(item.n,0))}</td>
+      <td>${reportEscape(reportCodeLabel(item.proxy_id))}</td><td style="text-align:right">${reportEscape(reportNumber(item.n,0))}</td>
       <td style="text-align:right">${reportEscape(reportNumber(item.mean))}</td>
       <td style="text-align:right">${reportEscape(reportNumber(item.sd))}</td>
       <td style="text-align:right">${reportEscape(reportNumber(item.minimum))} – ${reportEscape(reportNumber(item.maximum))}</td>
@@ -3083,8 +3123,8 @@ function renderAnalysisInterpretationReport(report) {
     </tr>`).join("");
   const datasetRows = (report.datasets || []).map(item => `
     <tr>
-      <td>${reportEscape(item.dataset_id)}</td><td>${reportEscape(item.provenance_class)}</td>
-      <td>${reportEscape(item.status)}</td><td>${reportEscape(item.coverage)}</td>
+      <td>${reportEscape(item.dataset_id)}</td><td>${reportEscape(reportCodeLabel(item.provenance_class))}</td>
+      <td>${reportEscape(reportCodeLabel(item.status))}</td><td>${reportEscape(reportCodeLabel(item.coverage))}</td>
       <td style="text-align:right">${reportEscape(item.rows ?? labels.rowsNotKnown)}</td>
     </tr>`).join("");
   const regional = report.regional_summary || {};
@@ -3117,7 +3157,7 @@ function renderAnalysisInterpretationReport(report) {
     ${(report.regional_sources || []).length ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.sources}</th><th>Year</th><th>Status</th><th>DOI / URL</th></tr></thead><tbody>${report.regional_sources.map(item => {
       const rawUrl = item.url || (item.doi ? "https://doi.org/" + item.doi : "");
       const safeUrl = (String(rawUrl).startsWith("https://") || String(rawUrl).startsWith("http://")) ? String(rawUrl) : "";
-      return `<tr><td>${reportEscape(item.title || item.source_id)}</td><td>${reportEscape(item.year || "—")}</td><td>${reportEscape(item.review_status || "—")}</td><td>${safeUrl ? `<a href="${reportEscape(safeUrl)}" target="_blank" rel="noopener noreferrer">${reportEscape(item.doi || item.url)}</a>` : reportEscape(item.doi || "—")}</td></tr>`;
+      return `<tr><td>${reportEscape(item.title || item.source_id)}</td><td>${reportEscape(item.year || "—")}</td><td>${reportEscape(reportCodeLabel(item.review_status))}</td><td>${safeUrl ? `<a href="${reportEscape(safeUrl)}" target="_blank" rel="noopener noreferrer">${reportEscape(item.doi || item.url)}</a>` : reportEscape(item.doi || "—")}</td></tr>`;
     }).join("")}</tbody></table></div>` : ""}
     <p style="font-size:12px;color:#475569;">${labels.formulas}: ${reportEscape(reportNumber(formula.count,0))}; ${labels.diagnostics}: ${reportEscape(reportNumber(formula.diagnostics_only,0))}; ${labels.blockedFormulas}: ${reportEscape(reportNumber(formula.blocked_from_scientific_claims,0))}.</p>
     <h3 style="margin:20px 0 9px;font-size:16px;">${labels.nextSteps}</h3>
