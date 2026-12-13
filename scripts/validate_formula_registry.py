@@ -35,8 +35,8 @@ def validate_registry() -> list[str]:
     except (OSError, json.JSONDecodeError) as exc:
         return [f"Cannot read formula registry: {exc}"]
 
-    if payload.get("schema_version") != "1.0.0":
-        errors.append("schema_version must be 1.0.0")
+    if payload.get("schema_version") != "1.1.0":
+        errors.append("schema_version must be 1.1.0")
     if payload.get("base_branch") != "main" or not payload.get("base_commit"):
         errors.append("audit base branch and commit must be recorded")
     formulas = payload.get("formulas")
@@ -44,6 +44,11 @@ def validate_registry() -> list[str]:
         return errors + ["formulas must be a non-empty list"]
     if payload.get("formula_count") != len(formulas):
         errors.append("formula_count does not match formulas length")
+
+    modes = payload.get("calculation_modes")
+    expected_modes = {"data_analysis", "exploratory_reconstruction", "scientific_reconstruction"}
+    if not isinstance(modes, dict) or set(modes) != expected_modes:
+        errors.append("calculation_modes must define exactly the three supported modes")
 
     ids: set[str] = set()
     for index, formula in enumerate(formulas):
@@ -66,6 +71,32 @@ def validate_registry() -> list[str]:
         for field in ("file", "symbol", "expression", "units", "status", "finding"):
             if not isinstance(formula.get(field), str) or not formula[field].strip():
                 errors.append(f"{prefix}.{field} must be non-empty text")
+        permissions = formula.get("mode_permissions")
+        if not isinstance(permissions, dict) or set(permissions) != expected_modes:
+            errors.append(f"{prefix}.mode_permissions must define exactly the three supported modes")
+        else:
+            if permissions.get("data_analysis") != "DIAGNOSTICS_ONLY":
+                errors.append(f"{prefix}.data_analysis must be diagnostics-only")
+            exploratory_permission = permissions.get("exploratory_reconstruction")
+            if exploratory_permission not in {"ALLOW_LABELLED", "BLOCKED"}:
+                errors.append(f"{prefix}.exploratory_reconstruction permission is invalid")
+            if exploratory_permission == "ALLOW_LABELLED":
+                conditions = formula.get("exploratory_conditions")
+                if not isinstance(conditions, list) or not conditions or any(
+                    not isinstance(item, str) or not item.strip() for item in conditions
+                ):
+                    errors.append(f"{prefix}.exploratory_conditions must explain every allowed exploratory use")
+            scientific_permission = permissions.get("scientific_reconstruction")
+            if scientific_permission not in {"BLOCKED_PENDING_EVIDENCE", "ALLOW_SCIENTIFIC"}:
+                errors.append(f"{prefix}.scientific_reconstruction permission is invalid")
+            if scientific_permission == "ALLOW_SCIENTIFIC":
+                if formula.get("status") != "SCIENTIFICALLY_VERIFIED":
+                    errors.append(f"{prefix} cannot allow scientific reconstruction without verified status")
+                if formula.get("case2_gate") != "APPROVED_AFTER_INDEPENDENT_REVIEW":
+                    errors.append(f"{prefix} scientific permission requires independent approval")
+                if not isinstance(formula.get("scientific_review_evidence"), list) or not formula["scientific_review_evidence"]:
+                    errors.append(f"{prefix} scientific permission requires review evidence")
+
         requirements = formula.get("case2_requirements")
         if (
             not isinstance(requirements, list)
@@ -73,8 +104,16 @@ def validate_registry() -> list[str]:
             or any(not isinstance(item, str) or not item.strip() for item in requirements)
         ):
             errors.append(f"{prefix}.case2_requirements must contain at least two explicit evidence requirements")
-        if formula.get("case2_gate") != "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW":
-            errors.append(f"{prefix}.case2_gate must remain pending until independent review")
+        if formula.get("case2_gate") not in {
+            "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+            "APPROVED_AFTER_INDEPENDENT_REVIEW",
+        }:
+            errors.append(f"{prefix}.case2_gate has an unknown state")
+        if (
+            formula.get("case2_gate") == "APPROVED_AFTER_INDEPENDENT_REVIEW"
+            and formula.get("status") != "SCIENTIFICALLY_VERIFIED"
+        ):
+            errors.append(f"{prefix} cannot be independently approved without verified status")
 
     critical = {
         "ISO-003", "TR-002", "HYD-002", "CAL-001",
