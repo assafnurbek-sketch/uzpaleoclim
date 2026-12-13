@@ -113,6 +113,31 @@
         "Raw ring width requires crossdating/QC and calibration-only standardisation",
         "Published regional reconstruction paper does not by itself establish the site's local transfer function"
       ]
+    },
+    {
+      "id": "NOAA-GHCN-DAILY",
+      "source_type": "instrumental_station_observations",
+      "provider": "NOAA National Centers for Environmental Information",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "download_url": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/",
+      "dataset_doi": "10.7289/V5D21VHZ",
+      "provenance_status": "AUTOMATED_STATION_INVENTORY_AND_RAW_DAILY_ACQUISITION",
+      "calibration_role": "nearby_instrumental_observation_candidate",
+      "variables": [
+        "TMAX",
+        "TMIN",
+        "TAVG",
+        "PRCP",
+        "SNOW",
+        "SNWD",
+        "AWND"
+      ],
+      "method": "Search station metadata and element inventory within 300 km of Axsikent and Qanqa; download up to five nearest stations per site; preserve raw DLY and measurement/quality/source flags.",
+      "limitations": [
+        "Station observations are not site-local unless distance, elevation, exposure and station history are assessed",
+        "Inventory metadata do not guarantee complete daily values",
+        "No missing observations are imputed"
+      ]
     }
   ],
   "scientific_policy": {
