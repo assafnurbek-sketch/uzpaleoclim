@@ -80,6 +80,7 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
     source_paths = [
         root / "data/dataset_registry.json",
         root / "data/calibration_registry.json",
+        root / "data/case2_external_evidence.json",
         root / "data/uzb_archaeological_sites.json",
         root / "data/archaeological_regions.json",
         root / "data/external_sources/sisal_monv1_sites_v8.2_2026-11-04.csv",
@@ -90,6 +91,11 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
         root / "data/tonnelnaya2016ton2iso-noaa.txt",
     ]
     source_paths.extend(sorted((root / "data/treerings").glob("*-rwl-noaa.txt")))
+    source_paths.extend([
+        root / "scripts/fetch_era5_daily_sites.py",
+        root / "scripts/fetch_ghcnd_near_archaeological_sites.py",
+        root / "scripts/audit_sisal_monitoring_match.py",
+    ])
     source_manifest = {
         str(path.relative_to(root)): {
             "sha256": sha256(path),
