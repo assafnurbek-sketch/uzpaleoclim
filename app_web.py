@@ -3001,8 +3001,16 @@ function renderOasisEvidenceReport(data) {
   for (const source of (data.source_catalog || [])) {
     lines.push("• " + source.source_id + " | " + source.title + " | " + (source.year || "year n/a") + " | " + source.review_status + " | " + (source.url || source.doi || ""));
   }
-  lines.push("", "REGIONAL EVIDENCE RECORDS:");
-  for (const source of (data.regional_evidence_records || [])) lines.push("• " + source.id + " | " + source.status + " | " + source.citation);
+  const periodCounts = data.regional_evidence_period_counts || {};
+  lines.push("", "REGIONAL EVIDENCE FOR REQUESTED PERIOD:");
+  lines.push("Matched: " + (periodCounts.matched ?? 0)
+    + " | Outside selected period: " + (periodCounts.outside ?? 0)
+    + " | Period unresolved (not counted as selected): " + (periodCounts.period_unresolved ?? 0));
+  for (const source of (data.regional_evidence_records || [])) lines.push("• " + source.id + " | " + source.selected_period_status + " | " + source.citation);
+  lines.push("", "OUTSIDE REQUESTED PERIOD (kept separate):");
+  for (const source of (data.regional_evidence_outside_requested_period || [])) lines.push("• " + source.id + " | " + source.selected_period_status);
+  lines.push("", "PERIOD UNRESOLVED (not used as selected-period evidence):");
+  for (const source of (data.regional_evidence_period_unresolved || [])) lines.push("• " + source.id + " | " + source.study_period + " | " + source.selected_period_status);
   lines.push("", "REGISTERED DATASETS:");
   for (const item of (data.dataset_evidence || [])) {
     lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status + " | " + item.coverage_for_requested_period + " | region=" + item.region_assignment);
