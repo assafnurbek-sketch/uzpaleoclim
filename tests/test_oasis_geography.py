@@ -9,6 +9,7 @@ class OasisGeographyTests(unittest.TestCase):
         self.background_contract = {"dimensions": [{"variables": ["elevation_mean_m"]}]}
         self.registry = {
             "scope": {"country_code": "UZ"},
+            "geometry_record_contract": {"required_fields": ["source_map_id", "review_status"]},
             "regions": [{
                 "id": "test_oasis",
                 "geometry_status": "coarse_candidate_screening_only",
