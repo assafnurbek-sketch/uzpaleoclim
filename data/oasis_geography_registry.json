@@ -56,7 +56,8 @@
       "site_membership_status": "unresolved",
       "source_ids": [
         "SOKH_BASIN_TEPQURGON_2024",
-        "CENTRAL_FERGANA_ARCHIVES_RUZIKULOVA_2025"
+        "CENTRAL_FERGANA_ARCHIVES_RUZIKULOVA_2025",
+        "CAWATER_SE_FERGANA_IRRIGATION_1924"
       ]
     },
     {
@@ -98,7 +99,8 @@
       "source_ids": [
         "TASHKENT_KAMOLIDDIN_ARCHNET_2014",
         "CHOCH_MAMATOV_2025",
-        "CHACH_STARK_2023"
+        "CHACH_STARK_2023",
+        "CAWATER_TASHKENT_IRRIGATION_MONOGRAPH_1923"
       ]
     },
     {
@@ -210,7 +212,8 @@
       "site_membership_status": "unresolved",
       "source_ids": [
         "BUKHARA_QARAKOL_BRUNET_CEZ_2016",
-        "ZERAFSHAN_HIST_MAPS_MALIKOV_2024"
+        "ZERAFSHAN_HIST_MAPS_MALIKOV_2024",
+        "CAWATER_AMUDARYA_IRRIGATION_1927"
       ]
     },
     {
@@ -285,7 +288,8 @@
       },
       "site_membership_status": "unresolved",
       "source_ids": [
-        "KASHKADARYA_IRRIGATION_SUYUNOV_2024"
+        "KASHKADARYA_IRRIGATION_SUYUNOV_2024",
+        "CAWATER_KASHKADARYA_IRRIGATION_1935"
       ]
     },
     {
@@ -324,7 +328,8 @@
       },
       "site_membership_status": "unresolved",
       "source_ids": [
-        "SHERABAD_STANCO_TUSLOVA_2019"
+        "SHERABAD_STANCO_TUSLOVA_2019",
+        "CAWATER_SOUTH_TURKESTAN_1905"
       ]
     },
     {
@@ -362,7 +367,9 @@
       },
       "site_membership_status": "unresolved",
       "source_ids": [
-        "KHOREZM_MATCHANOV_TEODORO_SCHRODER_2016"
+        "KHOREZM_MATCHANOV_TEODORO_SCHRODER_2016",
+        "CAWATER_KHIVA_LOWER_AMUDARYA_1873",
+        "CAWATER_AMUDARYA_IRRIGATION_1927"
       ]
     },
     {
