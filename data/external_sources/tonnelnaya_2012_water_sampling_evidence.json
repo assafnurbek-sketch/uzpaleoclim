@@ -1,0 +1,100 @@
+{
+  "dataset_id": "TONNELNAYA-2012-SPOT-WATER-ISOTOPES",
+  "evidence_class": "PUBLISHED_SINGLE_CAMPAIGN_CAVE_PROCESS_CONTEXT",
+  "source": {
+    "title": "Element and stable isotope aqueous geochemistry from Baysun Tau, Uzbekistan – tracing the source of the dripwater",
+    "authors": [
+      "Sebastian F. M. Breitenbach",
+      "Ola Kwiecien",
+      "Francesco Sauro",
+      "Vadim Loginov",
+      "Yanbin Lu",
+      "Evgeny Tsurikhin",
+      "Antonina Votintseva"
+    ],
+    "publication": "Proceedings of the 16th International Congress of Speleology, Brno, 2013, Volume 2",
+    "pages": "485-487",
+    "url": "https://uis-speleo.org/wp-content/uploads/2020/08/16th_proceedings-v002.pdf#page=489",
+    "source_type": "conference proceedings poster",
+    "copyright_note": "The proceedings state that individual authors retain copyright. This record stores bibliographic and audit metadata only; it does not redistribute the source tables."
+  },
+  "sampling": {
+    "campaign_period": "2012-08",
+    "tonnel_naya_sampling_date": "2012-08-10",
+    "tonnel_naya_sample_types_reported": [
+      "several slow drips",
+      "medium-fast drip",
+      "very-fast drip",
+      "cave lake water"
+    ],
+    "other_sampling_locations": [
+      "Sifonnaya Cave",
+      "Camp Central karst spring",
+      "Baysun Tau plateau snow",
+      "Baysun Tau rainwater"
+    ],
+    "sampling_design": "Initial screening campaign / first set of samples; not a repeated monitoring time series.",
+    "analytical_methods": {
+      "water_stable_isotopes": "Picarro L2120 mass spectrometer at ETH Zurich; high-resolution mode with multiple injections; first three injections rejected to avoid memory effects.",
+      "major_elements": "ICP-OES at Eawag, Dübendorf, Switzerland."
+    },
+    "reported_variables": [
+      "water δ18O",
+      "water δD",
+      "deuterium excess",
+      "major dissolved elements",
+      "Mg/Ca and Sr/Ca ratios"
+    ],
+    "isotope_units": "‰ VSMOW for water δ18O and δD"
+  },
+  "site_crosswalk": {
+    "poster_site": "Tonnelnaya Cave, Hodja Gur Gur Ata range, Baysun Tau, southeastern Uzbekistan",
+    "repository_speleothem_site": "Tonnel'naya Cave (TON1 / TON2)",
+    "repository_site_coordinates": {
+      "latitude": 38.4,
+      "longitude": 67.23,
+      "elevation_m": 3226,
+      "coordinate_source": "Existing NOAA/SISAL site metadata recorded in the UzPaC registry."
+    },
+    "match_status": "POTENTIAL_SAME_CAVE_NAME_AND_REGION; EXACT_SAMPLE_OR_ENTITY_CROSSWALK_NOT_VERIFIED",
+    "match_limitations": [
+      "The poster identifies Tonnelnaya Cave in the Hodja Gur Gur Ata / Baysun Tau area near 38°N, 67°E, but does not publish an exact cave coordinate in the inspected text.",
+      "The poster does not identify the modern water samples as being directly paired with the specific TON1 or TON2 stalagmite specimens.",
+      "No SISAL_monv1 monitoring record is linked to Tonnel'naya site_id 9; its monitoring flag is 'no'."
+    ]
+  },
+  "scientific_interpretation_reported_by_source": [
+    "The authors interpret the preliminary water isotope results as indicating an important snowmelt contribution to cave water.",
+    "The authors suggest that dripwater and speleothem isotope signals may be biased toward the wet autumn-to-spring season.",
+    "The authors explicitly state that much more frequent sampling is required to resolve seasonal or long-term variability and characterize Baysun Tau hydrology."
+  ],
+  "calibration_assessment": {
+    "status": "INVENTORY_ONLY",
+    "calibration_eligibility": "BLOCKED",
+    "valid_uses": [
+      "Cave-process context for interpreting possible snowmelt contribution and seasonal recharge at Tonnelnaya.",
+      "Evidence that at least one dated water-isotope sampling campaign was conducted in the target cave region."
+    ],
+    "not_valid_for": [
+      "A modern instrumental calibration time series.",
+      "Estimating a temporal response function or seasonal transfer coefficient.",
+      "Direct conversion of water δ18O (VSMOW) to speleothem calcite δ18O (VPDB).",
+      "Calibrating TON1/TON2 without an exact cave/entity/specimen crosswalk.",
+      "Calibrating speleothem δ13C; the reported water δ18O/δD measurements do not supply soil, vegetation, cave pCO2 or modern carbonate δ13C monitoring."
+    ],
+    "remaining_requirements": [
+      "Exact coordinates and site identity crosswalk for the sampled Tonnelnaya cave.",
+      "Original sample metadata, analytical precision, standards and any supplementary raw data.",
+      "Repeated precipitation δ18O/δ2H, dripwater δ18O/δ2H, drip rate and cave microclimate observations across seasons and years.",
+      "Modern/farmed carbonate δ18O/δ13C and an explicit link to the relevant speleothem entity.",
+      "For δ13C interpretation: soil/vegetation context, cave pCO2, drip rate, hydrological state and modern carbonate observations."
+    ]
+  },
+  "preservation": {
+    "source_measurements_copied": false,
+    "legacy_proxy_data_modified": false,
+    "existing_calibration_coefficients_modified": false,
+    "reconstruction_outputs_modified": false,
+    "synthetic_values_created": false
+  }
+}
