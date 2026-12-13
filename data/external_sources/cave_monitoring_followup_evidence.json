@@ -64,15 +64,58 @@
       "Regional mean annual precipitation approximately 500 mm, with approximately 400 mm falling April-September."
     ],
     "classification": "PUBLISHED_SITE_ENVIRONMENTAL_SUMMARY; NO_DATED_CAVE_LOGGER_OR_DRIPWATER_ISOTOPE_SERIES_RETRIEVED",
-    "modern_carbonate": "No modern/farmed calcite δ18O/δ13C monitoring record identified in the inspected primary papers or SISAL_monv1 v8.2 inventory."
+    "modern_carbonate": "No modern/farmed calcite δ18O/δ13C monitoring record identified in the inspected primary papers or SISAL_monv1 v8.2 inventory.",
+    "published_archive_proxy_data": {
+      "ks08_6": {
+        "source_file": "data/kesang2016ks08-6iso-noaa.txt",
+        "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-6iso-noaa.txt",
+        "data_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
+        "observation_count": 46,
+        "age_range_cal_yr_bp": [
+          852,
+          1318
+        ],
+        "measurements": [
+          "d18OcarbVPDB",
+          "d13CcarbVPDB"
+        ],
+        "chronology": "2016 paper reports four 230Th dates for KS08-6; NOAA isotope table does not attach per-observation age uncertainty.",
+        "status": "PUBLISHED_PROXY_ARCHIVE_DATA; ELIGIBLE_FOR_PROXY_BASED_PALEO_INTERPRETATION_WITH_CHRONOLOGY_LIMITS"
+      },
+      "cai_2017_holocene_archive": {
+        "source": "Cai et al. (2017), Quaternary Science Reviews 158, 15-28, DOI 10.1016/j.quascirev.2016.12.014; NOAA archive DOI 10.25921/kpgt-sb49 (archived 2024-12-09)",
+        "metadata_url": "https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/noaa-cave-40159/html",
+        "source_files": [
+          "Cai2017-CNKS-9.txt",
+          "Cai2017-CNKS-7.txt",
+          "Cai2017-CNKS-3.txt",
+          "Cai2017-CNKS-2.txt"
+        ],
+        "coverage_cal_yr_bp": [
+          -66,
+          10220
+        ],
+        "parameters_in_noaa_metadata": [
+          "age",
+          "depth",
+          "delta 18O"
+        ],
+        "status": "DISCOVERED; NOT_YET_INGESTED_OR_CROSSWALKED_TO_EXISTING_CORE_FILES",
+        "use": "Additional Kesang Holocene δ18O archive evidence for independent comparison after core/sample crosswalk and raw-file QA.",
+        "limitation": "Paleospeleothem archive series, not modern/farmed calcite monitoring or a cave-water monitoring time series."
+      }
+    }
   },
   "scientific_decision": {
-    "speleothem_delta18o": "BLOCKED",
-    "speleothem_delta13c": "BLOCKED",
+    "speleothem_delta18o": "PROXY_USE_ALLOWED; INSTRUMENTAL_TRANSFER_CALIBRATION_PENDING",
+    "speleothem_delta13c": "PROXY_USE_ALLOWED; INSTRUMENTAL_TRANSFER_CALIBRATION_PENDING",
     "scientifically_calibrated_models": 0,
     "source_measurements_copied": false,
     "synthetic_values_created": false,
-    "existing_proxy_or_reconstruction_data_modified": false
+    "existing_proxy_or_reconstruction_data_modified": false,
+    "paleo_proxy_reconstruction": "ALLOWED_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
+    "instrumental_transfer_calibration": "BLOCKED_PENDING_TARGET_SITE_MODERN_MONITORING"
   },
   "noaa_archive_data": {
     "tonnel_naya_and_kesang": {
@@ -106,5 +149,11 @@
       ],
       "interpretation": "Paleospeleothem archive δ18O data, not modern/farmed carbonate monitoring."
     }
+  },
+  "proxy_use_policy": {
+    "delta18o": "USE_ALLOWED_FOR_PROXY_BASED_PALEOCLIMATE_INTERPRETATION. Interpret as precipitation-isotope/moisture-source and large-scale circulation signal with local hydrology/fractionation caveats; do not convert directly to local precipitation mm or air temperature.",
+    "delta13c": "USE_ALLOWED_FOR_PROXY_BASED_LOCAL_HYDROECOLOGICAL_INTERPRETATION. Interpret with effective infiltration, soil/vegetation productivity, drip rate, CO2 degassing and PCP; do not map to a unique vegetation type, rainfall amount or temperature.",
+    "quantitative_transfer_calibration": "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+    "chronology": "Use supplied cal yr BP ages; attach age-model uncertainty where exact-depth links exist. Do not invent per-row age errors."
   }
 }
