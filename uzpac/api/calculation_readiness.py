@@ -268,6 +268,11 @@ def assess_calculation_readiness(query: Mapping[str, Sequence[str]]) -> dict:
     result["execution_allowed"] = False
     result["ready_to_execute"] = False
     result["execution_integration"] = "NOT_CONNECTED"
+    result["output_classification"] = {
+        "data_analysis": "DATA_DIAGNOSTICS_ONLY",
+        "exploratory_reconstruction": "EXPLORATORY_ONLY_NOT_EXECUTED",
+        "scientific_reconstruction": "BLOCKED_NOT_SCIENTIFICALLY_VALIDATED",
+    }[mode]
 
     if mode == "data_analysis":
         start_ce = _year(query, "start", 300)
