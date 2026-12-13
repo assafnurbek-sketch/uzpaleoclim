@@ -1457,6 +1457,7 @@ async function runCalculationMode() {
   button.textContent = currentLang === "en" ? "Checking readiness..." : "Tayyorlik tekshirilmoqda...";
   errorBox.style.display = "none";
   panel.style.display = "none";
+  document.getElementById("outputArea").style.display = "none";
   try {
     const response = await fetch("/api/calculation_readiness?" + params.toString(), { cache: "no-store" });
     const data = await response.json();
@@ -1492,6 +1493,7 @@ async function runCalculationMode() {
           lines.push("  Rows in requested period (nominal chronology): " + ps.requested_period_rows_nominal);
           if (ps.requested_period_statistics_nominal) lines.push("  Period values: " + JSON.stringify(ps.requested_period_statistics_nominal));
           lines.push("  Chronology uncertainty: " + ps.chronology_uncertainty);
+          lines.push("  Age-column metadata: " + ps.age_column_metadata_status + " (registry: " + (ps.registered_age_column || "not recorded") + "; file: " + ps.age_column_used + ")");
         }
         if (item.known_issues && item.known_issues.length) lines.push("  Gaps: " + item.known_issues.join(" "));
       }
