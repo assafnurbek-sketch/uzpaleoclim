@@ -26,7 +26,7 @@ These are catalogue-level leads, not verified map assets. In particular, a polit
 
 ## Reproducible map georeferencing
 
-`scripts/georeference_historical_map.py` runs an affine first-order georeferencing workflow with GDAL. Supply a preserved source scan and a metadata JSON containing map identity/date/scale/sheet, target projected CRS, licence, at least three non-collinear GCPs and at least two independent check points. Each point has `pixel`, `line`, `x` and `y` coordinates. The script calculates GCP fit RMSE and independent check-point RMSE, writes a georeferenced GeoTIFF and a provenance report, and always leaves `review_status=source_derived_under_review`.
+`scripts/georeference_historical_map.py` runs an affine first-order georeferencing workflow with GDAL. Supply a preserved source scan and a metadata JSON containing map identity/date/scale/sheet, target projected CRS, licence, at least three non-collinear GCPs and at least two independent check points. The metadata must declare `target_crs_units: "metre"` (or an equivalent metre spelling), because RMSE is reported in metres. Each point has `pixel`, `line`, `x` and `y` coordinates. The script calculates GCP fit RMSE and independent check-point RMSE, writes a georeferenced GeoTIFF and a provenance report, and always leaves `review_status=source_derived_under_review`.
 
 Example:
 
