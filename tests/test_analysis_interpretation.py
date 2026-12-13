@@ -100,6 +100,28 @@ class AnalysisInterpretationTests(unittest.TestCase):
         self.assertIn("cannot yet claim", all_text)
         self.assertNotIn("temperature was", all_text)
 
+    def test_model_count_alone_does_not_make_scientific_status_validated(self):
+        analysis = {
+            **self.analysis,
+            "calibration_validation": {
+                "scientifically_calibrated_models": 2,
+                "scientific_status": "VALIDATION_PENDING",
+            },
+        }
+        report = build_analysis_interpretation_report(analysis, self.regional)
+        self.assertEqual(report["scientific_reconstruction_status"], "BLOCKED")
+
+    def test_explicit_validation_status_is_required_for_validated_label(self):
+        analysis = {
+            **self.analysis,
+            "calibration_validation": {
+                "scientifically_calibrated_models": 1,
+                "scientific_status": "VALIDATED",
+            },
+        }
+        report = build_analysis_interpretation_report(analysis, self.regional)
+        self.assertEqual(report["scientific_reconstruction_status"], "VALIDATED")
+
     def test_invalid_or_missing_period_is_rejected(self):
         bad = {"data_analysis": {"requested_period_ce": {"start": 950, "end": 900}}}
         with self.assertRaises(ValueError):
