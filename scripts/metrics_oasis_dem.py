@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 REQUIRED_REVIEW_FIELDS = {
-    "region_id", "geometry", "crs", "source_map_id", "source_reference",
+    "region_id", "crs", "source_map_id", "source_reference",
     "map_scale", "georeferencing_control_points", "georeferencing_rmse",
     "digitisation_method", "digitised_by", "reviewer", "positional_uncertainty_m",
     "valid_period_start", "valid_period_end", "geometry_sha256", "licence",
@@ -44,8 +44,6 @@ def validate_review(metadata: dict[str, Any], geometry: dict[str, Any]) -> None:
         raise ValueError("Geometry review metadata missing: " + ", ".join(sorted(missing)))
     if metadata.get("review_status") != "reviewed_period_specific":
         raise ValueError("DEM metrics blocked: geometry is not reviewed_period_specific.")
-    if metadata["geometry"] != geometry:
-        raise ValueError("Geometry in review metadata does not match the supplied GeoJSON feature.")
     if metadata["valid_period_start"] > metadata["valid_period_end"]:
         raise ValueError("Geometry validity period is reversed.")
     if metadata["geometry_sha256"] != hashlib.sha256(
