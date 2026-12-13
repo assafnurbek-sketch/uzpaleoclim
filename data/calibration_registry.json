@@ -143,9 +143,11 @@
         "Published SISAL_monv1 v8.2 lists Kesang (site_id 2) and Tonnel'naya (site_id 9) with monitoring='no'; neither is present in the 75-site monitored inventory or the SISALv3-to-Monv1 linkage table.",
         "A 2013 proceedings poster documents one Tonnelnaya water-sampling campaign in August 2012 (drip water and cave-lake water, including water δ18O/δD). The source describes it as an initial baseline and explicitly calls for much more frequent sampling; it is not a seasonal/annual monitoring series.",
         "The poster's Tonnelnaya cave name and Baysun Tau region are consistent with the repository's Tonnel'naya site, but exact cave coordinates and a direct link to TON1/TON2 speleothem entities are not established.",
-        "No matched repeated precipitation-isotope/drip-water-isotope/modern-carbonate series and site-season calibration target is available for KS06A/KS08 or TON1/TON2."
+        "No matched repeated precipitation-isotope/drip-water-isotope/modern-carbonate series and site-season calibration target is available for KS06A/KS08 or TON1/TON2.",
+        "Cheng et al. (2016) confirms that the original Ton cave field team obtained cave monitoring data and reports near-constant cave RH (~100%) and temperature (~3.1 °C), but the inspected article does not expose a dated machine-readable logger series or paired precipitation/dripwater isotope series.",
+        "Cheng et al. (2016) confirms TON-1 and TON-2 were collected in 2011; the 2012 water poster's sample IDs 2-5 are not crosswalked to either specimen or named drip site."
       ],
-      "future_research_path": "The SISAL_monv1 v8.2 cross-match is complete and confirms no matched monitoring record for Kesang or Tonnel'naya. For Tonnel'naya, obtain the exact site/sample crosswalk and original 2012 sample metadata; then seek repeated seasonal and interannual precipitation/drip-water isotope, drip-rate, cave microclimate and modern/farmed carbonate records. For Kesang, identify any site-specific monitoring datasets independently. Do not treat the 2012 spot samples as a time series or as a δ18Ocalcite transfer calibration."
+      "future_research_path": "The SISAL_monv1 v8.2 cross-match is complete and confirms no matched monitoring record for Kesang or Tonnel'naya. For Tonnel'naya, obtain the exact site/sample crosswalk and original 2012 sample metadata; then seek repeated seasonal and interannual precipitation/drip-water isotope, drip-rate, cave microclimate and modern/farmed carbonate records. For Kesang, identify any site-specific monitoring datasets independently. Do not treat the 2012 spot samples as a time series or as a δ18Ocalcite transfer calibration. A 2016 primary paper confirms Ton cave microclimate monitoring existed; request the logger source data and deployment metadata from the authors. Keep the 2012 water samples unassigned to TON-1/TON-2 until specimen-level chain of custody is produced."
     },
     {
       "id": "SPELEOTHEM-DELTA13C",
@@ -165,9 +167,10 @@
         "No modern carbonate δ13C series or matched soil/vegetation/cave-process monitoring series is registered for the target speleothem entities.",
         "The August 2012 Tonnelnaya campaign reports water δ18O/δD and hydrochemical samples, not a repeated modern carbonate δ13C series; it cannot calibrate speleothem δ13C.",
         "Published SISAL_monv1 v8.2 lists Kesang and Tonnel'naya with monitoring='no'; neither is in its monitored-site inventory or record-linkage table.",
-        "The exact crosswalk between the 2012 Tonnelnaya water samples and TON1/TON2 stalagmite entities remains unverified."
+        "The exact crosswalk between the 2012 Tonnelnaya water samples and TON1/TON2 stalagmite entities remains unverified.",
+        "The 2016 Ton cave paper confirms cave microclimate monitoring data were obtained, but no modern/farmed carbonate δ13C series, soil/vegetation/soil-CO2 context or cave pCO2 time series was identified in the inspected sources."
       ],
-      "future_research_path": "Seek repeated cave monitoring that includes modern/farmed carbonate δ13C, drip rate, cave pCO2, soil CO2, vegetation and hydrological context, with explicit sample/entity links to the relevant speleothem. Treat the 2012 water isotope campaign only as cave-process context, not δ13C calibration."
+      "future_research_path": "Seek repeated cave monitoring that includes modern/farmed carbonate δ13C, drip rate, cave pCO2, soil CO2, vegetation and hydrological context, with explicit sample/entity links to the relevant speleothem. Treat the 2012 water isotope campaign only as cave-process context, not δ13C calibration. Request original Ton cave logger data and any modern/farmed carbonate archive from the field team; the published stalagmite subsamples are paleo-archive measurements, not modern calibration samples."
     },
     {
       "id": "TREE-RING-KYRG",
@@ -343,6 +346,24 @@
       "url": "https://uis-speleo.org/wp-content/uploads/2020/08/16th_proceedings-v002.pdf#page=489",
       "role": "Published evidence of a one-off August 2012 Tonnelnaya cave-water isotope and hydrochemical sampling campaign; usable as cave-process context.",
       "limitation": "The poster describes preliminary single-campaign samples and explicitly requests much more frequent sampling. Exact sample/entity linkage to repository TON1/TON2 speleothems is unverified; this is not a modern calibration time series. The proceedings reserve copyright to individual authors; UzPaC stores metadata only, not the poster's source tables."
+    },
+    {
+      "id": "CHENG-2016-TON-CAVE-MICROCLIMATE-MONITORING",
+      "title": "Climate variations of Central Asia on orbital to millennial timescales",
+      "authors": "Cheng, Spötl, Breitenbach et al. (2016), Scientific Reports 6, 36975",
+      "doi": "10.1038/srep36975",
+      "url": "https://www.nature.com/articles/srep36975",
+      "role": "Primary evidence that the original Tonnel'naya field team obtained cave monitoring data; paper reports near-constant RH (~100%) and cave air temperature (~3.1 °C), with Supplementary Figure 2.",
+      "limitation": "The inspected article does not provide a machine-readable dated logger series, deployment dates or calibration metadata. It does not publish a paired modern precipitation/dripwater isotope time series or modern/farmed calcite δ18O/δ13C. Request original data from corresponding author and field/monitoring authors. See data/external_sources/cave_monitoring_followup_evidence.json."
+    },
+    {
+      "id": "CHENG-2012-KESANG-CAVE-ENVIRONMENT",
+      "title": "The climatic cyclicity in semiarid-arid central Asia over the past 500,000 years",
+      "authors": "Cheng et al. (2012), Geophysical Research Letters 39, L01705",
+      "doi": "10.1029/2011GL050202",
+      "url": "https://doi.org/10.1029/2011GL050202",
+      "role": "Primary publication reports Kesang mean cave temperature (~4.2 °C) and regional precipitation climatology (~500 mm/year; ~400 mm April-September).",
+      "limitation": "These are environmental summary values, not a dated cave logger, dripwater-isotope or modern/farmed carbonate series; they cannot calibrate KS06A/KS08. See data/external_sources/cave_monitoring_followup_evidence.json."
     }
   ],
   "future_data_requirements": {
@@ -367,11 +388,11 @@
     ]
   },
   "supplemental_audit": {
-    "id": "TONNELNAYA-2012-SPOT-WATER-EVIDENCE",
+    "id": "TONNELNAYA-KESANG-MONITORING-CARBONATE-FOLLOWUP",
     "date": "2026-12-13",
-    "base_commit": "9d7e197fc36f56b286ea3012c7ad6b893ec67c82",
-    "scope": "External evidence closure for Tonnel'naya cave-water isotope sampling. SISAL_monv1 site inventory and a 2013 conference-proceedings poster were checked against the target speleothem cave metadata.",
-    "conclusion": "A single August 2012 water-sampling campaign is documented for Tonnelnaya Cave in Baysun Tau. It is useful cave-process context, but not a repeated monitoring series or a validated calibration dataset. Exact mapping to TON1/TON2 specimens remains unverified.",
+    "scope": "Primary-publication follow-up for original cave monitoring, 2012 water-to-stalagmite specimen identity, and modern carbonate observations.",
+    "conclusion": "A 2016 primary paper confirms that the Ton cave team obtained cave monitoring data and reports near-constant RH (~100%) and temperature (~3.1 °C), but raw dated logger observations were not retrieved. The 2012 water sample IDs 2-5 cannot be assigned to TON-1 or TON-2: the stalagmites were collected in 2011 and no specimen/drip-site chain of custody is published. No modern/farmed carbonate isotope series was identified. Kesang's 2012 paper reports mean cave temperature (~4.2 °C) and regional precipitation climatology, not a cave monitoring time series.",
+    "evidence_file": "data/external_sources/cave_monitoring_followup_evidence.json",
     "scientific_model_count_unchanged": 0,
     "source_measurements_modified": false,
     "legacy_results_modified": false
