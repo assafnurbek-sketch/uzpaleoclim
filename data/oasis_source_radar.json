@@ -63,7 +63,17 @@
     "Mirzachul Jizzakh Sanzar historical irrigation archaeology",
     "Uzbekistan palaeoclimate proxy pollen phytolith archaeobotany",
     "Uzbekistan historical maps georeferencing oasis GIS",
-    "Central Asia paleosols soil carbon stable isotopes Holocene"
+    "Central Asia paleosols soil carbon stable isotopes Holocene",
+    "historical maps Turkestan Fergana Khiva Amu Darya 19th century cartography",
+    "Zeravshan valley historical maps 17th 18th 19th century",
+    "Samarkand oasis irrigation canal geoarchaeology radiocarbon palaeochannel",
+    "Central Asian Archaeological Landscapes CAAL Uzbekistan historic maps GIS",
+    "Uzbekistan Soviet topographic maps georeferencing cartography",
+    "Uzbek SSR atlas soil climate irrigation land cover 1982 1985",
+    "Uzbekistan National Atlas 2020 physical geography hydrology soils",
+    "Khorezm oasis Akchadarya palaeochannels archaeology remote sensing",
+    "Fergana Valley historical irrigation canals 1913 1928 map",
+    "Mirzachul Golodnaya Steppe historical irrigation map 1925"
   ],
   "source_classes": [
     "peer_reviewed_article",
@@ -86,5 +96,7 @@
     "chronology_assessed",
     "accepted_or_rejected"
   ],
-  "promotion_policy": "Only a human-reviewed source with stable citation, relevant period, geographic scope, access/licence and evidential role can be promoted into the source catalogue. An article mentioning a place does not prove a boundary."
+  "promotion_policy": "Only a human-reviewed source with stable citation, relevant period, geographic scope, access/licence and evidential role can be promoted into the source catalogue. An article mentioning a place does not prove a boundary.",
+  "curated_map_catalog": "data/oasis_historical_map_catalog.json",
+  "geographic_metrics_spec": "data/oasis_geographic_metrics_spec.json"
 }
