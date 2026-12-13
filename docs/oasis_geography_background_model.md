@@ -24,6 +24,9 @@ The weekly source radar searches Crossref and OpenAlex for publications and Data
 
 A separate curated lead register, `data/oasis_historical_map_catalog.json`, records known catalogue leads for historical maps, topographic series, national atlases and archaeological landscape databases. These are discovery leads only: the original sheet/plate, scan, scale, legend, date, projection, spatial extent and licence must be inspected before georeferencing. The review protocol and current lead list are documented in `docs/oasis_historical_maps_and_metrics.md`.
 
+## Regional evidence register
+The file `data/oasis_regional_evidence_register.json` links candidate landscape units to region-specific research leads, including the Khorezm NDVI boundary study (1998/2010/2014), Samarkand canal geoarchaeology and radiocarbon study, Bukhara–Qaraqöl palaeochannel/OSL work, Sherabad landscape survey, Sokh Basin archaeology, Central Fergana irrigation archives, Kashkadarya irrigation technology and historical Zarafshan cartography. These records distinguish abstract/bibliographic review from full-text, map, raster or vector-data acquisition. A citation can support a particular method, chronology or local feature without proving a complete oasis boundary. Each record states allowed use and limitations; the validator checks that region-level source IDs resolve to this register.
+
 ## Initial candidate data sources
 - ERA5-Land: modern gridded land reanalysis, not historical observation; cite the CDS catalogue and Copernicus attribution: https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land and https://confluence.ecmwf.int/pages/viewpage.action?pageId=462906181.
 - HydroBASINS/HydroRIVERS: modern basin and river-network layers, useful for physical hydrology but not historical channels or oasis borders: https://www.hydrosheds.org/products/hydrobasins and https://www.hydrosheds.org/products/hydrorivers.
