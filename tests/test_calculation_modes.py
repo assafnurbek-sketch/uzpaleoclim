@@ -19,8 +19,12 @@ class CalculationModeTests(unittest.TestCase):
             set(payload["calculation_modes"]),
             {"data_analysis", "exploratory_reconstruction", "scientific_reconstruction"},
         )
-        self.assertTrue(all(set(item["mode_permissions"]) == set(payload["calculation_modes"])
-                            for item in payload["formulas"]))
+        self.assertTrue(
+            all(
+                set(item["mode_permissions"]) == set(payload["calculation_modes"])
+                for item in payload["formulas"]
+            )
+        )
 
     def test_data_analysis_is_diagnostic_and_never_a_reconstruction(self):
         result = assess_calculation_mode("data_analysis", ["ISO-001", "TR-004"], inputs_verified=True)
