@@ -73,7 +73,7 @@ def audit(path: Path = SISAL_SITES) -> dict[str, Any]:
             site for site in sites
             if normalize_name(site["site_name"]) in aliases
         ]
-        distances = sorted(
+        distances = [
             (
                 haversine_km(
                     cave["latitude"], cave["longitude"],
@@ -82,7 +82,8 @@ def audit(path: Path = SISAL_SITES) -> dict[str, Any]:
                 site,
             )
             for site in sites
-        )
+        ]
+        distances.sort(key=lambda item: item[0])
         coordinate_matches = [
             site for distance, site in distances
             if distance <= COORDINATE_MATCH_TOLERANCE_KM
