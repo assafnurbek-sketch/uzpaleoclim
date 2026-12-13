@@ -4,15 +4,27 @@ from uzpac.api.calculation_readiness import assess_calculation_readiness
 
 
 class CalculationReadinessApiTests(unittest.TestCase):
-    def test_default_data_analysis_reports_all_48_formulas_without_execution(self):
+    def test_default_data_analysis_reports_48_formulas_and_dataset_inventory(self):
         result = assess_calculation_readiness({})
         self.assertEqual(result["mode"], "data_analysis")
         self.assertEqual(result["request_scope"]["formula_count"], 48)
         self.assertEqual(len(result["formula_diagnostics"]), 48)
         self.assertEqual(result["request_scope"]["input_verification"], "NOT_PERFORMED")
+        self.assertEqual(result["data_analysis"]["dataset_count"], 25)
+        self.assertEqual(result["data_analysis"]["requested_period_ce"], {"start": 300, "end": 400})
+        self.assertEqual(result["data_analysis"]["calibration"]["scientifically_calibrated_models"], 0)
         self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["ready_to_execute"])
         self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
+
+    def test_data_analysis_marks_unknown_coverage_as_not_documented(self):
+        result = assess_calculation_readiness({"start": ["300"], "end": ["400"]})
+        unknown = [
+            item for item in result["data_analysis"]["datasets"]
+            if item["coverage_for_requested_period"] == "NOT_DOCUMENTED"
+        ]
+        self.assertTrue(unknown)
+        self.assertIn("does not prove absence", result["data_analysis"]["interpretation"])
 
     def test_exploratory_mode_requires_opt_in_and_formula_allowlist(self):
         result = assess_calculation_readiness({
@@ -30,11 +42,13 @@ class CalculationReadinessApiTests(unittest.TestCase):
                 "inputs_verified": ["true"],
             })
 
-    def test_invalid_mode_and_duplicate_parameters_fail_closed(self):
+    def test_invalid_mode_duplicate_parameters_and_period_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "Unsupported calculation mode"):
             assess_calculation_readiness({"mode": ["invented_mode"]})
         with self.assertRaisesRegex(ValueError, "at most once"):
             assess_calculation_readiness({"mode": ["data_analysis", "scientific_reconstruction"]})
+        with self.assertRaisesRegex(ValueError, "start must be less than"):
+            assess_calculation_readiness({"start": ["400"], "end": ["300"]})
 
     def test_scientific_mode_is_blocked_without_formula_ids_and_evidence(self):
         result = assess_calculation_readiness({
