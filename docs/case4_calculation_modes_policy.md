@@ -28,7 +28,7 @@
 
 ## Runtime contract
 
-`uzpac.science.calculation_modes.assess_calculation_mode` returns policy eligibility and readiness diagnostics only. The caller must set `inputs_verified=True` only after independently checking provenance, integrity, coverage and uncertainty. The function does not trust UI-supplied claims and does not execute calculations.
+`uzpac.science.calculation_modes.assess_calculation_mode` returns policy eligibility and readiness diagnostics only. It always reports execution as disabled and `execution_integration: NOT_CONNECTED`; the caller must not treat a positive policy result as permission to execute until calculation-block dependencies and verified-data checks are integrated. The function requires boolean flags, does not trust string-valued UI flags, and does not execute calculations.
 
 The existing legacy reconstruction entry points remain fail-closed under `require_scientific_formula_use`. This Case 4 step does not silently enable them. UI selection, actual data-analysis execution, and formula-by-formula integration are follow-up implementation work.
 
