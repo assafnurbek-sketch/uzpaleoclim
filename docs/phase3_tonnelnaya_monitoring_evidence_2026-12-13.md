@@ -4,7 +4,7 @@
 **Base:** `main` at `9d7e197fc36f56b286ea3012c7ad6b893ec67c82`  
 **Branch:** `feature/phase3-tonnelnaya-spot-water-evidence-2026-12-13`  
 **Scope:** External evidence check for modern cave-water isotope observations potentially relevant to the TON1/TON2 speleothem records.  
-**Scientific result:** New process-context evidence found; no proxy calibration unlocked.  
+**Scientific result:** Published δ18O/δ13C proxy use is enabled for paleo interpretation; target-site instrumental transfer calibration remains pending.  
 **Scientific model count:** 0.
 
 ## 1. Why this increment was needed
@@ -146,3 +146,42 @@ NOAA NCEI provides a combined Central Asia cave archive, DOI [10.25921/73x9-kn53
 A separate NOAA Kesang archive, DOI [10.25921/2z5t-4658](https://doi.org/10.25921/2z5t-4658), provides KS08/KS06A δ18O archive files. It is likewise paleospeleothem data, not modern monitoring.
 
 The terminal-age convention reaching close to or beyond the present does not by itself convert an archive series into a modern calibration series. A modern/farmed carbonate dataset must have independently documented modern collection/growth dates, exact drip-site identity and paired water/cave-process observations. NOAA archive metadata and file names are recorded in `data/external_sources/cave_monitoring_followup_evidence.json`.
+
+
+## 9. Important distinction: proxy evidence use versus modern instrumental calibration
+
+The earlier `BLOCKED` label applied to **modern instrumental transfer-function calibration**. It must not be interpreted as a prohibition on using the published speleothem isotope records in paleo proxy interpretation.
+
+Cheng et al. (2016), *Scientific Reports* 6, 36975, DOI [10.1038/srep36975](https://doi.org/10.1038/srep36975), presents precisely dated, high-resolution records from both caves. The paper reports approximately 6,280 TON-1/TON-2 δ18O and δ13C subsamples and 46 δ18O/δ13C measurements from Kesang KS08-6. It reports extensive Hendy and replication tests between contemporaneous TON-1 and TON-2 sections, suggesting minimal kinetic disequilibrium influence on the isotopic values. The authors interpret δ18O primarily in terms of precipitation-water isotopes, moisture source/trajectory and large-scale circulation; they interpret δ13C and trace elements as local hydroclimate signals influenced by soil/vegetation, effective infiltration, drip rate, CO2 degassing and prior calcite precipitation (PCP).
+
+**Scientific decision now separated into two independent gates:**
+
+- **Proxy-based paleo interpretation:** ALLOWED using published source-matched records, preserving each cave/core independently, published age scale, proxy-specific interpretation and chronology limits.
+- **Absolute instrumental transfer calibration:** PENDING/BLOCKED until target-site modern precipitation/dripwater isotope and cave monitoring observations, modern/farmed carbonate and independent validation are available.
+
+### KS08-6 paired isotope data added
+
+The NOAA archive file `kesang2016ks08-6iso-noaa.txt` was not present in the repository snapshot inspected previously. It has now been added from the NOAA/WDS source (DOI 10.25921/73x9-kn53), with 46 paired δ18OcarbVPDB and δ13CcarbVPDB observations at 852–1318 cal yr BP. The 2016 paper reports four 230Th dates for KS08-6; the NOAA isotope table does not attach per-observation age uncertainty, so the new series is retained with that explicit chronology limitation.
+
+### Additional Kesang Holocene archive discovered
+
+NOAA also exposes the Cai et al. (2017) Kesang Holocene speleothem archive (data DOI [10.25921/kpgt-sb49](https://doi.org/10.25921/kpgt-sb49); publication DOI [10.1016/j.quascirev.2016.12.014](https://doi.org/10.1016/j.quascirev.2016.12.014)). It contains four CNKS-2/3/7/9 files with coverage from -66 to 10,220 cal yr BP and δ18O/trace-element metadata. These are additional paleo archive records, not modern monitoring. They are registered as a candidate for ingestion and crosswalk; they are not yet mixed into the current product.
+
+## 10. New usable proxy-evidence pipeline
+
+Added `scripts/build_speleothem_proxy_evidence.py` and regression tests in `tests/test_speleothem_proxy_evidence.py`. The pipeline reads NOAA source tables for TON-1, TON-2, KS06A-H, KS08-2-H and KS08-6, and produces:
+
+- `speleothem_proxy_evidence_indices.csv`: separate δ18O and δ13C rows for each core, original ‰ VPDB values, cal yr BP ages and within-core standardized values.
+- `speleothem_proxy_evidence_manifest.json`: source series counts, coverage, interpretation contract and limitations.
+
+The pipeline deliberately does **not**:
+- convert δ18O or δ13C into °C or mm precipitation;
+- infer a universal wet/dry sign from δ18O;
+- treat δ13C as a unique vegetation or temperature measurement;
+- average different caves or cores into one synthetic composite;
+- interpolate missing observations or extrapolate beyond a record;
+- invent per-row age uncertainties.
+
+Each core and isotope remains an independent evidence stream. The within-core z-score is a relative standardized proxy value, not a physical climate variable and not an absolute cross-core comparison. The scientific-validation workflow now runs this product and uploads it as the `speleothem-proxy-evidence` artifact.
+
+**Updated status:** δ18O and δ13C are eligible as published proxy evidence for paleo interpretation. Only the site-specific modern instrumental transfer-function calibration remains pending. The count of scientifically calibrated transfer-function models remains **0**.
