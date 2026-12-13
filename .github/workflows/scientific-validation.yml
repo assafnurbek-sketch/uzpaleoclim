@@ -159,12 +159,26 @@ jobs:
             uzpac/api/evidence_analysis.py uzpac/science/exploratory_execution.py \
             tests/test_evidence_analysis.py tests/test_exploratory_execution.py \
             uzpac/api/calibration_validation.py uzpac/science/monte_carlo_uncertainty.py \
-            tests/test_calibration_validation_report.py tests/test_monte_carlo_uncertainty.py
+            tests/test_calibration_validation_report.py tests/test_monte_carlo_uncertainty.py \
+            scripts/run_case11_archaeological_reporting.py tests/test_case11_archaeological_reporting.py
 
       - name: Build Case 8 final integration manifest
         run: |
           python scripts/run_case8_final_integration.py \
             --output-dir "$RUNNER_TEMP/case8-final-integration"
+      - name: Build Case 11 archaeological evidence and reproducible analysis report
+        run: |
+          python scripts/run_case11_archaeological_reporting.py \
+            --start-ce 300 --end-ce 400 \
+            --site-ids uzpac_site_001 uzpac_site_002 \
+            --output-dir "$RUNNER_TEMP/case11-archaeological-report"
+      - name: Upload Case 11 report, SHA-256 manifest and parameter history
+        uses: actions/upload-artifact@v4
+        with:
+          name: case11-archaeological-reproducible-report
+          path: \${{ runner.temp }}/case11-archaeological-report
+          if-no-files-found: error
+          retention-days: 90
       - name: Upload Case 8 integration report and manifest
         uses: actions/upload-artifact@v4
         with:

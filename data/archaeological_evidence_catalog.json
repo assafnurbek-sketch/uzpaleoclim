@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "UZPAC-ARCHAEOLOGICAL-EVIDENCE-INVENTORY-001",
+  "status": "INVENTORY_ONLY",
+  "policy": "Keep archaeological observations, sample/context records, proxy measurements and modelled climate context separate. Missing counts are null, never zero. Candidate regions do not confirm historical membership.",
+  "source_documents": [
+    "docs/phase8_archaeological_evidence_inventory_2026-12-12.md",
+    "DATA_GOVERNANCE.md"
+  ],
+  "sites": [
+    {
+      "site_id": "uzpac_site_001",
+      "name": "Axsikent",
+      "site_registry_path": "data/uzb_archaeological_sites.json",
+      "candidate_region_ids": [
+        "fergana_valley"
+      ],
+      "regional_membership_status": "UNRESOLVED",
+      "regional_citation_status": "UNVERIFIED",
+      "archaeological_contexts": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "record_count": null
+      },
+      "stratigraphy": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "record_count": null
+      },
+      "sample_level_chronology": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "record_count": null
+      },
+      "archaeobotany": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "sample_record_count": null,
+        "plant_remain_record_count": null,
+        "evidence_types": {
+          "macroremains": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "phytoliths": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "starch_grains": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "pollen": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "charcoal_contexts": "NOT_PRESENT_IN_REPOSITORY_INVENTORY"
+        },
+        "note": "Phase 8 project-owner clarification: no archaeobotanical investigations are recorded for this site in this workstream. No finds are attributed or generated."
+      },
+      "climate_context": {
+        "path": "data/axsikent_era5_1950_2025.csv",
+        "provenance_class": "MODELLED",
+        "status": "PRESENT_PROVENANCE_REVIEW_REQUIRED",
+        "temporal_resolution": "annual",
+        "source_lineage_status": "NOT_INDEPENDENTLY_VERIFIED",
+        "scientific_role": "modern gridded climate context only; not archaeological evidence or ancient climate reconstruction"
+      }
+    },
+    {
+      "site_id": "uzpac_site_002",
+      "name": "Qanqa",
+      "site_registry_path": "data/uzb_archaeological_sites.json",
+      "candidate_region_ids": [
+        "tashkent_oasis"
+      ],
+      "regional_membership_status": "UNRESOLVED",
+      "regional_citation_status": "UNVERIFIED",
+      "archaeological_contexts": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "record_count": null
+      },
+      "stratigraphy": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "record_count": null
+      },
+      "sample_level_chronology": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "record_count": null
+      },
+      "archaeobotany": {
+        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+        "sample_record_count": null,
+        "plant_remain_record_count": null,
+        "evidence_types": {
+          "macroremains": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "phytoliths": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "starch_grains": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "pollen": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+          "charcoal_contexts": "NOT_PRESENT_IN_REPOSITORY_INVENTORY"
+        },
+        "note": "Phase 8 project-owner clarification: no archaeobotanical investigations are recorded for this site in this workstream. No finds are attributed or generated."
+      },
+      "climate_context": {
+        "path": "data/qanqa_era5_1950_2025.csv",
+        "provenance_class": "MODELLED",
+        "status": "PRESENT_PROVENANCE_REVIEW_REQUIRED",
+        "temporal_resolution": "annual",
+        "source_lineage_status": "NOT_INDEPENDENTLY_VERIFIED",
+        "scientific_role": "modern gridded climate context only; not archaeological evidence or ancient climate reconstruction"
+      }
+    }
+  ],
+  "interpretation": "Repository inventory and explicit gap register only. NOT_PRESENT_IN_REPOSITORY_INVENTORY does not mean evidence does not exist outside this repository. No sample-level data are inferred."
+}
