@@ -54,7 +54,10 @@
         }
       },
       "site_membership_status": "unresolved",
-      "source_ids": []
+      "source_ids": [
+        "SOKH_BASIN_TEPQURGON_2024",
+        "CENTRAL_FERGANA_ARCHIVES_RUZIKULOVA_2025"
+      ]
     },
     {
       "id": "tashkent_oasis",
@@ -166,7 +169,10 @@
         }
       },
       "site_membership_status": "unresolved",
-      "source_ids": []
+      "source_ids": [
+        "SAMARKAND_MALATESTA_2012",
+        "ZERAFSHAN_HIST_MAPS_MALIKOV_2024"
+      ]
     },
     {
       "id": "bukhara_lower_zarafshan",
@@ -202,7 +208,10 @@
         }
       },
       "site_membership_status": "unresolved",
-      "source_ids": []
+      "source_ids": [
+        "BUKHARA_QARAKOL_BRUNET_CEZ_2016",
+        "ZERAFSHAN_HIST_MAPS_MALIKOV_2024"
+      ]
     },
     {
       "id": "navoi_nurota_karmana",
@@ -275,7 +284,9 @@
         }
       },
       "site_membership_status": "unresolved",
-      "source_ids": []
+      "source_ids": [
+        "KASHKADARYA_IRRIGATION_SUYUNOV_2024"
+      ]
     },
     {
       "id": "surkhandarya_north_bactria",
@@ -312,7 +323,9 @@
         }
       },
       "site_membership_status": "unresolved",
-      "source_ids": []
+      "source_ids": [
+        "SHERABAD_STANCO_TUSLOVA_2019"
+      ]
     },
     {
       "id": "khorezm_lower_amudarya",
@@ -348,7 +361,9 @@
         }
       },
       "site_membership_status": "unresolved",
-      "source_ids": []
+      "source_ids": [
+        "KHOREZM_MATCHANOV_TEODORO_SCHRODER_2016"
+      ]
     },
     {
       "id": "aral_amudarya_delta_uz",
@@ -490,7 +505,9 @@
         }
       },
       "site_membership_status": "unresolved",
-      "source_ids": []
+      "source_ids": [
+        "SHERABAD_STANCO_TUSLOVA_2019"
+      ]
     }
   ],
   "background_model_contract": {
