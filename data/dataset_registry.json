@@ -626,6 +626,36 @@
       ],
       "source_id": "historical_hydrology_registry.json",
       "citation": "See source-specific citations in data/historical_hydrology_registry.json and docs/central_asian_historical_hydrology_baseline.md."
+    },
+    {
+      "dataset_id": "UZPAC-AMU-SYR-PALEOCHANNEL-SAMPLE-SITES",
+      "path": "data/amudarya_syrdarya_dated_sample_sites.geojson",
+      "provenance_class": "RECONSTRUCTED",
+      "domain": "palaeohydrology_geospatial_sample_sites",
+      "status": "PUBLISHED_COORDINATE_SAMPLE_POINTS_ONLY_NO_DIGITIZED_CHANNEL_LINES",
+      "variables": [
+        "basin",
+        "channel",
+        "sample_id",
+        "coordinates",
+        "sample_depth",
+        "material",
+        "radiocarbon_age",
+        "calibrated_age_interval",
+        "chronology_status",
+        "coordinate_provenance",
+        "chronology_reliability",
+        "geometry_reliability"
+      ],
+      "known_issues": [
+        "Coordinates are source-reported sample locations from Krivonogov et al. (2014), Table 4; positional accuracy is not reported.",
+        "Point locations are not palaeochannel centerlines and must not be used as if they were continuous river geometry.",
+        "Two Inkardarya wood radiocarbon dates are explicitly rejected in the source and have no usable calibrated age.",
+        "Published map figures are catalogued separately; vector linework is not yet available or georeferenced in the repository.",
+        "Chronology of a dated sediment sample applies to the sampled material/context and does not automatically date an entire channel reach."
+      ],
+      "source_id": "amudarya_syrdarya_spatial_inventory.json",
+      "citation": "Krivonogov et al. (2014), Table 4 and Fig. 12–15; Deom & Sala (2022), Figs. 1 and 3."
     }
   ]
 }
