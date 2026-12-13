@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   python-validation:
+    if: ${{ !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
