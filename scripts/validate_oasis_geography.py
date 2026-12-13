@@ -107,6 +107,10 @@ def validate(
         if evidence_register.get("status") != "bibliographic_and_abstract_reviewed_full_data_review_pending":
             errors.append("regional evidence register must distinguish metadata review from full data review")
         known_evidence_ids = set(evidence_ids)
+        if map_catalog is not None:
+            known_evidence_ids.update(
+                record.get("id") for record in map_catalog.get("records", [])
+            )
         for region in regions:
             unknown_ids = set(region.get("source_ids", [])) - known_evidence_ids
             if unknown_ids:
