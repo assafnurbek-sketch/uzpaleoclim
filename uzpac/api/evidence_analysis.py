@@ -56,6 +56,12 @@ def build_speleothem_proxy_evidence(
             key = (row["site_id"], row["core_id"], row["proxy_id"])
             counts.setdefault(key, []).append(row)
 
+    # Stable chronological ordering makes exports and API responses reproducible.
+    selected.sort(key=lambda row: (
+        row["year_CE"], row["site_id"], row["core_id"], row["proxy_id"],
+        str(row.get("sample_id", "")),
+    ))
+
     series = []
     for source_series in manifest["series"]:
         key = (
@@ -98,6 +104,9 @@ def build_speleothem_proxy_evidence(
             "maximum_value": max(values) if values else None,
         })
 
+    series.sort(key=lambda item: (
+        item["site_id"], item["core_id"], item["proxy_id"]
+    ))
     all_starts = [item["available_period_ce"]["start"] for item in series]
     all_ends = [item["available_period_ce"]["end"] for item in series]
     return {
@@ -143,6 +152,11 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     result["scientific_reconstruction"] = False
     result["calculation_executed"] = False
     result["legacy_reconstruction_used"] = False
+    inventory = result.get("data_analysis", {})
+    if isinstance(inventory.get("datasets"), list):
+        inventory["datasets"].sort(
+            key=lambda item: str(item.get("dataset_id", ""))
+        )
     result["ml_readiness"] = build_ml_readiness()
     result["calibration_validation"] = build_calibration_validation_report()
     # Speleothem evidence is an independent archive inventory. Its period
@@ -246,6 +260,7 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             if isinstance(site, dict)
             and unit_id in (site.get("candidate_region_ids") or [])
         ]
+        candidate_sites.sort(key=lambda item: str(item.get("site_id", "")))
         geographic_record = geography_by_id.get(unit_id, {})
         comparison_units.append({
             "id": unit_id,
@@ -296,6 +311,16 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             "known_issues": item.get("known_issues", []),
         })
 
+    dataset_evidence.sort(key=lambda item: str(item.get("dataset_id", "")))
+    regional_records = [
+        item for item in regional_evidence.get("records", [])
+        if isinstance(item, dict)
+        and set(item.get("region_ids", [])) & {unit.get("id") for unit in comparison_units}
+    ]
+    regional_records.sort(
+        key=lambda item: (str(item.get("record_id", item.get("id", ""))), str(item.get("source_id", "")))
+    )
+
     return {
         "analysis_kind": "CROSS_OASIS_EVIDENCE_COMPARISON",
         "status": "EVIDENCE_INVENTORY_ONLY",
@@ -309,11 +334,7 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
         },
         "comparison_units": comparison_units,
         "source_catalog": registry.get("source_catalog", []),
-        "regional_evidence_records": [
-            item for item in regional_evidence.get("records", [])
-            if isinstance(item, dict)
-            and set(item.get("region_ids", [])) & {unit.get("id") for unit in comparison_units}
-        ],
+        "regional_evidence_records": regional_records,
         "historical_map_catalog": map_catalog.get("records", []),
         "historical_map_catalog_status": map_catalog.get("status"),
         "evidence_groups": [
