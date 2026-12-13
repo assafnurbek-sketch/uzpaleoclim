@@ -3621,6 +3621,14 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self._log_analysis_failure("/api/calculation_readiness", exc)
 
         elif parsed.path == "/api/run_all":
+            # Deactivated by Case 6: this legacy endpoint could expose unvalidated
+            # reconstruction outputs. Keep the implementation below in history,
+            # but route users to the guarded three-mode readiness API.
+            self._send_api_error(RequestValidationError(
+                "Legacy all-in-one calculation is disabled. Use /api/calculation_readiness "
+                "to inspect data coverage and scientific readiness."
+            ))
+            return
             qs = urllib.parse.parse_qs(parsed.query)
             try:
                 request = parse_analysis_query(qs)
