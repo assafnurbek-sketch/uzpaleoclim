@@ -146,7 +146,10 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     result["legacy_reconstruction_used"] = False
     result["ml_readiness"] = build_ml_readiness()
     result["calibration_validation"] = build_calibration_validation_report()
-    proxy_evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
+    # Speleothem evidence is an independent archive inventory. Its period
+    # filter belongs to the dedicated speleothem panel, not the site-analysis
+    # window supplied to this endpoint.
+    proxy_evidence = build_speleothem_proxy_evidence()
     result["speleothem_proxy_evidence"] = {
         key: value for key, value in proxy_evidence.items() if key not in {"records", "manifest"}
     }
