@@ -44,7 +44,7 @@ def _registry_record(formula_id: str) -> dict[str, Any]:
     except (OSError, json.JSONDecodeError) as exc:
         raise ExploratoryCalculationBlocked("Formula registry is unavailable or invalid.") from exc
     formulas = payload.get("formulas")
-    if payload.get("formula_count") != len(formulas or []) or not isinstance(formulas, list):
+    if payload.get("schema_version") != "1.1.0" or payload.get("formula_count") != len(formulas or []) or not isinstance(formulas, list):
         raise ExploratoryCalculationBlocked("Formula registry schema or formula count is invalid.")
     matches = [item for item in formulas if isinstance(item, dict) and item.get("id") == formula_id]
     if len(matches) != 1:
@@ -60,11 +60,14 @@ def _registry_record(formula_id: str) -> dict[str, Any]:
 def _source_audit(source: Any, inputs: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(source, dict):
         raise ExploratoryCalculationBlocked("source_metadata must be an object.")
-    required = ("source_id", "source_reference", "source_version", "retrieval_date_utc", "units")
+    required = ("source_id", "source_reference", "source_version", "retrieval_date_utc", "units", "temporal_support", "spatial_support")
     missing = [key for key in required if not str(source.get(key, "")).strip()]
     if missing:
         raise ExploratoryCalculationBlocked("Missing source metadata: " + ", ".join(missing))
-    canonical = json.dumps(inputs, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    try:
+        canonical = json.dumps(inputs, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ExploratoryCalculationBlocked("Inputs must be finite JSON-compatible values.") from exc
     return {
         "source_id": str(source["source_id"]),
         "source_reference": str(source["source_reference"]),
@@ -89,8 +92,8 @@ def _iso005(inputs: dict[str, Any], parameters: dict[str, Any]) -> dict[str, Any
         raise ExploratoryCalculationBlocked("ISO-005 time_unit must explicitly identify years or ka.")
     bp = _finite(parameters.get("bp_reference_year", 1950), "bp_reference_year")
     step = _finite(parameters.get("step_years"), "step_years")
-    if step <= 0 or step > 10000:
-        raise ExploratoryCalculationBlocked("step_years must be between 0 and 10,000.")
+    if step <= 0 or step > 10000 or not step.is_integer():
+        raise ExploratoryCalculationBlocked("step_years must be a positive whole number up to 10,000.")
     grouped: dict[str, list[tuple[float, float]]] = defaultdict(list)
     for index, row in enumerate(observations):
         if not isinstance(row, dict) or not str(row.get("archive_id", "")).strip():
@@ -177,6 +180,8 @@ def _hol001(inputs: dict[str, Any], parameters: dict[str, Any]) -> dict[str, Any
         if not isinstance(item, dict) or not str(item.get("archive_id", "")).strip():
             raise ExploratoryCalculationBlocked(f"Observation {index} requires archive_id.")
         age = _finite(item.get("age_years"), f"observations[{index}].age_years")
+        if age < 0:
+            raise ExploratoryCalculationBlocked("HOL-001 ages must be non-negative years BP.")
         value = _finite(item.get("value"), f"observations[{index}].value")
         grouped[str(item["archive_id"])].append((age, value))
     output = []
@@ -210,6 +215,8 @@ def _agro003(inputs: dict[str, Any], parameters: dict[str, Any]) -> dict[str, An
         raise ExploratoryCalculationBlocked("latitude must be between -90 and 90.")
     gdd = sum(max(value - 10.0, 0.0) for value in values)
     pet_base = 1120.0 + (41.0 - latitude) * 38.0
+    if pet_base <= 0:
+        raise ExploratoryCalculationBlocked("AGRO-003 latitude makes the heuristic PET base non-positive.")
     pet = pet_base * math.exp(0.043 * (annual_t - 14.5))
     return {
         "gdd10_c_day": gdd,
@@ -227,7 +234,10 @@ def _tr004(inputs: dict[str, Any], parameters: dict[str, Any]) -> dict[str, Any]
     for index, row in enumerate(records):
         if not isinstance(row, dict):
             raise ExploratoryCalculationBlocked(f"records[{index}] must be an object.")
-        year = int(_finite(row.get("year"), f"records[{index}].year"))
+        year_value = _finite(row.get("year"), f"records[{index}].year")
+        if not year_value.is_integer():
+            raise ExploratoryCalculationBlocked("Tree-ring years must be integer calendar years.")
+        year = int(year_value)
         width = _finite(row.get("width"), f"records[{index}].width")
         if width <= 0 or year in by_year:
             raise ExploratoryCalculationBlocked("Tree-ring widths must be positive with unique annual years.")
