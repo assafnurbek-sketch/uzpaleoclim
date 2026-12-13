@@ -206,7 +206,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
                 "local_fao56_eto_mm_day": local_eto,
             })
         print(f"Fetched {site['site_id']} {left.isoformat()}..{right.isoformat()}: {len(dates)} daily rows", flush=True)
-        time.sleep(2.0)
+        time.sleep(7.0)
 
     if api_elevation_m is None or grid_latitude is None or grid_longitude is None:
         raise RuntimeError(f"Missing ERA5 elevation or grid coordinates for {site['site_id']}")
