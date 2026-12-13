@@ -10,13 +10,7 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from uzpaleoclim import UZB_PRESETS
-from ml_paleo_ensemble import run_ml_reconstruction
-from seasonal_paleo import run_seasonal_paleo
-from compare_sites import run_multi_site_comparison
-from soil_self_healing import get_soilgrids_profile
-from provenance_runtime import ProvenanceRun
 from uzpac.api.security import resolve_result_download
-from uzpac.api.requests import parse_analysis_query, parse_compare_query
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
@@ -32,7 +26,6 @@ from uzpac.science.formula_policy import ScientificFormulaBlocked
 from uzpac import __version__
 from uzpac.site_registry import (
     load_site_registry,
-    site_matches_occupation_filter,
 )
 
 
@@ -3769,81 +3762,12 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self._log_analysis_failure("/api/calculation_readiness", exc)
 
         elif parsed.path == "/api/run_all":
-            # Deactivated by Case 6: this legacy endpoint could expose unvalidated
-            # reconstruction outputs. Keep the implementation below in history,
-            # but route users to the guarded three-mode readiness API.
-            self._send_api_error(UpstreamDataUnavailable(
-                "Legacy all-in-one calculation is disabled. Use /api/calculation_readiness "
-                "to inspect data coverage and scientific readiness."
+            self._send_api_error(ScientificInputUnavailable(
+                "Legacy all-in-one reconstruction is disabled. Use /api/data_analysis for "
+                "descriptive real-data inventory and /api/exploratory_calculate for explicitly "
+                "allowlisted, labelled exploratory calculations."
             ))
             return
-            qs = urllib.parse.parse_qs(parsed.query)
-            try:
-                request = parse_analysis_query(qs)
-            except APIError as error:
-                self._send_api_error(error)
-                return
-            if not self._acquire_analysis_lock():
-                return
-            try:
-                try:
-                    name = request["name"]
-                    lat, lon = request["lat"], request["lon"]
-                    s_ce, e_ce, step = request["start"], request["end"], request["step"]
-                    ml_html = run_ml_reconstruction(lat, lon, s_ce, e_ce, step, name)
-                    ml_csv = ml_html.replace(".html", ".csv")
-                    season_html = run_seasonal_paleo(lat, lon, s_ce, e_ce, step, name)
-                    season_csv = season_html.replace(".html", ".csv")
-                    soil_provenance = ProvenanceRun(
-                        site_name=name,
-                        latitude=lat,
-                        longitude=lon,
-                        start_year=s_ce,
-                        end_year=e_ce,
-                    )
-                    soil_score = get_soilgrids_profile(lat, lon, provenance=soil_provenance)
-        
-                    with open(ml_csv, "r", encoding="utf-8") as f:
-                        ml_records = [{
-                            "year_CE": int(r["year_CE"]),
-                            "RF_T_C": float(r["RF_T_C"]),
-                            "GBR_T_C": float(r["GBR_T_C"]),
-                            "GPR_T_C": float(r["GPR_T_C"]),
-                            "Ensemble_T_C": float(r["Ensemble_T_C"]),
-                            "Uncertainty_C": float(r["Uncertainty_C"]),
-                            "Ensemble_Feels_C": float(r["Ensemble_Feels_C"]),
-                            "Ensemble_P_mm": float(r["Ensemble_P_mm"]),
-                            "River_Q_m3s": float(r["River_Q_m3s"]),
-                            "Best_Crop": r["Best_Crop"],
-                        } for r in csv.DictReader(f)]
-        
-                    with open(season_csv, "r", encoding="utf-8") as f:
-                        season_records = [{
-                            "year_CE": int(r["year_CE"]),
-                            "Qish_min": float(r["Qish_min"]), "Qish_mean": float(r["Qish_mean"]), "Qish_max": float(r["Qish_max"]), "Qish_ext_min": float(r["Qish_ext_min"]),
-                            "Bahor_min": float(r["Bahor_min"]), "Bahor_mean": float(r["Bahor_mean"]), "Bahor_max": float(r["Bahor_max"]),
-                            "Yoz_min": float(r["Yoz_min"]), "Yoz_mean": float(r["Yoz_mean"]), "Yoz_max": float(r["Yoz_max"]), "Yoz_ext_max": float(r["Yoz_ext_max"]),
-                            "Kuz_min": float(r["Kuz_min"]), "Kuz_mean": float(r["Kuz_mean"]), "Kuz_max": float(r["Kuz_max"]),
-                        } for r in csv.DictReader(f)]
-        
-                    payload = json.dumps({
-                        "label": name, "lat": lat, "lon": lon, "start": s_ce, "end": e_ce,
-                        "soil_score": soil_score,
-                        "soil_provenance": soil_provenance.to_dict(),
-                        "ml_csv": ml_csv, "ml_html": ml_html, "season_csv": season_csv,
-                        "ml_records": ml_records, "season_records": season_records
-                    }, ensure_ascii=False).encode("utf-8")
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self.end_headers()
-                    self.wfile.write(payload)
-                except APIError as error:
-                    self._send_api_error(error)
-                except Exception as exc:
-                    self._log_analysis_failure("/api/run_all", exc)
-
-            finally:
-                ANALYSIS_LOCK.release()
         elif parsed.path == "/api/compare":
             self._send_api_error(ScientificInputUnavailable(
                 "Legacy site comparison is disabled because it depended on unvalidated reconstruction outputs. "
