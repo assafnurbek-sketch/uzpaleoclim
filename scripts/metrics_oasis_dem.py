@@ -44,6 +44,8 @@ def validate_review(metadata: dict[str, Any], geometry: dict[str, Any]) -> None:
         raise ValueError("Geometry review metadata missing: " + ", ".join(sorted(missing)))
     if metadata.get("review_status") != "reviewed_period_specific":
         raise ValueError("DEM metrics blocked: geometry is not reviewed_period_specific.")
+    if metadata["geometry"] != geometry:
+        raise ValueError("Geometry in review metadata does not match the supplied GeoJSON feature.")
     if metadata["valid_period_start"] > metadata["valid_period_end"]:
         raise ValueError("Geometry validity period is reversed.")
     if metadata["geometry_sha256"] != hashlib.sha256(
