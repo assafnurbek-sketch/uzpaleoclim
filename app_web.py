@@ -44,9 +44,7 @@ ANALYSIS_LOCK = threading.Lock()
 def classify_analysis_exception(exc):
     """Map known data/coverage/upstream failures to stable API responses."""
     if isinstance(exc, ScientificFormulaBlocked):
-        return ScientificInputUnavailable(
-            "This calculation is unavailable as a scientific reconstruction because one or more registered formulas have not passed scientific verification."
-        )
+        return ScientificInputUnavailable("Scientific verification blocked: " + str(exc))
     if isinstance(exc, APIError):
         return exc
     if isinstance(exc, (urllib.error.URLError, TimeoutError, ConnectionError)):
