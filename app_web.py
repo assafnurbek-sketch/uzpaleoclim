@@ -1141,6 +1141,7 @@ initUzpSidebarAndInfo();
       </div>
     </div>
     <p id="cmpFilterStatus" role="status" style="margin:0 0 8px;color:#92400e;font-size:12px;"></p>
+    <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Tanlangan yodgorliklar tarixiy vohaga avtomatik biriktirilmaydi. Ushbu tugma faqat Farg‘ona–Choch–Iloq dalillar reyestrini taqqoslaydi.</p>
     <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
       <b>Farg‘ona vodiysi ↔ Choch–Iloq vohasi: dalillar qiyosi</b>
       <pre id="oasisEvidenceOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
@@ -3039,9 +3040,7 @@ function drawMultiSeries(svgId, seriesObj, metricKey) {
   svg.innerHTML = `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#cbd5e1"/><line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#cbd5e1"/><text x="5" y="${padT+6}" font-size="10" fill="#64748b">${maxV.toFixed(1)}</text><text x="5" y="${h-padB}" font-size="10" fill="#64748b">${minV.toFixed(1)}</text>${paths}${legends}${xLabels}`;
 }
 
-let selectedCompareKeys = [
-  "uzpac_site_001", "uzpac_site_002", "uzpac_site_003", "uzpac_site_004", "uzpac_site_005"
-];
+let selectedCompareKeys = [];
 let lastCompareData = null;
 
 function renderCompareChips() {
