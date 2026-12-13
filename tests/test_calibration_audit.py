@@ -58,6 +58,23 @@ class CalibrationAuditTests(unittest.TestCase):
         self.assertIn("synthesized_1900_2025", findings["CAL-PY-003"]["finding"])
         self.assertIn("synthetic monthly", findings["CAL-PY-001"]["finding"])
 
+
+    def test_tonnelnaya_2012_spot_samples_remain_context_only(self):
+        root = Path(__file__).resolve().parents[1]
+        evidence = json.loads(
+            (root / "data" / "external_sources" / "tonnelnaya_2012_water_sampling_evidence.json")
+            .read_text(encoding="utf-8")
+        )
+        self.assertEqual(evidence["calibration_assessment"]["status"], "INVENTORY_ONLY")
+        self.assertEqual(evidence["calibration_assessment"]["calibration_eligibility"], "BLOCKED")
+        self.assertFalse(evidence["preservation"]["source_measurements_copied"])
+        datasets = {item["id"]: item for item in self.payload["datasets"]}
+        spot = datasets["TONNELNAYA-2012-SPOT-WATER-ISOTOPES"]
+        self.assertEqual(spot["status"], "INVENTORY_ONLY")
+        self.assertEqual(spot["calibration_eligibility"], "BLOCKED")
+        self.assertIn("SISAL_monv1", datasets["SPELEOTHEM-DELTA18O"]["future_research_path"])
+        self.assertEqual(self.payload["policy"]["scientifically_calibrated_models"], 0)
+
     def test_registry_cannot_claim_scientific_calibration_from_experiment(self):
         altered = copy.deepcopy(self.payload)
         altered["policy"]["scientifically_calibrated_models"] = 1
