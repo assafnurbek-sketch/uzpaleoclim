@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from uzpac.api.calculation_readiness import assess_calculation_readiness
+from uzpac.science.exploratory_execution import EXPLORATORY_ALLOWLIST, IMPLEMENTED_FORMULAS
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -40,6 +41,13 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     result["scientific_reconstruction"] = False
     result["calculation_executed"] = False
     result["legacy_reconstruction_used"] = False
+    result["ml_readiness"] = build_ml_readiness()
+    formula_summary = result.get("data_analysis", {}).get("formula_registry", {})
+    formula_summary["exploratory_allowlisted_count"] = len(EXPLORATORY_ALLOWLIST)
+    formula_summary["runtime_implemented_count"] = len(IMPLEMENTED_FORMULAS)
+    formula_summary["runtime_unimplemented_count"] = len(EXPLORATORY_ALLOWLIST - IMPLEMENTED_FORMULAS)
+    formula_summary["exploratory_allowlisted_ids"] = sorted(EXPLORATORY_ALLOWLIST)
+    formula_summary["runtime_implemented_ids"] = sorted(IMPLEMENTED_FORMULAS)
     return result
 
 
