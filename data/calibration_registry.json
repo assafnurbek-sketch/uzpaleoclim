@@ -145,7 +145,7 @@
         "The poster's Tonnelnaya cave name and Baysun Tau region are consistent with the repository's Tonnel'naya site, but exact cave coordinates and a direct link to TON1/TON2 speleothem entities are not established.",
         "No matched repeated precipitation-isotope/drip-water-isotope/modern-carbonate series and site-season calibration target is available for KS06A/KS08 or TON1/TON2."
       ],
-      "future_research_path": "For Tonnel'naya, first obtain the exact site/sample crosswalk and original 2012 sample metadata; then seek repeated seasonal and interannual precipitation/drip-water isotope, drip-rate, cave microclimate and modern/farmed carbonate records. For Kesang, identify any site-specific monitoring datasets independently. Do not treat the 2012 spot samples as a time series or as a δ18Ocalcite transfer calibration."
+      "future_research_path": "The SISAL_monv1 v8.2 cross-match is complete and confirms no matched monitoring record for Kesang or Tonnel'naya. For Tonnel'naya, obtain the exact site/sample crosswalk and original 2012 sample metadata; then seek repeated seasonal and interannual precipitation/drip-water isotope, drip-rate, cave microclimate and modern/farmed carbonate records. For Kesang, identify any site-specific monitoring datasets independently. Do not treat the 2012 spot samples as a time series or as a δ18Ocalcite transfer calibration."
     },
     {
       "id": "SPELEOTHEM-DELTA13C",
