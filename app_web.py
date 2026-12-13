@@ -2980,13 +2980,8 @@ function renderDataAnalysisReport(data) {
   );
   const synthesis = data.analysis_conclusion || {};
   const localizedSynthesis = synthesis.conclusions?.[isEn ? "en" : "uz"] || {};
-  const synthesisSections = localizedSynthesis.sections || [];
-  const conclusionParts = localizedSynthesis.summary || [];
-  const synthesisHtml = synthesisSections.map(section =>
-    "<section><h4>" + esc(section.title || "") + "</h4><ul>" +
-    (section.items || []).map(item => "<li>" + esc(item) + "</li>").join("") +
-    "</ul></section>"
-  ).join("");
+  const synthesisText = localizedSynthesis.text || "";
+  const synthesisHtml = synthesisText ? "<p class=\"scientific-conclusion-prose\">" + esc(synthesisText) + "</p>" : "";
 
   const detailsDatasets = datasets.map(item => {
     const issues = (item.known_issues || []).map(issue => "<li>" + esc(issue) + "</li>").join("");
@@ -3102,12 +3097,9 @@ function renderOasisEvidenceReport(data) {
   ];
   const oasisSynthesis = data.analysis_conclusion?.conclusions?.[isEn ? "en" : "uz"];
   if (oasisSynthesis) {
-    lines.push("", tr("ALGORITM ASOSIDAGI ILMIY XULOSA", "ALGORITHMIC SCIENTIFIC CONCLUSION"));
+    lines.push("", tr("ILMIY TAHLIL VA XULOSA", "SCIENTIFIC ANALYSIS AND CONCLUSION"));
     lines.push(oasisSynthesis.status_label || "");
-    for (const section of (oasisSynthesis.sections || [])) {
-      lines.push("", section.title || "");
-      for (const item of (section.items || [])) lines.push("• " + item);
-    }
+    if (oasisSynthesis.text) lines.push(oasisSynthesis.text);
   }
   for (const unit of (data.comparison_units || [])) {
     const name = isEn ? (unit.name?.en || unit.id) : (unit.name?.uz || unit.id);
