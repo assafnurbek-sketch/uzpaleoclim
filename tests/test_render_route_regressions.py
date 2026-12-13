@@ -177,6 +177,32 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertNotIn('id="end" type="number" value="400"', app_web.HTML_PAGE)
         self.assertIn('value="" selected disabled', app_web.load_presets_and_options()[1])
 
+    def test_speleothem_panel_uses_the_shared_main_analysis_period(self):
+        self.assertNotIn('id="speleothemStart"', app_web.HTML_PAGE)
+        self.assertNotIn('id="speleothemEnd"', app_web.HTML_PAGE)
+        self.assertIn('document.getElementById("start").value.trim()', app_web.HTML_PAGE)
+        self.assertIn('await analyzeSpeleothemProxyEvidence();', app_web.HTML_PAGE)
+
+    def test_regional_evidence_is_separated_by_requested_period(self):
+        handler = FakeHandler("/api/oasis_comparison?start=1998&end=2014")
+        UnifiedPaleoHandler.do_GET(handler)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(handler.status, 200)
+        self.assertEqual(payload["requested_period_ce"], {"start": 1998, "end": 2014})
+        for record in payload["regional_evidence_records"]:
+            self.assertIn(
+                record["selected_period_status"],
+                {
+                    "OVERLAPS_REQUESTED_CE_PERIOD",
+                    "REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD",
+                },
+            )
+            for value in record.get("reported_values", []):
+                self.assertTrue(1998 <= value["year"] <= 2014)
+        self.assertGreater(
+            payload["regional_evidence_period_counts"]["period_unresolved"], 0
+        )
+
     def test_proxy_records_are_filtered_and_sorted_for_requested_period(self):
         from uzpac.api.evidence_analysis import build_speleothem_proxy_evidence
 
