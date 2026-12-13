@@ -162,7 +162,7 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
 
 
 def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
-    """Compare evidence availability for Fergana and Chach–Ilak without guessing.
+    """Compare evidence availability across registered Central Asian regions.
 
     This is an evidence/readiness comparison, not a numerical climate ranking.
     """
