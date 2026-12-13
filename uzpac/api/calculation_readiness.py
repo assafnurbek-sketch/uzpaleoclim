@@ -96,6 +96,8 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
     if not isinstance(bp_reference, (int, float)):
         return None
 
+    registered_age_column = item.get("age_column")
+    age_column_used = None
     ages: list[float] = []
     values: list[float] = []
     period_values: list[float] = []
@@ -108,6 +110,7 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
             value_column = next((name for name in ("proxy_val", "d18OcarbVPDB", "d13CcarbVPDB", "value") if name in fields), None)
             if not age_column or not value_column:
                 return None
+            age_column_used = age_column
             for row in reader:
                 try:
                     age = float(row[age_column])
@@ -142,6 +145,9 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
     years = [float(bp_reference) - age * years_per_unit for age in ages]
     return {
         "value_unit": item.get("isotope_unit") or item.get("value_unit") or "unit_not_recorded",
+        "registered_age_column": registered_age_column,
+        "age_column_used": age_column_used,
+        "age_column_metadata_status": "REGISTRY_COLUMN_MISMATCH" if registered_age_column and registered_age_column != age_column_used else "MATCH_OR_NOT_RECORDED",
         "nominal_ce_coverage": {"start": round(min(years), 2), "end": round(max(years), 2)},
         "full_series_statistics": stats(values),
         "requested_period_rows_nominal": len(period_values),
