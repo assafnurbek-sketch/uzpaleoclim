@@ -31,9 +31,9 @@
   },
   "metrics": [
     {
-      "id": "area_km2",
-      "method": "polygon area in an appropriate projected equal-area CRS",
-      "uncertainty": "propagate boundary positional uncertainty and map scale; report method/CRS"
+      "id": "valid_pixel_area_km2",
+      "method": "count valid DEM pixels multiplied by projected pixel area; this is a raster-supported estimate, not exact vector polygon area",
+      "uncertainty": "boundary rasterisation, pixel resolution, DEM nodata coverage and projected grid distortion; report separately from vector area"
     },
     {
       "id": "elevation_mean_m",
