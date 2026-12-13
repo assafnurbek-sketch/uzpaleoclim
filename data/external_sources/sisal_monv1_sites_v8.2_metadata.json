@@ -1,0 +1,16 @@
+{
+  "dataset_id": "SISAL-MONV1-SITES",
+  "file": "data/external_sources/sisal_monv1_sites_v8.2_2026-11-04.csv",
+  "upstream_repository": "https://github.com/istvan60/SISAL_monv1/tree/essd-2026",
+  "upstream_file": "input/Monv1_sites.csv",
+  "database_doi": "10.5158/ARP/29W5J3",
+  "publication_doi": "10.5194/essd-18-8667-2026",
+  "upstream_version": "SISAL_monv1 v8.2 (2026-11-04)",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Treble et al. (2026), SISAL_monv1; Hatvani et al. (2026), SISAL_monv1 scripts/data repository.",
+  "downloaded_from": "https://github.com/istvan60/SISAL_monv1/blob/essd-2026/input/Monv1_sites.csv",
+  "downloaded_at": "2026-12-13",
+  "rows": 75,
+  "use_limit": "Site metadata only for identity/coordinate matching. This CSV does not contain the underlying drip-water or carbonate time-series measurements."
+}

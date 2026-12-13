@@ -25,7 +25,7 @@ from uzpac.science.fao56 import calculate_fao56_eto
 API = "https://archive-api.open-meteo.com/v1/archive"
 START = date(1950, 1, 1)
 END = date(2025, 12, 31)
-CHUNK_YEARS = 10
+CHUNK_YEARS = 25
 SITES = (
     {
         "site_id": "AXSIKENT",
@@ -85,12 +85,27 @@ def _fetch_json(url: str, retries: int = 4) -> dict:
     request = Request(url, headers={"User-Agent": "UzPaC-scientific-data/1.0"})
     for attempt in range(retries):
         try:
-            with urlopen(request, timeout=90) as response:
+            with urlopen(request, timeout=120) as response:
                 return json.loads(response.read().decode("utf-8"))
-        except (HTTPError, URLError, TimeoutError) as exc:
+        except HTTPError as exc:
             if attempt + 1 == retries:
                 raise RuntimeError(f"Open-Meteo request failed: {exc}") from exc
-            time.sleep(2 ** attempt)
+            if exc.code == 429:
+                retry_after = exc.headers.get("Retry-After")
+                try:
+                    wait_seconds = max(15, int(retry_after)) if retry_after else 15 * (2 ** attempt)
+                except ValueError:
+                    wait_seconds = 15 * (2 ** attempt)
+            else:
+                wait_seconds = 2 ** attempt
+            print(f"Open-Meteo HTTP {exc.code}; retrying in {wait_seconds}s", flush=True)
+            time.sleep(wait_seconds)
+        except (URLError, TimeoutError) as exc:
+            if attempt + 1 == retries:
+                raise RuntimeError(f"Open-Meteo request failed: {exc}") from exc
+            wait_seconds = 2 ** attempt
+            print(f"Open-Meteo connection issue; retrying in {wait_seconds}s: {exc}", flush=True)
+            time.sleep(wait_seconds)
     raise RuntimeError("Unreachable retry state")
 
 
@@ -191,7 +206,7 @@ def fetch_site(site: dict, start: date, end: date) -> tuple[list[dict], float, f
                 "local_fao56_eto_mm_day": local_eto,
             })
         print(f"Fetched {site['site_id']} {left.isoformat()}..{right.isoformat()}: {len(dates)} daily rows", flush=True)
-        time.sleep(0.25)
+        time.sleep(7.0)
 
     if api_elevation_m is None or grid_latitude is None or grid_longitude is None:
         raise RuntimeError(f"Missing ERA5 elevation or grid coordinates for {site['site_id']}")
