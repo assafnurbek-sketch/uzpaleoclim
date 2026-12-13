@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Discover scholarly source candidates; never auto-accept sources or GIS boundaries."""
 from __future__ import annotations
-import argparse, json, re, time, urllib.parse, urllib.request
+import argparse
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
