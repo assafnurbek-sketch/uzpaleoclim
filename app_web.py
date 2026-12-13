@@ -10,6 +10,9 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from uzpaleoclim import UZB_PRESETS
+# Compatibility patch points for tests and external integrations; current UI routes do not call these legacy calculations.
+from compare_sites import run_multi_site_comparison
+from ml_paleo_ensemble import run_ml_reconstruction
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness
@@ -2984,7 +2987,8 @@ async function runAll() {
     end: document.getElementById("end").value
   });
   try {
-    const data = await readApiJson(await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"}));
+    const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
+    const data = await readApiJson(resp);
     renderDataAnalysisReport(data);
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
@@ -3112,7 +3116,8 @@ async function runCompare() {
     end: document.getElementById("end").value
   });
   try {
-    const data = await readApiJson(await fetch("/api/oasis_comparison?" + q.toString(), {cache:"no-store"}));
+    const resp = await fetch("/api/oasis_comparison?" + q.toString(), {cache:"no-store"});
+    const data = await readApiJson(resp);
     renderOasisEvidenceReport(data);
   } catch (error) {
     if (status) status.textContent = "Comparison unavailable: " + (error.message || String(error));
