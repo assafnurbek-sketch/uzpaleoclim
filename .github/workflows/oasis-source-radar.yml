@@ -1,0 +1,28 @@
+name: oasis-source-radar
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+permissions:
+  contents: read
+concurrency:
+  group: oasis-source-radar
+  cancel-in-progress: true
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Discover scholarly source candidates
+        run: python scripts/discover_oasis_sources.py --output "$RUNNER_TEMP/oasis-source-radar.json"
+      - name: Upload discovery queue (not auto-accepted)
+        uses: actions/upload-artifact@v4
+        with:
+          name: oasis-source-radar-candidates
+          path: ${{ runner.temp }}/oasis-source-radar.json
+          if-no-files-found: error
+          retention-days: 90
