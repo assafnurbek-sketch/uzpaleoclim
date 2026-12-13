@@ -37,13 +37,13 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
             require_scientific_formula_use(formula_ids)
 
         message = str(caught.exception)
-        self.assertIn("ISO-004 (Composite proxy weights)", message)
-        self.assertIn("ISO-005 (Proxy centering and binning)", message)
-        self.assertIn("TREE-004 (Centered proxy window)", message)
+        self.assertIn("ISO-004=UNVERIFIED (Composite proxy weights)", message)
+        self.assertIn("ISO-005=NEEDS_SOURCE_AND_CHRONOLOGY_VERIFICATION (Proxy centering and binning)", message)
+        self.assertIn("TREE-004=NONCAUSAL_FOR_FORECAST (Centered proxy window)", message)
         self.assertIn("INVALID_PROXY_CONSTRUCTION", message)
         self.assertIn("Future observations", message)
         self.assertIn("scientific gate remains closed", message)
-        self.assertNotIn("ISO-004 (δ13C)", message)
+        self.assertNotIn("ISO-004=UNVERIFIED (δ13C)", message)
 
     def test_exploratory_formula_is_not_approved_for_reconstruction(self):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "AGRO-002"):
