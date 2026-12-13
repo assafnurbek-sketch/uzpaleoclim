@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "audit_date": "2026-12-12",
+  "audit_date": "2026-12-13",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
   "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
@@ -139,11 +139,13 @@
       "calibration_eligibility": "BLOCKED",
       "reasons": [
         "Source-value matching is not instrumental climate calibration.",
-        "Only 85/6,443 observations have unique chronology-uncertainty links.",
-        "No matched modern cave-water/calcite/precipitation isotope monitoring series and site-season target are registered.",
-        "External monitoring sources exist in Central Asia, but no exact cave/site-ID and coordinate match to the repository's Kesang KS06A/KS08 and Ton TON1/TON2 specimens has yet been established."
+        "Only 85/6,443 observations have unique exact-depth chronology-uncertainty links.",
+        "Published SISAL_monv1 v8.2 lists Kesang (site_id 2) and Tonnel'naya (site_id 9) with monitoring='no'; neither is present in the 75-site monitored inventory or the SISALv3-to-Monv1 linkage table.",
+        "A 2013 proceedings poster documents one Tonnelnaya water-sampling campaign in August 2012 (drip water and cave-lake water, including water δ18O/δD). The source describes it as an initial baseline and explicitly calls for much more frequent sampling; it is not a seasonal/annual monitoring series.",
+        "The poster's Tonnelnaya cave name and Baysun Tau region are consistent with the repository's Tonnel'naya site, but exact cave coordinates and a direct link to TON1/TON2 speleothem entities are not established.",
+        "No matched repeated precipitation-isotope/drip-water-isotope/modern-carbonate series and site-season calibration target is available for KS06A/KS08 or TON1/TON2."
       ],
-      "future_research_path": "Cross-match SISAL_monv1 site IDs, aliases and coordinates with the original cave/sample metadata; contact GFZ Focus Site Central Asia and original investigators for raw precipitation/drip-water isotopes, drip rate, modern carbonate and cave microclimate records. Treat temperature/humidity loggers alone as process context, not isotope calibration."
+      "future_research_path": "For Tonnel'naya, first obtain the exact site/sample crosswalk and original 2012 sample metadata; then seek repeated seasonal and interannual precipitation/drip-water isotope, drip-rate, cave microclimate and modern/farmed carbonate records. For Kesang, identify any site-specific monitoring datasets independently. Do not treat the 2012 spot samples as a time series or as a δ18Ocalcite transfer calibration."
     },
     {
       "id": "SPELEOTHEM-DELTA13C",
@@ -158,12 +160,14 @@
       "status": "NO_MODERN_OVERLAP_ESTABLISHED",
       "calibration_eligibility": "BLOCKED",
       "reasons": [
-        "Source-value matching is not instrumental climate calibration.",
-        "Only 84/6,443 observations have unique chronology-uncertainty links.",
-        "No modern cave monitoring/soil/vegetation series or archive-specific seasonal calibration target is registered.",
-        "External monitoring sources exist in Central Asia, but no exact cave/site-ID and coordinate match to the repository's Kesang KS06A/KS08 and Ton TON1/TON2 specimens has yet been established."
+        "Source-value matching is not instrumental environmental calibration.",
+        "Only 84/6,443 observations have unique exact-depth chronology-uncertainty links.",
+        "No modern carbonate δ13C series or matched soil/vegetation/cave-process monitoring series is registered for the target speleothem entities.",
+        "The August 2012 Tonnelnaya campaign reports water δ18O/δD and hydrochemical samples, not a repeated modern carbonate δ13C series; it cannot calibrate speleothem δ13C.",
+        "Published SISAL_monv1 v8.2 lists Kesang and Tonnel'naya with monitoring='no'; neither is in its monitored-site inventory or record-linkage table.",
+        "The exact crosswalk between the 2012 Tonnelnaya water samples and TON1/TON2 stalagmite entities remains unverified."
       ],
-      "future_research_path": "Cross-match SISAL_monv1 site IDs, aliases and coordinates with the original cave/sample metadata; contact GFZ Focus Site Central Asia and original investigators for raw precipitation/drip-water isotopes, drip rate, modern carbonate and cave microclimate records. Treat temperature/humidity loggers alone as process context, not isotope calibration."
+      "future_research_path": "Seek repeated cave monitoring that includes modern/farmed carbonate δ13C, drip rate, cave pCO2, soil CO2, vegetation and hydrological context, with explicit sample/entity links to the relevant speleothem. Treat the 2012 water isotope campaign only as cave-process context, not δ13C calibration."
     },
     {
       "id": "TREE-RING-KYRG",
@@ -247,6 +251,24 @@
         "The API DEM elevation and the cave/archive published elevation are both recorded where available; discrepancies require review before final site use."
       ],
       "future_rebuild": "Run scripts/fetch_era5_daily_sites.py. Preserve the CSV and JSON manifest from the uzpac-era5-daily-sites CI artifact, verify SHA-256, API variables, ERA5 model selection, coordinates, UTC dates and CC BY 4.0 attribution. For scientific validation, compare against quality-controlled station observations and a second independent ET0 implementation."
+    },
+    {
+      "id": "TONNELNAYA-2012-SPOT-WATER-ISOTOPES",
+      "paths": [
+        "data/external_sources/tonnelnaya_2012_water_sampling_evidence.json"
+      ],
+      "role": "cave_process_context_candidate",
+      "inspected_inventory": "A 2013 proceedings poster reports a single August 2012 campaign at Tonnelnaya Cave, including several drip-water sample types and cave-lake water; water δ18O/δD are reported in ‰ VSMOW. The authors describe the samples as an initial baseline and call for much more frequent sampling.",
+      "nominal_coverage": "2012-08-10 spot campaign",
+      "status": "INVENTORY_ONLY",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "A single campaign cannot estimate seasonal or interannual proxy response.",
+        "The exact cave coordinate and direct mapping to the TON1/TON2 stalagmite specimens are not established.",
+        "Water δ18O in VSMOW is not interchangeable with speleothem calcite δ18O in VPDB; no direct conversion is justified without the relevant cave temperature/fractionation and monitoring evidence.",
+        "No modern carbonate δ13C, soil/vegetation, cave pCO2 or repeated drip-rate series is supplied by this evidence."
+      ],
+      "future_research_path": "Obtain the original sample metadata and exact cave/specimen crosswalk; request repeated precipitation and dripwater isotope observations, drip rate, cave microclimate and modern/farmed carbonate records from the original investigators."
     }
   ],
   "code_path_findings": [
@@ -312,6 +334,15 @@
       "url": "https://www.fao.org/4/X0490E/x0490e06.htm",
       "role": "Standard equation and unit conventions for daily grass-reference ET0.",
       "limitation": "ET0 is reference-crop evapotranspiration, not actual ET or crop ETc. Crop coefficients, soil water balance and local observations are separately required."
+    },
+    {
+      "id": "TONNELNAYA-2012-WATER-SAMPLING-POSTER",
+      "title": "Element and stable isotope aqueous geochemistry from Baysun Tau, Uzbekistan – tracing the source of the dripwater",
+      "authors": "Breitenbach, Kwiecien, Sauro, Loginov, Lu, Tsurikhin and Votintseva",
+      "publication": "Proceedings of the 16th International Congress of Speleology, Brno, 2013, Volume 2, pp. 485–487",
+      "url": "https://uis-speleo.org/wp-content/uploads/2020/08/16th_proceedings-v002.pdf#page=489",
+      "role": "Published evidence of a one-off August 2012 Tonnelnaya cave-water isotope and hydrochemical sampling campaign; usable as cave-process context.",
+      "limitation": "The poster describes preliminary single-campaign samples and explicitly requests much more frequent sampling. Exact sample/entity linkage to repository TON1/TON2 speleothems is unverified; this is not a modern calibration time series. The proceedings reserve copyright to individual authors; UzPaC stores metadata only, not the poster's source tables."
     }
   ],
   "future_data_requirements": {
@@ -334,5 +365,15 @@
       "Taxonomic identification, counted/weighted measure, sample volume, recovery method and laboratory protocol.",
       "Separate plant remains, phytoliths, starch and charcoal datasets; do not convert assemblage presence into annual climate values without a validated proxy model."
     ]
+  },
+  "supplemental_audit": {
+    "id": "TONNELNAYA-2012-SPOT-WATER-EVIDENCE",
+    "date": "2026-12-13",
+    "base_commit": "9d7e197fc36f56b286ea3012c7ad6b893ec67c82",
+    "scope": "External evidence closure for Tonnel'naya cave-water isotope sampling. SISAL_monv1 site inventory and a 2013 conference-proceedings poster were checked against the target speleothem cave metadata.",
+    "conclusion": "A single August 2012 water-sampling campaign is documented for Tonnelnaya Cave in Baysun Tau. It is useful cave-process context, but not a repeated monitoring series or a validated calibration dataset. Exact mapping to TON1/TON2 specimens remains unverified.",
+    "scientific_model_count_unchanged": 0,
+    "source_measurements_modified": false,
+    "legacy_results_modified": false
   }
 }
