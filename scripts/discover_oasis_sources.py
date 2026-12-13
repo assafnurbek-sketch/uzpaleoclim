@@ -30,12 +30,12 @@ def clean_text(value: Any) -> str:
         return "; ".join(clean_text(item) for item in value if item)
     if isinstance(value, dict):
         return str(value.get("name") or value.get("display_name") or "")
-    return re.sub(r"\\s+", " ", str(value or "")).strip()
+    return re.sub(r"\s+", " ", str(value or "")).strip()
 
 
 def canonical_source_key(record: dict[str, Any]) -> str:
     value = (record.get("source_id") or record.get("url") or record.get("title", "")).lower().strip()
-    value = re.sub(r"^https?://(dx\\.)?doi\\.org/", "", value)
+    value = re.sub(r"^https?://(dx\.)?doi\.org/", "", value)
     value = re.sub(r"^doi:", "", value)
     return value
 
@@ -175,7 +175,7 @@ def main() -> int:
     result = run_radar(config, args.providers)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(result, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(
