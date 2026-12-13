@@ -47,11 +47,22 @@ def validate_registry() -> list[str]:
         errors.append("formula_count does not match formulas length")
     inventory_note = payload.get("policy", {}).get("formula_inventory_note")
     inventory_total = (
-        re.search(r"\\btotal\\s+(\\d+)\\b", inventory_note, flags=re.IGNORECASE)
+        re.search(r"\btotal\s+(\d+)\b", inventory_note, flags=re.IGNORECASE)
         if isinstance(inventory_note, str) else None
     )
     if inventory_total is None or int(inventory_total.group(1)) != len(formulas):
         errors.append("formula_inventory_note total does not match formulas length")
+    breakdown = payload.get("policy", {})
+    breakdown_total = sum(
+        breakdown.get(key, 0)
+        for key in (
+            "phase2_formula_method_families",
+            "phase3_phase4_method_extensions",
+            "later_method_extensions",
+        )
+    )
+    if breakdown_total != len(formulas):
+        errors.append("formula inventory breakdown does not match formulas length")
 
     modes = payload.get("calculation_modes")
     expected_modes = {"data_analysis", "exploratory_reconstruction", "scientific_reconstruction"}
