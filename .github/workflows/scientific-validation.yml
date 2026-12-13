@@ -50,7 +50,7 @@ jobs:
             ghg_primap_module.py uz_paleo_forecast.py multi_step_forecast.py \
             predict_baseline.py build_holocene_composite.py build_dual_ssp_dashboard.py \
             train_co2_ssp_model.py build_final_dashboard.py agro_ghg_220.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/run_case8_final_integration.py scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
       - name: Audit NOAA δ18O source preservation and chronology links
@@ -91,6 +91,7 @@ jobs:
         run: |
           python scripts/validate_contracts.py
           python scripts/validate_oasis_geography.py
+          python scripts/validate_oasis_comparison_registry.py
       - name: Validate phase 2 formula registry
         run: python scripts/validate_formula_registry.py
       - name: Validate phase 3 instrumental calibration audit
@@ -153,4 +154,19 @@ jobs:
             scripts/run_phase3_pages2k_calibration.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
             scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py \
-            scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py
+            scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py \
+            scripts/run_case8_final_integration.py tests/test_case8_final_integration.py
+
+      - name: Build Case 8 final integration manifest
+        run: |
+          python scripts/run_case8_final_integration.py \
+            --output-dir "$RUNNER_TEMP/case8-final-integration"
+      - name: Upload Case 8 integration report and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: case8-final-integration
+          path: |
+            ${{ runner.temp }}/case8-final-integration/case8_integration_manifest.json
+            ${{ runner.temp }}/case8-final-integration/case8_integration_report.md
+          if-no-files-found: error
+          retention-days: 90
