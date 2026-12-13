@@ -54,6 +54,7 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
     formula_registry = read_json(root / "data/formula_registry.json", {})
     sites = read_json(root / "data/uzb_archaeological_sites.json", [])
     regions = read_json(root / "data/archaeological_regions.json", {})
+    external_evidence = read_json(root / "data/case2_external_evidence.json", {})
     era5_manifest = read_json(output / "era5-daily-sites/uzpac_era5_daily_sites_manifest.json", {})
     raw_cal = read_json(output / "phase3/calibration_results.json", {})
     pages_cal = read_json(output / "phase3/pages2k_calibration_results.json", {})
@@ -114,6 +115,7 @@ def build_report(root: Path, output: Path, steps: list[dict[str, Any]]) -> dict[
         "overall_status": "PIPELINE_COMPLETED_WITH_SCIENTIFIC_BLOCKERS",
         "steps": steps,
         "source_manifest": source_manifest,
+        "external_evidence": external_evidence,
         "era5_site_acquisition": {
             "status": "ACQUIRED_WITH_PROVENANCE" if era5_manifest else "NOT_AVAILABLE",
             "manifest": era5_manifest or None,
@@ -250,6 +252,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         "## Provenance and safeguards",
         "",
         f'- Source files with SHA-256: {len(report["source_manifest"])}',
+        f'- External evidence records: {len(report.get("external_evidence", {}).get("sources", []))}',
         f'- Formula records: {report["formula_registry"]["formula_count"]}; scientifically verified: {report["formula_registry"]["scientifically_verified_count"]}',
         '- Source data modified: no.',
         '- Legacy result files overwritten: no.',
