@@ -50,7 +50,7 @@ jobs:
             ghg_primap_module.py uz_paleo_forecast.py multi_step_forecast.py \
             predict_baseline.py build_holocene_composite.py build_dual_ssp_dashboard.py \
             train_co2_ssp_model.py build_final_dashboard.py agro_ghg_220.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/metrics_oasis_dem.py scripts/metrics_oasis_dem.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
       - name: Audit NOAA δ18O source preservation and chronology links
@@ -145,7 +145,7 @@ jobs:
           python -m ruff check \
             uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
             tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
-            tests/test_formula_registry.py tests/test_calibration_audit.py tests/test_oasis_geography.py tests/test_oasis_source_radar.py \
+            tests/test_formula_registry.py tests/test_calibration_audit.py tests/test_oasis_geography.py tests/test_oasis_source_radar.py tests/test_oasis_dem_metrics.py \
             tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
             tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py tests/test_phase7_pseudoproxy_experiments.py tests/test_formula_policy.py tests/test_fao56.py tests/test_era5_acquisition.py tests/test_crop_water_balance.py tests/test_catchment_water_balance.py tests/test_radiative_forcing.py \
             uzpac/science/fao56.py uzpac/science/crop_water_balance.py uzpac/science/catchment_water_balance.py uzpac/science/radiative_forcing.py scripts/fetch_era5_daily_sites.py uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/run_phase4_independent_backtest.py scripts/audit_phase1_data.py \
