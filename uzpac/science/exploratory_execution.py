@@ -57,7 +57,7 @@ def _registry_record(formula_id: str) -> dict[str, Any]:
     return record
 
 
-def _source_audit(source: Any, inputs: dict[str, Any]) -> dict[str, Any]:
+def _source_audit(source: Any, inputs: dict[str, Any], formula_id: str, parameters: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(source, dict):
         raise ExploratoryCalculationBlocked("source_metadata must be an object.")
     required = ("source_id", "source_reference", "source_version", "retrieval_date_utc", "units", "temporal_support", "spatial_support")
@@ -68,6 +68,10 @@ def _source_audit(source: Any, inputs: dict[str, Any]) -> dict[str, Any]:
         canonical = json.dumps(inputs, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
     except (TypeError, ValueError) as exc:
         raise ExploratoryCalculationBlocked("Inputs must be finite JSON-compatible values.") from exc
+    manifest = json.dumps(
+        {"formula_id": formula_id, "inputs": inputs, "parameters": parameters, "source_metadata": source},
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    )
     return {
         "source_id": str(source["source_id"]),
         "source_reference": str(source["source_reference"]),
@@ -75,6 +79,7 @@ def _source_audit(source: Any, inputs: dict[str, Any]) -> dict[str, Any]:
         "retrieval_date_utc": str(source["retrieval_date_utc"]),
         "declared_units": str(source["units"]),
         "input_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+        "run_manifest_sha256": hashlib.sha256(manifest.encode("utf-8")).hexdigest(),
         "verification_status": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
     }
 
@@ -294,7 +299,14 @@ def run_exploratory_calculation(request: Any) -> dict[str, Any]:
     parameters = request.get("parameters", {})
     if not isinstance(inputs, dict) or not isinstance(parameters, dict):
         raise ExploratoryCalculationBlocked("inputs and parameters must be JSON objects.")
-    audit = _source_audit(request.get("source_metadata"), inputs)
+    source_metadata = request.get("source_metadata")
+    audit = _source_audit(source_metadata, inputs, formula_id, parameters)
+    if formula_id == "AGRO-003":
+        if str(source_metadata.get("temporal_support", "")).casefold() != "daily":
+            raise ExploratoryCalculationBlocked("AGRO-003 requires source_metadata.temporal_support='daily'.")
+        normalized_units = str(source_metadata.get("units", "")).strip().casefold()
+        if normalized_units not in {"°c", "degc", "celsius", "degree celsius", "degrees celsius"}:
+            raise ExploratoryCalculationBlocked("AGRO-003 daily temperature inputs must declare Celsius units.")
     result = _HANDLERS[formula_id](inputs, parameters)
     return {
         "status": "EXPLORATORY",
