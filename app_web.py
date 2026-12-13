@@ -3077,7 +3077,24 @@ function renderOasisEvidenceReport(data) {
     not_established: tr("Aniqlanmagan", "Not established"),
     NOT_ESTABLISHED: tr("Hududiy bog‘liqlik aniqlanmagan", "Regional assignment not established"),
     UNRESOLVED_CANDIDATE_ONLY: tr("Faqat nomzod; hududiy mansublik tasdiqlanmagan", "Candidate only; regional membership unconfirmed"),
-    BLOCKED_UNTIL_REGIONALLY_ASSIGNED_EVIDENCE_EXISTS: tr("Hududiy biriktirilgan dalillar bo‘lmaguncha bloklangan", "Blocked until regionally assigned evidence exists")
+    BLOCKED_UNTIL_REGIONALLY_ASSIGNED_EVIDENCE_EXISTS: tr("Hududiy biriktirilgan dalillar bo‘lmaguncha bloklangan", "Blocked until regionally assigned evidence exists"),
+    historical_geography: tr("Tarixiy geografiya", "Historical geography"),
+    gis_geometry: tr("GIS geometriyasi", "GIS geometry"),
+    site_membership: tr("Yodgorliklarning hududiy mansubligi", "Site membership"),
+    climate_hydrology_soil: tr("Iqlim, gidrologiya va tuproq", "Climate, hydrology and soil"),
+    proxy_and_chronology: tr("Proksilar va xronologiya", "Proxies and chronology"),
+    common_time_window: tr("Umumiy vaqt oralig‘i", "Common time window"),
+    OVERLAPS_REQUESTED_CE_PERIOD: tr("Tanlangan davr bilan kesishadi", "Overlaps selected period"),
+    REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD: tr("Manbada ko‘rsatilgan yil tanlangan davr ichida", "Reported year falls within selected period"),
+    OUTSIDE_REQUESTED_CE_PERIOD: tr("Tanlangan davrdan tashqarida", "Outside selected period"),
+    PERIOD_UNRESOLVED: tr("Davrni aniqlash uchun ma’lumot yetarli emas", "Insufficient information to determine period"),
+    lead_requires_full_text_and_map_review: tr("To‘liq matn va xarita tekshiruvi talab qilinadi", "Full text and map review required"),
+    abstract_reviewed_full_text_and_maps_required: tr("Annotatsiya ko‘rilgan; to‘liq matn va xaritalar kerak", "Abstract reviewed; full text and maps required"),
+    abstract_reviewed_full_text_and_geospatial_outputs_required: tr("Annotatsiya ko‘rilgan; to‘liq matn va geofazoviy natijalar kerak", "Abstract reviewed; full text and geospatial outputs required"),
+    chapter_source_lead: tr("Bob bo‘yicha manba topilmasi; tekshiruv talab qilinadi", "Chapter source lead; review required"),
+    candidate_dataset_not_yet_extracted_for_oasis_polygons: tr("Nomzod ma’lumot; voha poligonlari uchun hali ajratilmagan", "Candidate dataset; not yet extracted for oasis polygons"),
+    candidate_dataset_requires_period_and_land_use_caveat: tr("Nomzod ma’lumot; davr va yer foydalanish cheklovi bor", "Candidate dataset; period and land-use caveat required"),
+    candidate_modern_hydrography_not_historical_channel_evidence: tr("Zamonaviy gidrografiya; tarixiy o‘zan dalili emas", "Modern hydrography; not evidence of historical channels")
   };
   const label = value => {
     if (value == null || value === "") return tr("Ma’lumot berilmagan", "Not reported");
@@ -3123,15 +3140,15 @@ function renderOasisEvidenceReport(data) {
   lines.push(tr("Tanlangan davrdan tashqarida: ", "Outside selected period: ") + (counts.outside ?? 0));
   lines.push(tr("Davri aniqlanmagan: ", "Period unresolved: ") + (counts.period_unresolved ?? 0));
   for (const source of (data.regional_evidence_records || [])) {
-    lines.push("• " + source.id + " — " + (source.citation || ""));
+    lines.push("• " + source.id + " — " + label(source.selected_period_status) + " — " + (source.citation || ""));
   }
   if ((data.regional_evidence_outside_requested_period || []).length) {
     lines.push("", tr("TANLANGAN DAVRDAN TASHQARI MANBALAR", "SOURCES OUTSIDE THE SELECTED PERIOD"));
-    for (const source of data.regional_evidence_outside_requested_period) lines.push("• " + source.id);
+    for (const source of data.regional_evidence_outside_requested_period) lines.push("• " + source.id + " — " + label(source.selected_period_status));
   }
   if ((data.regional_evidence_period_unresolved || []).length) {
     lines.push("", tr("DAVRI ANIQLANMAGAN MANBALAR", "SOURCES WITH UNRESOLVED DATES"));
-    for (const source of data.regional_evidence_period_unresolved) lines.push("• " + source.id + " — " + (source.study_period || tr("davr ko‘rsatilmagan", "period not reported")));
+    for (const source of data.regional_evidence_period_unresolved) lines.push("• " + source.id + " — " + label(source.selected_period_status) + " — " + (source.study_period || tr("davr ko‘rsatilmagan", "period not reported")));
   }
   const unassigned = (data.dataset_evidence || []).filter(item => !item.region_assignment || item.region_assignment === "NOT_ESTABLISHED");
   lines.push("", tr("MA’LUMOTLAR QAMROVI", "DATA COVERAGE"));
