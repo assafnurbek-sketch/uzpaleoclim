@@ -19,6 +19,21 @@ class FormulaRegistryTests(unittest.TestCase):
         self.assertEqual(records["ISO-003"]["status"], "INVALID_PROXY_CONSTRUCTION")
         self.assertEqual(records["HYD-002"]["status"], "INVALID_DIMENSIONAL_COMBINATION")
 
+    def test_every_formula_has_explicit_case2_evidence_requirements(self):
+        import json
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "data" / "formula_registry.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(payload["formula_count"], 48)
+        for formula in payload["formulas"]:
+            with self.subTest(formula=formula["id"]):
+                self.assertGreaterEqual(len(formula["case2_requirements"]), 2)
+                self.assertEqual(
+                    formula["case2_gate"],
+                    "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
+                )
+
     def test_no_formula_is_claimed_as_fully_scientifically_verified(self):
         import json
         from pathlib import Path
