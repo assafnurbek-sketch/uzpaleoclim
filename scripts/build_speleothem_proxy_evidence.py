@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Build a provenance-preserving speleothem proxy evidence product.
+
+This is a proxy interpretation product, not a transfer-function calibration.
+It retains each cave/core and isotope independently, records source units and
+age conventions, and computes within-core standardized values only. It never
+converts isotope values to temperature or precipitation and never interpolates
+or averages records across caves/cores.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_SERIES = (
+    {
+        "path": "data/tonnelnaya2016ton1iso-noaa.txt",
+        "site_id": "TONNELNAYA",
+        "site_name": "Tonnel'naya Cave",
+        "core_id": "TON-1",
+        "source_doi": "10.25921/73x9-kn53",
+    },
+    {
+        "path": "data/tonnelnaya2016ton2iso-noaa.txt",
+        "site_id": "TONNELNAYA",
+        "site_name": "Tonnel'naya Cave",
+        "core_id": "TON-2",
+        "source_doi": "10.25921/73x9-kn53",
+    },
+    {
+        "path": "data/kesang2016ks06a-hiso-noaa.txt",
+        "site_id": "KESANG",
+        "site_name": "Kesang Cave",
+        "core_id": "KS06A-H",
+        "source_doi": "10.25921/73x9-kn53",
+    },
+    {
+        "path": "data/kesang2016ks08-2-hiso-noaa.txt",
+        "site_id": "KESANG",
+        "site_name": "Kesang Cave",
+        "core_id": "KS08-2-H",
+        "source_doi": "10.25921/73x9-kn53",
+    },
+    {
+        "path": "data/kesang2016ks08-6iso-noaa.txt",
+        "site_id": "KESANG",
+        "site_name": "Kesang Cave",
+        "core_id": "KS08-6",
+        "source_doi": "10.25921/73x9-kn53",
+    },
+)
+
+PROXY_METADATA = {
+    "d18OcarbVPDB": {
+        "proxy_id": "SPELEOTHEM_DELTA18O",
+        "unit": "per mil VPDB",
+        "interpretation": (
+            "Calcite oxygen-isotope signal related to precipitation-water "
+            "isotopes, moisture source/trajectory and large-scale atmospheric "
+            "circulation, with local hydrology and cave fractionation effects."
+        ),
+        "not_a_direct_measure": "local annual precipitation amount or air temperature",
+    },
+    "d13CcarbVPDB": {
+        "proxy_id": "SPELEOTHEM_DELTA13C",
+        "unit": "per mil VPDB",
+        "interpretation": (
+            "Local cave hydroecological signal influenced by effective "
+            "infiltration, soil/vegetation productivity, drip rate, CO2 "
+            "degassing and prior calcite precipitation (PCP)."
+        ),
+        "not_a_direct_measure": "air temperature, rainfall amount or a unique vegetation type",
+    },
+}
+
+
+def _number(value: str) -> float | None:
+    text = value.strip()
+    if not text or text.upper() in {"NA", "N/A", "NULL", "-9999", "-9999.0"}:
+        return None
+    try:
+        result = float(text)
+    except ValueError:
+        return None
+    return result if math.isfinite(result) else None
+
+
+def parse_noaa_speleothem_file(path: str | Path) -> list[dict[str, Any]]:
+    """Parse the NOAA tabular data section using its declared column names."""
+    source = Path(path)
+    lines = source.read_text(encoding="utf-8-sig").splitlines()
+    header: list[str] | None = None
+    records: list[dict[str, Any]] = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        fields = [part.strip() for part in stripped.split("\t")]
+        if "depth_mm" in fields and "age_calBP" in fields:
+            header = fields
+            continue
+        if header is None:
+            continue
+        if len(fields) != len(header):
+            continue
+        row = dict(zip(header, fields))
+        age = _number(row.get("age_calBP", ""))
+        depth = _number(row.get("depth_mm", ""))
+        if age is None or depth is None:
+            continue
+        record: dict[str, Any] = {"depth_mm": depth, "age_calBP": age}
+        for variable in PROXY_METADATA:
+            record[variable] = _number(row.get(variable, ""))
+        if record["d18OcarbVPDB"] is not None or record["d13CcarbVPDB"] is not None:
+            records.append(record)
+    if not records:
+        raise ValueError(f"No valid NOAA isotope observations found in {source}")
+    return records
+
+
+def _z_scores(values: list[float]) -> list[float]:
+    if len(values) < 2:
+        raise ValueError("At least two observations are required for within-core standardization.")
+    mean = sum(values) / len(values)
+    variance = sum((value - mean) ** 2 for value in values) / len(values)
+    sd = math.sqrt(variance)
+    if sd == 0:
+        raise ValueError("Cannot standardize a constant isotope series.")
+    return [(value - mean) / sd for value in values]
+
+
+def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    root_path = Path(root)
+    output: list[dict[str, Any]] = []
+    summaries: list[dict[str, Any]] = []
+    for source in SOURCE_SERIES:
+        source_path = root_path / source["path"]
+        if not source_path.is_file():
+            raise FileNotFoundError(f"Required published source file is missing: {source_path}")
+        parsed = parse_noaa_speleothem_file(source_path)
+        # Keep each core in its own chronological and isotopic series.
+        parsed.sort(key=lambda row: row["age_calBP"], reverse=True)
+        for variable, metadata in PROXY_METADATA.items():
+            present = [row for row in parsed if row[variable] is not None]
+            values = [float(row[variable]) for row in present]
+            if len(values) < 2:
+                continue
+            z_values = _z_scores(values)
+            for row, z_value in zip(present, z_values):
+                output.append({
+                    "site_id": source["site_id"],
+                    "site_name": source["site_name"],
+                    "core_id": source["core_id"],
+                    "proxy_id": metadata["proxy_id"],
+                    "age_calBP": row["age_calBP"],
+                    "age_reference": "1950 CE",
+                    "depth_mm": row["depth_mm"],
+                    "measurement_value": row[variable],
+                    "measurement_unit": metadata["unit"],
+                    "within_core_z": round(z_value, 8),
+                    "standardization": "within_core_population_z_score",
+                    "age_uncertainty_status": "NOT_ATTACHED_TO_THIS_ISOTOPE_ROW",
+                    "source_file": source["path"],
+                    "source_doi": source["source_doi"],
+                    "interpretation": metadata["interpretation"],
+                    "not_a_direct_measure": metadata["not_a_direct_measure"],
+                    "climate_variable_conversion": "NONE",
+                    "interpolation": "NONE",
+                    "cross_core_averaging": "NONE",
+                })
+            summaries.append({
+                "site_id": source["site_id"],
+                "core_id": source["core_id"],
+                "proxy_id": metadata["proxy_id"],
+                "source_file": source["path"],
+                "n": len(present),
+                "age_min_calBP": min(row["age_calBP"] for row in present),
+                "age_max_calBP": max(row["age_calBP"] for row in present),
+                "measurement_unit": metadata["unit"],
+                "within_core_z_mean": sum(z_values) / len(z_values),
+                "within_core_z_population_sd": math.sqrt(
+                    sum(value * value for value in z_values) / len(z_values)
+                ),
+            })
+    output.sort(key=lambda row: (
+        row["site_id"], row["core_id"], row["proxy_id"], -row["age_calBP"]
+    ))
+    manifest = {
+        "schema_version": "1.0.0",
+        "product_id": "SPELEOTHEM_PROXY_EVIDENCE_INDICES",
+        "status": "PUBLISHED_PROXY_DATA_USABLE_FOR_PALEO_INTERPRETATION",
+        "calibration_status": "INSTRUMENTAL_TRANSFER_FUNCTION_PENDING",
+        "source_publication": {
+            "citation": "Cheng et al. (2016), Scientific Reports 6, 36975",
+            "doi": "10.1038/srep36975",
+            "data_doi": "10.25921/73x9-kn53",
+        },
+        "method": {
+            "age_unit": "cal yr BP, present = 1950 CE",
+            "standardization": "z-score within each individual core and isotope series",
+            "chronology": "Uses published NOAA age_calBP values as supplied; no age interpolation or uncertainty reconstruction is performed.",
+            "record_handling": "Each core and isotope is retained independently; no spatial weighting, cross-core averaging, or synthetic composite is generated.",
+            "climate_conversion": "No conversion to degrees Celsius, millimetres of precipitation, or absolute ecological quantities.",
+        },
+        "proxy_interpretations": PROXY_METADATA,
+        "limitations": [
+            "The NOAA isotope tables do not attach per-observation age uncertainty to every isotope row; age-model uncertainty must be joined separately before probabilistic time alignment.",
+            "A within-core z-score is a relative standardized proxy value, not a physical climate variable and not directly comparable in absolute magnitude between cores.",
+            "δ18O is interpreted as a precipitation-isotope/moisture-source and circulation signal; it is not a universal monotonic rainfall or temperature gauge.",
+            "δ13C is interpreted as a local hydroecological signal affected by vegetation/soil, infiltration, drip rate, CO2 degassing and PCP; the same sign need not imply the same mechanism at every cave or interval.",
+            "Modern cave monitoring and farmed-calcite observations remain unavailable for direct target-site instrumental transfer calibration.",
+        ],
+        "series": summaries,
+        "observation_count": len(output),
+        "synthetic_observations_created": False,
+    }
+    return output, manifest
+
+
+def write_proxy_product(output_dir: str | Path, root: str | Path = ROOT) -> dict[str, Any]:
+    destination = Path(output_dir)
+    destination.mkdir(parents=True, exist_ok=True)
+    records, manifest = build_proxy_records(root)
+    csv_path = destination / "speleothem_proxy_evidence_indices.csv"
+    manifest_path = destination / "speleothem_proxy_evidence_manifest.json"
+    fieldnames = list(records[0])
+    with csv_path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(records)
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return {
+        "csv_path": str(csv_path),
+        "manifest_path": str(manifest_path),
+        "observation_count": len(records),
+        "series_count": len(manifest["series"]),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", default=str(ROOT / "results"))
+    args = parser.parse_args()
+    result = write_proxy_product(args.output_dir)
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
