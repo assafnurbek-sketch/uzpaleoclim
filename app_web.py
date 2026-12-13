@@ -3814,6 +3814,25 @@ document.addEventListener("click", (ev) => {
   setTimeout(tryApplyThreeStage, 300);
 })();
 // === NATIVE_ANOMALY_HOOK_END ===
+ 
+// Explicitly expose inline-handler entry points on window.
+window.openAnalysis = openAnalysis;
+window.showWelcome = showWelcome;
+window.applyPreset = applyPreset;
+window.switchTab = switchTab;
+window.runAll = runAll;
+window.analyzeSpeleothemProxyEvidence = analyzeSpeleothemProxyEvidence;
+window.downloadSpeleothemProxyEvidence = downloadSpeleothemProxyEvidence;
+window.runExploratoryCalculation = runExploratoryCalculation;
+window.runFreeAiBot = runFreeAiBot;
+window.addSiteToCompare = addSiteToCompare;
+window.runCompare = runCompare;
+window.exportAllResultsPdf = exportAllResultsPdf;
+window.downloadFullSessionJson = downloadFullSessionJson;
+window.refreshExportPanel = refreshExportPanel;
+window.submitFeedback = submitFeedback;
+window.showSourceDetail = showSourceDetail;
+window.removeCompareKey = removeCompareKey;
 
 </script>
 
