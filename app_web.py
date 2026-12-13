@@ -17,6 +17,7 @@ from soil_self_healing import get_soilgrids_profile
 from provenance_runtime import ProvenanceRun
 from uzpac.api.security import resolve_result_download
 from uzpac.api.requests import parse_analysis_query, parse_compare_query
+from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.errors import (
     APIError,
     InternalAnalysisError,
@@ -3601,6 +3602,23 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps({"sites": sites_out}, ensure_ascii=False).encode("utf-8"))
 
             return
+
+        elif parsed.path == "/api/calculation_readiness":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                readiness = assess_calculation_readiness(qs)
+                payload = json.dumps(readiness, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except ValueError as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/calculation_readiness", exc)
 
         elif parsed.path == "/api/run_all":
             qs = urllib.parse.parse_qs(parsed.query)
