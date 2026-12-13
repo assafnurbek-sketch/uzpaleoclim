@@ -239,6 +239,130 @@
         "verify sheet metadata and scan resolution",
         "record source and reuse licence"
       ]
+    },
+    {
+      "id": "CAWATER_KHIVA_LOWER_AMUDARYA_1873",
+      "title": "Map of Khiva Khanate and lower reaches of the Amu Darya",
+      "date": "1873",
+      "source_type": "historical_hydrographic_political_map",
+      "geographic_scope": [
+        "Khorezm",
+        "Lower Amu Darya"
+      ],
+      "catalogue_url": "https://cawater-info.net/amudarya-knowledge-base/maps_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Potentially relevant lower-river and Khiva spatial context; inspect whether canals, floodplains or political limits are distinguished.",
+      "required_review": [
+        "inspect original scan and map legend",
+        "verify whether lower river branches are depicted and dated",
+        "separate political limits from irrigated land",
+        "record scale/projection and georeferencing residuals"
+      ]
+    },
+    {
+      "id": "CAWATER_SOUTH_TURKESTAN_1905",
+      "title": "Map of Southern Turkestan",
+      "date": "1905",
+      "source_type": "historical_regional_map",
+      "geographic_scope": [
+        "Southern Uzbekistan",
+        "Surkhandarya",
+        "Kashkadarya"
+      ],
+      "catalogue_url": "https://cawater-info.net/amudarya-knowledge-base/maps_e.htm",
+      "access_status": "catalogue_entry_listed_scan_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Regional cartographic context; exact target-region coverage and mapped feature semantics must be checked.",
+      "required_review": [
+        "inspect sheet extent and title block",
+        "verify map scale/projection",
+        "identify rivers, settlements and irrigation features only where legend supports them"
+      ]
+    },
+    {
+      "id": "CAWATER_TASHKENT_IRRIGATION_MONOGRAPH_1923",
+      "title": "Aleksandrov, I.G. Irrigation of new lands in the Tashkent oasis",
+      "date": "1923",
+      "source_type": "historical_irrigation_monograph",
+      "geographic_scope": [
+        "Tashkent Oasis",
+        "Chach–Ilak"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical technical source lead for irrigation projects and land development in the Tashkent oasis.",
+      "required_review": [
+        "inspect original publication and any maps/diagrams",
+        "separate project proposals from constructed canals",
+        "extract dates, locations and technical terminology"
+      ]
+    },
+    {
+      "id": "CAWATER_SE_FERGANA_IRRIGATION_1924",
+      "title": "Aleksandrov, I.G. Project of the irrigation of South-East Fergana",
+      "date": "1924",
+      "source_type": "historical_irrigation_project_monograph",
+      "geographic_scope": [
+        "Fergana Valley",
+        "South-East Fergana"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical irrigation planning source; proposed schemes must not be mistaken for built infrastructure.",
+      "required_review": [
+        "inspect original project maps and text",
+        "record proposed versus completed canals",
+        "verify location and construction chronology"
+      ]
+    },
+    {
+      "id": "CAWATER_AMUDARYA_IRRIGATION_1927",
+      "title": "Tsinzerling, V.V. Irrigation in the Amu Darya river basin, Parts I–III",
+      "date": "1927",
+      "source_type": "historical_irrigation_monograph",
+      "geographic_scope": [
+        "Amu Darya basin",
+        "Khorezm",
+        "Bukhara",
+        "Karakalpakstan"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical technical source lead for irrigation networks and water management; inspect basin subregion coverage.",
+      "required_review": [
+        "inspect all volumes and maps",
+        "distinguish proposals, active canals and abandoned channels",
+        "record map scales, dates and source citations"
+      ]
+    },
+    {
+      "id": "CAWATER_KASHKADARYA_IRRIGATION_1935",
+      "title": "Vinogradov, G.N. Irrigation practice in the Kashkadarya river valley",
+      "date": "1935",
+      "source_type": "historical_irrigation_monograph",
+      "geographic_scope": [
+        "Kashkadarya Valley",
+        "Kesh–Nakhshab"
+      ],
+      "catalogue_url": "https://www.cawater-info.net/bk/monogr_04_e.htm",
+      "access_status": "bibliographic_entry_listed_scan_access_not_individually_verified",
+      "map_scale": null,
+      "crs": null,
+      "possible_use": "Historical technical source lead for Kashkadarya water-use and irrigation practice.",
+      "required_review": [
+        "inspect original text and any maps",
+        "verify named canals and localities",
+        "separate descriptive evidence from engineering plans"
+      ]
     }
   ],
   "review_fields": [
