@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "audit_date": "2026-12-12",
+  "audit_date": "2026-12-13",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
-  "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
+  "base_commit": "170d8b6869f6501c4e46a0c3da2a937550cf78fa",
   "purpose": "Static mathematical, dimensional, physical and methodological inventory. Status is not a scientific validation certificate.",
   "status_definitions": {
     "MATHEMATICALLY_VALID_WITH_REQUIREMENTS": "Algebra/dimensions correct under explicit assumptions; does not validate scientific interpretation.",
@@ -62,7 +62,13 @@
       "units": "Δδ18O: ‰; k_T: °C/‰; output: °C",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No site- and season-specific transfer calibration supports the listed coefficients. Cheng et al. (2016, Scientific Reports 6:36975, doi:10.1038/srep36975) interpret Ton and Kesang δ18O primarily as precipitation-isotope / supra-regional circulation signals; the caves have different dominant precipitation seasons (Ton winter, Kesang summer). It is not a direct local thermometer."
+      "finding": "No site- and season-specific transfer calibration supports the listed coefficients. Cheng et al. (2016, Scientific Reports 6:36975, doi:10.1038/srep36975) interpret Ton and Kesang δ18O primarily as precipitation-isotope / supra-regional circulation signals; the caves have different dominant precipitation seasons (Ton winter, Kesang summer). It is not a direct local thermometer.",
+      "case2_requirements": [
+        "Original cave/sample metadata and age-model posterior draws for each KS06A/KS08/TON1/TON2 record",
+        "Matched cave precipitation δ18O, drip-water/calcite δ18O, cave temperature/humidity and seasonal recharge monitoring",
+        "Co-located instrumental seasonal temperature and precipitation-isotope targets; archive-specific calibration and independent chronological holdout"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ISO-002",
@@ -72,7 +78,13 @@
       "units": "mm yr−1 per ‰",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No archive-specific quantitative precipitation transfer function supports the listed coefficients. Cheng et al. (2016) find coherent supra-regional δ18O variability but distinguish it from local hydroclimatic behavior expressed by δ13C and trace elements; precipitation amount, source and seasonality cannot be collapsed into a universal mm/‰ coefficient."
+      "finding": "No archive-specific quantitative precipitation transfer function supports the listed coefficients. Cheng et al. (2016) find coherent supra-regional δ18O variability but distinguish it from local hydroclimatic behavior expressed by δ13C and trace elements; precipitation amount, source and seasonality cannot be collapsed into a universal mm/‰ coefficient.",
+      "case2_requirements": [
+        "Archive-specific precipitation amount, source and seasonality metadata",
+        "Matched precipitation amount/isotope and drip-water/calcite monitoring for the same cave systems",
+        "Independent holdout and uncertainty in slope, intercept, chronology and residuals"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ISO-003",
@@ -82,7 +94,13 @@
       "units": "Mixed proxy ‰ values; coefficients dimensionless",
       "status": "INVALID_PROXY_CONSTRUCTION",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Invalid proxy construction: the expression mixes Kesang δ18O, Ton δ18O and Kesang δ13C into a synthetic lake_p. These are cave archives, not a lake record. Published work finds the δ18O series broadly coherent at supra-regional scales while δ13C/trace-element records encode distinct local hydroclimatic behavior; the caves also represent different seasonal precipitation regimes (Cheng et al., 2016, doi:10.1038/srep36975)."
+      "finding": "Invalid proxy construction: the expression mixes Kesang δ18O, Ton δ18O and Kesang δ13C into a synthetic lake_p. These are cave archives, not a lake record. Published work finds the δ18O series broadly coherent at supra-regional scales while δ13C/trace-element records encode distinct local hydroclimatic behavior; the caves also represent different seasonal precipitation regimes (Cheng et al., 2016, doi:10.1038/srep36975).",
+      "case2_requirements": [
+        "Remove the artificial lake_p variable from scientific predictors",
+        "Only use a genuine, independently sourced lake archive with its own site, core, proxy measurements, chronology and uncertainty if lake evidence is intended",
+        "Archive-specific proxy-system model and leave-one-archive-out validation"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ISO-004",
@@ -92,7 +110,13 @@
       "units": "Dimensionless",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Geographic distance alone is not a proxy-skill or physical transfer weight. It ignores the documented winter-precipitation regime at Ton versus spring/summer regime at Kesang, cave elevation, moisture source, circulation and local cave processes. The exponent 1.5 and 0.65 multiplier have no archive-specific validation."
+      "finding": "Geographic distance alone is not a proxy-skill or physical transfer weight. It ignores the documented winter-precipitation regime at Ton versus spring/summer regime at Kesang, cave elevation, moisture source, circulation and local cave processes. The exponent 1.5 and 0.65 multiplier have no archive-specific validation.",
+      "case2_requirements": [
+        "Proxy metadata including archive type, coordinates, elevation, moisture source, seasonality and chronology quality",
+        "Proxy-specific calibration skill and uncertainty estimates; no distance-only coefficient",
+        "Blocked cross-validation and leave-one-proxy/site-out sensitivity"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ISO-005",
@@ -102,7 +126,13 @@
       "units": "Age in years relative to 1950; proxy units retained",
       "status": "NEEDS_SOURCE_AND_CHRONOLOGY_VERIFICATION",
       "execution_policy": "RESTRICTED",
-      "finding": "Arithmetic is correct only when age is truly years BP relative to 1950; ×1000 requires source age in ka. Per-file centering destroys absolute level comparability; age uncertainty is dropped; nearest-bin averaging ignores uncertainty and sample count."
+      "finding": "Arithmetic is correct only when age is truly years BP relative to 1950; ×1000 requires source age in ka. Per-file centering destroys absolute level comparability; age uncertainty is dropped; nearest-bin averaging ignores uncertainty and sample count.",
+      "case2_requirements": [
+        "Explicit age convention and BP reference year for every source; original age-depth model and uncertainty",
+        "Retain absolute proxy levels or document a justified centering strategy; uncertainty-aware binning with sample counts",
+        "Unit tests for ka/year conversion, BCE/CE boundaries, age uncertainty and bin-width sensitivity"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ISO-006",
@@ -112,7 +142,13 @@
       "units": "t units cancel; x units preserved",
       "status": "MATHEMATICALLY_VALID_WITH_LIMITS",
       "execution_policy": "RESTRICTED",
-      "finding": "Correct for strictly ordered anchors and in-range requests. No source-specific maximum-gap policy or propagated interpolation uncertainty; duplicated legacy interpolators may edge-clamp or return zero."
+      "finding": "Correct for strictly ordered anchors and in-range requests. No source-specific maximum-gap policy or propagated interpolation uncertainty; duplicated legacy interpolators may edge-clamp or return zero.",
+      "case2_requirements": [
+        "Strictly ordered dated observations with explicit units and source provenance",
+        "Source-specific maximum-gap threshold and interpolation error model",
+        "Tests for duplicate anchors, out-of-range values, long gaps and propagated uncertainty"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "TR-001",
@@ -122,7 +158,13 @@
       "units": "Dimensionless z",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No crossdating/measurement QC, detrending or chronology standardization is performed here. Whole-record standardization can use future data and erase low-frequency information; site replication/sample depth is not modelled."
+      "finding": "No crossdating/measurement QC, detrending or chronology standardization is performed here. Whole-record standardization can use future data and erase low-frequency information; site replication/sample depth is not modelled.",
+      "case2_requirements": [
+        "Raw ITRDB RWL with core/site/species metadata, crossdating and measurement QC",
+        "Documented detrending/standardization method, replication depth and chronology statistics such as EPS",
+        "Calibration-only preprocessing, blocked chronology holdout and low-frequency sensitivity"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "TR-002",
@@ -132,7 +174,13 @@
       "units": "°C per z; mm yr−1 per z",
       "status": "UNVERIFIED_AND_NONCAUSAL",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No site/species/season-specific climate-growth calibration. Centered windows include future rings for target year; tree-ring z does not automatically identify temperature or precipitation."
+      "finding": "No site/species/season-specific climate-growth calibration. Centered windows include future rings for target year; tree-ring z does not automatically identify temperature or precipitation.",
+      "case2_requirements": [
+        "Verified site/species chronology and target season metadata",
+        "Matched instrumental/reanalysis climate-growth overlap; site/species-specific response coefficients with uncertainty",
+        "Causal trailing-window tests, chronological holdout and independent site validation"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "TR-003",
@@ -142,7 +190,13 @@
       "units": "Mixed inputs and units; output asserted °C",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No seasonally resolved calibration, dimensional scaling or independent validation supports the coefficient sets. Annual proxy information cannot determine seasonal extrema."
+      "finding": "No seasonally resolved calibration, dimensional scaling or independent validation supports the coefficient sets. Annual proxy information cannot determine seasonal extrema.",
+      "case2_requirements": [
+        "Seasonally resolved proxy chronology and seasonal target definitions",
+        "Season-specific calibration with uncertainty and physical interpretation for each proxy",
+        "Seasonal blocked holdout and comparison against seasonal climatology baseline"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "FOR-001",
@@ -152,7 +206,13 @@
       "units": "Require °C per AOD unit and °C per W m−2 (or stated TSI unit)",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Embedded legacy forcing series and response coefficients lack verified provenance, forcing units, calibration and response uncertainty. Forcing is not itself local temperature."
+      "finding": "Embedded legacy forcing series and response coefficients lack verified provenance, forcing units, calibration and response uncertainty. Forcing is not itself local temperature.",
+      "case2_requirements": [
+        "Versioned primary TSI and volcanic aerosol/forcing series with named variables, units, age convention and checksums",
+        "Documented forcing-to-temperature response model with spatial/temporal scope and uncertainty",
+        "Parser fixtures, chronology overlap, sensitivity analysis and independent model comparison"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "HYD-001",
@@ -162,7 +222,13 @@
       "units": "m³ s−1 output",
       "status": "UNVERIFIED_PROCESS_MODEL",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Not a catchment water balance or routing model; omits basin area, runoff, snowmelt, storage, abstractions, routing and calibrated response. Positive floor invents flow."
+      "finding": "Not a catchment water balance or routing model; omits basin area, runoff, snowmelt, storage, abstractions, routing and calibrated response. Positive floor invents flow.",
+      "case2_requirements": [
+        "Catchment polygon/area, river network match, upstream area, snow/glacier melt, storage, runoff and abstraction data",
+        "Calibrated rainfall-runoff/routing model and matched gauge discharge observations",
+        "Water-balance closure and gauge-based temporal holdout metrics"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "HYD-002",
@@ -172,7 +238,13 @@
       "units": "Incompatible dimensions unless converted with basin area and time",
       "status": "INVALID_DIMENSIONAL_COMBINATION",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Discharge cannot be added to precipitation depth. No catchment area/time integration or irrigation delivery efficiency is specified."
+      "finding": "Discharge cannot be added to precipitation depth. No catchment area/time integration or irrigation delivery efficiency is specified.",
+      "case2_requirements": [
+        "Precipitation depth and discharge series with matching period, catchment area and time integration",
+        "Convert discharge volume to depth using basin area and documented irrigation delivery efficiency",
+        "Dimensional tests and independently checked catchment water balance"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "SOIL-001",
@@ -182,7 +254,13 @@
       "units": "Arbitrary 0–100 score",
       "status": "UNVERIFIED_HEURISTIC",
       "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "Score is not a physical equation and has no local measured-profile calibration. SoilGrids is a spatial prediction, not a direct site observation or ancient soil."
+      "finding": "Score is not a physical equation and has no local measured-profile calibration. SoilGrids is a spatial prediction, not a direct site observation or ancient soil.",
+      "case2_requirements": [
+        "Versioned SoilGrids product or local measured profile with depth, units, coordinates and prediction quantiles",
+        "Locally measured soil profiles and property-specific calibration; retain predicted versus observed distinction",
+        "Spatially independent bias/RMSE and prediction-interval coverage"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "AGRO-001",
@@ -192,7 +270,13 @@
       "units": "ET0 and P must be same depth/time units; multiplier dimensionless",
       "status": "PARTLY_VALID_INDEX_UNVERIFIED_ET0",
       "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "P/ET0 is dimensionless only for matching aggregation periods. Temperature-only multiplier is not FAO-56 Penman–Monteith; radiation, humidity, wind and temperature inputs are required."
+      "finding": "P/ET0 is dimensionless only for matching aggregation periods. Temperature-only multiplier is not FAO-56 Penman–Monteith; radiation, humidity, wind and temperature inputs are required.",
+      "case2_requirements": [
+        "Daily temperature, humidity, radiation, wind, pressure and precipitation with provenance",
+        "FAO-56 Penman–Monteith ET0; consistent precipitation and ET0 aggregation periods",
+        "Station/reanalysis comparison, unit checks and seasonal bias"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "AGRO-002",
@@ -202,7 +286,13 @@
       "units": "Arbitrary 0–100 index",
       "status": "UNVERIFIED_HEURISTIC",
       "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "Not crop yield (mass/area), not validated crop model. δ13C is not a direct vegetation percentage or crop productivity scale without calibrated proxy model."
+      "finding": "Not crop yield (mass/area), not validated crop model. δ13C is not a direct vegetation percentage or crop productivity scale without calibrated proxy model.",
+      "case2_requirements": [
+        "Crop-specific phenology, cultivar, soil, water management, sowing calendar and archaeobotanical context",
+        "Validated crop model or explicitly named suitability method; independent modern yield/suitability observations",
+        "Keep suitability distinct from yield; spatial/temporal holdout and sensitivity analysis"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "CAL-001",
@@ -212,7 +302,13 @@
       "units": "°C",
       "status": "LEAKAGE_AND_TARGET_MISALIGNMENT",
       "execution_policy": "BLOCK_AS_VALIDATION_EVIDENCE",
-      "finding": "Future decade used as target and fallback can fit evaluation years. Reported calibration metrics are not independent forecast verification."
+      "finding": "Future decade used as target and fallback can fit evaluation years. Reported calibration metrics are not independent forecast verification.",
+      "case2_requirements": [
+        "Contemporaneous annual target aligned to prediction year; source-tracked observations",
+        "Fit bias correction only on training period; no future target window or evaluation-period fallback",
+        "Chronological blocked holdout and regression test proving evaluation years never enter fitting"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "CAL-002",
@@ -222,7 +318,13 @@
       "units": "Degree² proxy distance, not geodesic distance",
       "status": "UNVERIFIED_SPATIAL_TRANSFER",
       "execution_policy": "BLOCK_AS_SITE_CALIBRATION",
-      "finding": "Longitude scale varies with latitude; no elevation, CRS, terrain or representativeness; global mean is not site calibration."
+      "finding": "Longitude scale varies with latitude; no elevation, CRS, terrain or representativeness; global mean is not site calibration.",
+      "case2_requirements": [
+        "Verified site coordinates, CRS, elevation, terrain and source grid metadata",
+        "Geodesic/grid-cell selection with representativeness criteria; no global-mean fallback as site calibration",
+        "Spatial holdout and nearest-grid sensitivity diagnostics"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "CAL-003",
@@ -232,7 +334,13 @@
       "units": "Depends on feature scaling; λ unit/scale dependent",
       "status": "LEAKAGE_AND_UNCALIBRATED_TRANSFER",
       "execution_policy": "BLOCK_AS_VALIDATION_EVIDENCE",
-      "finding": "Fit uses full data before test split, so test rows leak into coefficients. Fixed isotope coefficients are also applied after fit."
+      "finding": "Fit uses full data before test split, so test rows leak into coefficients. Fixed isotope coefficients are also applied after fit.",
+      "case2_requirements": [
+        "Independent target series and explicit chronology/feature provenance",
+        "Fit all transforms and ridge coefficients inside each training fold only",
+        "Nested chronological validation and leakage regression tests"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "CAL-004",
@@ -242,7 +350,13 @@
       "units": "Requires matched overlap and consistent annual aggregation",
       "status": "UNVERIFIED_CALIBRATION",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No demonstrated matched proxy/instrumental overlap, uncertainty in denominator, chronology-aware regression or independent validation. The 0.15 floor is an arbitrary stabilizer."
+      "finding": "No demonstrated matched proxy/instrumental overlap, uncertainty in denominator, chronology-aware regression or independent validation. The 0.15 floor is an arbitrary stabilizer.",
+      "case2_requirements": [
+        "Matched proxy and instrumental series with common site/season/time overlap",
+        "Uncertainty-aware proxy-to-climate regression; no arbitrary slope floor",
+        "Independent holdout and sensitivity to chronology/target uncertainty"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ML-001",
@@ -252,7 +366,13 @@
       "units": "Feature scaling-dependent; ensemble target units inherited",
       "status": "EXPLORATORY_MODEL_UNVERIFIED_UNCERTAINTY",
       "execution_policy": "RESTRICTED",
-      "finding": "Custom implementations and hyperparameters lack benchmark evidence. Equal weights not skill-calibrated. GP spread omits chronology, proxy, calibration, spatial and structural uncertainty; single holdout is insufficient."
+      "finding": "Custom implementations and hyperparameters lack benchmark evidence. Equal weights not skill-calibrated. GP spread omits chronology, proxy, calibration, spatial and structural uncertainty; single holdout is insufficient.",
+      "case2_requirements": [
+        "Non-synthetic target and fixed feature schema with documented calibration overlap",
+        "Benchmark RF/GBR/GPR against regularized linear, climatology and persistence; calibrate ensemble weights and total uncertainty",
+        "Blocked temporal, leave-one-site-out, leave-one-proxy-out and interval-coverage tests"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ML-002",
@@ -262,7 +382,13 @@
       "units": "N/A",
       "status": "PARTLY_VALIDATED_SOFTWARE_ONLY",
       "execution_policy": "RESTRICTED",
-      "finding": "Training-only scaling is correct in the inspected holdout path, but no blocked rolling-origin, leave-one-site-out, leave-one-proxy-out or pseudoproxy suite; baseline comparison must use identical holdout."
+      "finding": "Training-only scaling is correct in the inspected holdout path, but no blocked rolling-origin, leave-one-site-out, leave-one-proxy-out or pseudoproxy suite; baseline comparison must use identical holdout.",
+      "case2_requirements": [
+        "Versioned training/holdout observations with no synthetic target leakage",
+        "All preprocessing and feature selection fitted within training folds",
+        "Rolling-origin/blocked temporal and spatial holdout with identical-date baselines"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "MET-001",
@@ -272,7 +398,13 @@
       "units": "Same units as target except R² dimensionless",
       "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Definitions are correct when paired values are same variable/units and holdout is independent. Correct metric arithmetic cannot repair leakage or mismatched target windows."
+      "finding": "Definitions are correct when paired values are same variable/units and holdout is independent. Correct metric arithmetic cannot repair leakage or mismatched target windows.",
+      "case2_requirements": [
+        "Paired prediction/observation values for the same variable, units and dates",
+        "Prespecify independent evaluation interval and missing-value policy",
+        "Known-answer tests and identical-sample verification"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "MET-002",
@@ -282,7 +414,13 @@
       "units": "Target units",
       "status": "MATHEMATICALLY_VALID_WITH_PROTOCOL_LIMIT",
       "execution_policy": "ALLOWED_FOR_BASELINE_ONLY",
-      "finding": "Implemented baseline metrics are mathematically sound. Persistence is explicitly rolling one-step hindcast, not multi-year forecast. Baselines must share exact validation dates with candidate model."
+      "finding": "Implemented baseline metrics are mathematically sound. Persistence is explicitly rolling one-step hindcast, not multi-year forecast. Baselines must share exact validation dates with candidate model.",
+      "case2_requirements": [
+        "Observed target series with explicit chronological split",
+        "Climatology and one-step persistence computed on the same verification dates as candidate model",
+        "Baseline protocol tests; label one-step persistence accurately"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GHG-001",
@@ -292,7 +430,13 @@
       "units": "W m−2 when concentrations and coefficients match stated ppm/ppb convention",
       "status": "SIMPLIFIED_FORMULA_MISSING_OVERLAP_TERMS",
       "execution_policy": "RESTRICTED",
-      "finding": "Recognizable older simplified expressions, but methane/nitrous oxide spectral overlap terms are omitted. Current IPCC formulations use concentration-dependent coefficients and overlap corrections; use a documented version consistently."
+      "finding": "Recognizable older simplified expressions, but methane/nitrous oxide spectral overlap terms are omitted. Current IPCC formulations use concentration-dependent coefficients and overlap corrections; use a documented version consistently.",
+      "case2_requirements": [
+        "Versioned CO2, CH4 and N2O atmospheric concentrations and consistent units",
+        "Use a named IPCC formulation with concentration-dependent overlap corrections and versioned constants",
+        "Published benchmark reproduction and gas-by-gas sensitivity tests"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GHG-002",
@@ -302,7 +446,13 @@
       "units": "ppm",
       "status": "APPROXIMATION_NOT_STANDARDIZED",
       "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "Maps total RF onto a CO2-only logarithmic relation; it is not standard CO2e under a defined GWP time horizon and must be named RF-equivalent CO2 concentration, with assumptions."
+      "finding": "Maps total RF onto a CO2-only logarithmic relation; it is not standard CO2e under a defined GWP time horizon and must be named RF-equivalent CO2 concentration, with assumptions.",
+      "case2_requirements": [
+        "Explicitly defined GWP time horizon and gas inventory if reporting CO2e",
+        "Use standardized GWP aggregation or rename output RF-equivalent CO2 concentration with assumptions",
+        "Known-answer tests and comparison to chosen standard"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GHG-003",
@@ -312,7 +462,13 @@
       "units": "Emissions ratio dimensionless; Ceq ppm; RF W m−2; temperature °C",
       "status": "UNVERIFIED_SCENARIO_HEURISTIC",
       "execution_policy": "BLOCK_AS_PHYSICAL_PROJECTION",
-      "finding": "Emissions are not atmospheric concentration. Linear conversion and regional response coefficients lack a carbon-cycle/climate emulator and calibration; scenario slopes/sigma are hand-set."
+      "finding": "Emissions are not atmospheric concentration. Linear conversion and regional response coefficients lack a carbon-cycle/climate emulator and calibration; scenario slopes/sigma are hand-set.",
+      "case2_requirements": [
+        "Versioned emissions inventories, atmospheric concentrations and carbon-cycle reservoirs",
+        "Documented carbon-cycle and climate-response emulator; no linear emissions-to-ppm substitution",
+        "Reproduce published concentration/forcing/temperature benchmarks and uncertainty ranges"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GHG-004",
@@ -322,7 +478,13 @@
       "units": "W m−2; C and C0 same concentration units",
       "status": "VALID_APPROXIMATION_IF_INPUTS_VALID",
       "execution_policy": "RESTRICTED",
-      "finding": "Logarithmic CO2 forcing approximation is dimensionally valid for concentration ratio; the 5.35 coefficient is a conventional approximation. It does not convert emissions directly to concentration and is not full multi-gas forcing."
+      "finding": "Logarithmic CO2 forcing approximation is dimensionally valid for concentration ratio; the 5.35 coefficient is a conventional approximation. It does not convert emissions directly to concentration and is not full multi-gas forcing.",
+      "case2_requirements": [
+        "Verified CO2 concentration time series, baseline concentration and units",
+        "Apply logarithmic forcing only to concentration ratios and identify coefficient/version",
+        "Known-answer tests and compare with IPCC forcing values"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "SCEN-001",
@@ -332,7 +494,13 @@
       "units": "Synthetic ratio; target-dependent proxy units",
       "status": "SYNTHETIC_SCENARIO_NOT_CLIMATE_FORECAST",
       "execution_policy": "BLOCK_AS_SCIENTIFIC_FORECAST",
-      "finding": "CO2 sequence is generated, not sourced; proxy increments are scaled by arbitrary scenario multipliers without climate-response model or uncertainty."
+      "finding": "CO2 sequence is generated, not sourced; proxy increments are scaled by arbitrary scenario multipliers without climate-response model or uncertainty.",
+      "case2_requirements": [
+        "Sourced scenario pathways with version, emissions/concentration forcing and provenance",
+        "Validated climate-response emulator; synthetic scenarios must remain test-only",
+        "Out-of-sample hindcast and ensemble uncertainty; never label arbitrary proxy scaling a forecast"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "TREE-004",
@@ -342,7 +510,13 @@
       "units": "Tree-ring index",
       "status": "NONCAUSAL_FOR_FORECAST",
       "execution_policy": "RETROSPECTIVE_ONLY_IF_LABELLED",
-      "finding": "Future observations are included around target year; acceptable only for explicitly retrospective smoothing, not causal forecast validation."
+      "finding": "Future observations are included around target year; acceptable only for explicitly retrospective smoothing, not causal forecast validation.",
+      "case2_requirements": [
+        "Chronology with observation dates and explicit retrospective versus forecast target",
+        "Centered window allowed only as retrospective smoother; causal mode must use past-only data",
+        "Tests that future observations are excluded from forecast/validation modes"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "ISO-007",
@@ -352,7 +526,13 @@
       "units": "Proxy units",
       "status": "INVALID_MISSINGNESS_HANDLING",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Endpoint clamping and zero fallback silently invent proxy values outside coverage or for missing data. Use strict range checks and explicit missingness."
+      "finding": "Endpoint clamping and zero fallback silently invent proxy values outside coverage or for missing data. Use strict range checks and explicit missingness.",
+      "case2_requirements": [
+        "Raw proxy coverage bounds, missingness flags and chronology metadata",
+        "Strict interpolation policy; no endpoint clamp or zero substitution",
+        "Tests for outside-coverage, missing values, duplicate ages and maximum gaps"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "HOL-001",
@@ -362,7 +542,13 @@
       "units": "Proxy-specific units",
       "status": "UNVERIFIED_COMPOSITE",
       "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "Per-record centering removes absolute offsets; binning discards chronology uncertainty and sample count. Composite lacks archive-specific forward models and uncertainty propagation."
+      "finding": "Per-record centering removes absolute offsets; binning discards chronology uncertainty and sample count. Composite lacks archive-specific forward models and uncertainty propagation.",
+      "case2_requirements": [
+        "Archive-specific proxy records, chronology ensembles, units, sample counts and source references",
+        "Proxy-system-specific composite with age uncertainty propagation and transparent weighting",
+        "Leave-one-record-out, pseudoproxy and independent reconstruction comparison"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GHG-005",
@@ -372,7 +558,13 @@
       "units": "Response depends on proxy units; CO2 ratio dimensionless",
       "status": "UNVERIFIED_AND_VALIDATION_LEAKAGE_RISK",
       "execution_policy": "BLOCK_AS_SCIENTIFIC_FORECAST",
-      "finding": "Some scripts fit on all samples and report in-sample R²/RMSE; other paths use a split but do not establish chronological proxy-system calibration, physical causality or uncertainty. λ depends on feature scaling."
+      "finding": "Some scripts fit on all samples and report in-sample R²/RMSE; other paths use a split but do not establish chronological proxy-system calibration, physical causality or uncertainty. λ depends on feature scaling.",
+      "case2_requirements": [
+        "Chronologically aligned proxy, CO2 concentration and target records",
+        "All feature scaling, lag selection and regression fitting confined to training folds",
+        "Nested chronological holdout and comparison against climatology/persistence"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GHG-006",
@@ -382,7 +574,13 @@
       "units": "Emissions mass/time, concentration ppm and forcing W m−2 must not be interchanged",
       "status": "INVALID_PHYSICAL_CHAIN_WITHOUT_CARBON_CYCLE",
       "execution_policy": "BLOCK_AS_PHYSICAL_PROJECTION",
-      "finding": "Emissions inventories cannot be converted to atmospheric concentration by a fixed ratio without carbon-cycle uptake/airborne fraction; scenario scaling factors are not a climate response model."
+      "finding": "Emissions inventories cannot be converted to atmospheric concentration by a fixed ratio without carbon-cycle uptake/airborne fraction; scenario scaling factors are not a climate response model.",
+      "case2_requirements": [
+        "Emissions by gas/sector, atmospheric uptake and carbon-cycle reservoirs",
+        "Carbon-cycle mass balance and documented climate response; no fixed emissions/concentration ratio",
+        "Published scenario benchmark reproduction and uncertainty analysis"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "AGRO-003",
@@ -392,7 +590,13 @@
       "units": "GDD °C·day; PET mm/year",
       "status": "UNVERIFIED_CLIMATOLOGICAL_HEURISTIC",
       "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "GDD summation is dimensionally valid given daily temperatures, but synthetic daily seasonal cycle and latitude-only PET baseline are not locally validated. Exponential temperature response is uncalibrated."
+      "finding": "GDD summation is dimensionally valid given daily temperatures, but synthetic daily seasonal cycle and latitude-only PET baseline are not locally validated. Exponential temperature response is uncalibrated.",
+      "case2_requirements": [
+        "Observed or provenance-tracked daily weather inputs and crop calendar",
+        "Daily GDD with documented base temperature; ET0 from full FAO-56 inputs, not latitude-only PET heuristic",
+        "Station comparison and sensitivity to crop/season parameters"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "HYD-003",
@@ -402,7 +606,13 @@
       "units": "mm mixed with m³/s or arbitrary score",
       "status": "INVALID_DIMENSIONAL_COMBINATION",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Discharge and precipitation depth are incompatible; irrigation bonus has no defined water-volume conversion."
+      "finding": "Discharge and precipitation depth are incompatible; irrigation bonus has no defined water-volume conversion.",
+      "case2_requirements": [
+        "Catchment area, runoff/discharge volume, precipitation period and irrigation delivery data",
+        "Convert all water terms to common depth/volume/time units and model conveyance losses",
+        "Dimensional tests, water-balance closure and gauge validation"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "SYN-001",
@@ -412,7 +622,13 @@
       "units": "Synthetic arbitrary units",
       "status": "SYNTHETIC_TEST_ONLY",
       "execution_policy": "NEVER_SCIENTIFIC_INPUT",
-      "finding": "Random sine/noise series is demonstration data, not a measured proxy or reconstruction. Must remain clearly labelled test/demo."
+      "finding": "Random sine/noise series is demonstration data, not a measured proxy or reconstruction. Must remain clearly labelled test/demo.",
+      "case2_requirements": [
+        "No observational input can make the generated demonstration series a measured proxy",
+        "Keep strictly in synthetic/test namespace and prevent scientific feature ingestion",
+        "Test provenance class remains SYNTHETIC_TEST and scientific gates always reject it"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "TR-004",
@@ -422,7 +638,13 @@
       "units": "dimensionless ring-width index",
       "status": "EXPERIMENTAL_METHOD_REQUIRES_SITE_VALIDATION",
       "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "Prevents validation-period data from influencing the fitted detrending curve. The log-linear age-trend assumption, minimum core length, and short calibration interval still require species/site-specific validation."
+      "finding": "Prevents validation-period data from influencing the fitted detrending curve. The log-linear age-trend assumption, minimum core length, and short calibration interval still require species/site-specific validation.",
+      "case2_requirements": [
+        "Raw RWL, species/site identity, measurement QC and sufficiently long chronology",
+        "Test log-linear detrending against alternative standardization and biological-growth assumptions",
+        "Calibration-only fit and independent site/species sensitivity"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "TR-005",
@@ -432,7 +654,13 @@
       "units": "dimensionless chronology z-score; EPS dimensionless",
       "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Median composite, calibration-only centering/scaling, and the EPS expression are explicit. EPS assumptions, inter-series dependence, minimum replication, missing-core behavior and site representativeness must be reviewed before scientific use."
+      "finding": "Median composite, calibration-only centering/scaling, and the EPS expression are explicit. EPS assumptions, inter-series dependence, minimum replication, missing-core behavior and site representativeness must be reviewed before scientific use.",
+      "case2_requirements": [
+        "Crossdated cores, replication depth, chronology uncertainty and inter-series correlation",
+        "EPS interpretation with documented assumptions and minimum replication policy",
+        "Known-answer EPS tests and sensitivity to missing cores/replication"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "CAL-005",
@@ -442,7 +670,13 @@
       "units": "β1 target-units per proxy-unit; β0 target units",
       "status": "EXPERIMENTAL_CALIBRATION_ONLY",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "The temporal separation is appropriate for a modern exploratory calibration. Reanalysis is not a station observation; short overlap, target season selection and site/proxy dependence prevent automatic transfer to millennial reconstructions."
+      "finding": "The temporal separation is appropriate for a modern exploratory calibration. Reanalysis is not a station observation; short overlap, target season selection and site/proxy dependence prevent automatic transfer to millennial reconstructions.",
+      "case2_requirements": [
+        "Matched modern proxy and ERA5/station target with source and site reconciliation",
+        "Fit OLS only within calibration period; quantify slope/intercept and residual uncertainty",
+        "Independent chronological holdout; no automatic transfer to millennial intervals"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "VAL-001",
@@ -452,7 +686,13 @@
       "units": "years and sample counts",
       "status": "METHODOLOGICALLY_APPROPRIATE_WITH_LIMITS",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Avoids random splitting and direct temporal leakage. Results remain limited by short instrumental overlap, selected block width and the reanalysis target."
+      "finding": "Avoids random splitting and direct temporal leakage. Results remain limited by short instrumental overlap, selected block width and the reanalysis target.",
+      "case2_requirements": [
+        "Versioned paired observations with sufficient temporal coverage",
+        "Expanding-window blocked validation with prespecified block size",
+        "Compare with identical-date climatology/persistence and report fold variability"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "VAL-002",
@@ -462,7 +702,13 @@
       "units": "p-value and adjusted p-value dimensionless",
       "status": "METHODOLOGICALLY_APPROPRIATE_WITH_LIMITS",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "A useful autocorrelation-aware significance diagnostic when the paired series are evenly sampled and sufficiently complete. It tests association under a surrogate null, not causation or proxy calibration."
+      "finding": "A useful autocorrelation-aware significance diagnostic when the paired series are evenly sampled and sufficiently complete. It tests association under a surrogate null, not causation or proxy calibration.",
+      "case2_requirements": [
+        "Evenly sampled, sufficiently complete paired series and prespecified null hypothesis",
+        "Autocorrelation-aware phase-randomized surrogate test and multiplicity correction",
+        "Simulation-based Type-I error checks; interpret association, not causation"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "MET-003",
@@ -472,7 +718,13 @@
       "units": "dimensionless",
       "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "The baselines differ by definition; RE and CE must be reported with their exact reference means and the verification interval. Neither alone establishes proxy-system validity."
+      "finding": "The baselines differ by definition; RE and CE must be reported with their exact reference means and the verification interval. Neither alone establishes proxy-system validity.",
+      "case2_requirements": [
+        "Independent verification observations and exact reference means",
+        "Calculate RE and CE with their distinct training/verification reference means",
+        "Known-answer tests and report reference period alongside score"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "MET-004",
@@ -482,7 +734,13 @@
       "units": "same units as the predictand",
       "status": "MATHEMATICALLY_VALID_WITH_REQUIREMENTS",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Correct empirical ensemble score when each ensemble represents a predictive distribution. It does not validate interval coverage unless intervals are independently calibrated and tested."
+      "finding": "Correct empirical ensemble score when each ensemble represents a predictive distribution. It does not validate interval coverage unless intervals are independently calibrated and tested.",
+      "case2_requirements": [
+        "Predictive ensembles representing a calibrated distribution, not point-estimate duplicates",
+        "Empirical CRPS plus separate interval calibration/coverage assessment",
+        "Known-answer CRPS tests and withheld empirical coverage"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GEO-001",
@@ -492,7 +750,13 @@
       "units": "km and m",
       "status": "EXPLORATORY_MAPPING_HEURISTIC",
       "execution_policy": "RESTRICTED",
-      "finding": "Explicitly prevents unsupported elevation downscaling and separates conflicting site metadata. The 20 km and 300 m cutoffs are project safeguards, not universal physical tolerances."
+      "finding": "Explicitly prevents unsupported elevation downscaling and separates conflicting site metadata. The 20 km and 300 m cutoffs are project safeguards, not universal physical tolerances.",
+      "case2_requirements": [
+        "Verified proxy coordinates/elevation and ERA5 grid metadata with CRS",
+        "Document geodesic distance, elevation mismatch and mapping tolerances as project choices",
+        "Spatial holdout and mapping sensitivity; never imply universal physical cutoff"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "HYD-004",
@@ -502,7 +766,13 @@
       "units": "ET0 mm day−1; Rn,G MJ m−2 day−1; T °C; u2 m s−1; es,ea,Δ,γ kPa-based FAO-56 units",
       "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Implements the standardized FAO-56 daily grass-reference equation with explicit temperature, mean relative humidity, wind-height, radiation, latitude and elevation inputs. Missing inputs fail closed. It is not crop ETc, actual ET, a catchment water balance, or a locally validated station product; ERA5 inputs remain gridded model reanalysis."
+      "finding": "Implements the standardized FAO-56 daily grass-reference equation with explicit temperature, mean relative humidity, wind-height, radiation, latitude and elevation inputs. Missing inputs fail closed. It is not crop ETc, actual ET, a catchment water balance, or a locally validated station product; ERA5 inputs remain gridded model reanalysis.",
+      "case2_requirements": [
+        "Daily temperature, humidity, wind at documented height, radiation, latitude and elevation",
+        "FAO-56 Penman–Monteith reference ET0 with explicit units and missing-input failure",
+        "Compare with independent station ET0/meteorological inputs; report reanalysis limitation"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "AGRO-004",
@@ -512,7 +782,13 @@
       "units": "TAW, RAW, ETc, ETa, Dr, P, RO, I, CR, DP in mm; θ in m3/m3; Zr in m; ET0 mm/day",
       "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Explicit-input daily FAO-56 root-zone accounting; requires documented soil field capacity/wilting point/root depth, crop-stage Kc and depletion fraction p, plus measured/modelled rainfall, runoff, irrigation and capillary rise. No defaults, crop yield or site-calibrated result are claimed."
+      "finding": "Explicit-input daily FAO-56 root-zone accounting; requires documented soil field capacity/wilting point/root depth, crop-stage Kc and depletion fraction p, plus measured/modelled rainfall, runoff, irrigation and capillary rise. No defaults, crop yield or site-calibrated result are claimed.",
+      "case2_requirements": [
+        "Daily rainfall/ET0, crop-stage Kc, root depth, field capacity, wilting point and depletion fraction",
+        "FAO-56 root-zone water accounting with measured/sourced soil and crop parameters",
+        "Water-balance closure and independent modern soil/crop validation"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "HYD-005",
@@ -522,7 +798,13 @@
       "units": "All fluxes mm/day catchment-equivalent; area km2; discharge m3/s",
       "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SITE_VALIDATED",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Dimensionally explicit catchment water-balance closure and unit conversion. It is not a rainfall-runoff generation/routing model; all terms must be independently measured or supplied by calibrated models. Negative residual or inconsistent observed runoff fails closed."
+      "finding": "Dimensionally explicit catchment water-balance closure and unit conversion. It is not a rainfall-runoff generation/routing model; all terms must be independently measured or supplied by calibrated models. Negative residual or inconsistent observed runoff fails closed.",
+      "case2_requirements": [
+        "Catchment boundary/area, precipitation, evapotranspiration, runoff/storage terms and gauge data",
+        "Mass-balance closure and runoff-depth/discharge conversion with explicit units",
+        "Independent gauge validation and residual/sensitivity checks"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     },
     {
       "id": "GHG-007",
@@ -532,7 +814,21 @@
       "units": "ΔF W m−2; C and C0 ppm",
       "status": "STANDARD_METHOD_IMPLEMENTED_NOT_SCENARIO_VALIDATED",
       "execution_policy": "ALLOWED_FOR_VALIDATION_ONLY",
-      "finding": "Implements the published logarithmic CO2 forcing approximation only. It does not infer temperature, climate sensitivity, hydrological response or a scenario forecast; multi-gas overlap and carbon-cycle dynamics are outside scope."
+      "finding": "Implements the published logarithmic CO2 forcing approximation only. It does not infer temperature, climate sensitivity, hydrological response or a scenario forecast; multi-gas overlap and carbon-cycle dynamics are outside scope.",
+      "case2_requirements": [
+        "Verified atmospheric CO2 concentration and baseline concentration with units",
+        "Myhre logarithmic CO2 forcing approximation only within its stated concentration domain",
+        "Known-answer comparison with published forcing calculations; not a full multi-gas scenario model"
+      ],
+      "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW"
     }
-  ]
+  ],
+  "closure": {
+    "package": "CASE_1_FORMULA_AUDIT_AND_REMEDIATION",
+    "status": "AUDIT_CLOSED_SCIENTIFIC_CALIBRATION_NOT_APPROVED",
+    "formula_records": 48,
+    "scientifically_verified": 0,
+    "rule": "Do not change formula status to SCIENTIFICALLY_VERIFIED without source-backed, archive/site/season-specific evidence, calibration and independent validation. Existing invalid or noncausal methods remain blocked or retrospective-only.",
+    "comparison_status": "Historical site/oasis comparison outputs are not accepted as validated results. The live comparison path invokes guarded ML and seasonal reconstruction; it remains blocked until Case 2 calibration evidence is available. A metadata/coverage comparison must not be presented as climate reconstruction."
+  }
 }
