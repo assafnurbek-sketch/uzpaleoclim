@@ -3261,15 +3261,33 @@ function speleothemPeriodQuery() {
 
 function renderSpeleothemProxySummary(data) {
   const target = document.getElementById("speleothemProxySummary");
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", [String.fromCharCode(34)]:"&quot;", "'":"&#39;"
-  })[char]);
+  const en = currentLang === "en";
+  const labels = en ? {
+    period:"Selected period", rows:"observations", series:"independent series",
+    archive:"Archive coverage", archiveNote:"Envelope only; it does not imply continuous coverage.",
+    calibration:"Scientifically calibrated transfer functions",
+    cave:"Cave", core:"Core", proxy:"Proxy", selectedTotal:"Selected / total",
+    available:"Available coverage", selected:"Selected coverage", mean:"Mean",
+    sd:"SD", range:"Min–max",
+    interpretation:"Statistics are calculated separately for each core–isotope series. Series are not pooled; values are not temperature or precipitation.",
+    sourceNote:"Proxy observations retain their source units and are not direct climate estimates."
+  } : {
+    period:"Tanlangan davr", rows:"kuzatuv", series:"mustaqil qator",
+    archive:"Arxiv qamrovi", archiveNote:"Faqat tashqi chegaralar; uzluksiz qamrovni anglatmaydi.",
+    calibration:"Ilmiy kalibrlangan transfer-modellar",
+    cave:"G‘or", core:"Yadro", proxy:"Proksi", selectedTotal:"Tanlangan / jami",
+    available:"Mavjud qamrov", selected:"Tanlangan qamrov", mean:"O‘rtacha",
+    sd:"SD", range:"Min–max",
+    interpretation:"Statistikalar har bir yadro–izotop qatori ichida alohida hisoblangan. Qatorlar birlashtirilmagan; qiymatlar harorat yoki yog‘in emas.",
+    sourceNote:"Proksi kuzatuvlari manba birliklarida saqlanadi va bevosita iqlim bahosi hisoblanmaydi."
+  };
+  const coverage = data.archive_coverage_ce_envelope || {};
+  const number = value => value == null ? "—" : Number(value).toLocaleString(en ? "en-GB" : "uz-UZ", {maximumFractionDigits:3});
+  const escapeHtml = value => reportEscape(value);
   const period = data.requested_period_ce
     ? data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE"
-    : "barcha mavjud nashr qilingan davrlar";
-  const coverage = data.archive_coverage_ce_envelope;
-  const number = value => value == null ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:3});
-  const rows = data.series.map(item => `<tr>
+    : "—";
+  const rows = (data.series || []).map(item => `<tr>
     <td>${escapeHtml(item.site_id)}</td>
     <td>${escapeHtml(item.core_id)}</td>
     <td>${escapeHtml(item.proxy_id)}</td>
@@ -3281,15 +3299,15 @@ function renderSpeleothemProxySummary(data) {
     <td>${item.minimum_value == null ? "—" : number(item.minimum_value) + " … " + number(item.maximum_value)}</td>
   </tr>`).join("");
   target.innerHTML = `
-    <p><strong>Tanlangan qamrov:</strong> ${escapeHtml(period)} · <strong>qatorlar:</strong> ${number(data.requested_period_observations)} / ${number(data.total_source_observations)} · <strong>mustaqil qatorlar:</strong> ${number(data.total_core_isotope_series)}</p>
-    <p><strong>Arxiv qamrovi:</strong> ${number(coverage.start)}–${number(coverage.end)} (manfiy yillar CE dan oldingi davr; umumiy tashqi chegaralar, uzluksiz qamrov emas).</p>
-    <p>${escapeHtml(data.interpretation_note)} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:11px;">
+    <p><strong>${labels.period}:</strong> ${escapeHtml(period)} · <strong>${number(data.requested_period_observations)}</strong> / ${number(data.total_source_observations)} ${labels.rows} · <strong>${number(data.total_core_isotope_series)}</strong> ${labels.series}</p>
+    <p><strong>${labels.archive}:</strong> ${number(coverage.start)}–${number(coverage.end)} CE. ${labels.archiveNote}</p>
+    <p>${labels.sourceNote} <strong>${labels.calibration}:</strong> ${number(data.scientifically_calibrated_transfer_functions)}</p>
+    <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:11px;">
       <thead><tr style="text-align:left;border-bottom:1px solid #cbd5e1;">
-        <th>G‘or</th><th>Yadro</th><th>Proksi</th><th style="text-align:right">Tanlangan / jami</th><th>Mavjud qamrov</th><th>Tanlangan qamrov</th><th>O‘rtacha</th><th>SD</th><th>Min–max</th>
+        <th>${labels.cave}</th><th>${labels.core}</th><th>${labels.proxy}</th><th style="text-align:right">${labels.selectedTotal}</th><th>${labels.available}</th><th>${labels.selected}</th><th>${labels.mean}</th><th>${labels.sd}</th><th>${labels.range}</th>
       </tr></thead><tbody>${rows}</tbody>
-    </table>
-    <p style="color:#64748b;margin-top:8px;">Statistikalar har bir yadro–izotop qatori ichida alohida hisoblangan. Qatorlar birlashtirilmagan; natijalar harorat yoki yog‘in miqdori emas.</p>`;
+    </table></div>
+    <p style="color:#64748b;margin-top:8px;">${labels.interpretation}</p>`;
 }
 
 async function analyzeSpeleothemProxyEvidence() {
