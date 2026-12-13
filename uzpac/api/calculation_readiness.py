@@ -5,7 +5,9 @@ No proxy transfer, calibration, ML, or climate reconstruction is executed.
 """
 from __future__ import annotations
 
+import csv
 import json
+import math
 import re
 from collections.abc import Mapping
 from pathlib import Path
@@ -75,6 +77,80 @@ def _documented_coverage(record: dict) -> tuple[int | None, int | None]:
     return None, None
 
 
+def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
+    relative_path = item.get("path")
+    time_unit = item.get("time_unit")
+    if not isinstance(relative_path, str) or not time_unit:
+        return None
+    path = (REPOSITORY_ROOT / relative_path).resolve()
+    if REPOSITORY_ROOT not in path.parents or not path.is_file():
+        return None
+    unit = str(time_unit).casefold()
+    if "ka" in unit:
+        years_per_unit = 1000
+    elif "yr" in unit or "year" in unit:
+        years_per_unit = 1
+    else:
+        return None
+    bp_reference = item.get("bp_reference_year", 1950)
+    if not isinstance(bp_reference, (int, float)):
+        return None
+
+    ages: list[float] = []
+    values: list[float] = []
+    period_values: list[float] = []
+    period_years: list[float] = []
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            fields = set(reader.fieldnames or [])
+            age_column = next((name for name in ("age_bp", "age_calBP", "age_calkaBP", "age") if name in fields), None)
+            value_column = next((name for name in ("proxy_val", "d18OcarbVPDB", "d13CcarbVPDB", "value") if name in fields), None)
+            if not age_column or not value_column:
+                return None
+            for row in reader:
+                try:
+                    age = float(row[age_column])
+                    value = float(row[value_column])
+                except (TypeError, ValueError, KeyError):
+                    continue
+                if not math.isfinite(age) or not math.isfinite(value):
+                    continue
+                year_ce = float(bp_reference) - age * years_per_unit
+                ages.append(age)
+                values.append(value)
+                if start_ce <= year_ce <= end_ce:
+                    period_values.append(value)
+                    period_years.append(year_ce)
+    except (OSError, UnicodeError, csv.Error):
+        return None
+
+    if not values:
+        return None
+
+    def stats(series: list[float]) -> dict | None:
+        if not series:
+            return None
+        return {
+            "n": len(series),
+            "min": round(min(series), 6),
+            "max": round(max(series), 6),
+            "mean": round(sum(series) / len(series), 6),
+            "sample_sd": round(__import__("statistics").stdev(series), 6) if len(series) > 1 else None,
+        }
+
+    years = [float(bp_reference) - age * years_per_unit for age in ages]
+    return {
+        "value_unit": item.get("isotope_unit") or item.get("value_unit") or "unit_not_recorded",
+        "nominal_ce_coverage": {"start": round(min(years), 2), "end": round(max(years), 2)},
+        "full_series_statistics": stats(values),
+        "requested_period_rows_nominal": len(period_values),
+        "requested_period_statistics_nominal": stats(period_values),
+        "chronology_uncertainty": "NOT_FULLY_PROPAGATED",
+        "note": "Descriptive statistics only; age conversion follows dataset registry units and BP reference. No proxy-to-climate transfer is applied.",
+    }
+
+
 def _data_analysis_inventory(start_ce: int, end_ce: int) -> dict:
     datasets_payload = _read_json(DATASET_REGISTRY_PATH, "Dataset registry")
     datasets = datasets_payload.get("datasets")
@@ -92,6 +168,7 @@ def _data_analysis_inventory(start_ce: int, end_ce: int) -> dict:
             coverage_status = "NO_OVERLAP"
         else:
             coverage_status = "OVERLAP"
+        proxy_summary = _proxy_statistics(item, start_ce, end_ce) if item.get("provenance_class") == "PROXY" else None
         inventory.append({
             "dataset_id": item.get("dataset_id") or item.get("id") or "UNNAMED_DATASET",
             "path": item.get("path") or item.get("paths") or item.get("source_file"),
@@ -108,6 +185,7 @@ def _data_analysis_inventory(start_ce: int, end_ce: int) -> dict:
             "source_value_match_status": item.get("source_value_match_status"),
             "source_value_match_rows": item.get("source_value_match_rows"),
             "known_issues": item.get("known_issues", []),
+            "proxy_statistics": proxy_summary,
         })
 
     calibration = _read_json(CALIBRATION_REGISTRY_PATH, "Calibration registry")
