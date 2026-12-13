@@ -187,6 +187,7 @@ def build_case18(root: Path) -> dict[str, Any]:
         {
             "site": row["site_name"],
             "reported_sample_count": row["archaeobotany"]["sample_count"],
+            "reported_sample_counts": row["archaeobotany"].get("sample_count_reports"),
             "note": row["archaeobotany"].get("sample_count_note"),
         }
         for row in regional
@@ -207,6 +208,7 @@ def build_case18(root: Path) -> dict[str, Any]:
                 "country": row["country"],
                 "region": row["region"],
                 "sample_count": row["archaeobotany"]["sample_count"],
+                "sample_count_reports": row["archaeobotany"].get("sample_count_reports"),
                 "sediment_volume_l": row["archaeobotany"]["sediment_volume_l"],
                 "plant_taxa": row["archaeobotany"]["plant_taxa"],
                 "directly_dated_specimen_count": len(
@@ -220,9 +222,15 @@ def build_case18(root: Path) -> dict[str, Any]:
         "sample_count_discrepancies": count_conflicts,
         "sample_count_discrepancy_interpretation": (
             "The Boxleitner et al. paper reports 106 samples and 982.6 L overall. "
-            "Its per-site sample counts differ between Table 1 and the results "
-            "text for Obishir V and Surungur; the per-site values are preserved "
-            "with notes and are not silently reconciled."
+            "Table 1 counts (Obishir V 14, Surungur 91, Kurteke 1) and results-text "
+            "counts (Obishir V 13, Surungur 92, Kurteke 1) both total 106. "
+            "Per-site alternatives are preserved; no single count is silently selected."
+        ),
+        "direct_date_count_caveat": (
+            "The article narrative refers to 13 directly dated charred plant "
+            "macrofossils plus one charcoal sample, while Figure 3 presents 13 "
+            "lab-coded entries including a charcoal entry. The 13 figure entries "
+            "are transcribed as displayed; the discrepancy requires Table S1 review."
         ),
         "method_summary": (
             "The article reports bucket flotation with 1.4 mm heavy-fraction "
@@ -396,6 +404,8 @@ def render_case18(report: dict[str, Any]) -> str:
         "## Source count and chronology caveats",
         "",
         report["sample_count_discrepancy_interpretation"],
+        "",
+        report["direct_date_count_caveat"],
         "",
         report["method_summary"],
         "",
