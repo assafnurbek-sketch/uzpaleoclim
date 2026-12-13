@@ -269,7 +269,7 @@ def build_ml_readiness() -> dict[str, Any]:
         "No verified, complete target-plus-feature training matrix is registered in the repository.",
         "The site ERA5 daily acquisition artifact is recorded as pending, not as a verified repository input.",
         "Legacy ERA5 daily/annual/seasonal caches are explicitly marked NOT_VERIFIED and are not eligible for ML training.",
-        "Proxy chronology and archive-specific calibration remain incomplete; proxy series cannot be treated as direct instrumental targets.",
+        "Published cave proxy series are available for proxy-based paleo interpretation with chronology limits, but they cannot be treated as direct instrumental targets or converted to absolute climate values without site-specific transfer calibration.",
     ]
     return {
         "status": "BLOCKED_NO_VERIFIED_TRAINING_MATRIX",
