@@ -75,6 +75,26 @@ class CalibrationAuditTests(unittest.TestCase):
         self.assertIn("SISAL_monv1", datasets["SPELEOTHEM-DELTA18O"]["future_research_path"])
         self.assertEqual(self.payload["policy"]["scientifically_calibrated_models"], 0)
 
+    def test_cave_monitoring_followup_does_not_overstate_calibration_evidence(self):
+        root = Path(__file__).resolve().parents[1]
+        followup = json.loads(
+            (root / "data" / "external_sources" / "cave_monitoring_followup_evidence.json")
+            .read_text(encoding="utf-8")
+        )
+        ton = followup["tonnel_naya"]
+        self.assertIn("RAW_TIME_SERIES_NOT_RETRIEVED", ton["original_researcher_monitoring"]["classification"])
+        self.assertIn("SPECIMEN_LEVEL_CROSSWALK_NOT_ESTABLISHED", ton["2012_water_to_stalagmite_crosswalk"]["assessment"])
+        self.assertIn("Do not assign", ton["2012_water_to_stalagmite_crosswalk"]["decision"])
+        self.assertFalse(ton["modern_carbonate"]["modern_farmed_calcite_found"])
+        self.assertFalse(ton["modern_carbonate"]["modern_carbonate_isotope_time_series_found"])
+        self.assertEqual(followup["scientific_decision"]["scientifically_calibrated_models"], 0)
+        self.assertEqual(followup["scientific_decision"]["speleothem_delta18o"], "BLOCKED")
+        self.assertEqual(followup["scientific_decision"]["speleothem_delta13c"], "BLOCKED")
+        kesang = followup["kesang"]
+        self.assertIn("NO_DATED_CAVE_LOGGER", kesang["classification"])
+        self.assertFalse(followup["scientific_decision"]["source_measurements_copied"])
+        self.assertFalse(followup["scientific_decision"]["synthetic_values_created"])
+
     def test_registry_cannot_claim_scientific_calibration_from_experiment(self):
         altered = copy.deepcopy(self.payload)
         altered["policy"]["scientifically_calibrated_models"] = 1
