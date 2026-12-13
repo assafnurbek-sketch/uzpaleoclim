@@ -1,0 +1,286 @@
+{
+  "type": "FeatureCollection",
+  "name": "uzpac_amudarya_syrdarya_published_dated_sample_sites",
+  "metadata": {
+    "dataset_id": "UZPAC-AMU-SYR-PALEOCHANNEL-SAMPLE-SITES",
+    "version": "0.1.0",
+    "crs": "OGC:CRS84",
+    "scope": "Published coordinate points for dated/rejected sediment samples in Amu Darya and Syr Darya delta palaeochannel contexts. These are sample locations, not channel centerlines.",
+    "coordinate_policy": "Coordinates are copied from Krivonogov et al. (2014), Table 4. Decimal precision is source-reported; positional accuracy is not reported and must not be inferred.",
+    "geometry_policy": "Only point geometries explicitly supported by published coordinates are included. No palaeochannel polylines have been digitized in this release.",
+    "chronology_policy": "Calibrated intervals and rejected dates are preserved as published. No interpolation or recalibration has been performed.",
+    "source": {
+      "citation": "Krivonogov, S.K. et al. (2014). The fluctuating Aral Sea: A multidisciplinary-based history of the last two thousand years. Gondwana Research 26(1), 284–300, Table 4.",
+      "doi": "10.1016/j.gr.2014.02.004",
+      "url": "https://doi.org/10.1016/j.gr.2014.02.004"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "SYR-KUVANDARYA-AA93680",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          62.1718,
+          45.2783
+        ]
+      },
+      "properties": {
+        "basin": "Syr Darya",
+        "channel": "Kuvandarya",
+        "sample_id": "AA-93680",
+        "depth_cm": [
+          90,
+          110
+        ],
+        "material": "shell debris",
+        "radiocarbon_age_bp": 1900,
+        "calibrated_age_bp": [
+          1730,
+          1930
+        ],
+        "age_basis": "calibrated BP as published",
+        "chronology_status": "PUBLISHED_CALIBRATED_INTERVAL",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_CHANNEL_SEDIMENT_SAMPLE_SITE",
+        "chronology_reliability": "ACCEPTED_CALIBRATED_SAMPLE_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SYR-INKARDARYA-AA93682",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.0931,
+          44.4899
+        ]
+      },
+      "properties": {
+        "basin": "Syr Darya",
+        "channel": "Inkardarya",
+        "sample_id": "AA-93682",
+        "depth_cm": [
+          100,
+          110
+        ],
+        "material": "wood",
+        "radiocarbon_age_bp": 20,
+        "calibrated_age_bp": null,
+        "age_basis": "not applicable; date rejected in source",
+        "chronology_status": "REJECTED_BY_SOURCE",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_CHANNEL_SEDIMENT_SAMPLE_SITE",
+        "chronology_reliability": "NO_USABLE_CHRONOLOGY_REJECTED_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SYR-INKARDARYA-AA93683",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.1628,
+          44.4746
+        ]
+      },
+      "properties": {
+        "basin": "Syr Darya",
+        "channel": "Inkardarya",
+        "sample_id": "AA-93683",
+        "depth_cm": [
+          130,
+          150
+        ],
+        "material": "wood",
+        "radiocarbon_age_bp": 240,
+        "calibrated_age_bp": null,
+        "age_basis": "not applicable; date rejected in source",
+        "chronology_status": "REJECTED_BY_SOURCE",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_CHANNEL_SEDIMENT_SAMPLE_SITE",
+        "chronology_reliability": "NO_USABLE_CHRONOLOGY_REJECTED_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SYR-KARADARYA-AA93684",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.1042,
+          44.2879
+        ]
+      },
+      "properties": {
+        "basin": "Syr Darya",
+        "channel": "Karadarya",
+        "sample_id": "AA-93684",
+        "depth_cm": [
+          70,
+          70
+        ],
+        "material": "fruit of Potamogeton pectinatus L.",
+        "radiocarbon_age_bp": 5380,
+        "calibrated_age_bp": [
+          6170,
+          6290
+        ],
+        "age_basis": "calibrated BP as published",
+        "chronology_status": "PUBLISHED_CALIBRATED_INTERVAL",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_CHANNEL_SEDIMENT_SAMPLE_SITE",
+        "chronology_reliability": "ACCEPTED_CALIBRATED_SAMPLE_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "SYR-DARYALYK-AA93681",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          65.2103,
+          44.6117
+        ]
+      },
+      "properties": {
+        "basin": "Syr Darya delta right bank",
+        "channel": "Daryalyk",
+        "sample_id": "AA-93681",
+        "depth_cm": [
+          100,
+          100
+        ],
+        "material": "pelecypod shells",
+        "radiocarbon_age_bp": 9630,
+        "calibrated_age_bp": [
+          10770,
+          11190
+        ],
+        "age_basis": "calibrated BP as published",
+        "chronology_status": "PUBLISHED_CALIBRATED_INTERVAL",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_CHANNEL_OR_FLOODPLAIN_SAMPLE_SITE",
+        "chronology_reliability": "ACCEPTED_CALIBRATED_SAMPLE_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "AMU-AKCHADARYA-AA59336",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          60.6118,
+          43.1407
+        ]
+      },
+      "properties": {
+        "basin": "Amu Darya",
+        "channel": "Akchadarya",
+        "sample_id": "AA-59336",
+        "depth_cm": [
+          450,
+          460
+        ],
+        "material": "gastropod shell and Chara oogonium",
+        "radiocarbon_age_bp": 910,
+        "calibrated_age_bp": [
+          740,
+          920
+        ],
+        "age_basis": "calibrated BP as published",
+        "chronology_status": "PUBLISHED_CALIBRATED_INTERVAL",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_CHANNEL_SEDIMENT_SAMPLE_SITE",
+        "chronology_reliability": "ACCEPTED_CALIBRATED_SAMPLE_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "AMU-AKCHADARYA-AA59337",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          60.6118,
+          43.1407
+        ]
+      },
+      "properties": {
+        "basin": "Amu Darya",
+        "channel": "Akchadarya",
+        "sample_id": "AA-59337",
+        "depth_cm": [
+          790,
+          800
+        ],
+        "material": "gastropod shell and Chara oogonium",
+        "radiocarbon_age_bp": 1090,
+        "calibrated_age_bp": [
+          930,
+          1090
+        ],
+        "age_basis": "calibrated BP as published",
+        "chronology_status": "PUBLISHED_CALIBRATED_INTERVAL",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_CHANNEL_SEDIMENT_SAMPLE_SITE",
+        "chronology_reliability": "ACCEPTED_CALIBRATED_SAMPLE_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "AMU-AKCHADARYA-AA59334",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          61.4575,
+          42.0637
+        ]
+      },
+      "properties": {
+        "basin": "Amu Darya",
+        "channel": "Akchadarya",
+        "sample_id": "AA-59334",
+        "depth_cm": [
+          500,
+          500
+        ],
+        "material": "gastropod shells",
+        "radiocarbon_age_bp": 5880,
+        "calibrated_age_bp": [
+          6490,
+          6940
+        ],
+        "age_basis": "calibrated BP as published",
+        "chronology_status": "PUBLISHED_CALIBRATED_INTERVAL",
+        "coordinate_source": "Krivonogov et al. (2014), Table 4",
+        "coordinate_precision_decimal_places": 4,
+        "coordinate_accuracy": "NOT_REPORTED",
+        "spatial_role": "DATED_FLOODPLAIN_SAMPLE_SITE",
+        "chronology_reliability": "ACCEPTED_CALIBRATED_SAMPLE_DATE",
+        "geometry_reliability": "PUBLISHED_COORDINATE_POINT_ONLY"
+      }
+    }
+  ]
+}
