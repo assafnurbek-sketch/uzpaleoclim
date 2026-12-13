@@ -34,6 +34,14 @@ class FormulaRegistryTests(unittest.TestCase):
                     "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
                 )
 
+    def test_formula_inventory_note_matches_registered_count(self):
+        import json
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "data" / "formula_registry.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        self.assertIn(f"total {payload['formula_count']}", payload["policy"]["formula_inventory_note"])
+
     def test_no_formula_is_claimed_as_fully_scientifically_verified(self):
         import json
         from pathlib import Path
