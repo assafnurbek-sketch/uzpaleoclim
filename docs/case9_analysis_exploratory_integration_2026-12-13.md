@@ -57,6 +57,7 @@ Base: `main` at Case 8 merge commit `70a4943c6c78355fe6e8eab328193f4cf9990125`
 
 - `tests/test_evidence_analysis.py`: checks 48-formula inventory, 10-formula exploratory allowlist, six runtime implementations, ML data-readiness block, and evidence-gated oasis comparison.
 - `tests/test_exploratory_execution.py`: checks opt-in, source declaration, formula allowlist, interpolation limits, archive-preserving centering, unit/time matching, no synthetic daily cycle, and tree-ring calibration-period completeness.
+- `tests/test_render_route_regressions.py`: exercises the data-analysis, oasis-evidence and ML-readiness HTTP routes, and confirms legacy routes remain blocked.
 - Scientific-validation CI now includes the new modules and tests in its Ruff lint command; the existing full unit-test and JavaScript syntax checks also cover the change.
 
 ## Scientific status and remaining limits
