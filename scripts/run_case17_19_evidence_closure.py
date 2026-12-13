@@ -250,7 +250,6 @@ def build_case18(root: Path) -> dict[str, Any]:
                 "recovery_method": row["archaeobotany"]["recovery_method"],
                 "taxon_counts": row["archaeobotany"].get("taxon_counts", {}),
                 "directly_dated_plant_remains": row["archaeobotany"]["directly_dated_plant_remains"],
-                "sample_count_reports": row["archaeobotany"].get("sample_count_reports"),
                 "sediment_volume_l": row["archaeobotany"]["sediment_volume_l"],
                 "plant_taxa": row["archaeobotany"]["plant_taxa"],
                 "directly_dated_specimen_count": len(
