@@ -163,6 +163,49 @@ class RenderRouteRegressionTests(unittest.TestCase):
             payload["speleothem_proxy_evidence"]["total_source_observations"], 12978
         )
 
+    def test_analysis_report_api_returns_bilingual_interpretation_for_requested_period(self):
+        analysis = {
+            "data_analysis": {
+                "requested_period_ce": {"start": 900, "end": 950},
+                "dataset_count": 0, "datasets": [],
+                "formula_registry": {"formula_count": 0, "diagnostics_only": 0,
+                                     "blocked_from_scientific_claims": 0},
+                "calibration": {"scientifically_calibrated_models": 0},
+            },
+            "speleothem_proxy_evidence": {
+                "requested_period_observations": 0, "total_source_observations": 0,
+                "total_core_isotope_series": 0, "series": [],
+            },
+            "ml_readiness": {"status": "BLOCKED", "training_matrix_available": False},
+            "calibration_validation": {"scientifically_calibrated_models": 0},
+        }
+        regional = {
+            "requested_period_ce": {"start": 900, "end": 950},
+            "comparison_allowed": False, "comparison_units": [],
+            "regional_evidence_period_counts": {
+                "matched": 0, "outside": 0, "period_unresolved": 0
+            },
+            "source_catalog": [],
+        }
+        handler = FakeHandler("/api/analysis_report?start=900&end=950")
+        with patch.object(app_web, "build_data_analysis", return_value=analysis), \\
+             patch.object(app_web, "build_oasis_comparison", return_value=regional):
+            UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(payload["report"]["requested_period_ce"], {"start": 900, "end": 950})
+        self.assertIn("uz", payload["report"]["conclusions"][0]["text"])
+        self.assertIn("en", payload["report"]["conclusions"][0]["text"])
+        self.assertEqual(payload["report"]["scientific_reconstruction_status"], "BLOCKED")
+        self.assertEqual(handler.headers["Cache-Control"], "no-store")
+
+    def test_analysis_report_api_requires_explicit_period(self):
+        handler = FakeHandler("/api/analysis_report")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 422)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertIn("start and end", str(payload).lower())
+
     def test_analysis_apis_reject_missing_period_instead_of_using_a_default(self):
         for path in ("/api/data_analysis", "/api/oasis_comparison"):
             handler = FakeHandler(path)
