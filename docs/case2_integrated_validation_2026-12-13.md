@@ -22,11 +22,13 @@ The `case2-integrated-validation` workflow runs the same command and uploads the
 ### 1. ERA5 and instrumental data provenance
 
 - Acquires daily ERA5 inputs for Axsikent, Qanqa, Kesang Cave and Tonnel'naya Cave from the Open-Meteo Historical Weather API.
+- Queries NOAA GHCN-Daily station metadata and element inventories within 300 km of Axsikent and Qanqa; downloads the nearest eligible daily station files, retaining raw values and all measurement/quality/source flags.
 - Stores requested coordinates, returned grid coordinates, DEM elevation, model, variables, units, date coverage, request parameters, retrieval timestamp and SHA-256 manifest in the artifact.
 - Keeps ERA5 classified as gridded model reanalysis, not a weather-station observation or cave microclimate.
 - Legacy ERA5 caches and annual CSVs are not relabelled or overwritten.
 
 Official product reference: https://open-meteo.com/en/docs/historical-weather-api
+NOAA GHCN-Daily reference: https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily (DOI: 10.7289/V5D21VHZ)
 
 ### 2. Speleothem and tree-ring source matching
 
