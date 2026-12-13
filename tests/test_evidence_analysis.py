@@ -52,6 +52,24 @@ class EvidenceAnalysisTests(unittest.TestCase):
             "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
         )
 
+    def test_data_analysis_proxy_rows_are_scoped_to_selected_300_400_period(self):
+        result = build_data_analysis(300, 400)
+        proxy = result["speleothem_proxy_evidence"]
+        self.assertEqual(proxy["requested_period_ce"], {"start": 300, "end": 400})
+        self.assertEqual(proxy["requested_period_observations"], 4)
+        selected_series = [item for item in proxy["series"] if item["selected_observations"]]
+        self.assertEqual(len(selected_series), 2)
+        self.assertEqual(
+            {
+                (item["core_id"], item["proxy_id"], item["selected_observations"])
+                for item in selected_series
+            },
+            {
+                ("TON-2", "SPELEOTHEM_DELTA18O", 2),
+                ("TON-2", "SPELEOTHEM_DELTA13C", 2),
+            },
+        )
+
     def test_oasis_comparison_uses_open_ended_geography_registry(self):
         result = build_oasis_comparison(1998, 2014)
         self.assertEqual(result["status"], "EVIDENCE_INVENTORY_ONLY")
