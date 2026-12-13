@@ -283,6 +283,19 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
     blockers = []
     if calibrated == 0:
         blockers.append("No scientifically calibrated model is registered.")
+    blockers.append(
+        "Chronology uncertainty is incomplete: only 85/6,443 δ18O and "
+        "84/6,443 δ13C observations have unique exact-depth 2σ links; "
+        "a coherent cross-depth age-depth posterior/covariance is unavailable."
+    )
+    blockers.append(
+        "Legacy ERA5 site series are modelled context with unverified extraction "
+        "provenance, not station observations or ancient climate reconstructions."
+    )
+    blockers.append(
+        "Proxy-specific transfer functions and archive/season-specific calibration "
+        "remain unapproved; formula registry status is not scientific validation."
+    )
     if case17["numeric_comparison_performed"] is False:
         blockers.append(
             "Independent regional comparison is qualitative only; numerical "
@@ -308,6 +321,19 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
         "dataset_registry_count": len(datasets.get("datasets", [])),
         "case_status_count": len(case_rows),
         "case_status": case_rows,
+        "chronology_evidence": {
+            "d18o_source_value_matches": "6443/6443",
+            "d18o_unique_exact_depth_2sigma_links": 85,
+            "d13c_source_value_matches": "6443/6443",
+            "d13c_unique_exact_depth_2sigma_links": 84,
+            "tree_ring_annual_rows": 1313,
+            "tree_ring_year_span": "694–2006 CE",
+            "tree_ring_years_with_single_site": 326,
+            "tree_ring_site_records_missing_elevation": 4,
+            "uncertainty_model": "MARGINAL_REPORTED_2SIGMA_ONLY_NO_CROSS_DEPTH_COVARIANCE",
+            "bayesian_hierarchical_readiness": "BLOCKED",
+            "source_document": "docs/case12_13_proxy_chronology_formula_audit_2026-12-13.md",
+        },
         "case17_summary": {
             "status": case17["status"],
             "comparator_count": case17["comparator_count"],
@@ -427,6 +453,8 @@ def render_case19(report: dict[str, Any]) -> str:
         f"- Scientifically calibrated models: **{report['scientifically_calibrated_model_count']}**",
         f"- Formula/method families: **{report['formula_family_count']}**",
         f"- Dataset registry records: **{report['dataset_registry_count']}**",
+        f"- δ18O unique chronology links: **{report['chronology_evidence']['d18o_unique_exact_depth_2sigma_links']}/6,443**",
+        f"- δ13C unique chronology links: **{report['chronology_evidence']['d13c_unique_exact_depth_2sigma_links']}/6,443**",
         "",
         "## Case-by-case status (1–19)",
         "",
@@ -438,7 +466,23 @@ def render_case19(report: dict[str, Any]) -> str:
             f"| {row['case_id']} | {row['engineering_status']} | "
             f"{row['scientific_status']} | {'yes' if row['evidence_present'] else 'no'} |"
         )
-    lines.extend(["", "## Release blockers", ""])
+    lines.extend([
+        "",
+        "## Chronology evidence",
+        "",
+        f"- δ18O: {report['chronology_evidence']['d18o_source_value_matches']} source matches; "
+        f"{report['chronology_evidence']['d18o_unique_exact_depth_2sigma_links']}/6,443 unique exact-depth 2σ links.",
+        f"- δ13C: {report['chronology_evidence']['d13c_source_value_matches']} source matches; "
+        f"{report['chronology_evidence']['d13c_unique_exact_depth_2sigma_links']}/6,443 unique exact-depth 2σ links.",
+        f"- Tree rings: {report['chronology_evidence']['tree_ring_annual_rows']} annual rows "
+        f"({report['chronology_evidence']['tree_ring_year_span']}); "
+        f"{report['chronology_evidence']['tree_ring_years_with_single_site']} years have one site; "
+        f"{report['chronology_evidence']['tree_ring_site_records_missing_elevation']} site records lack elevation.",
+        "- Bayesian hierarchical readiness: BLOCKED; only marginal reported 2σ intervals are available, without cross-depth covariance.",
+        "",
+        "## Release blockers",
+        "",
+    ])
     lines.extend(f"- {item}" for item in report["release_blockers"])
     lines.extend(["", "## Preservation guarantees", ""])
     lines.extend(f"- {item}" for item in report["preservation_guarantees"])
