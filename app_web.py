@@ -1662,7 +1662,7 @@ function translateSiteName(nameStr) {
     .replace("Toshkent vohasi", "Tashkent Oasis")
     .replace("Samarqand / So'g'd", "Samarkand / Sogd")
     .replace("Buxoro vohasi", "Bukhara Oasis")
-    .replace(/Surxondaryo \\/ Baqtriya/g, "Surkhandarya / Bactria")
+    .replace(/Surxondaryo \/ Baqtriya/g, "Surkhandarya / Bactria")
     .replace("Xorazm vohasi", "Khorezm Oasis");
 }
 
