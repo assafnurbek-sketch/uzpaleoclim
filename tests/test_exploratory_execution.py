@@ -126,11 +126,15 @@ class ExploratoryExecutionTests(unittest.TestCase):
 
     def test_agro003_requires_actual_daily_input_not_synthetic_cycle(self):
         with self.assertRaisesRegex(ExploratoryCalculationBlocked, "365 or 366 source daily temperatures"):
-            run_exploratory_calculation(self.request("AGRO-003", {
-                "daily_temperature_c": [15] * 12,
-                "latitude": 40,
-                "mean_annual_temperature_c": 15,
-            }))
+            run_exploratory_calculation(self.request(
+                "AGRO-003",
+                {
+                    "daily_temperature_c": [15] * 12,
+                    "latitude": 40,
+                    "mean_annual_temperature_c": 15,
+                },
+                source_metadata=source_metadata(units="°C", temporal_support="daily"),
+            ))
         result = run_exploratory_calculation(self.request(
             "AGRO-003",
             {
