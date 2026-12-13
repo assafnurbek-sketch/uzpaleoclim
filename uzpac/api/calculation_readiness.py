@@ -9,6 +9,7 @@ import csv
 import json
 import math
 import re
+import statistics
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Sequence
@@ -77,6 +78,13 @@ def _documented_coverage(record: dict) -> tuple[int | None, int | None]:
     return None, None
 
 
+def _format_calendar_year(value: float) -> str:
+    year = int(round(value))
+    if year <= 0:
+        return f"{1 - year} BCE"
+    return f"{year} CE"
+
+
 def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
     relative_path = item.get("path")
     time_unit = item.get("time_unit")
@@ -101,7 +109,6 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
     ages: list[float] = []
     values: list[float] = []
     period_values: list[float] = []
-    period_years: list[float] = []
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream)
@@ -124,7 +131,6 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
                 values.append(value)
                 if start_ce <= year_ce <= end_ce:
                     period_values.append(value)
-                    period_years.append(year_ce)
     except (OSError, UnicodeError, csv.Error):
         return None
 
@@ -139,7 +145,7 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
             "min": round(min(series), 6),
             "max": round(max(series), 6),
             "mean": round(sum(series) / len(series), 6),
-            "sample_sd": round(__import__("statistics").stdev(series), 6) if len(series) > 1 else None,
+            "sample_sd": round(statistics.stdev(series), 6) if len(series) > 1 else None,
         }
 
     years = [float(bp_reference) - age * years_per_unit for age in ages]
@@ -148,7 +154,8 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
         "registered_age_column": registered_age_column,
         "age_column_used": age_column_used,
         "age_column_metadata_status": "REGISTRY_COLUMN_MISMATCH" if registered_age_column and registered_age_column != age_column_used else "MATCH_OR_NOT_RECORDED",
-        "nominal_ce_coverage": {"start": round(min(years), 2), "end": round(max(years), 2)},
+        "nominal_year_axis_coverage": {"start": round(min(years), 2), "end": round(max(years), 2)},
+        "nominal_calendar_coverage": {"start": _format_calendar_year(min(years)), "end": _format_calendar_year(max(years))},
         "full_series_statistics": stats(values),
         "requested_period_rows_nominal": len(period_values),
         "requested_period_statistics_nominal": stats(period_values),
@@ -170,8 +177,8 @@ def _data_analysis_inventory(start_ce: int, end_ce: int) -> dict:
         proxy_summary = _proxy_statistics(item, start_ce, end_ce) if item.get("provenance_class") == "PROXY" else None
         first, last = _documented_coverage(item)
         if (first is None or last is None) and proxy_summary:
-            first = int(proxy_summary["nominal_ce_coverage"]["start"])
-            last = int(proxy_summary["nominal_ce_coverage"]["end"])
+            first = int(proxy_summary["nominal_year_axis_coverage"]["start"])
+            last = int(proxy_summary["nominal_year_axis_coverage"]["end"])
         if first is None or last is None:
             coverage_status = "NOT_DOCUMENTED"
         elif last < start_ce or first > end_ce:
