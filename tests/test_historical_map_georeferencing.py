@@ -10,6 +10,7 @@ class HistoricalMapGeoreferencingTests(unittest.TestCase):
             "map_date": "1914",
             "map_scale": "1:500000",
             "target_crs": "EPSG:32642",
+            "target_crs_units": "metre",
             "licence": "research-use-pending",
             "map_sheet_or_plate": "sheet 1",
             "gcps": [
@@ -27,6 +28,11 @@ class HistoricalMapGeoreferencingTests(unittest.TestCase):
         gcps, checks = validate_control_points(self.metadata)
         self.assertEqual(len(gcps), 3)
         self.assertEqual(len(checks), 2)
+
+    def test_non_metric_target_crs_is_blocked(self):
+        self.metadata["target_crs_units"] = "degree"
+        with self.assertRaisesRegex(ValueError, "projected metre units"):
+            validate_control_points(self.metadata)
 
     def test_missing_independent_check_points_are_blocked(self):
         self.metadata["check_points"] = []
