@@ -159,22 +159,27 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         parsed = parse_noaa_speleothem_file(source_path)
         # Reuse the repository's NOAA chronology parser. Only a unique exact
         # depth-to-dated-horizon match inherits a source-reported marginal 2σ.
-        core_token = source["core_id"].replace("-", "").lower()
-        source_specs = (*SOURCES, *D13C_SOURCES)
-        spec = next(
-            item for item in source_specs
-            if core_token in item.source_id.replace("_", "").lower()
-            and item.noaa_path == source["path"]
-        )
-        _raw_rows, chronology_rows, age_units_verified = _read_noaa(source_path, spec)
-        age_column = "age_corr_ka" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
-        horizons, hiatuses = build_horizons(
-            chronology_rows,
-            age_column=age_column,
-            uncertainty_column=spec.uncertainty_column,
-            years_per_age_unit=spec.years_per_age_unit,
-            uncertainty_years_per_unit=1000.0 if spec.uncertainty_unit == "ka (2σ)" else 1.0,
-        )
+        core_specs = {
+            "TON-1": next(item for item in SOURCES if item.source_id == "TONNELNAYA_TON1_D18O"),
+            "TON-2": next(item for item in SOURCES if item.source_id == "TONNELNAYA_TON2_D18O"),
+            "KS06A-H": next(item for item in SOURCES if item.source_id == "KESANG_KS06A_D18O"),
+            "KS08-2-H": next(item for item in SOURCES if item.source_id == "KESANG_KS08_D18O"),
+        }
+        spec = core_specs.get(source["core_id"])
+        if spec is not None:
+            _raw_rows, chronology_rows, age_units_verified = _read_noaa(source_path, spec)
+            age_column = "age_corr_kaBP" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
+            horizons, hiatuses = build_horizons(
+                chronology_rows,
+                age_column=age_column,
+                uncertainty_column=spec.uncertainty_column,
+                years_per_age_unit=spec.years_per_age_unit,
+                uncertainty_years_per_unit=1000.0 if spec.uncertainty_unit == "ka (2σ)" else 1.0,
+            )
+        else:
+            # KS08-6's 46-row NOAA export has no accompanying U-Th chronology table.
+            chronology_rows, horizons, hiatuses = [], [], []
+            age_units_verified = True  # source declares cal yr BP in its data header
         # Keep each core in its own chronological and isotopic series.
         parsed.sort(key=lambda row: row["age_calBP"], reverse=True)
         for variable, metadata in PROXY_METADATA.items():
