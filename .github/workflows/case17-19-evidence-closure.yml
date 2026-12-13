@@ -43,6 +43,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: case17-19-evidence-and-scientific-closure
-          path: \${{ runner.temp }}/case17-19-evidence-closure
+          path: ${{ runner.temp }}/case17-19-evidence-closure
           if-no-files-found: error
           retention-days: 90
