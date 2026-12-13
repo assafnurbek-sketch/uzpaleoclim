@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,24 @@ def validate_registry() -> list[str]:
         return errors + ["formulas must be a non-empty list"]
     if payload.get("formula_count") != len(formulas):
         errors.append("formula_count does not match formulas length")
+    inventory_note = payload.get("policy", {}).get("formula_inventory_note")
+    inventory_total = (
+        re.search(r"\btotal\s+(\d+)\b", inventory_note, flags=re.IGNORECASE)
+        if isinstance(inventory_note, str) else None
+    )
+    if inventory_total is None or int(inventory_total.group(1)) != len(formulas):
+        errors.append("formula_inventory_note total does not match formulas length")
+    breakdown = payload.get("policy", {})
+    breakdown_keys = (
+        "phase2_formula_method_families",
+        "phase3_phase4_method_extensions",
+        "later_method_extensions",
+    )
+    breakdown_values = [breakdown.get(key) for key in breakdown_keys]
+    if any(type(value) is not int or value < 0 for value in breakdown_values):
+        errors.append("formula inventory breakdown values must be non-negative integers")
+    elif sum(breakdown_values) != len(formulas):
+        errors.append("formula inventory breakdown does not match formulas length")
 
     modes = payload.get("calculation_modes")
     expected_modes = {"data_analysis", "exploratory_reconstruction", "scientific_reconstruction"}
