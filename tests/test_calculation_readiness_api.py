@@ -1,0 +1,86 @@
+import unittest
+
+from uzpac.api.calculation_readiness import assess_calculation_readiness
+
+
+class CalculationReadinessApiTests(unittest.TestCase):
+    def test_default_data_analysis_reports_48_formulas_and_dataset_inventory(self):
+        result = assess_calculation_readiness({})
+        self.assertEqual(result["mode"], "data_analysis")
+        self.assertEqual(result["request_scope"]["formula_count"], 48)
+        self.assertEqual(len(result["formula_diagnostics"]), 48)
+        self.assertEqual(result["request_scope"]["input_verification"], "NOT_PERFORMED")
+        self.assertEqual(result["data_analysis"]["dataset_count"], 25)
+        self.assertEqual(result["data_analysis"]["requested_period_ce"], {"start": 300, "end": 400})
+        self.assertEqual(result["data_analysis"]["calibration"]["scientifically_calibrated_models"], 0)
+        ks06a = next(item for item in result["data_analysis"]["datasets"] if item["dataset_id"] == "UZPAC-KS06A-D18O")
+        self.assertEqual(ks06a["proxy_statistics"]["full_series_statistics"]["n"], 134)
+        self.assertEqual(ks06a["proxy_statistics"]["requested_period_rows_nominal"], 0)
+        self.assertEqual(ks06a["proxy_statistics"]["chronology_uncertainty"], "NOT_FULLY_PROPAGATED")
+        self.assertEqual(ks06a["proxy_statistics"]["age_column_metadata_status"], "REGISTRY_COLUMN_MISMATCH")
+        self.assertEqual(ks06a["coverage_for_requested_period"], "NO_OVERLAP")
+        self.assertEqual(ks06a["proxy_statistics"]["nominal_calendar_coverage"], {"start": "7941 BCE", "end": "1621 BCE"})
+        ton2 = next(item for item in result["data_analysis"]["datasets"] if item["dataset_id"] == "UZPAC-TON2-PROXY")
+        self.assertEqual(ton2["proxy_statistics"]["requested_period_rows_nominal"], 2)
+        guliya = next(item for item in result["data_analysis"]["datasets"] if item["dataset_id"] == "UZPAC-GULIYA-ICE")
+        self.assertEqual(guliya["coverage_for_requested_period"], "NO_OVERLAP")
+        self.assertFalse(result["execution_allowed"])
+        self.assertFalse(result["ready_to_execute"])
+        self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
+
+    def test_data_analysis_marks_unknown_coverage_as_not_documented(self):
+        result = assess_calculation_readiness({"start": ["300"], "end": ["400"]})
+        unknown = [
+            item for item in result["data_analysis"]["datasets"]
+            if item["coverage_for_requested_period"] == "NOT_DOCUMENTED"
+        ]
+        self.assertTrue(unknown)
+        self.assertIn("does not prove absence", result["data_analysis"]["interpretation"])
+
+    def test_exploratory_mode_requires_opt_in_and_formula_allowlist(self):
+        result = assess_calculation_readiness({
+            "mode": ["exploratory_reconstruction"],
+            "formula_ids": ["TR-004"],
+        })
+        self.assertFalse(result["policy_eligible"])
+        self.assertTrue(any("opt-in" in item for item in result["blockers"]))
+        self.assertFalse(result["execution_allowed"])
+
+    def test_explicit_exploratory_opt_in_never_enables_execution(self):
+        result = assess_calculation_readiness({
+            "mode": ["exploratory_reconstruction"],
+            "formula_ids": ["TR-004"],
+            "explicit_opt_in": ["true"],
+        })
+        self.assertTrue(result["policy_eligible"])
+        self.assertEqual(result["output_classification"], "EXPLORATORY_ONLY_NOT_EXECUTED")
+        self.assertFalse(result["ready_to_execute"])
+        self.assertFalse(result["execution_allowed"])
+        self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
+
+    def test_client_cannot_assert_inputs_verified(self):
+        with self.assertRaisesRegex(ValueError, "server-controlled"):
+            assess_calculation_readiness({
+                "mode": ["data_analysis"],
+                "inputs_verified": ["true"],
+            })
+
+    def test_invalid_mode_duplicate_parameters_and_period_fail_closed(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported calculation mode"):
+            assess_calculation_readiness({"mode": ["invented_mode"]})
+        with self.assertRaisesRegex(ValueError, "at most once"):
+            assess_calculation_readiness({"mode": ["data_analysis", "scientific_reconstruction"]})
+        with self.assertRaisesRegex(ValueError, "start must be less than"):
+            assess_calculation_readiness({"start": ["400"], "end": ["300"]})
+
+    def test_scientific_mode_is_blocked_without_formula_ids_and_evidence(self):
+        result = assess_calculation_readiness({
+            "mode": ["scientific_reconstruction"],
+        })
+        self.assertFalse(result["policy_eligible"])
+        self.assertFalse(result["execution_allowed"])
+        self.assertTrue(result["blockers"])
+
+
+if __name__ == "__main__":
+    unittest.main()

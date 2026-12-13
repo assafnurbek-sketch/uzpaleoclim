@@ -17,6 +17,7 @@ from soil_self_healing import get_soilgrids_profile
 from provenance_runtime import ProvenanceRun
 from uzpac.api.security import resolve_result_download
 from uzpac.api.requests import parse_analysis_query, parse_compare_query
+from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.errors import (
     APIError,
     InternalAnalysisError,
@@ -3602,7 +3603,32 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
             return
 
+        elif parsed.path == "/api/calculation_readiness":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                readiness = assess_calculation_readiness(qs)
+                payload = json.dumps(readiness, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except ValueError as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/calculation_readiness", exc)
+
         elif parsed.path == "/api/run_all":
+            # Deactivated by Case 6: this legacy endpoint could expose unvalidated
+            # reconstruction outputs. Keep the implementation below in history,
+            # but route users to the guarded three-mode readiness API.
+            self._send_api_error(UpstreamDataUnavailable(
+                "Legacy all-in-one calculation is disabled. Use /api/calculation_readiness "
+                "to inspect data coverage and scientific readiness."
+            ))
+            return
             qs = urllib.parse.parse_qs(parsed.query)
             try:
                 request = parse_analysis_query(qs)
