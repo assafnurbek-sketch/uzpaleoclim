@@ -2978,33 +2978,15 @@ function renderDataAnalysisReport(data) {
     "δ18O qadimgi yog‘in suvi izotop tarkibi, namlik manbai va atmosfera sirkulyatsiyasi haqida dalil beradi. δ13C mahalliy gidroekologik sharoitlar haqida ma’lumot beradi. Bu ko‘rsatkichlar bevosita harorat (°C) yoki yog‘in miqdori (mm) emas.",
     "δ18O provides evidence about past precipitation-water isotopic composition, moisture source and atmospheric circulation. δ13C reflects local hydroecological conditions. Neither proxy is a direct measurement of temperature (°C) or precipitation amount (mm)."
   );
-  const conclusionParts = [];
-  if (overlapping.length) {
-    conclusionParts.push(tr(
-      "Tanlangan davr uchun reyestrda " + overlapping.length + " ta dataset qamrovi mos deb belgilangan.",
-      overlapping.length + " dataset(s) in the registry are marked as overlapping the selected period."
-    ));
-  } else {
-    conclusionParts.push(tr(
-      "Tanlangan davr uchun qamrovi tasdiqlangan dataset topilmadi. Bu ma’lumot umuman mavjud emasligini anglatmaydi; reyestrda mos qamrov qayd etilmagan.",
-      "No dataset is currently documented as covering the selected period. This does not prove that no evidence exists; the registry has no confirmed matching coverage."
-    ));
-  }
-  conclusionParts.push(tr(
-    "Ilmiy kalibrlangan transfer modellari: " + (calibration.scientifically_calibrated_models ?? 0) + ". Shu sababli qadimgi harorat yoki yog‘in qiymatlari ilmiy rekonstruksiya sifatida chiqarilmaydi.",
-    "Scientifically calibrated transfer models: " + (calibration.scientifically_calibrated_models ?? 0) + ". Therefore, ancient temperature or precipitation values are not presented as a validated reconstruction."
-  ));
-  if (Number(proxy.requested_period_observations || 0) > 0) {
-    conclusionParts.push(tr(
-      "Tanlangan davrda " + fmt(proxy.requested_period_observations) + " ta speleotem proksi qaydi mavjud; ular alohida yadro va izotop qatorlari bo‘yicha tavsifiy talqin qilinadi.",
-      fmt(proxy.requested_period_observations) + " speleothem proxy record(s) occur in the selected period; they are interpreted descriptively by separate core and isotope series."
-    ));
-  } else {
-    conclusionParts.push(tr(
-      "Tanlangan davrda speleotem kuzatuvlari aniqlanmadi; boshqa davr ma’lumotlari bu davrga ko‘chirilmaydi.",
-      "No speleothem observations were identified in the selected period; observations from other periods are not transferred into it."
-    ));
-  }
+  const synthesis = data.analysis_conclusion || {};
+  const localizedSynthesis = synthesis.conclusions?.[isEn ? "en" : "uz"] || {};
+  const synthesisSections = localizedSynthesis.sections || [];
+  const conclusionParts = localizedSynthesis.summary || [];
+  const synthesisHtml = synthesisSections.map(section =>
+    "<section><h4>" + esc(section.title || "") + "</h4><ul>" +
+    (section.items || []).map(item => "<li>" + esc(item) + "</li>").join("") +
+    "</ul></section>"
+  ).join("");
 
   const detailsDatasets = datasets.map(item => {
     const issues = (item.known_issues || []).map(issue => "<li>" + esc(issue) + "</li>").join("");
@@ -3044,8 +3026,9 @@ function renderDataAnalysisReport(data) {
       esc(fmt(proxy.total_core_isotope_series)) + '</p>' +
       '<p>' + esc(interpretation) + '</p><ul>' + (seriesRows.length ? seriesRows.join("") :
         '<li>' + tr("Tanlangan davrda mos proksi qatori yo‘q.","No matching proxy series in the selected period.") + '</li>') + '</ul>' +
-      '<h4>' + tr("Ilmiy xulosa","Scientific conclusion") + '</h4>' +
-      '<ol>' + conclusionParts.map(item => '<li>' + esc(item) + '</li>').join("") + '</ol>' +
+      '<h4>' + tr("Algoritm asosida tahlil va xulosa","Algorithmic analysis and conclusion") + '</h4>' +
+      '<p><b>' + esc(localizedSynthesis.status_label || "—") + '</b></p>' +
+      synthesisHtml +
       '<p><b>' + tr("Hisoblash holati: ","Calculation status: ") + '</b>' +
       esc(data.calculation_executed ? tr("Hisoblash bajarilgan","Calculation executed") : tr("Tavsifiy tahlil; paleoiqlim rekonstruksiyasi bajarilmagan","Descriptive analysis; no palaeoclimate reconstruction performed")) + '</p>' +
       '<details><summary>' + tr("To‘liq dataset reyestri","Full dataset registry") + ' (' + datasets.length + ')</summary><ul>' + detailsDatasets + '</ul></details>' +
