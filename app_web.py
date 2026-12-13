@@ -3001,7 +3001,7 @@ function renderDataAnalysisReport(data) {
   const synthesis = data.analysis_conclusion || {};
   const localizedSynthesis = synthesis.conclusions?.[isEn ? "en" : "uz"] || {};
   const synthesisText = localizedSynthesis.text || "";
-  const synthesisHtml = synthesisText ? "<p class=\"scientific-conclusion-prose\">" + esc(synthesisText) + "</p>" : "";
+  const synthesisHtml = synthesisText ? '<p class="scientific-conclusion-prose">' + esc(synthesisText) + '</p>' : "";
 
   const detailsDatasets = datasets.map(item => {
     const issues = (item.known_issues || []).map(issue => "<li>" + esc(issue) + "</li>").join("");
