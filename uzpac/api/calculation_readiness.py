@@ -67,7 +67,7 @@ def _documented_coverage(record: dict) -> tuple[int | None, int | None]:
     end = record.get("coverage_end_ce")
     if isinstance(start, int) and isinstance(end, int) and start <= end:
         return start, end
-    coverage = record.get("nominal_coverage")
+    coverage = record.get("nominal_coverage") or record.get("status")
     if isinstance(coverage, str):
         match = re.search(r"(-?\d{3,4})\s*[-–]\s*(-?\d{3,4})", coverage)
         if match:
@@ -161,14 +161,17 @@ def _data_analysis_inventory(start_ce: int, end_ce: int) -> dict:
     for item in datasets:
         if not isinstance(item, dict):
             continue
+        proxy_summary = _proxy_statistics(item, start_ce, end_ce) if item.get("provenance_class") == "PROXY" else None
         first, last = _documented_coverage(item)
+        if (first is None or last is None) and proxy_summary:
+            first = int(proxy_summary["nominal_ce_coverage"]["start"])
+            last = int(proxy_summary["nominal_ce_coverage"]["end"])
         if first is None or last is None:
             coverage_status = "NOT_DOCUMENTED"
         elif last < start_ce or first > end_ce:
             coverage_status = "NO_OVERLAP"
         else:
             coverage_status = "OVERLAP"
-        proxy_summary = _proxy_statistics(item, start_ce, end_ce) if item.get("provenance_class") == "PROXY" else None
         inventory.append({
             "dataset_id": item.get("dataset_id") or item.get("id") or "UNNAMED_DATASET",
             "path": item.get("path") or item.get("paths") or item.get("source_file"),
