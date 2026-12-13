@@ -43,9 +43,14 @@ def _metadata_blockers(metadata: Any, label: str) -> list[str]:
         for field in _REQUIRED_METADATA
         if not isinstance(metadata.get(field), str) or not metadata[field].strip()
     ]
-    if metadata.get("provenance_status") not in _ALLOWED_PROVENANCE:
+    provenance_status = metadata.get("provenance_status")
+    if not isinstance(provenance_status, str) or provenance_status not in _ALLOWED_PROVENANCE:
         blockers.append(f"{label}: provenance_status must be VERIFIED.")
-    if metadata.get("calibration_status") not in _ALLOWED_CALIBRATION:
+    calibration_status = metadata.get("calibration_status")
+    if (
+        not isinstance(calibration_status, str)
+        or calibration_status not in _ALLOWED_CALIBRATION
+    ):
         blockers.append(
             f"{label}: calibration_status must be "
             "ELIGIBLE_FOR_EXPLORATORY_MODELING."
@@ -79,12 +84,16 @@ def assess_ml_training_readiness(
 
     blockers: list[str] = []
     try:
-        clean_years = [int(year) for year in years]
-    except (TypeError, ValueError):
-        clean_years = []
+        raw_years = list(years)
+    except TypeError:
+        raw_years = []
+    clean_years = [
+        year for year in raw_years
+        if isinstance(year, int) and not isinstance(year, bool)
+    ]
     if (
         not clean_years
-        or any(isinstance(year, bool) for year in years)
+        or len(clean_years) != len(raw_years)
         or any(right <= left for left, right in zip(clean_years, clean_years[1:]))
     ):
         blockers.append("Years must be non-empty, unique, strictly increasing calendar years.")
