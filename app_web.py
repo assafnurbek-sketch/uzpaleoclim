@@ -17,6 +17,7 @@ from ml_paleo_ensemble import run_ml_reconstruction
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence
+from uzpac.api.analysis_interpretation import build_analysis_interpretation_report
 from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
@@ -1010,6 +1011,7 @@ initUzpSidebarAndInfo();
 
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
+  <section id="analysisInterpretationReport" class="card" aria-live="polite" style="display:none;margin:14px 0;padding:18px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;"></section>
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
     <h3 style="margin-top:0;">G‘or izotop proksilari / Speleothem isotope proxies</h3>
     <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Faqat yuqorida tanlangan davr ichidagi manba kuzatuvlari olinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
@@ -1816,6 +1818,7 @@ function applyLangToDom() {
     if (el) el.placeholder = tStr(key);
   });
   if (lastAnalysisData) renderAnalysisData(lastAnalysisData);
+  if (lastInterpretationReport) renderAnalysisInterpretationReport(lastInterpretationReport);
   if (lastCompareData) renderCompareData(lastCompareData);
   if (lastFeedbackItems) renderFeedbackItems(lastFeedbackItems);
   if (document.getElementById("sourcesView").style.display === "block") renderSourcesCards();
@@ -2923,6 +2926,199 @@ async function readApiJson(resp) {
   return data;
 }
 
+let lastInterpretationReport = null;
+let lastAnalysisReportPayload = null;
+
+const REPORT_I18N = {
+  uz: {
+    title: "Tahlil natijalari va ilmiy xulosa",
+    subtitle: "Tanlangan davr bo‘yicha manba ma’lumotlari, qamrov va ilmiy cheklovlarning izohli hisoboti.",
+    status: "Hisobot maqomi",
+    scientificStatus: "Ilmiy rekonstruksiya maqomi",
+    metrics: "Asosiy ko‘rsatkichlar",
+    findings: "Natijalar izohi",
+    conclusions: "Xulosalar",
+    proxies: "Speleotema proksi qatorlari",
+    datasets: "Ma’lumotlar to‘plamlari",
+    regional: "Hududiy dalillar",
+    nextSteps: "Keyingi ilmiy vazifalar",
+    method: "Hisobot metodikasi",
+    details: "Texnik ma’lumotlar (JSON)",
+    noProxy: "Tanlangan davrda statistikasi mavjud proksi qatori topilmadi.",
+    dataset: "Ma’lumot to‘plami",
+    sourceType: "Manba turi",
+    sourceStatus: "Manba holati",
+    coverage: "Davr qamrovi",
+    rows: "Qatorlar",
+    site: "Yodgorlik / obyekt",
+    core: "Yadro",
+    proxy: "Proksi",
+    n: "Kuzatuvlar",
+    mean: "O‘rtacha",
+    sd: "Standart og‘ish",
+    min: "Minimum",
+    max: "Maksimum",
+    allowed: "Raqamli taqqoslashga ruxsat",
+    yes: "Ha",
+    no: "Yo‘q",
+    candidates: "Mansubligi tasdiqlanmagan yodgorlik nomzodlari",
+    sources: "Manbalar reyestri",
+    reviewed: "Ko‘rib chiqilgan manbalar",
+    formulas: "Formula diagnostikasi",
+    diagnostics: "Faqat diagnostika",
+    blockedFormulas: "Ilmiy da’vo uchun bloklangan",
+    noData: "Ma’lumot mavjud emas",
+    exploratory: "Tavsifiy / izlanish bosqichi",
+    validated: "Mustaqil validatsiyadan o‘tgan",
+    blocked: "Ilmiy rekonstruksiya bloklangan",
+    warning: "Diqqat",
+    info: "Ma’lumot",
+    rowsNotKnown: "Qayd etilmagan"
+  },
+  en: {
+    title: "Analysis results and scientific conclusions",
+    subtitle: "An interpreted report of source data, coverage, and scientific limitations for the selected period.",
+    status: "Report status",
+    scientificStatus: "Scientific reconstruction status",
+    metrics: "Key indicators",
+    findings: "Interpretation of results",
+    conclusions: "Conclusions",
+    proxies: "Speleothem proxy series",
+    datasets: "Datasets",
+    regional: "Regional evidence",
+    nextSteps: "Next scientific tasks",
+    method: "Report method",
+    details: "Technical details (JSON)",
+    noProxy: "No proxy series with observations in the selected period were found.",
+    dataset: "Dataset",
+    sourceType: "Source type",
+    sourceStatus: "Source status",
+    coverage: "Period coverage",
+    rows: "Rows",
+    site: "Site",
+    core: "Core",
+    proxy: "Proxy",
+    n: "Observations",
+    mean: "Mean",
+    sd: "Standard deviation",
+    min: "Minimum",
+    max: "Maximum",
+    allowed: "Numerical comparison allowed",
+    yes: "Yes",
+    no: "No",
+    candidates: "Archaeological site candidates without confirmed membership",
+    sources: "Source catalogue",
+    reviewed: "Reviewed sources",
+    formulas: "Formula diagnostics",
+    diagnostics: "Diagnostics only",
+    blockedFormulas: "Blocked from scientific claims",
+    noData: "No data available",
+    exploratory: "Descriptive / exploratory",
+    validated: "Independently validated",
+    blocked: "Scientific reconstruction blocked",
+    warning: "Caution",
+    info: "Information",
+    rowsNotKnown: "Not recorded"
+  }
+};
+
+function reportEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[ch]));
+}
+
+function reportText(value) {
+  if (value && typeof value === "object") return value[currentLang] || value.uz || value.en || "";
+  return value ?? "";
+}
+
+function reportNumber(value, digits=3) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return REPORT_I18N[currentLang].rowsNotKnown;
+  return new Intl.NumberFormat(currentLang === "en" ? "en-GB" : "uz-UZ", {
+    maximumFractionDigits: digits
+  }).format(value);
+}
+
+function reportStatusLabel(status) {
+  const labels = REPORT_I18N[currentLang];
+  if (status === "VALIDATED") return labels.validated;
+  if (status === "BLOCKED") return labels.blocked;
+  return labels.exploratory;
+}
+
+function renderAnalysisInterpretationReport(report) {
+  const panel = document.getElementById("analysisInterpretationReport");
+  if (!panel || !report) return;
+  const labels = REPORT_I18N[currentLang] || REPORT_I18N.uz;
+  const period = report.requested_period_ce || {};
+  const metrics = (report.metrics || []).map(item => `
+    <article style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;background:#f8fafc;min-width:0;">
+      <div style="font-size:12px;color:#475569;">${reportEscape(reportText(item.label))}</div>
+      <div style="font-size:25px;font-weight:750;color:#0f172a;margin:5px 0;">${reportEscape(reportNumber(item.value,0))}</div>
+      <div style="font-size:11px;color:#64748b;line-height:1.45;">${reportEscape(reportText(item.explanation))}</div>
+    </article>`).join("");
+  const findings = (report.findings || []).map(item => `
+    <article style="border-left:4px solid ${item.level === "blocked" || item.level === "warning" ? "#d97706" : "#64748b"};padding:10px 12px;background:#f8fafc;border-radius:7px;margin:8px 0;">
+      <strong>${reportEscape(reportText(item.title))}</strong>
+      <p style="margin:5px 0 0;line-height:1.55;">${reportEscape(reportText(item.text))}</p>
+    </article>`).join("");
+  const conclusions = (report.conclusions || []).map(item => `
+    <article style="padding:12px;border:1px solid #e2e8f0;border-radius:9px;margin:8px 0;">
+      <strong>${reportEscape(reportText(item.title))}</strong>
+      <p style="margin:5px 0 0;line-height:1.55;">${reportEscape(reportText(item.text))}</p>
+    </article>`).join("");
+  const proxyRows = (report.proxy_series || []).map(item => `
+    <tr>
+      <td>${reportEscape(item.site_id)}</td><td>${reportEscape(item.core_id)}</td>
+      <td>${reportEscape(item.proxy_id)}</td><td style="text-align:right">${reportEscape(reportNumber(item.n,0))}</td>
+      <td style="text-align:right">${reportEscape(reportNumber(item.mean))}</td>
+      <td style="text-align:right">${reportEscape(reportNumber(item.sd))}</td>
+      <td style="text-align:right">${reportEscape(reportNumber(item.minimum))} – ${reportEscape(reportNumber(item.maximum))}</td>
+      <td>${reportEscape(item.measurement_unit || "")}</td>
+    </tr>`).join("");
+  const datasetRows = (report.datasets || []).map(item => `
+    <tr>
+      <td>${reportEscape(item.dataset_id)}</td><td>${reportEscape(item.provenance_class)}</td>
+      <td>${reportEscape(item.status)}</td><td>${reportEscape(item.coverage)}</td>
+      <td style="text-align:right">${reportEscape(item.rows ?? labels.rowsNotKnown)}</td>
+    </tr>`).join("");
+  const regional = report.regional_summary || {};
+  const formula = report.formula_summary || {};
+  const rawDetails = lastAnalysisReportPayload ? JSON.stringify(lastAnalysisReportPayload, null, 2) : "{}";
+  panel.innerHTML = `
+    <header style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 5px;font-size:21px;">${labels.title}</h2>
+        <p style="margin:0;color:#64748b;font-size:13px;">${labels.subtitle}</p>
+        <p style="margin:8px 0 0;font-weight:650;">${reportEscape(period.start)}–${reportEscape(period.end)} CE</p>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+        <span style="padding:6px 10px;border-radius:16px;background:#e2e8f0;color:#334155;font-size:12px;font-weight:700;">${labels.status}: ${reportEscape(reportStatusLabel(report.status))}</span>
+        <span style="padding:6px 10px;border-radius:16px;background:#ffedd5;color:#9a3412;font-size:12px;font-weight:700;">${labels.scientificStatus}: ${reportEscape(reportStatusLabel(report.scientific_reconstruction_status))}</span>
+      </div>
+    </header>
+    <h3 style="margin:20px 0 9px;font-size:16px;">${labels.metrics}</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px;">${metrics}</div>
+    <h3 style="margin:20px 0 9px;font-size:16px;">${labels.findings}</h3>${findings}
+    <h3 style="margin:20px 0 9px;font-size:16px;">${labels.conclusions}</h3>${conclusions}
+    <h3 style="margin:20px 0 9px;font-size:16px;">${labels.proxies}</h3>
+    ${proxyRows ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.site}</th><th>${labels.core}</th><th>${labels.proxy}</th><th>${labels.n}</th><th>${labels.mean}</th><th>${labels.sd}</th><th>${labels.min}–${labels.max}</th><th>Unit</th></tr></thead><tbody>${proxyRows}</tbody></table></div>` : `<p style="color:#64748b;">${labels.noProxy}</p>`}
+    <h3 style="margin:20px 0 9px;font-size:16px;">${labels.datasets}</h3>
+    <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.dataset}</th><th>${labels.sourceType}</th><th>${labels.sourceStatus}</th><th>${labels.coverage}</th><th>${labels.rows}</th></tr></thead><tbody>${datasetRows}</tbody></table></div>
+    <h3 style="margin:20px 0 9px;font-size:16px;">${labels.regional}</h3>
+    <p style="line-height:1.6;">${labels.allowed}: <strong>${regional.comparison_allowed ? labels.yes : labels.no}</strong><br>
+    ${labels.candidates}: <strong>${reportEscape(reportNumber(regional.candidate_sites_unresolved,0))}</strong><br>
+    ${labels.sources}: <strong>${reportEscape(reportNumber(regional.source_catalog_entries,0))}</strong>; ${labels.reviewed}: <strong>${reportEscape(reportNumber(regional.reviewed_sources,0))}</strong></p>
+    <p style="font-size:12px;color:#475569;">${labels.formulas}: ${reportEscape(reportNumber(formula.count,0))}; ${labels.diagnostics}: ${reportEscape(reportNumber(formula.diagnostics_only,0))}; ${labels.blockedFormulas}: ${reportEscape(reportNumber(formula.blocked_from_scientific_claims,0))}.</p>
+    <h3 style="margin:20px 0 9px;font-size:16px;">${labels.nextSteps}</h3>
+    <ol style="padding-left:22px;line-height:1.6;">${(report.next_steps || []).map(item => `<li style="margin:6px 0;">${reportEscape(reportText(item.text))}</li>`).join("")}</ol>
+    <p style="font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:10px;">${reportEscape(reportText(report.method_note))}</p>
+    <details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:650;">${labels.details}</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#0f172a;color:#e2e8f0;padding:12px;border-radius:8px;font-size:11px;">${reportEscape(rawDetails)}</pre></details>
+  `;
+  panel.style.display = "block";
+}
+
 function renderDataAnalysisReport(data) {
   const panel = document.getElementById("calculationReadinessPanel");
   const inventory = data.data_analysis || {};
@@ -3172,9 +3368,12 @@ async function runAll() {
     end: String(endYear)
   });
   try {
-    const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
-    const data = await readApiJson(resp);
-    renderDataAnalysisReport(data);
+    const resp = await fetch("/api/analysis_report?" + q.toString(), {cache:"no-store"});
+    const payload = await readApiJson(resp);
+    lastAnalysisReportPayload = payload;
+    lastInterpretationReport = payload.report;
+    renderAnalysisInterpretationReport(payload.report);
+    renderDataAnalysisReport(payload.analysis);
     await analyzeSpeleothemProxyEvidence();
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
