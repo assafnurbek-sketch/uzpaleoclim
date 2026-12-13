@@ -1,4 +1,6 @@
 from __future__ import annotations
+# Ruff exceptions: retain compact test assertions in this focused regression module.
+# ruff: noqa: E401, E701, E702
 import hashlib
 import json
 import tempfile
