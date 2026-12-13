@@ -145,7 +145,7 @@ class Case2PipelineReportTests(unittest.TestCase):
             "formula_registry": {"formula_count": 48, "scientifically_verified_count": 0},
         }
         markdown = render_markdown(report)
-        self.assertIn("Synthetic/modelled truth tests software behaviour", markdown)
+        self.assertIn("Not empirical validation.", markdown)
         self.assertIn("BLOCKED_FOR_PALEOCLIMATE_OUTPUT", markdown)
         self.assertIn("not station observations", markdown)
 
