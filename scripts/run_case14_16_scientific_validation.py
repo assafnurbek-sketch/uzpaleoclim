@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Read-only Case 14–16 integration of Phase 3/4/6/7 CI evidence."""
 from __future__ import annotations
-import argparse, hashlib, json, statistics
+import argparse
+import hashlib
+import json
+import statistics
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -68,10 +71,14 @@ def build_report(input_root: Path) -> dict[str, Any]:
                  + int(backtest.get("scientifically_validated_model_count", 0)))
     coverage_ok = all(v >= 0.90 for v in coverages)
     blockers = []
-    if validated == 0: blockers.append("No Phase 3/4 model is scientifically validated.")
-    if any(v != "READY" for v in bayes_status.values()): blockers.append("Bayesian hierarchical proxy readiness remains blocked.")
-    if not coverage_ok: blockers.append("Synthetic PPE 90% intervals fail nominal empirical coverage.")
-    if excluded: blockers.append("Some proxy families remain NOT_ESTIMABLE.")
+    if validated == 0:
+        blockers.append("No Phase 3/4 model is scientifically validated.")
+    if any(v != "READY" for v in bayes_status.values()):
+        blockers.append("Bayesian hierarchical proxy readiness remains blocked.")
+    if not coverage_ok:
+        blockers.append("Synthetic PPE 90% intervals fail nominal empirical coverage.")
+    if excluded:
+        blockers.append("Some proxy families remain NOT_ESTIMABLE.")
     hashes = [{"path": p, "sha256": sha256(root / p)} for p in INPUTS.values()]
     return {
         "schema_version": "1.0.0",
