@@ -31,11 +31,22 @@ def validate(registry: dict, radar: dict) -> list[str]:
     scope = registry.get("scope", {})
     if scope.get("country_code") != "UZ":
         errors.append("scope.country_code must be UZ")
+    geometry_contract = registry.get("geometry_record_contract", {})
+    required_geometry_fields = set(geometry_contract.get("required_fields", []))
+    if not required_geometry_fields:
+        errors.append("geometry_record_contract.required_fields must be declared")
     for region in regions:
         if region.get("geometry_status") not in ALLOWED_GEOMETRY_STATUS:
             errors.append(f"{region.get('id')}: invalid geometry_status")
-        if region.get("geometry") is not None and region.get("geometry_status") != "reviewed_period_specific":
-            errors.append(f"{region.get('id')}: geometry cannot be populated before period-specific review")
+        if region.get("geometry") is not None:
+            metadata = region.get("geometry_metadata", {})
+            missing_geometry_fields = required_geometry_fields - set(metadata)
+            if missing_geometry_fields:
+                errors.append(f"{region.get('id')}: geometry metadata missing {', '.join(sorted(missing_geometry_fields))}")
+            if region.get("geometry_status") != "reviewed_period_specific":
+                errors.append(f"{region.get('id')}: geometry cannot be populated before period-specific review")
+            if metadata.get("review_status") != "reviewed_period_specific":
+                errors.append(f"{region.get('id')}: geometry metadata is not reviewed")
         if not region.get("hydro_systems"):
             errors.append(f"{region.get('id')}: hydro_systems must be explicit or marked unknown")
         for key in ("elevation_m", "relief", "climate_zone", "soil", "vegetation"):
