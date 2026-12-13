@@ -11,6 +11,7 @@ from typing import Any
 
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.science.exploratory_execution import EXPLORATORY_ALLOWLIST, IMPLEMENTED_FORMULAS
+from uzpac.api.calibration_validation import build_calibration_validation_report
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -42,6 +43,7 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     result["calculation_executed"] = False
     result["legacy_reconstruction_used"] = False
     result["ml_readiness"] = build_ml_readiness()
+    result["calibration_validation"] = build_calibration_validation_report()
     formula_summary = result.get("data_analysis", {}).get("formula_registry", {})
     formula_summary["exploratory_allowlisted_count"] = len(EXPLORATORY_ALLOWLIST)
     formula_summary["runtime_implemented_count"] = len(IMPLEMENTED_FORMULAS)
