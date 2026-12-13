@@ -15,6 +15,8 @@ def source_metadata(units="declared units"):
         "source_version": "declared-v1",
         "retrieval_date_utc": "2026-12-13",
         "units": units,
+        "temporal_support": "annual",
+        "spatial_support": "site-level",
     }
 
 
