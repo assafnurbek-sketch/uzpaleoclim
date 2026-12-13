@@ -155,7 +155,9 @@ jobs:
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
             scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py \
             scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py \
-            scripts/run_case8_final_integration.py tests/test_case8_final_integration.py
+            scripts/run_case8_final_integration.py tests/test_case8_final_integration.py \
+            uzpac/api/evidence_analysis.py uzpac/science/exploratory_execution.py \
+            tests/test_evidence_analysis.py tests/test_exploratory_execution.py
 
       - name: Build Case 8 final integration manifest
         run: |
