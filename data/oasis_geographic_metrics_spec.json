@@ -6,7 +6,6 @@
     "required_review_status": "reviewed_period_specific",
     "required_metadata": [
       "region_id",
-      "geometry",
       "crs",
       "source_map_id",
       "source_reference",
