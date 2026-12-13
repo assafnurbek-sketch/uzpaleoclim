@@ -364,6 +364,24 @@
       "url": "https://doi.org/10.1029/2011GL050202",
       "role": "Primary publication reports Kesang mean cave temperature (~4.2 °C) and regional precipitation climatology (~500 mm/year; ~400 mm April-September).",
       "limitation": "These are environmental summary values, not a dated cave logger, dripwater-isotope or modern/farmed carbonate series; they cannot calibrate KS06A/KS08. See data/external_sources/cave_monitoring_followup_evidence.json."
+    },
+    {
+      "id": "NOAA-CENTRAL-ASIA-500KYR-SPELEOTHEM-ARCHIVE",
+      "title": "Central Asia 500Kyr Speleothem Stable Isotope and Trace Element Data",
+      "publisher": "NOAA/WDS Paleoclimatology",
+      "doi": "10.25921/73x9-kn53",
+      "url": "https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/noaa-cave-21350/html",
+      "role": "Public archival access point for Tonnel'naya TON-1/TON-2 and Kesang KS08/KS06A speleothem isotope and trace-element files.",
+      "limitation": "These files contain measurements along speleothem paleo-archives, not modern/farmed calcite monitoring or paired modern dripwater observations. Near-modern terminal age conventions do not make them modern calibration observations."
+    },
+    {
+      "id": "NOAA-KESANG-500KYR-SPELEOTHEM-ARCHIVE",
+      "title": "Kesang Cave, Western China 500KYr Speleothem d18O Data",
+      "publisher": "NOAA/WDS Paleoclimatology",
+      "doi": "10.25921/2z5t-4658",
+      "url": "https://catalog.data.gov/dataset/noaa-wds-paleoclimatology-kesang-cave-western-china-500kyr-speleothem-d18o-data",
+      "role": "Public archive of Kesang KS08/KS06A speleothem δ18O records.",
+      "limitation": "Paleospeleothem archive series, not modern/farmed carbonate monitoring or cave monitoring."
     }
   ],
   "future_data_requirements": {
