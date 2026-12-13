@@ -3032,7 +3032,7 @@ function speleothemPeriodQuery() {
 function renderSpeleothemProxySummary(data) {
   const target = document.getElementById("speleothemProxySummary");
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", [String.fromCharCode(34)]:"&quot;", "'":"&#39;"
   })[char]);
   const period = data.requested_period_ce
     ? data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE"
