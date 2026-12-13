@@ -127,6 +127,7 @@ def build_speleothem_proxy_evidence(
         ),
     }
 
+
 def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     """Return descriptive dataset statistics and formula diagnostics only."""
     if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
