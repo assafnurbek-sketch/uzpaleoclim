@@ -74,6 +74,8 @@ def assess_calculation_mode(
         raise CalculationModeError(f"Unsupported calculation mode: {mode}")
 
     payload, by_id = _load_registry(registry_path)
+    if isinstance(formula_ids, str):
+        raise CalculationModeError("Formula IDs must be supplied as a sequence, not a string.")
     requested = tuple(dict.fromkeys(str(item).strip() for item in formula_ids))
     if any(not item for item in requested):
         raise CalculationModeError("Formula IDs must be non-empty strings.")
