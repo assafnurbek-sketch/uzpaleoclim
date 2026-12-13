@@ -10,6 +10,7 @@ REGISTRY = ROOT / "data" / "oasis_geography_registry.json"
 RADAR = ROOT / "data" / "oasis_source_radar.json"
 MAP_CATALOG = ROOT / "data" / "oasis_historical_map_catalog.json"
 METRICS_SPEC = ROOT / "data" / "oasis_geographic_metrics_spec.json"
+EVIDENCE_REGISTER = ROOT / "data" / "oasis_regional_evidence_register.json"
 
 REQUIRED_DIMENSIONS = {
     "elevation_relief", "hydrology", "continentality_aridity",
@@ -24,7 +25,10 @@ ALLOWED_GEOMETRY_STATUS = {
 }
 
 
-def validate(registry: dict, radar: dict, map_catalog: dict | None = None, metrics_spec: dict | None = None) -> list[str]:
+def validate(
+    registry: dict, radar: dict, map_catalog: dict | None = None,
+    metrics_spec: dict | None = None, evidence_register: dict | None = None,
+) -> list[str]:
     errors: list[str] = []
     regions = registry.get("regions", [])
     ids = [region.get("id") for region in regions]
@@ -95,6 +99,21 @@ def validate(registry: dict, radar: dict, map_catalog: dict | None = None, metri
             errors.append("DEM metrics must require reviewed period-specific geometry")
         if metrics_spec.get("output_policy", {}).get("unknown_policy") != "unknown_not_zero":
             errors.append("geographic metric unknowns must remain unknown, not zero")
+    if evidence_register is not None:
+        evidence_records = evidence_register.get("records", [])
+        evidence_ids = [record.get("id") for record in evidence_records]
+        if not evidence_records or len(evidence_ids) != len(set(evidence_ids)):
+            errors.append("regional evidence register must contain unique, non-empty record ids")
+        if evidence_register.get("status") != "bibliographic_and_abstract_reviewed_full_data_review_pending":
+            errors.append("regional evidence register must distinguish metadata review from full data review")
+        known_evidence_ids = set(evidence_ids)
+        for region in regions:
+            unknown_ids = set(region.get("source_ids", [])) - known_evidence_ids
+            if unknown_ids:
+                errors.append(f"{region.get('id')}: unknown regional evidence ids {', '.join(sorted(unknown_ids))}")
+        for record in evidence_records:
+            if not record.get("limitations") or not record.get("allowed_use"):
+                errors.append(f"{record.get('id')}: evidence record needs allowed_use and limitations")
     return errors
 
 
@@ -107,7 +126,9 @@ def main() -> int:
         map_catalog = json.load(stream)
     with METRICS_SPEC.open(encoding="utf-8") as stream:
         metrics_spec = json.load(stream)
-    errors = validate(registry, radar, map_catalog, metrics_spec)
+    with EVIDENCE_REGISTER.open(encoding="utf-8") as stream:
+        evidence_register = json.load(stream)
+    errors = validate(registry, radar, map_catalog, metrics_spec, evidence_register)
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
