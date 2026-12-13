@@ -28,6 +28,14 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(case19["scientific_release_status"], "BLOCKED")
         self.assertEqual(case19["scientifically_calibrated_model_count"], 0)
         self.assertEqual(case19["case_status_count"], 19)
+        self.assertEqual(
+            case19["chronology_evidence"]["d18o_unique_exact_depth_2sigma_links"],
+            85,
+        )
+        self.assertEqual(
+            case19["chronology_evidence"]["d13c_unique_exact_depth_2sigma_links"],
+            84,
+        )
 
     def test_sample_count_conflicts_are_preserved(self) -> None:
         report = build_case18(ROOT)
