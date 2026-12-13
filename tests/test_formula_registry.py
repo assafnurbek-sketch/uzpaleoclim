@@ -41,6 +41,12 @@ class FormulaRegistryTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[1] / "data" / "formula_registry.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         self.assertIn(f"total {payload['formula_count']}", payload["policy"]["formula_inventory_note"])
+        self.assertEqual(
+            payload["policy"]["phase2_formula_method_families"]
+            + payload["policy"]["phase3_phase4_method_extensions"]
+            + payload["policy"]["later_method_extensions"],
+            payload["formula_count"],
+        )
 
     def test_no_formula_is_claimed_as_fully_scientifically_verified(self):
         import json
