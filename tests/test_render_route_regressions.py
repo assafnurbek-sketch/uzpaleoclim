@@ -146,7 +146,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         compare.assert_not_called()
 
     def test_data_analysis_api_returns_descriptive_inventory_only(self):
-        handler = FakeHandler("/api/data_analysis?start=300&end=400")
+        handler = FakeHandler("/api/data_analysis?start=650&end=700")
         UnifiedPaleoHandler.do_GET(handler)
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(handler.status, 200)
@@ -156,11 +156,45 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertFalse(payload["scientific_reconstruction"])
         self.assertEqual(payload["data_analysis"]["formula_registry"]["formula_count"], 48)
         self.assertEqual(
-            payload["speleothem_proxy_evidence"]["requested_period_observations"], 4
+            payload["speleothem_proxy_evidence"]["requested_period_ce"],
+            {"start": 650, "end": 700},
         )
         self.assertEqual(
             payload["speleothem_proxy_evidence"]["total_source_observations"], 12978
         )
+
+    def test_analysis_apis_reject_missing_period_instead_of_using_a_default(self):
+        for path in ("/api/data_analysis", "/api/oasis_comparison"):
+            handler = FakeHandler(path)
+            UnifiedPaleoHandler.do_GET(handler)
+            self.assertNotEqual(handler.status, 200, path)
+            payload = json.loads(handler.body.getvalue().decode("utf-8"))
+            self.assertIn("start and end", str(payload).lower())
+
+    def test_main_analysis_form_has_no_default_site_or_fixed_period(self):
+        self.assertNotIn('id="siteName" value="Axsikent', app_web.HTML_PAGE)
+        self.assertNotIn('id="start" type="number" value="300"', app_web.HTML_PAGE)
+        self.assertNotIn('id="end" type="number" value="400"', app_web.HTML_PAGE)
+        self.assertIn('value="" selected disabled', app_web.load_presets_and_options()[1])
+
+    def test_proxy_records_are_filtered_and_sorted_for_requested_period(self):
+        from uzpac.api.evidence_analysis import build_speleothem_proxy_evidence
+
+        evidence = build_speleothem_proxy_evidence(632, 1098)
+        records = evidence["records"]
+        self.assertTrue(records)
+        self.assertTrue(all(632 <= row["year_CE"] <= 1098 for row in records))
+        keys = [
+            (row["year_CE"], row["site_id"], row["core_id"], row["proxy_id"],
+             str(row.get("sample_id", "")))
+            for row in records
+        ]
+        self.assertEqual(keys, sorted(keys))
+        series_keys = [
+            (row["site_id"], row["core_id"], row["proxy_id"])
+            for row in evidence["series"]
+        ]
+        self.assertEqual(series_keys, sorted(series_keys))
 
     def test_ui_region_catalog_uses_all_oasis_geography_registry_units(self):
         catalog = app_web.load_oasis_region_catalog()
