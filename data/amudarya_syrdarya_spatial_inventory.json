@@ -1,0 +1,233 @@
+{
+  "registry_version": "0.1.0",
+  "scope": "Spatial source catalogue and channel interpretation inventory for the Amu Darya and Syr Darya palaeochannel map. The accompanying GeoJSON contains only published sample-site points; no inferred channel lines.",
+  "map_sources": [
+    {
+      "map_id": "KRIVONOGOV-2014-FIG12",
+      "basins": [
+        "Amu Darya",
+        "Syr Darya"
+      ],
+      "map_content": "Modern and ancient river courses of the Amu Darya and Syr Darya deltas; important archaeological sites and 14C-dated localities; Aral Sea coast shown as of AD 1960.",
+      "source_citation": "Krivonogov et al. (2014), Fig. 12, p. 293.",
+      "source_doi": "10.1016/j.gr.2014.02.004",
+      "map_type": "PUBLISHED_SCHEMATIC_MAP",
+      "georeferencing_status": "NOT_GEOREFERENCED_IN_REPOSITORY",
+      "vector_data_status": "NO_SOURCE_VECTOR_FILE_IDENTIFIED",
+      "use": "Primary reference for tracing candidate palaeochannel corridors; must be georeferenced against stable control points before digitization."
+    },
+    {
+      "map_id": "KRIVONOGOV-2014-FIG13",
+      "basins": [
+        "Syr Darya"
+      ],
+      "map_content": "ASTER 2004 satellite image and interpretation of the Medieval Syr Darya delta on the dry Aral Sea bottom; source states georeference is Fig. 12.",
+      "source_citation": "Krivonogov et al. (2014), Fig. 13, p. 294; after Krivonogov (2009).",
+      "source_doi": "10.1016/j.gr.2014.02.004",
+      "map_type": "SATELLITE_IMAGE_WITH_INTERPRETATION",
+      "georeferencing_status": "REFERENCE_TO_FIG12_ONLY",
+      "vector_data_status": "NO_SOURCE_VECTOR_FILE_IDENTIFIED",
+      "use": "Candidate raster reference for Aral-floor Syr Darya braids; do not treat interpreted linework as source GIS."
+    },
+    {
+      "map_id": "KRIVONOGOV-2014-FIG15",
+      "basins": [
+        "Amu Darya",
+        "Sarykamysh",
+        "Uzboy"
+      ],
+      "map_content": "Sarykamysh Basin and Lake Sarykamysh: SRTM DEM overview, 1:200,000 investigated-area map and elevation profile.",
+      "source_citation": "Krivonogov et al. (2014), Fig. 15, p. 297.",
+      "source_doi": "10.1016/j.gr.2014.02.004",
+      "map_type": "DEM_BASED_OVERVIEW_AND_TOPOGRAPHIC_MAP",
+      "georeferencing_status": "MAP_SCALE_REPORTED_BUT_CONTROL_POINTS_NOT_EXTRACTED",
+      "vector_data_status": "NO_SOURCE_VECTOR_FILE_IDENTIFIED",
+      "use": "Terrain context for Sarykamysh/Uzboy corridor; not a palaeochannel centerline dataset."
+    },
+    {
+      "map_id": "DEOM-SALA-2022-FIG1",
+      "basins": [
+        "Syr Darya"
+      ],
+      "map_content": "Satellite map of eastern Syr Darya delta; active Syr Darya/Sarysu channels in blue and dry palaeodistributaries in azure; archaeological sites and 2018 survey tracks.",
+      "source_citation": "Deom & Sala (2022), Fig. 1, Studia Quaternaria 39(2), p. 96.",
+      "source_doi": "10.24425/sq.2022.140886",
+      "map_type": "SATELLITE_MAP_WITH_PALAEOCHANNEL_INTERPRETATION",
+      "georeferencing_status": "PUBLISHED_MAP_ONLY_CONTROL_POINTS_NOT_EXTRACTED",
+      "vector_data_status": "NO_SOURCE_VECTOR_FILE_IDENTIFIED",
+      "use": "Primary visual reference for right-bank palaeodistributaries; source text describes Tomenaryk–Diirmentobe corridor."
+    },
+    {
+      "map_id": "DEOM-SALA-2022-FIG3",
+      "basins": [
+        "Syr Darya"
+      ],
+      "map_content": "Relief map showing three Quaternary stages of delta formation; white lines indicate filling of Kyzylorda depression, ancient distributaries directed SW/W, and modern lower Syr Darya/Kazalinsk delta.",
+      "source_citation": "Deom & Sala (2022), Fig. 3, Studia Quaternaria 39(2), p. 98; modified from Borovskiy & Pogrebinskiy (1958).",
+      "source_doi": "10.24425/sq.2022.140886",
+      "map_type": "RELIEF_MAP_WITH_QUATERNARY_STAGE_LINES",
+      "georeferencing_status": "PUBLISHED_MAP_ONLY_CONTROL_POINTS_NOT_EXTRACTED",
+      "vector_data_status": "NO_SOURCE_VECTOR_FILE_IDENTIFIED",
+      "use": "Regional-scale chronology and direction context; stage lines are not independently dated channel polylines."
+    },
+    {
+      "map_id": "UNESCO-ARAL-1998-FIG2",
+      "basins": [
+        "Amu Darya",
+        "Syr Darya",
+        "Zeravshan",
+        "Uzboy",
+        "Sarykamysh",
+        "Aral Sea"
+      ],
+      "map_content": "Generalized palaeohydrology map of the Aral Sea region showing ancient deltas, basins and major river routes.",
+      "source_citation": "UNESCO Aral Sea Project (1998), Ecological Research and Monitoring of the Aral Sea Deltas, Fig. 2.",
+      "source_url": "https://cawater-info.net/bk/water_land_resources_use/english/english_ver/pdf/unesco1998en.pdf",
+      "map_type": "REGIONAL_SCHEMATIC_PALAEOGEOGRAPHY_MAP",
+      "georeferencing_status": "NOT_GEOREFERENCED_IN_REPOSITORY",
+      "vector_data_status": "NO_SOURCE_VECTOR_FILE_IDENTIFIED",
+      "use": "Broad regional context only; not suitable for precise coordinate extraction."
+    }
+  ],
+  "channel_corridors": [
+    {
+      "channel_id": "AMU-AKCHADARYA",
+      "basin": "Amu Darya",
+      "direction_as_reported": "from the modern Urgench/Turtkul area northeastward and then north toward the Aral Sea",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "MULTIPLE_SOURCE_SPECIFIC_INTERVALS",
+      "chronology_reliability": "MIXED_ARCHAEOLOGICAL_AND_LOCAL_RADIOCARBON_EVIDENCE",
+      "source_ids": [
+        "AMU-DELTA-PALEOCHANNELS-DODSON-2015",
+        "SYR-DARYA-DELTA-CHANNELS-KRIVONOGOV-2014"
+      ],
+      "notes": "Keep source-specific route descriptions separate; Krivonogov Table 4 supplies three sample points, not a continuous centerline."
+    },
+    {
+      "channel_id": "AMU-DAUDAN",
+      "basin": "Amu Darya",
+      "direction_as_reported": "northwestward from the Dashoguz region toward the Sarykamysh depression",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "QUALITATIVE_PERIOD_LABELS_ONLY",
+      "chronology_reliability": "HISTORICAL_AND_ARCHAEOLOGICAL_SYNTHESIS",
+      "source_ids": [
+        "AMU-DELTA-PALEOCHANNELS-DODSON-2015"
+      ],
+      "notes": "Krivonogov et al. (2014) describe Daudan as very active in antiquity; no channel-specific dated coordinate series is in this inventory."
+    },
+    {
+      "channel_id": "AMU-KUNYA-DARYA-DARYALYK",
+      "basin": "Amu Darya",
+      "direction_as_reported": "northwestward toward Sarykamysh; mapped as part of the Sarykamysh sub-delta system",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "QUALITATIVE_PERIOD_LABELS_ONLY",
+      "chronology_reliability": "HISTORICAL_AND_ARCHAEOLOGICAL_SYNTHESIS",
+      "source_ids": [
+        "AMU-DELTA-PALEOCHANNELS-DODSON-2015"
+      ],
+      "notes": "Source nomenclature varies (Kunya-Darya/Daryalik); do not automatically collapse distinct named reaches without cartographic crosswalk."
+    },
+    {
+      "channel_id": "AMU-UZBOY",
+      "basin": "Amu Darya–Sarykamysh–Caspian",
+      "direction_as_reported": "from Sarykamysh southward then westward toward the Caspian Sea",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "MULTIPLE_HYPOTHESES_NOT_RESOLVED",
+      "chronology_reliability": "DISPUTED_HYDROLOGICAL_AND_HISTORICAL_SYNTHESIS",
+      "source_ids": [
+        "UZBOY-HYDROLOGICAL-REVIEW-LETOLLE-2007"
+      ],
+      "notes": "Do not assign a single continuous active interval or a fixed outlet history."
+    },
+    {
+      "channel_id": "SYR-INKARDARYA",
+      "basin": "Syr Darya",
+      "direction_as_reported": "from the Kyzylorda region southwestward and then northward toward the Aral; source descriptions differ on its later relation to Janadarya",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "BROAD_ARCHEOLOGICAL_PHASE_PLUS_REJECTED_AND_OLD_SAMPLE_DATES",
+      "chronology_reliability": "MIXED_WITH_REJECTED_RADIOCARBON_SAMPLES",
+      "source_ids": [
+        "SYR-DARYA-DELTA-CHANNELS-KRIVONOGOV-2014"
+      ],
+      "notes": "Two wood dates in Table 4 are rejected by the source; they are mapped as sample points only, not usable channel dates."
+    },
+    {
+      "channel_id": "SYR-JANADARYA",
+      "basin": "Syr Darya",
+      "direction_as_reported": "lower delta distributary extending toward the Aral Sea; exact geometry requires digitization of published Fig. 12",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "APPROXIMATELY_2.7_TO_2.5_KA_CAL_BP_FORMATION_PROPOSAL_AND_LATER_EPISODES",
+      "chronology_reliability": "ARCHAEOLOGICAL_AND_MULTIDISCIPLINARY_SYNTHESIS",
+      "source_ids": [
+        "SYR-DARYA-DELTA-CHANNELS-KRIVONOGOV-2014"
+      ],
+      "notes": "Do not interpolate activity continuously between reported episodes."
+    },
+    {
+      "channel_id": "SYR-KUVANDARYA",
+      "basin": "Syr Darya",
+      "direction_as_reported": "lower delta distributary; exact centerline not available as vector",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "FORMATION_APPROXIMATELY_SIMULTANEOUS_WITH_JANADARYA;_EPISODIC_ACTIVITY_TO_18TH_19TH_CENTURIES",
+      "chronology_reliability": "ARCHAEOLOGICAL_AND_LOCAL_RADIOCARBON_EVIDENCE",
+      "source_ids": [
+        "SYR-DARYA-DELTA-CHANNELS-KRIVONOGOV-2014"
+      ],
+      "notes": "One published shell sample point is available; sample age does not date the entire channel."
+    },
+    {
+      "channel_id": "SYR-KARADARYA",
+      "basin": "Syr Darya",
+      "direction_as_reported": "southern delta palaeochannel; exact centerline not available as vector",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "MIDDLE_EARLY_HOLOCENE_SAMPLE_EVIDENCE",
+      "chronology_reliability": "ACCEPTED_CALIBRATED_LOCAL_SAMPLE_DATE",
+      "source_ids": [
+        "SYR-DARYA-DELTA-CHANNELS-KRIVONOGOV-2014"
+      ],
+      "notes": "One dated aquatic-plant sample point; not proof of continuous activity for the whole reach."
+    },
+    {
+      "channel_id": "SYR-DARYALYK-RIGHT-BANK",
+      "basin": "Syr Darya",
+      "direction_as_reported": "right-bank relict branches extend northwest from Tomenaryk toward Diirmentobe; reported length varies from about 130 km in east to 70 km in west",
+      "geometry_status": "REFERENCE_MAP_ONLY_NOT_DIGITIZED",
+      "chronology_status": "HOLOCENE_FLOOD_REACTIVATIONS_UNDATED",
+      "chronology_reliability": "UNDATED_GEOARCHAEOLOGICAL_INTERPRETATION",
+      "source_ids": [
+        "SYR-DARYA-RIGHT-BANK-DEOM-SALA-2022"
+      ],
+      "notes": "Shieli, Nansai, Koksu and Karaozek are named in the modern right-bank floodplain; Kalmas and Baladonyz are noted around Bike Sary. These named features should be separate line candidates when digitized."
+    }
+  ],
+  "chronology_reliability_scale": [
+    {
+      "level": "A",
+      "meaning": "Published coordinate for an individual sample plus accepted source-reported calibrated radiocarbon interval; strong for that sample point only, not for the whole channel."
+    },
+    {
+      "level": "B",
+      "meaning": "Published map or mapped corridor with clear named geomorphological feature, but no open vector geometry or direct segment-specific chronology."
+    },
+    {
+      "level": "C",
+      "meaning": "Archaeological, historical or broad synthesis chronology; approximate or disputed channel activity."
+    },
+    {
+      "level": "D",
+      "meaning": "Undated or explicitly uncertain activity; retain as undated and do not assign calendar interval."
+    },
+    {
+      "level": "X",
+      "meaning": "Source-rejected date or otherwise unusable chronology; retain location and rejection status but exclude from chronology fitting."
+    }
+  ],
+  "next_digitization_requirements": [
+    "Obtain or scan original published figures at adequate resolution and preserve source page/figure metadata.",
+    "Georeference each raster map independently using stable, documented control points; record residual error/RMSE and transformation.",
+    "Digitize each channel as a separate line feature with source map ID, figure ID, digitizer, date and confidence; do not merge similarly named reaches without crosswalk.",
+    "Record geometry provenance separately from chronology provenance; channel line age must not be inherited from a nearby sample point without explicit stratigraphic linkage.",
+    "Where possible, compare source-map linework with modern Sentinel/Landsat imagery and DEMs; use remote sensing only to identify candidate morphology, not to date it.",
+    "Keep undated channels as undated; rejected dates remain excluded from chronology calibration."
+  ]
+}
