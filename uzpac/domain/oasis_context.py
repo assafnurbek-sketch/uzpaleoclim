@@ -18,6 +18,7 @@ def build_oasis_context(
     membership_status: str,
     membership_evidence_id: str | None,
     period: dict[str, Any] | None,
+    background_contract: dict[str, Any] | None = None,
     feature_values: dict[str, Any] | None = None,
     feature_sources: dict[str, list[str]] | None = None,
     feature_evidence_classes: dict[str, str] | None = None,
@@ -35,16 +36,14 @@ def build_oasis_context(
     if period["start"] > period["end"]:
         raise OasisContextError("period start must not exceed period end")
 
-    dimensions = region.get("background_model_contract", {}).get("dimensions", [])
-    # The canonical contract normally lives at registry root; accept it on region
-    # only for this pure function so callers must pass the selected contract explicitly.
+    dimensions = (background_contract or {}).get("dimensions", [])
     known_variables = {
         variable
         for dimension in dimensions
         for variable in dimension.get("variables", [])
     }
     values = feature_values or {}
-    unknown = sorted(set(values) - known_variables) if known_variables else []
+    unknown = sorted(set(values) - known_variables)
     if unknown:
         raise OasisContextError(f"unknown background variables: {', '.join(unknown)}")
 
