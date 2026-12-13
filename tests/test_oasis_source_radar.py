@@ -25,6 +25,13 @@ class OasisSourceRadarTests(unittest.TestCase):
         self.assertEqual(result[0]["providers"], ["crossref", "openalex"])
         self.assertEqual(result[0]["matched_queries"], ["q1", "q2"])
 
+    def test_doi_less_records_use_url_instead_of_empty_doi_key(self):
+        from scripts.discover_oasis_sources import canonical_source_key
+
+        first = {"source_id": "doi:", "url": "https://data.example.org/record/1", "title": "Dataset one"}
+        second = {"source_id": "doi:", "url": "https://data.example.org/record/2", "title": "Dataset two"}
+        self.assertNotEqual(canonical_source_key(first), canonical_source_key(second))
+
     def test_unknown_feature_is_rejected(self):
         with self.assertRaises(OasisContextError):
             build_oasis_context(
