@@ -89,10 +89,21 @@ def require_scientific_formula_use(
             )
 
     if blocked:
+        # Give the UI the registry-backed reason for every blocked formula.
+        # This is diagnostic only: it never changes the fail-closed decision.
+        details = []
+        for formula_id in requested:
+            record = by_id.get(formula_id)
+            if record is None or record.get("status") == "SCIENTIFICALLY_VERIFIED":
+                continue
+            symbol = str(record.get("symbol") or "Unnamed method")
+            status = str(record.get("status") or "UNCLASSIFIED")
+            finding = str(record.get("finding") or "No scientific verification evidence is recorded.")
+            details.append(f"{formula_id} ({symbol}) — {status}: {finding}")
         raise ScientificFormulaBlocked(
-            "Scientific reconstruction blocked by formula policy: "
-            + "; ".join(blocked)
-            + ". Use these calculations only as explicitly labelled exploratory "
-              "outputs until source-specific calibration and independent validation "
-              "are documented."
+            "Scientific reconstruction blocked. Required formula evidence is not complete. "
+            + " | ".join(details or blocked)
+            + ". The scientific gate remains closed; do not present these outputs as "
+              "validated reconstructions until the required source-specific evidence, "
+              "calibration and independent validation are documented."
         )
