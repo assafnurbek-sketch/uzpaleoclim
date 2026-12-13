@@ -27,29 +27,90 @@ def _load_json(relative_path: str) -> dict[str, Any]:
     return value
 
 
-def build_speleothem_proxy_evidence(start_ce: int, end_ce: int) -> dict[str, Any]:
-    """Return published cave isotope observations for a CE window, without climate conversion."""
-    if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
+def build_speleothem_proxy_evidence(
+    start_ce: int | None = None,
+    end_ce: int | None = None,
+) -> dict[str, Any]:
+    """Return descriptive proxy evidence for an optional inclusive CE window.
+
+    With no period supplied, all published observations are included. Each
+    core/isotope series remains independent; this is not a climate
+    reconstruction or a proxy-to-climate transfer function.
+    """
+    if (start_ce is None) != (end_ce is None):
+        raise ValueError("Provide both CE bounds, or leave both empty for the full archive.")
+    if start_ce is not None and (
+        type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce
+    ):
         raise ValueError("A valid inclusive CE interval is required.")
+
     records, manifest = build_proxy_records(ROOT)
     selected = []
-    counts: dict[tuple[str, str, str], int] = {}
+    counts: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for source_record in records:
         year_ce = 1950.0 - float(source_record["age_calBP"])
-        if start_ce <= year_ce <= end_ce:
+        if start_ce is None or start_ce <= year_ce <= end_ce:
             row = dict(source_record)
             row["year_CE"] = round(year_ce, 3)
             selected.append(row)
             key = (row["site_id"], row["core_id"], row["proxy_id"])
-            counts[key] = counts.get(key, 0) + 1
-    series = [
-        {"site_id": key[0], "core_id": key[1], "proxy_id": key[2], "rows": count}
-        for key, count in sorted(counts.items())
-    ]
+            counts.setdefault(key, []).append(row)
+
+    series = []
+    for source_series in manifest["series"]:
+        key = (
+            source_series["site_id"],
+            source_series["core_id"],
+            source_series["proxy_id"],
+        )
+        rows = counts.get(key, [])
+        values = [float(row["measurement_value"]) for row in rows]
+        if values:
+            mean_value = sum(values) / len(values)
+            population_sd = (
+                sum((value - mean_value) ** 2 for value in values) / len(values)
+            ) ** 0.5
+            year_values = [float(row["year_CE"]) for row in rows]
+            selected_period = {
+                "start": round(min(year_values), 3),
+                "end": round(max(year_values), 3),
+            }
+        else:
+            mean_value = population_sd = None
+            selected_period = None
+        available_start = 1950.0 - float(source_series["age_max_calBP"])
+        available_end = 1950.0 - float(source_series["age_min_calBP"])
+        series.append({
+            "site_id": source_series["site_id"],
+            "core_id": source_series["core_id"],
+            "proxy_id": source_series["proxy_id"],
+            "measurement_unit": source_series["measurement_unit"],
+            "available_observations": source_series["n"],
+            "available_period_ce": {
+                "start": round(available_start, 3),
+                "end": round(available_end, 3),
+            },
+            "selected_observations": len(rows),
+            "selected_period_ce": selected_period,
+            "mean_value": round(mean_value, 8) if mean_value is not None else None,
+            "population_sd": round(population_sd, 8) if population_sd is not None else None,
+            "minimum_value": min(values) if values else None,
+            "maximum_value": max(values) if values else None,
+        })
+
+    all_starts = [item["available_period_ce"]["start"] for item in series]
+    all_ends = [item["available_period_ce"]["end"] for item in series]
     return {
-        "analysis_kind": "PUBLISHED_SPELEOTHEM_PROXY_EVIDENCE",
+        "analysis_kind": "DESCRIPTIVE_SPELEOTHEM_PROXY_INVENTORY",
         "status": "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION",
-        "requested_period_ce": {"start": start_ce, "end": end_ce},
+        "requested_period_ce": (
+            {"start": start_ce, "end": end_ce} if start_ce is not None else None
+        ),
+        "archive_coverage_ce_envelope": {
+            "start": min(all_starts),
+            "end": max(all_ends),
+            "note": "Union envelope across independent series; it does not imply continuous coverage.",
+        },
         "proxy_use_status": "ALLOWED_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
         "instrumental_transfer_calibration": "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
         "scientifically_calibrated_transfer_functions": 0,
@@ -61,10 +122,10 @@ def build_speleothem_proxy_evidence(start_ce: int, end_ce: int) -> dict[str, Any
         "manifest": manifest,
         "interpretation_note": (
             "δ18O is precipitation-isotope/moisture-source and circulation evidence; "
-            "δ13C is local hydroecological evidence. These records are not direct °C or mm values."
+            "δ13C is local hydroecological evidence. Descriptive statistics retain "
+            "each core/isotope separately and are not direct °C or mm values."
         ),
     }
-
 
 def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     """Return descriptive dataset statistics and formula diagnostics only."""
