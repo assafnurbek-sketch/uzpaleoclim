@@ -1113,7 +1113,7 @@ initUzpSidebarAndInfo();
 
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
-    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.</p>
+    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Milliy geografik reyestrdagi barcha voha, vodiy va tarixiy hududlar bo‘yicha manbalar, yodgorlik nomzodlari, proksi qamrovi, gidrologiya va vaqt oralig‘i dalillarini ko‘rsatadi. Farg‘ona va Choch–Iloq alohida misollar, yagona yoki majburiy tanlov emas. Tasdiqlanmagan chegaralar taxmin qilinmaydi.</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
@@ -1153,9 +1153,9 @@ initUzpSidebarAndInfo();
       </div>
     </div>
     <p id="cmpFilterStatus" role="status" style="margin:0 0 8px;color:#92400e;font-size:12px;"></p>
-    <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Tanlangan yodgorliklar tarixiy vohaga avtomatik biriktirilmaydi. Ushbu tugma faqat Farg‘ona–Choch–Iloq dalillar reyestrini taqqoslaydi.</p>
+    <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Hudud ro‘yxati milliy geografik reyestrdan olinadi. Yodgorliklar faqat manbada tasdiqlangan bo‘lsa biriktiriladi; koordinata bo‘yicha moslik nomzod bo‘lib qoladi. Yetarli dalil bo‘lmasa sonli voha reytingi chiqarilmaydi.</p>
     <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
-      <b>Farg‘ona vodiysi ↔ Choch–Iloq vohasi: dalillar qiyosi</b>
+      <b>Tanlangan hududlar: tarixiy-geografik va arxeologik dalillar qiyosi</b>
       <pre id="oasisEvidenceOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
     </div>
     <p id="siteClassificationDetails" style="margin:0 0 12px;color:#475569;font-size:12px;"></p>
@@ -3979,7 +3979,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         elif parsed.path == "/api/compare":
             self._send_api_error(ScientificInputUnavailable(
                 "Legacy site comparison is disabled because it depended on unvalidated reconstruction outputs. "
-                "Use /api/oasis_comparison for evidence-based Fergana–Chach–Ilak comparison."
+                "Use /api/oasis_comparison for evidence-based regional comparison."
             ))
             return
         elif parsed.path == "/api/feedback":
