@@ -29,8 +29,13 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Compile Case 2 acquisition and orchestration modules
         run: python -m compileall -q scripts/run_case2_pipeline.py scripts/fetch_ghcnd_near_archaeological_sites.py scripts/audit_sisal_monitoring_match.py tests/test_case2_pipeline_report.py
-      - name: Run Case 2 report regression tests
-        run: python -m unittest discover -s tests -p 'test_case2_pipeline_report.py' -v
+      - name: Run complete unit and regression test suite
+        run: python -m unittest discover -s tests -v
+      - name: Validate scientific JSON and formula/calibration registries
+        run: |
+          python scripts/validate_contracts.py
+          python scripts/validate_formula_registry.py
+          python scripts/validate_calibration_audit.py
       - name: Run all Case 2 evidence, calibration, uncertainty and validation stages
         run: |
           python scripts/run_case2_pipeline.py \
