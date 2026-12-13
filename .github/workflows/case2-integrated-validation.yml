@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   case2:
+    if: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
