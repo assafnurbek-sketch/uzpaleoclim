@@ -3116,7 +3116,7 @@ function renderAnalysisInterpretationReport(report) {
     ${labels.sources}: <strong>${reportEscape(reportNumber(regional.source_catalog_entries,0))}</strong>; ${labels.reviewed}: <strong>${reportEscape(reportNumber(regional.reviewed_sources,0))}</strong></p>
     ${(report.regional_sources || []).length ? `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="text-align:left;background:#f1f5f9;"><th>${labels.sources}</th><th>Year</th><th>Status</th><th>DOI / URL</th></tr></thead><tbody>${report.regional_sources.map(item => {
       const rawUrl = item.url || (item.doi ? "https://doi.org/" + item.doi : "");
-      const safeUrl = /^https?:\\/\\//i.test(String(rawUrl)) ? String(rawUrl) : "";
+      const safeUrl = (String(rawUrl).startsWith("https://") || String(rawUrl).startsWith("http://")) ? String(rawUrl) : "";
       return `<tr><td>${reportEscape(item.title || item.source_id)}</td><td>${reportEscape(item.year || "—")}</td><td>${reportEscape(item.review_status || "—")}</td><td>${safeUrl ? `<a href="${reportEscape(safeUrl)}" target="_blank" rel="noopener noreferrer">${reportEscape(item.doi || item.url)}</a>` : reportEscape(item.doi || "—")}</td></tr>`;
     }).join("")}</tbody></table></div>` : ""}
     <p style="font-size:12px;color:#475569;">${labels.formulas}: ${reportEscape(reportNumber(formula.count,0))}; ${labels.diagnostics}: ${reportEscape(reportNumber(formula.diagnostics_only,0))}; ${labels.blockedFormulas}: ${reportEscape(reportNumber(formula.blocked_from_scientific_claims,0))}.</p>
