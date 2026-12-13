@@ -1,4 +1,3 @@
-import json
 import unittest
 
 from uzpac.api.evidence_analysis import (
