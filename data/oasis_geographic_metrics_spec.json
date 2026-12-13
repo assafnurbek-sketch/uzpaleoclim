@@ -6,14 +6,22 @@
     "required_review_status": "reviewed_period_specific",
     "required_metadata": [
       "region_id",
+      "geometry",
+      "crs",
       "source_map_id",
       "source_reference",
+      "map_scale",
+      "georeferencing_control_points",
+      "georeferencing_rmse",
+      "digitisation_method",
+      "digitised_by",
+      "reviewer",
+      "positional_uncertainty_m",
       "valid_period_start",
       "valid_period_end",
-      "review_status",
-      "georeferencing_rmse",
-      "positional_uncertainty_m",
-      "geometry_sha256"
+      "geometry_sha256",
+      "licence",
+      "review_status"
     ],
     "rule": "Metrics are blocked for candidate or unreviewed boundaries. Modern DEM-derived terrain metrics describe present-day topography unless palaeogeomorphic change is independently assessed."
   },
