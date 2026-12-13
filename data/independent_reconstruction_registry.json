@@ -133,7 +133,76 @@
         ]
       },
       "source_status": "PAPER_AND_NOAA_METADATA_REVIEWED_RAW_SERIES_NOT_INGESTED"
+    },
+    {
+      "id": "SON_KOL_LAUTERBACH_2014",
+      "title": "Climatic imprint of the mid-latitude Westerlies in the Central Tian Shan of Kyrgyzstan and teleconnections to North Atlantic climate variability during the last 6000 years",
+      "authors": [
+        "Lauterbach et al."
+      ],
+      "publication_year": 2014,
+      "publication_doi": "10.1177/0959683614534741",
+      "dataset_doi": "10.1594/PANGAEA.834963",
+      "source_urls": [
+        "https://journals.sagepub.com/doi/10.1177/0959683614534741",
+        "https://doi.pangaea.de/10.1594/PANGAEA.834963"
+      ],
+      "data_urls": [
+        "https://doi.pangaea.de/10.1594/PANGAEA.834963"
+      ],
+      "location": {
+        "site": "Lake Son Kol, core SONK_11_D",
+        "country": "Kyrgyzstan",
+        "region": "Central Tian Shan",
+        "latitude": 41.79389,
+        "longitude": 75.19611,
+        "elevation_m": 3016
+      },
+      "archive_type": "LAKE_SEDIMENT",
+      "proxy_variables": [
+        "d15N",
+        "d13C_org",
+        "C/N",
+        "dD_n-C29",
+        "micro-XRF K",
+        "micro-XRF Ti",
+        "pollen"
+      ],
+      "derived_variables": [
+        "Biogeochemical summer-moisture interpretation",
+        "Snowmelt/allochthonous-input episodes"
+      ],
+      "period": {
+        "start": 6000,
+        "end": 0,
+        "unit": "cal yr BP",
+        "bp_reference_year": 1950
+      },
+      "temporal_resolution": "Multi-proxy sediment-core series; proxy-specific sample spacing must be read from PANGAEA tables and has not been recalculated.",
+      "seasonality": "Biogeochemical indicators mainly reflect summer moisture; separate allochthonous-input episodes are interpreted as enhanced winter snowmelt/runoff.",
+      "chronology": "Sediment-core age determination is published in PANGAEA dataset 834962; full age-depth uncertainty ensemble has not been imported into UzPaC.",
+      "published_interpretation": "The paper reports predominantly wet conditions until 4950 cal yr BP, a pronounced dry interval from 4950 to 3900 cal yr BP, return to wetter conditions and moderate drying toward the present. Enhanced allochthonous input through snowmelt is reported before 6000 and at 5100–4350, 3450–2850 and 1900–1500 cal yr BP.",
+      "comparability": {
+        "project_dataset_ids": [
+          "UZPAC-TON1-PROXY",
+          "UZPAC-TON2-PROXY",
+          "UZPAC-KS06A-D18O",
+          "UZPAC-KS08-D18O"
+        ],
+        "comparison_class": "REGIONAL_SEASONAL_CONTEXT_NOT_PROXY_MATCHED",
+        "spatial_match": "REGIONAL_CONTEXT_ONLY; CENTRAL_TIAN_SHAN_HIGH_ALPINE_LAKE",
+        "season_match": "MIXED; lake biogeochemistry mainly summer moisture with separate winter snowmelt signals",
+        "time_overlap": "Potential Holocene overlap; common time grid and age uncertainty have not been computed.",
+        "numeric_status": "NOT_RUN_RAW_SERIES_NOT_INGESTED",
+        "limitations": [
+          "Lake-sediment biogeochemistry is not the same proxy family as speleothem d18O.",
+          "The article identifies seasonally distinct summer-moisture and winter-snowmelt signals; they must not be collapsed into one annual precipitation variable.",
+          "Lake Son Kol is a high-alpine Central Tian Shan site, not an Axsikent or Qanqa site.",
+          "Raw PANGAEA tables and age-depth uncertainty have not been ingested or harmonized."
+        ]
+      },
+      "source_status": "PAPER_AND_OPEN_PANGAEA_METADATA_REVIEWED_RAW_SERIES_NOT_INGESTED"
     }
   ],
-  "interpretation": "Two relevant western Central Asian speleothem comparators have been identified and their metadata reviewed. They support a qualitative regional comparison design, but no numerical validation has been run because the raw comparator series and full age-model uncertainty ensembles have not been ingested and harmonized."
+  "interpretation": "Three relevant western/central Central Asian comparators are registered: two nearby speleothem records in southwestern Kyrgyzstan (Talisman F11 and Uluu-Too/Uluu-2) and a high-alpine lake-sediment multi-proxy record at Lake Son Kol. Their different archives, seasonal sensitivities and spatial settings are explicitly retained. Metadata support qualitative regional context only; no numerical comparison has been run because raw series and full age-model uncertainty ensembles have not been ingested and harmonized."
 }
