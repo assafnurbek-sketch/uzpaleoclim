@@ -6,10 +6,11 @@ from scripts import fetch_era5_daily_sites
 
 
 class ERA5AcquisitionTests(unittest.TestCase):
-    def test_decadal_chunks_cover_requested_interval_without_overlap(self):
-        chunks = list(fetch_era5_daily_sites._chunks(date(1950, 3, 1), date(1961, 2, 1)))
-        self.assertEqual(chunks[0], (date(1950, 3, 1), date(1959, 12, 31)))
-        self.assertEqual(chunks[1], (date(1960, 1, 1), date(1961, 2, 1)))
+    def test_25_year_chunks_cover_requested_interval_without_overlap(self):
+        chunks = list(fetch_era5_daily_sites._chunks(date(1950, 3, 1), date(2000, 2, 1)))
+        self.assertEqual(chunks[0], (date(1950, 3, 1), date(1974, 12, 31)))
+        self.assertEqual(chunks[1], (date(1975, 1, 1), date(1999, 12, 31)))
+        self.assertEqual(chunks[2], (date(2000, 1, 1), date(2000, 2, 1)))
 
     def test_fetch_site_calculates_local_eto_from_daily_fao56_inputs(self):
         payload = {
