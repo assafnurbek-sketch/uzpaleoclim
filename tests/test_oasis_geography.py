@@ -38,7 +38,7 @@ class OasisGeographyTests(unittest.TestCase):
         }
         self.radar = {
             "search_topics": [str(i) for i in range(12)],
-            "providers": [{"id": "crossref", "enabled": True}, {"id": "openalex", "enabled": True}],
+            "providers": [{"id": "crossref", "enabled": True}, {"id": "openalex", "enabled": True}, {"id": "datacite", "enabled": True}],
             "promotion_policy": "Only human-reviewed sources may be promoted.",
         }
 
