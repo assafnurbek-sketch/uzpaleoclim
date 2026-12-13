@@ -174,8 +174,12 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertFalse(payload["release_gate"]["scientific_approval"])
         self.assertEqual(
             payload["archive_specific_calibration"]["speleothem_delta18o_delta13c"]["status"],
-            "BLOCKED_NO_MODERN_OVERLAP_ESTABLISHED",
+            "PROXY_USE_ALLOWED_TRANSFER_CALIBRATION_PENDING",
         )
+        self.assertTrue(
+            payload["archive_specific_calibration"]["speleothem_delta18o_delta13c"]["proxy_based_paleo_interpretation_allowed"]
+        )
+        self.assertTrue(payload["release_gate"]["proxy_evidence_use_allowed"])
 
     def test_ml_readiness_api_does_not_use_unverified_training_caches(self):
         handler = FakeHandler("/api/ml_readiness")
