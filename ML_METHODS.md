@@ -6,6 +6,12 @@
 
 A model must have one declared target variable, unit, spatial support and temporal support: e.g. annual mean 2 m temperature (°C), annual precipitation total (mm), seasonal mean/minimum/maximum temperature (°C), or a defined hydrological variable. Do not mix precipitation totals, daily rates and monthly means.
 
+## Case 5 benchmark implementation
+
+The reusable exploratory benchmark is implemented in `uzpac/science/ml_benchmark.py` and is gated by `uzpac/science/ml_readiness.py`. It compares Random Forest, Gradient Boosting and Gaussian Process candidates on identical expanding chronological folds with an embargo, and reports fold-wise/pooled MAE, RMSE, bias and R² against training-climatology and rolling one-step persistence baselines. GPR intervals are explicitly uncalibrated model-based intervals. A fixed equal-weight three-model comparator is exploratory only.
+
+The CLI `scripts/run_ml_benchmark.py` consumes an annual CSV plus a metadata sidecar and writes a report with SHA-256 input checksums, source commit, software version, fold periods, predictions and warnings. Install the optional dependencies with `python -m pip install -e ".[ml]"`. CI installs `.[dev,ml]` and runs the synthetic software tests. The current calibration registry still has zero scientifically calibrated models, so no repository real-data model fit or scientific approval is claimed.
+
 ## Current prototype features
 
 The current `build_feature_vector()` assembles six values:
