@@ -94,6 +94,26 @@ class Case2PipelineReportTests(unittest.TestCase):
                 self.assertEqual(result["matched_site_ids"], [])
                 self.assertGreater(result["nearest_sisal_site"]["distance_km"], 1000)
 
+    def test_ghcnd_daily_parser_preserves_raw_units_and_flags(self):
+        import tempfile
+        from pathlib import Path
+        from scripts.fetch_ghcnd_near_archaeological_sites import parse_dly
+
+        first_day = "00123   "
+        missing_days = "-9999   " * 30
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "station.dly"
+            path.write_text(
+                "USC00000001" + "1950" + "01" + "TMAX" + first_day + missing_days + "\\n",
+                encoding="ascii",
+            )
+            rows = parse_dly(path, "USC00000001")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["date"], "1950-01-01")
+        self.assertEqual(rows[0]["value_raw"], 123)
+        self.assertEqual(rows[0]["unit_scale"], "tenths_C")
+        self.assertTrue(rows[0]["quality_pass"])
+
     def test_report_explains_synthetic_benchmark_limit(self):
         report = {
             "overall_status": "PIPELINE_COMPLETED_WITH_SCIENTIFIC_BLOCKERS",
