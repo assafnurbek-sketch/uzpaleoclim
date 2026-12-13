@@ -1468,6 +1468,7 @@ async function runCalculationMode() {
     lines.push("EXECUTION ALLOWED: " + data.execution_allowed);
     lines.push("READY TO EXECUTE: " + data.ready_to_execute);
     lines.push("INPUT VERIFICATION: " + data.request_scope.input_verification);
+    lines.push("OUTPUT CLASSIFICATION: " + data.output_classification);
     lines.push("");
     lines.push("BLOCKERS:");
     lines.push(...(data.blockers.length ? data.blockers.map(x => "• " + x) : ["• None reported by formula policy"]));
