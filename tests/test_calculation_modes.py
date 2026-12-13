@@ -28,7 +28,9 @@ class CalculationModeTests(unittest.TestCase):
 
     def test_data_analysis_is_diagnostic_and_never_a_reconstruction(self):
         result = assess_calculation_mode("data_analysis", ["ISO-001", "TR-004"], inputs_verified=True)
-        self.assertTrue(result["execution_allowed"])
+        self.assertTrue(result["policy_eligible"])
+        self.assertTrue(result["readiness_checks_complete"])
+        self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["reconstruction_claims_allowed"])
         self.assertEqual(result["formula_execution"], "DISABLED")
         self.assertEqual(result["label"], "DATA_ANALYSIS")
@@ -37,7 +39,7 @@ class CalculationModeTests(unittest.TestCase):
         result = assess_calculation_mode(
             "exploratory_reconstruction", ["TR-004"], inputs_verified=True
         )
-        self.assertFalse(result["policy_allowed"])
+        self.assertFalse(result["policy_eligible"])
         self.assertFalse(result["execution_allowed"])
         self.assertTrue(any("opt-in" in item for item in result["blockers"]))
 
@@ -48,7 +50,10 @@ class CalculationModeTests(unittest.TestCase):
             explicit_opt_in=True,
             inputs_verified=True,
         )
-        self.assertTrue(result["execution_allowed"])
+        self.assertTrue(result["policy_eligible"])
+        self.assertTrue(result["readiness_checks_complete"])
+        self.assertFalse(result["execution_allowed"])
+        self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
         self.assertEqual(result["label"], "EXPLORATORY_NOT_VALIDATED")
         self.assertFalse(result["reconstruction_claims_allowed"])
         self.assertEqual(result["scientific_status"], "NOT_SCIENTIFICALLY_VALIDATED")
@@ -73,6 +78,7 @@ class CalculationModeTests(unittest.TestCase):
 
     def test_unknown_formula_fails_closed(self):
         result = assess_calculation_mode("data_analysis", ["UNKNOWN-999"], inputs_verified=True)
+        self.assertFalse(result["policy_eligible"])
         self.assertFalse(result["execution_allowed"])
         self.assertTrue(any("not registered" in item for item in result["blockers"]))
 
@@ -80,9 +86,18 @@ class CalculationModeTests(unittest.TestCase):
         result = assess_calculation_mode(
             "exploratory_reconstruction", ["TR-004"], explicit_opt_in=True
         )
-        self.assertTrue(result["policy_allowed"])
+        self.assertTrue(result["policy_eligible"])
+        self.assertFalse(result["readiness_checks_complete"])
         self.assertFalse(result["ready_to_execute"])
         self.assertFalse(result["execution_allowed"])
+
+    def test_boolean_flags_reject_string_values(self):
+        with self.assertRaisesRegex(CalculationModeError, "must be boolean"):
+            assess_calculation_mode(
+                "exploratory_reconstruction",
+                ["TR-004"],
+                explicit_opt_in="false",
+            )
 
     def test_invalid_registry_version_fails_closed(self):
         from uzpac.science.formula_policy import REGISTRY_PATH
