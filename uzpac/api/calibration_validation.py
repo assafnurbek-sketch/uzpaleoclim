@@ -71,7 +71,9 @@ def build_calibration_validation_report() -> dict[str, Any]:
             "era5_is_reanalysis_not_station_observation": True,
             "legacy_era5_records": summarize([
                 item for item in datasets
-                if isinstance(item, dict) and str(item.get("id", "")).startswith("ERA5-")
+                if isinstance(item, dict)
+                and str(item.get("id", "")).startswith("ERA5-")
+                and item.get("id") != "ERA5-DAILY-SITES-1950-2025"
             ]),
             "new_site_daily_era5": summarize([
                 item for item in datasets
