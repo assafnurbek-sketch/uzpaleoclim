@@ -95,6 +95,30 @@ def openalex_candidates(query: str, rows: int) -> list[dict[str, Any]]:
     return records
 
 
+
+def datacite_candidates(query: str, rows: int) -> list[dict[str, Any]]:
+    params = urllib.parse.urlencode({"query": query, "page[size]": rows})
+    payload = request_json("https://api.datacite.org/dois?" + params)
+    records = []
+    for item in payload.get("data", []):
+        attributes = item.get("attributes", {})
+        titles = attributes.get("titles", [])
+        creators = attributes.get("creators", [])
+        records.append({
+            "provider": "datacite",
+            "source_id": "doi:" + clean_text(attributes.get("doi")),
+            "title": clean_text(titles[0].get("title")) if titles else "",
+            "authors": clean_text([creator.get("name") for creator in creators]),
+            "year": attributes.get("publicationYear"),
+            "container_title": clean_text(attributes.get("publisher")),
+            "url": clean_text(attributes.get("url") or attributes.get("doi")),
+            "source_type": clean_text((attributes.get("types") or {}).get("resourceTypeGeneral")),
+            "matched_query": query,
+            "review_status": "discovered_candidate_not_verified",
+        })
+    return records
+
+
 def deduplicate(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     unique: dict[str, dict[str, Any]] = {}
     for record in records:
@@ -131,6 +155,8 @@ def run_radar(
                     candidates.extend(crossref_candidates(query, rows))
                 elif provider == "openalex":
                     candidates.extend(openalex_candidates(query, rows))
+                elif provider == "datacite":
+                    candidates.extend(datacite_candidates(query, rows))
                 else:
                     errors.append({
                         "provider": provider,
@@ -166,8 +192,8 @@ def main() -> int:
     parser.add_argument(
         "--providers",
         nargs="+",
-        choices=("crossref", "openalex"),
-        default=("crossref", "openalex"),
+        choices=("crossref", "openalex", "datacite"),
+        default=("crossref", "openalex", "datacite"),
     )
     args = parser.parse_args()
     with CONFIG.open(encoding="utf-8") as stream:
