@@ -10,14 +10,14 @@
 
 - `data/formula_registry.json` ichida **48 ta** yozuv mavjud.
 - Formula IDlarining barchasi noyob: **48/48**.
-- Inventar 36 ta Phase-2 formula/metod oilasi va 12 ta keyingi Phase-3/Phase-4 hamda boshqa kengaytmalardan iborat.
+- Inventar 36 ta Phase-2 formula/metod oilasi, 8 ta Phase-3/Phase-4 metod kengaytmasi va 4 ta keyingi kengaytmadan iborat.
 - Registryda formulalarga tegishli **39 ta noyob kod yo‘li** ko‘rsatilgan; auditda ularning repositoryda mavjudligi tekshirildi.
 - **Ilmiy tasdiqlangan formula/model: 0.** Hech bir status yoki koeffitsient ushbu Case 7 doirasida ko‘tarilmadi yoki almashtirilmadi.
 - Har bir formula uchun `case2_requirements` va mustaqil ko‘rib chiqish gate'i saqlanadi.
 
 ## 2. Tuzatilgan nomuvofiqlik
 
-Registry `formula_count=48` va `formulas.length=48` bo‘lsa-da, `policy.formula_inventory_note` eski 36+8=44 hisobini ko‘rsatgan. Izoh 36+12=48 ko‘rinishiga tuzatildi.
+Registry `formula_count=48` va `formulas.length=48` bo‘lsa-da, `policy.formula_inventory_note` eski 36+8=44 hisobini ko‘rsatgan. Izoh va strukturaviy hisob 36+8+4=48 ko‘rinishiga tuzatildi; uchala son alohida maydonda saqlanadi.
 
 Endi `scripts/validate_formula_registry.py`:
 1. JSON va schema versiyasini;
@@ -25,7 +25,8 @@ Endi `scripts/validate_formula_registry.py`:
 3. takroriy IDlarni;
 4. hisoblash rejimlari va ruxsatlarni;
 5. har bir formula uchun dalil talablari va gate holatini;
-6. tavsifiy inventar izohidagi jami sonni
+6. Phase-2, Phase-3/Phase-4 va keyingi kengaytmalar yig‘indisini;
+7. tavsifiy inventar izohidagi jami sonni
 
 tekshiradi. Tavsifiy izoh bilan haqiqiy ro‘yxat soni farq qilsa, validator xatolik qaytaradi.
 
