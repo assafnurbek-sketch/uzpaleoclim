@@ -88,12 +88,28 @@ class CalibrationAuditTests(unittest.TestCase):
         self.assertFalse(ton["modern_carbonate"]["modern_farmed_calcite_found"])
         self.assertFalse(ton["modern_carbonate"]["modern_carbonate_isotope_time_series_found"])
         self.assertEqual(followup["scientific_decision"]["scientifically_calibrated_models"], 0)
-        self.assertEqual(followup["scientific_decision"]["speleothem_delta18o"], "BLOCKED")
-        self.assertEqual(followup["scientific_decision"]["speleothem_delta13c"], "BLOCKED")
+        self.assertIn("PROXY_USE_ALLOWED", followup["scientific_decision"]["speleothem_delta18o"])
+        self.assertIn("PROXY_USE_ALLOWED", followup["scientific_decision"]["speleothem_delta13c"])
         kesang = followup["kesang"]
         self.assertIn("NO_DATED_CAVE_LOGGER", kesang["classification"])
         self.assertFalse(followup["scientific_decision"]["source_measurements_copied"])
         self.assertFalse(followup["scientific_decision"]["synthetic_values_created"])
+
+    def test_speleothem_proxy_use_is_allowed_separately_from_transfer_calibration(self):
+        datasets = {item["id"]: item for item in self.payload["datasets"]}
+        for dataset_id in ("SPELEOTHEM-DELTA18O", "SPELEOTHEM-DELTA13C"):
+            dataset = datasets[dataset_id]
+            self.assertEqual(dataset["proxy_use_status"], "ELIGIBLE_AS_PUBLISHED_PROXY_EVIDENCE")
+            self.assertEqual(
+                dataset["paleo_reconstruction_eligibility"],
+                "ALLOW_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
+            )
+            self.assertEqual(dataset["calibration_eligibility"], "BLOCKED")
+            self.assertEqual(
+                dataset["instrumental_transfer_calibration"],
+                "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+            )
+        self.assertIn("proxy_use_policy", self.payload["policy"])
 
     def test_registry_cannot_claim_scientific_calibration_from_experiment(self):
         altered = copy.deepcopy(self.payload)
