@@ -137,3 +137,12 @@ The approximately 6,280 TON-1/TON-2 δ18O and δ13C measurements reported in 201
 Machine-readable follow-up: `data/external_sources/cave_monitoring_followup_evidence.json`.
 
 **Updated scientific decision:** Tonnel'naya microclimate monitoring is confirmed to have existed, but its raw series was not retrieved. Exact 2012 water-to-stalagmite specimen linkage remains unverified. Modern/farmed carbonate series remain unidentified. Both speleothem proxy families remain BLOCKED and the scientifically calibrated model count remains **0**.
+
+
+### NOAA archive cross-check: published carbonate records are paleo-archive series
+
+NOAA NCEI provides a combined Central Asia cave archive, DOI [10.25921/73x9-kn53](https://doi.org/10.25921/73x9-kn53), with separate files for TON-1 and TON-2 isotope/element records and Kesang KS08/KS06A records. Its metadata identifies the spatial coverage as Tonnel'naya and Kesang and the time coverage as 456,500 to -58 cal yr BP. This confirms public access routes for the archived carbonate records, but the data are measurements along speleothem paleo-archives, not modern/farmed calcite monitoring or paired modern dripwater observations.
+
+A separate NOAA Kesang archive, DOI [10.25921/2z5t-4658](https://doi.org/10.25921/2z5t-4658), provides KS08/KS06A δ18O archive files. It is likewise paleospeleothem data, not modern monitoring.
+
+The terminal-age convention reaching close to or beyond the present does not by itself convert an archive series into a modern calibration series. A modern/farmed carbonate dataset must have independently documented modern collection/growth dates, exact drip-site identity and paired water/cave-process observations. NOAA archive metadata and file names are recorded in `data/external_sources/cave_monitoring_followup_evidence.json`.
