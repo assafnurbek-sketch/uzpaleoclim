@@ -1101,7 +1101,7 @@ initUzpSidebarAndInfo();
 
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
-    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Yuqoridagi ro'yxat kabi istalgan yodgorlikni tanlab qo'shing (Boshlanish, Tugash va Qadam yillari yuqoridagi paneldan olinadi):</p>
+    <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
@@ -1312,7 +1312,7 @@ const I18N = {
     th_yr: "Yil (CE)", th_ens: "Ansambl T (±σ)", th_feels: "Real his qil. T", th_p: "Yog'in (mm)", th_q: "Daryo Q", th_crop: "Eng mos ekin",
     th_w: "Qish (Min / O'rt / Max)", th_sp: "Bahor (Min / O'rt / Max)", th_su: "Yoz (Min / O'rt / Max)", th_au: "Kuz (Min / O'rt / Max)",
     cmp_t: "Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)",
-    cmp_d: "Iqlim tahlilining CE oralig‘i yuqoridagi paneldan olinadi. Arxeologik mashg‘ulot oralig‘i alohida filtrlanadi va faqat hujjatlashtirilgan bosqichlar bilan ishlaydi.",
+    cmp_d: "Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.",
     lbl_cmpregion: "Vohani yoki tarixiy hududni tanlang",
     lbl_regionmode: "Hudud dalili",
     region_candidate: "Nomzod (tasdiq emas)",
@@ -1320,9 +1320,9 @@ const I18N = {
     lbl_occ_convention: "Mashg‘ulot sanasi (iqlim CE oralig‘idan alohida)",
     lbl_occ_start: "Mashg‘ulot oralig‘i boshlanishi (qadimgi)",
     lbl_occ_end: "Mashg‘ulot oralig‘i tugashi (so‘nggi)",
-    lbl_cmpsel: "Yodgorlikni tanlang (To'liq ro'yxat)",
-    btn_add: "+ Ro'yxatga qo'shish",
-    btn_cmp: "Tanlanganlarni Solishtirish",
+    lbl_cmpsel: "Yodgorliklar katalogi (voha mansubligi hali tasdiqlanmagan)",
+    btn_add: "+ Nomzod yodgorlikni tanlash",
+    btn_cmp: "Farg‘ona–Choch–Iloq dalillarini solishtirish",
     lbl_m1: "1-Grafik aspekti:", lbl_m2: "2-Grafik aspekti:",
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
@@ -2891,6 +2891,8 @@ function renderDataAnalysisReport(data) {
     "DATASET REGISTRY ENTRIES: " + (inventory.dataset_count ?? 0),
     "FORMULA REGISTRY: " + (inventory.formula_registry?.formula_count ?? data.formula_diagnostics?.length ?? 0),
     "SCIENTIFICALLY CALIBRATED MODELS: " + (inventory.calibration?.scientifically_calibrated_models ?? "not recorded"),
+    "EXPLORATORY ALLOWLIST: " + (inventory.formula_registry?.exploratory_allowlisted_count ?? "not reported") + " formulas; runtime implementations: " + (inventory.formula_registry?.runtime_implemented_count ?? "not reported"),
+    "ML READINESS: " + (data.ml_readiness?.status ?? "not reported"),
     "",
     "DATASETS:"
   ];
