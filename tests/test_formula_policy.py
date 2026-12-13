@@ -87,7 +87,7 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             registry = Path(tmp) / "registry.json"
             registry.write_text(
-                '{"schema_version":"1.0.0","formula_count":2,"formulas":['
+                '{"schema_version":"1.1.0","formula_count":2,"formulas":['
                 '{"id":"ISO-001","status":"UNVERIFIED"},'
                 '{"id":"ISO-001","status":"SCIENTIFICALLY_VERIFIED"}]}',
                 encoding="utf-8",
