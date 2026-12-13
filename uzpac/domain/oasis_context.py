@@ -48,6 +48,17 @@ def build_oasis_context(
         raise OasisContextError(f"unknown background variables: {', '.join(unknown)}")
 
     confirmed = membership_status == "confirmed_with_citation"
+    sources = feature_sources or {}
+    evidence_classes = feature_evidence_classes or {}
+    uncertainty = feature_uncertainty or {}
+    if confirmed:
+        for key, value in values.items():
+            if value is not None and not sources.get(key):
+                raise OasisContextError(f"background feature {key} requires source_ids")
+            if value is not None and not evidence_classes.get(key):
+                raise OasisContextError(f"background feature {key} requires an evidence class")
+            if value is not None and key not in uncertainty:
+                raise OasisContextError(f"background feature {key} requires uncertainty metadata")
     return {
         "region_id": region["id"],
         "membership_status": membership_status,
@@ -58,9 +69,9 @@ def build_oasis_context(
             key: ("available" if value is not None else "unknown")
             for key, value in (values.items() if confirmed else [])
         },
-        "source_ids": dict(feature_sources or {}) if confirmed else {},
-        "evidence_classes": dict(feature_evidence_classes or {}) if confirmed else {},
-        "uncertainty": dict(feature_uncertainty or {}) if confirmed else {},
+        "source_ids": dict(sources) if confirmed else {},
+        "evidence_classes": dict(evidence_classes) if confirmed else {},
+        "uncertainty": dict(uncertainty) if confirmed else {},
         "model_role": (
             "contextual_covariates_and_stratification"
             if confirmed
