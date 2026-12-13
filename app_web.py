@@ -1013,10 +1013,7 @@ initUzpSidebarAndInfo();
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
     <h3 style="margin-top:0;">G‘or izotop proksilari / Speleothem isotope proxies</h3>
     <p style="font-size:12px;color:#64748b;">Mustaqil tavsifiy tahlil: har bir g‘or yadrosi va δ¹⁸O / δ¹³C qatori alohida ko‘rsatiladi. Davrni bo‘sh qoldirsangiz barcha nashr qilingan qatorlar tahlil qilinadi. Qiymatlar harorat yoki yog‘in mm ga aylantirilmaydi; instrumental transfer-kalibrlash alohida bosqich.</p>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0;">
-      <div><label for="speleothemStart">Boshlanish yili (CE; manfiy = CE dan oldin)</label><input id="speleothemStart" type="number" placeholder="Barcha davr"></div>
-      <div><label for="speleothemEnd">Tugash yili (CE; manfiy = CE dan oldin)</label><input id="speleothemEnd" type="number" placeholder="Barcha davr"></div>
-    </div>
+    <p style="font-size:12px;color:#64748b;margin:12px 0;">Bu bo‘lim yuqoridagi asosiy tahlil oynasida tanlangan boshlanish va tugash yillaridan foydalanadi. Alohida yoki yashirin davr qo‘llanmaydi.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" id="speleothemAnalyzeBtn" onclick="analyzeSpeleothemProxyEvidence()">Proksi qatorlarini tahlil qilish</button>
       <button type="button" id="speleothemProxyExportBtn" onclick="downloadSpeleothemProxyEvidence()">CSV yuklab olish</button>
@@ -3045,22 +3042,17 @@ async function runExploratoryCalculation() {
 }
 
 function speleothemPeriodQuery() {
-  const start = document.getElementById("speleothemStart").value.trim();
-  const end = document.getElementById("speleothemEnd").value.trim();
-  if (Boolean(start) !== Boolean(end)) {
-    throw new Error("Davrni cheklash uchun boshlanish va tugash yilini ikkalasini ham kiriting.");
+  const start = document.getElementById("start").value.trim();
+  const end = document.getElementById("end").value.trim();
+  if (!start || !end) {
+    throw new Error("Avval asosiy tahlil bo‘limida boshlanish va tugash yilini kiriting.");
   }
-  const query = new URLSearchParams();
-  if (start && end) {
-    const startYear = Number(start);
-    const endYear = Number(end);
-    if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
-      throw new Error("CE davri butun sonlardan iborat bo‘lishi va boshlanish yili tugash yilidan katta bo‘lmasligi kerak.");
-    }
-    query.set("start", String(startYear));
-    query.set("end", String(endYear));
+  const startYear = Number(start);
+  const endYear = Number(end);
+  if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
+    throw new Error("CE davri butun sonlardan iborat bo‘lishi va boshlanish yili tugash yilidan katta bo‘lmasligi kerak.");
   }
-  return query;
+  return new URLSearchParams({start: String(startYear), end: String(endYear)});
 }
 
 function renderSpeleothemProxySummary(data) {
@@ -3142,10 +3134,9 @@ async function downloadSpeleothemProxyEvidence() {
   }
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", analyzeSpeleothemProxyEvidence, {once:true});
-} else {
-  analyzeSpeleothemProxyEvidence();
+const speleothemSummaryTarget = document.getElementById("speleothemProxySummary");
+if (speleothemSummaryTarget) {
+  speleothemSummaryTarget.textContent = "Natijalarni ko‘rish uchun yuqorida tahlil davrini tanlang va hisoblashni boshlang.";
 }
 
 async function runAll() {
@@ -3176,6 +3167,7 @@ async function runAll() {
     const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
     renderDataAnalysisReport(data);
+    await analyzeSpeleothemProxyEvidence();
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
     errorBox.style.display = "block";
