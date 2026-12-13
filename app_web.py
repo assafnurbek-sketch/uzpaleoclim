@@ -991,7 +991,7 @@ initUzpSidebarAndInfo();
       <div><label for="exploratoryOptIn">Explicit opt-in</label><label style="display:flex;gap:8px;align-items:center;"><input id="exploratoryOptIn" type="checkbox" style="width:auto;"> EXPLORATORY deb belgilashga roziman</label></div>
     </div>
     <label for="exploratoryRequestJson">Inputs, parameters va source_metadata (JSON)</label>
-    <textarea id="exploratoryRequestJson" rows="7" style="width:100%;font-family:monospace;font-size:12px;">{"inputs":{"anchors":[{"year":1950,"value":0.0},{"year":1960,"value":1.0}],"target_years":[1955]},"parameters":{},"source_metadata":{"source_id":"USER-SUPPLIED","source_reference":"https://example.org/source","source_version":"declared-version","retrieval_date_utc":"YYYY-MM-DD","units":"declared units"}}</textarea>
+    <textarea id="exploratoryRequestJson" rows="7" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"inputs":{},"parameters":{},"source_metadata":{"source_id":"...","source_reference":"DOI or URL","source_version":"...","retrieval_date_utc":"YYYY-MM-DD","units":"...","temporal_support":"...","spatial_support":"..."}}'></textarea>
     <button type="button" onclick="runExploratoryCalculation()" style="margin-top:8px;">Eksperimental hisoblashni bajarish</button>
   </div>
   <div id="outputArea" style="display:none;">
