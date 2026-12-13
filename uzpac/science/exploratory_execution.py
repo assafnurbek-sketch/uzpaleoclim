@@ -78,6 +78,8 @@ def _source_audit(source: Any, inputs: dict[str, Any], formula_id: str, paramete
         "source_version": str(source["source_version"]),
         "retrieval_date_utc": str(source["retrieval_date_utc"]),
         "declared_units": str(source["units"]),
+        "temporal_support": str(source["temporal_support"]),
+        "spatial_support": str(source["spatial_support"]),
         "input_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
         "run_manifest_sha256": hashlib.sha256(manifest.encode("utf-8")).hexdigest(),
         "verification_status": "DECLARED_NOT_INDEPENDENTLY_VERIFIED",
