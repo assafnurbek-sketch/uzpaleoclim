@@ -654,8 +654,8 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
           <option value="scientific_reconstruction">3. Ilmiy tasdiqlangan rekonstruksiya / Scientific reconstruction</option>
         </select>
       </label>
-      <label>Formula ID (ixtiyoriy; vergul bilan)
-        <input id="calculationFormulaIds" type="text" placeholder="Masalan: TR-004, ISO-001" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
+      <label>Formula ID (bitta ID; masalan ISO-006)
+        <input id="calculationFormulaIds" type="text" placeholder="ISO-006" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
       </label>
     </div>
     <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px;">
@@ -665,7 +665,7 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
     <p style="font-size:12px; color:#64748b; margin:8px 0 0;">Ilmiy rekonstruksiya faqat serverda tasdiqlangan manba, qamrov, kalibrlash va mustaqil validatsiya dalillari mavjud bo‘lsa ruxsat etiladi. Ushbu interfeys ularni o‘zi tasdiqlamaydi.</p>
     <div style="margin-top:12px;">
       <label for="exploratoryRequestJson">Exploratory input JSON (inputs, parameters, source_metadata)</label>
-      <textarea id="exploratoryRequestJson" rows="7" style="width:100%;font-family:monospace;font-size:12px;">{"inputs":{"anchors":[{"year":1950,"value":0.0},{"year":1960,"value":1.0}],"target_years":[1955]},"parameters":{},"source_metadata":{"source_id":"USER-SUPPLIED","source_reference":"https://example.org/source","source_version":"declared-version","retrieval_date_utc":"YYYY-MM-DD","units":"declared units"}}</textarea>
+      <textarea id="exploratoryRequestJson" rows="7" style="width:100%;font-family:monospace;font-size:12px;" placeholder='{"inputs":{},"parameters":{},"source_metadata":{"source_id":"...","source_reference":"DOI or URL","source_version":"...","retrieval_date_utc":"YYYY-MM-DD","units":"...","temporal_support":"...","spatial_support":"..."}}'></textarea>
       <button type="button" onclick="runExploratoryCalculation()" style="margin-top:8px;">Run labelled exploratory calculation</button>
     </div>
   </div>
