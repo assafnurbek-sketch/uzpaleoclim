@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0.0",
-  "audit_date": "2026-12-12",
+  "audit_date": "2026-12-13",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
   "base_commit": "5e62adcdd2d446a2cc7e3e5c21bec30fb34a6410",
-  "purpose": "Read-only inventory plus reproducible exploratory calibration experiments. Exploratory fits and chronological holdout evaluation are recorded, but no proxy family is scientifically approved or promoted for production reconstruction.",
+  "purpose": "Read-only evidence inventory plus reproducible exploratory calibration experiments and published-proxy interpretation products. Published proxy observations may be used for paleo interpretation under proxy-specific evidence and chronology limits; no target-site instrumental transfer function has been scientifically calibrated.",
   "policy": {
     "calibration_performed": true,
     "calibration_performed_scope": "Exploratory tree-ring experiments only: raw RWL KYRG012-KYRG015 and separate PAGES2k v2.0.0 Kyrgyz trsgi series. New outputs are CI artifacts; existing source and result files are untouched.; a new 1950–2025 daily ERA5 site data acquisition and local FAO-56 ET0 calculation pipeline is added as a reproducible CI artifact, not a station-calibrated result.",
@@ -16,15 +16,18 @@
     "no_coefficients_replaced": true,
     "no_synthetic_observations_created": true,
     "no_existing_results_overwritten": true,
-    "eligibility_rule": "A dataset remains blocked for production use until source/provenance, units, temporal cadence, spatial match, chronology and uncertainty are independently verified and the model passes scientific review.",
-    "status_semantics": "Audit classifications and exploratory experiment states only; not a runtime execution gate and not a claim of scientifically validated calibration."
+    "eligibility_rule": "A dataset's instrumental transfer calibration remains blocked until source/provenance, units, temporal cadence, spatial match, chronology and uncertainty are independently verified and the proxy-specific transfer model passes scientific review. This does not prohibit source-matched published proxy records from being used as paleo evidence under their interpretation contract.",
+    "status_semantics": "Audit classifications and exploratory experiment states only; not a runtime execution gate and not a claim of scientifically validated calibration.",
+    "proxy_use_policy": "Published speleothem proxy series may be used for paleo proxy interpretation when provenance, units, chronology and proxy-specific interpretation are preserved. Missing modern monitoring blocks site-specific instrumental transfer calibration only; it does not block proxy evidence use.",
+    "transfer_calibration_policy": "Do not infer absolute temperature or precipitation from δ18O/δ13C without target-site modern monitoring, proxy-specific transfer functions and independent validation."
   },
   "status_definitions": {
     "NOT_ELIGIBLE": "Fails at least one prerequisite for scientific calibration.",
     "POTENTIAL_OVERLAP_UNVERIFIED": "A nominal time overlap exists, but source, site match, chronology or quality is not sufficiently verified.",
     "NO_MODERN_OVERLAP_ESTABLISHED": "The inspected record does not establish a modern instrumental overlap suitable for calibration.",
     "INVENTORY_ONLY": "Present in the repository but not yet shown to be a valid instrumental target or proxy series.",
-    "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED": "A reproducible exploratory fit/holdout experiment was run, but it has not passed independent scientific review and remains blocked for production reconstruction."
+    "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED": "A reproducible exploratory fit/holdout experiment was run, but it has not passed independent scientific review and remains blocked for production reconstruction.",
+    "PUBLISHED_PROXY_DATA_AVAILABLE_FOR_PALEO_INTERPRETATION": "Published source-matched proxy observations are available for paleo proxy interpretation; this does not imply a modern instrumental transfer function."
   },
   "datasets": [
     {
@@ -131,19 +134,42 @@
         "clean_ks06a.csv",
         "clean_ks08.csv",
         "clean_ton1.csv",
-        "clean_ton2.csv"
+        "clean_ton2.csv",
+        "data/kesang2016ks08-6iso-noaa.txt"
       ],
       "role": "proxy_candidate",
-      "inspected_inventory": "6,443 cleaned values match NOAA source values; only 85 observations have unique exact-depth chronology-uncertainty links.",
-      "status": "NO_MODERN_OVERLAP_ESTABLISHED",
+      "inspected_inventory": "6,489 δ18O values: 6,443 previously NOAA-matched values plus 46 paired KS08-6 observations transcribed from the NOAA archive. Earlier chronology audit linked 85/6,443 existing observations to unique exact-depth uncertainty records; KS08-6 age uncertainty is not attached per isotope row.",
+      "status": "PUBLISHED_PROXY_DATA_AVAILABLE_FOR_PALEO_INTERPRETATION",
       "calibration_eligibility": "BLOCKED",
       "reasons": [
         "Source-value matching is not instrumental climate calibration.",
-        "Only 85/6,443 observations have unique chronology-uncertainty links.",
-        "No matched modern cave-water/calcite/precipitation isotope monitoring series and site-season target are registered.",
-        "External monitoring sources exist in Central Asia, but no exact cave/site-ID and coordinate match to the repository's Kesang KS06A/KS08 and Ton TON1/TON2 specimens has yet been established."
+        "Only 85/6,443 observations have unique exact-depth chronology-uncertainty links.",
+        "Published SISAL_monv1 v8.2 lists Kesang (site_id 2) and Tonnel'naya (site_id 9) with monitoring='no'; neither is present in the 75-site monitored inventory or the SISALv3-to-Monv1 linkage table.",
+        "A 2013 proceedings poster documents one Tonnelnaya water-sampling campaign in August 2012 (drip water and cave-lake water, including water δ18O/δD). The source describes it as an initial baseline and explicitly calls for much more frequent sampling; it is not a seasonal/annual monitoring series.",
+        "The poster's Tonnelnaya cave name and Baysun Tau region are consistent with the repository's Tonnel'naya site, but exact cave coordinates and a direct link to TON1/TON2 speleothem entities are not established.",
+        "Cheng et al. (2016) confirms that the original Ton cave field team obtained cave monitoring data and reports near-constant cave RH (~100%) and temperature (~3.1 °C), but the inspected article does not expose a dated machine-readable logger series or paired precipitation/dripwater isotope series.",
+        "Cheng et al. (2016) confirms TON-1 and TON-2 were collected in 2011; the 2012 water poster's sample IDs 2-5 are not crosswalked to either specimen or named drip site.",
+        "The absence of modern target-site monitoring blocks an instrumental transfer function, not the use of the published speleothem isotope records as paleoclimate proxy evidence.",
+        "Cheng et al. (2016) report high-resolution Ton and Kesang δ18O records and replication/Hendy tests; their interpretation is precipitation-isotope and moisture-source/circulation related, not a universal direct rainfall or temperature conversion.",
+        "NOAA KS08-6 archive file adds 46 paired δ18O/δ13C observations at 852–1318 cal yr BP; the paper reports four 230Th dates, but per-observation age uncertainties are not attached in the isotope table.",
+        "Cai et al. (2017) Kesang Holocene archive is also available through NOAA (DOI 10.25921/kpgt-sb49; four CNKS files, -66 to 10,220 cal yr BP) and is registered as an additional comparison source pending raw-file ingestion and core crosswalk."
       ],
-      "future_research_path": "Cross-match SISAL_monv1 site IDs, aliases and coordinates with the original cave/sample metadata; contact GFZ Focus Site Central Asia and original investigators for raw precipitation/drip-water isotopes, drip rate, modern carbonate and cave microclimate records. Treat temperature/humidity loggers alone as process context, not isotope calibration."
+      "future_research_path": "The SISAL_monv1 v8.2 cross-match remains an important negative monitoring-coverage result: it lists neither target cave as monitored. Nevertheless, use the published NOAA speleothem δ18O records in paleo proxy interpretation now, retaining each core independently and preserving age uncertainty. Interpret δ18O as precipitation-isotope/moisture-source and circulation evidence; do not convert directly to local precipitation mm or air temperature. Use the new KS08-6 46-point paired record and, after raw-file QA/core crosswalk, the Cai et al. (2017) Kesang Holocene archive for independent comparison. Instrumental transfer calibration remains pending target-site modern precipitation/dripwater isotope and cave monitoring series.",
+      "paleo_reconstruction_eligibility": "ALLOW_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
+      "proxy_use_status": "ELIGIBLE_AS_PUBLISHED_PROXY_EVIDENCE",
+      "instrumental_transfer_calibration": "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+      "derived_proxy_product": "results/speleothem_proxy_evidence_indices.csv",
+      "method_script": "scripts/build_speleothem_proxy_evidence.py",
+      "interpretation_contract": {
+        "proxy_meaning": "Calcite δ18O is a proxy for precipitation-water isotopic composition and associated moisture-source/trajectory and large-scale atmospheric circulation, with local karst hydrology and cave fractionation effects.",
+        "permitted_use": "Proxy-based paleoclimate interpretation and cross-record comparison with chronology limits.",
+        "prohibited_shortcuts": [
+          "Do not treat δ18O as a universal monotonic local rainfall gauge.",
+          "Do not convert δ18O directly to °C or mm precipitation without a site/season-specific transfer function.",
+          "Do not average Ton and Kesang as if they were one local site."
+        ],
+        "modern_transfer_calibration": "PENDING"
+      }
     },
     {
       "id": "SPELEOTHEM-DELTA13C",
@@ -151,19 +177,40 @@
         "clean_d13c_ks06a.csv",
         "clean_d13c_ks08.csv",
         "clean_d13c_ton1.csv",
-        "clean_d13c_ton2.csv"
+        "clean_d13c_ton2.csv",
+        "data/kesang2016ks08-6iso-noaa.txt"
       ],
       "role": "proxy_candidate",
-      "inspected_inventory": "6,443 cleaned values match NOAA source values; only 84 observations have unique exact-depth chronology-uncertainty links.",
-      "status": "NO_MODERN_OVERLAP_ESTABLISHED",
+      "inspected_inventory": "6,489 δ13C values: 6,443 previously NOAA-matched values plus 46 paired KS08-6 observations transcribed from the NOAA archive. Earlier chronology audit linked 84/6,443 existing observations to unique exact-depth uncertainty records; KS08-6 age uncertainty is not attached per isotope row.",
+      "status": "PUBLISHED_PROXY_DATA_AVAILABLE_FOR_PALEO_INTERPRETATION",
       "calibration_eligibility": "BLOCKED",
       "reasons": [
-        "Source-value matching is not instrumental climate calibration.",
-        "Only 84/6,443 observations have unique chronology-uncertainty links.",
-        "No modern cave monitoring/soil/vegetation series or archive-specific seasonal calibration target is registered.",
-        "External monitoring sources exist in Central Asia, but no exact cave/site-ID and coordinate match to the repository's Kesang KS06A/KS08 and Ton TON1/TON2 specimens has yet been established."
+        "Source-value matching is not instrumental environmental calibration.",
+        "Only 84/6,443 observations have unique exact-depth chronology-uncertainty links.",
+        "The August 2012 Tonnelnaya campaign reports water δ18O/δD and hydrochemical samples, not a repeated modern carbonate δ13C series; it cannot calibrate speleothem δ13C.",
+        "Published SISAL_monv1 v8.2 lists Kesang and Tonnel'naya with monitoring='no'; neither is in its monitored-site inventory or record-linkage table.",
+        "The exact crosswalk between the 2012 Tonnelnaya water samples and TON1/TON2 stalagmite entities remains unverified.",
+        "The 2016 Ton cave paper confirms cave microclimate monitoring data were obtained, but no modern/farmed carbonate δ13C series, soil/vegetation/soil-CO2 context or cave pCO2 time series was identified in the inspected sources.",
+        "The absence of modern/farmed carbonate monitoring blocks an instrumental δ13C transfer function, not use of published δ13C speleothem archives as local hydroecological proxy evidence.",
+        "Cheng et al. (2016) interpret δ13C with local hydrology, effective infiltration, soil/vegetation productivity, drip rate, CO2 degassing and prior calcite precipitation (PCP); the sign and magnitude must be interpreted with site and interval context.",
+        "NOAA KS08-6 archive file adds 46 paired δ18O/δ13C observations at 852–1318 cal yr BP; the paper reports four 230Th dates, but per-observation age uncertainties are not attached in the isotope table."
       ],
-      "future_research_path": "Cross-match SISAL_monv1 site IDs, aliases and coordinates with the original cave/sample metadata; contact GFZ Focus Site Central Asia and original investigators for raw precipitation/drip-water isotopes, drip rate, modern carbonate and cave microclimate records. Treat temperature/humidity loggers alone as process context, not isotope calibration."
+      "future_research_path": "Use published δ13C records as local hydroecological proxy evidence now, separately for each cave/core and with trace-element and archaeological/ecological corroboration where available. Interpret values in the context of effective infiltration, soil/vegetation productivity, drip rate, cave CO2 degassing and PCP; do not map directly to temperature, rainfall amount or unique vegetation types. Instrumental transfer calibration remains pending modern/farmed calcite, paired dripwater, cave pCO2 and soil/vegetation observations.",
+      "paleo_reconstruction_eligibility": "ALLOW_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
+      "proxy_use_status": "ELIGIBLE_AS_PUBLISHED_PROXY_EVIDENCE",
+      "instrumental_transfer_calibration": "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+      "derived_proxy_product": "results/speleothem_proxy_evidence_indices.csv",
+      "method_script": "scripts/build_speleothem_proxy_evidence.py",
+      "interpretation_contract": {
+        "proxy_meaning": "Local hydroecological signal influenced by effective infiltration, soil/vegetation productivity, drip rate, cave CO2 degassing and PCP.",
+        "permitted_use": "Proxy-based local hydroecological interpretation and multiproxy comparison with chronology limits.",
+        "prohibited_shortcuts": [
+          "Do not convert δ13C directly to °C or mm precipitation.",
+          "Do not infer a unique vegetation type from δ13C alone.",
+          "Do not pool cores/sites without testing their individual responses and chronology."
+        ],
+        "modern_transfer_calibration": "PENDING"
+      }
     },
     {
       "id": "TREE-RING-KYRG",
@@ -247,6 +294,24 @@
         "The API DEM elevation and the cave/archive published elevation are both recorded where available; discrepancies require review before final site use."
       ],
       "future_rebuild": "Run scripts/fetch_era5_daily_sites.py. Preserve the CSV and JSON manifest from the uzpac-era5-daily-sites CI artifact, verify SHA-256, API variables, ERA5 model selection, coordinates, UTC dates and CC BY 4.0 attribution. For scientific validation, compare against quality-controlled station observations and a second independent ET0 implementation."
+    },
+    {
+      "id": "TONNELNAYA-2012-SPOT-WATER-ISOTOPES",
+      "paths": [
+        "data/external_sources/tonnelnaya_2012_water_sampling_evidence.json"
+      ],
+      "role": "cave_process_context_candidate",
+      "inspected_inventory": "A 2013 proceedings poster reports a single August 2012 campaign at Tonnelnaya Cave, including several drip-water sample types and cave-lake water; water δ18O/δD are reported in ‰ VSMOW. The authors describe the samples as an initial baseline and call for much more frequent sampling.",
+      "nominal_coverage": "2012-08-10 spot campaign",
+      "status": "INVENTORY_ONLY",
+      "calibration_eligibility": "BLOCKED",
+      "reasons": [
+        "A single campaign cannot estimate seasonal or interannual proxy response.",
+        "The exact cave coordinate and direct mapping to the TON1/TON2 stalagmite specimens are not established.",
+        "Water δ18O in VSMOW is not interchangeable with speleothem calcite δ18O in VPDB; no direct conversion is justified without the relevant cave temperature/fractionation and monitoring evidence.",
+        "No modern carbonate δ13C, soil/vegetation, cave pCO2 or repeated drip-rate series is supplied by this evidence."
+      ],
+      "future_research_path": "Obtain the original sample metadata and exact cave/specimen crosswalk; request repeated precipitation and dripwater isotope observations, drip rate, cave microclimate and modern/farmed carbonate records from the original investigators."
     }
   ],
   "code_path_findings": [
@@ -312,6 +377,70 @@
       "url": "https://www.fao.org/4/X0490E/x0490e06.htm",
       "role": "Standard equation and unit conventions for daily grass-reference ET0.",
       "limitation": "ET0 is reference-crop evapotranspiration, not actual ET or crop ETc. Crop coefficients, soil water balance and local observations are separately required."
+    },
+    {
+      "id": "TONNELNAYA-2012-WATER-SAMPLING-POSTER",
+      "title": "Element and stable isotope aqueous geochemistry from Baysun Tau, Uzbekistan – tracing the source of the dripwater",
+      "authors": "Breitenbach, Kwiecien, Sauro, Loginov, Lu, Tsurikhin and Votintseva",
+      "publication": "Proceedings of the 16th International Congress of Speleology, Brno, 2013, Volume 2, pp. 485–487",
+      "url": "https://uis-speleo.org/wp-content/uploads/2020/08/16th_proceedings-v002.pdf#page=489",
+      "role": "Published evidence of a one-off August 2012 Tonnelnaya cave-water isotope and hydrochemical sampling campaign; usable as cave-process context.",
+      "limitation": "The poster describes preliminary single-campaign samples and explicitly requests much more frequent sampling. Exact sample/entity linkage to repository TON1/TON2 speleothems is unverified; this is not a modern calibration time series. The proceedings reserve copyright to individual authors; UzPaC stores metadata only, not the poster's source tables."
+    },
+    {
+      "id": "CHENG-2016-TON-CAVE-MICROCLIMATE-MONITORING",
+      "title": "Climate variations of Central Asia on orbital to millennial timescales",
+      "authors": "Cheng, Spötl, Breitenbach et al. (2016), Scientific Reports 6, 36975",
+      "doi": "10.1038/srep36975",
+      "url": "https://www.nature.com/articles/srep36975",
+      "role": "Primary evidence that the original Tonnel'naya field team obtained cave monitoring data; paper reports near-constant RH (~100%) and cave air temperature (~3.1 °C), with Supplementary Figure 2.",
+      "limitation": "The inspected article does not provide a machine-readable dated logger series, deployment dates or calibration metadata. It does not publish a paired modern precipitation/dripwater isotope time series or modern/farmed calcite δ18O/δ13C. Request original data from corresponding author and field/monitoring authors. See data/external_sources/cave_monitoring_followup_evidence.json."
+    },
+    {
+      "id": "CHENG-2012-KESANG-CAVE-ENVIRONMENT",
+      "title": "The climatic cyclicity in semiarid-arid central Asia over the past 500,000 years",
+      "authors": "Cheng et al. (2012), Geophysical Research Letters 39, L01705",
+      "doi": "10.1029/2011GL050202",
+      "url": "https://doi.org/10.1029/2011GL050202",
+      "role": "Primary publication reports Kesang mean cave temperature (~4.2 °C) and regional precipitation climatology (~500 mm/year; ~400 mm April-September).",
+      "limitation": "These are environmental summary values, not a dated cave logger, dripwater-isotope or modern/farmed carbonate series; they cannot calibrate KS06A/KS08. See data/external_sources/cave_monitoring_followup_evidence.json."
+    },
+    {
+      "id": "NOAA-CENTRAL-ASIA-500KYR-SPELEOTHEM-ARCHIVE",
+      "title": "Central Asia 500Kyr Speleothem Stable Isotope and Trace Element Data",
+      "publisher": "NOAA/WDS Paleoclimatology",
+      "doi": "10.25921/73x9-kn53",
+      "url": "https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/noaa-cave-21350/html",
+      "role": "Public archival access point for Tonnel'naya TON-1/TON-2 and Kesang KS08/KS06A speleothem isotope and trace-element files.",
+      "limitation": "These files contain measurements along speleothem paleo-archives, not modern/farmed calcite monitoring or paired modern dripwater observations. Near-modern terminal age conventions do not make them modern calibration observations."
+    },
+    {
+      "id": "NOAA-KESANG-500KYR-SPELEOTHEM-ARCHIVE",
+      "title": "Kesang Cave, Western China 500KYr Speleothem d18O Data",
+      "publisher": "NOAA/WDS Paleoclimatology",
+      "doi": "10.25921/2z5t-4658",
+      "url": "https://catalog.data.gov/dataset/noaa-wds-paleoclimatology-kesang-cave-western-china-500kyr-speleothem-d18o-data",
+      "role": "Public archive of Kesang KS08/KS06A speleothem δ18O records.",
+      "limitation": "Paleospeleothem archive series, not modern/farmed carbonate monitoring or cave monitoring."
+    },
+    {
+      "id": "CHENG-2016-KESANG-KS08-6-PAIRED-ISOTOPES",
+      "title": "Kesang Cave stalagmite KS08-6 paired δ18O and δ13C archive observations",
+      "publisher": "NOAA/WDS Paleoclimatology",
+      "doi": "10.25921/73x9-kn53",
+      "url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-6iso-noaa.txt",
+      "role": "46 paired calcite δ18O/δ13C observations from KS08-6, age range 852–1318 cal yr BP; added as a published proxy source.",
+      "limitation": "The NOAA isotope table does not attach per-observation age uncertainty. This is paleo archive data, not modern/farmed calcite monitoring."
+    },
+    {
+      "id": "CAI-2017-KESANG-HOLOCENE-ARCHIVE",
+      "title": "Holocene moisture changes in western China, Central Asia, inferred from stalagmites",
+      "authors": "Cai, Chiang, Breitenbach, Tan, Cheng, Edwards and An (2017), Quaternary Science Reviews 158, 15–28",
+      "publication_doi": "10.1016/j.quascirev.2016.12.014",
+      "data_doi": "10.25921/kpgt-sb49",
+      "url": "https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/noaa-cave-40159/html",
+      "role": "Four Kesang speleothem δ18O/trace-element records (CNKS-2/3/7/9) archived by NOAA with coverage -66 to 10,220 cal yr BP; additional independent Holocene comparison source.",
+      "limitation": "Raw records have not yet been ingested and crosswalked to the repository's existing core series. Paleo archive data, not modern/farmed calcite monitoring."
     }
   ],
   "future_data_requirements": {
@@ -334,5 +463,15 @@
       "Taxonomic identification, counted/weighted measure, sample volume, recovery method and laboratory protocol.",
       "Separate plant remains, phytoliths, starch and charcoal datasets; do not convert assemblage presence into annual climate values without a validated proxy model."
     ]
+  },
+  "supplemental_audit": {
+    "id": "TONNELNAYA-KESANG-MONITORING-CARBONATE-FOLLOWUP",
+    "date": "2026-12-13",
+    "scope": "Primary-publication follow-up for original cave monitoring, 2012 water-to-stalagmite specimen identity, and modern carbonate observations.",
+    "conclusion": "A 2016 primary paper confirms that the Ton cave team obtained cave monitoring data and reports near-constant RH (~100%) and temperature (~3.1 °C), but raw dated logger observations were not retrieved. The 2012 water sample IDs 2-5 cannot be assigned to TON-1 or TON-2: the stalagmites were collected in 2011 and no specimen/drip-site chain of custody is published. No modern/farmed carbonate isotope series was identified. Kesang's 2012 paper reports mean cave temperature (~4.2 °C) and regional precipitation climatology, not a cave monitoring time series.",
+    "evidence_file": "data/external_sources/cave_monitoring_followup_evidence.json",
+    "scientific_model_count_unchanged": 0,
+    "source_measurements_modified": false,
+    "legacy_results_modified": false
   }
 }

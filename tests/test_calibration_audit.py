@@ -58,6 +58,59 @@ class CalibrationAuditTests(unittest.TestCase):
         self.assertIn("synthesized_1900_2025", findings["CAL-PY-003"]["finding"])
         self.assertIn("synthetic monthly", findings["CAL-PY-001"]["finding"])
 
+
+    def test_tonnelnaya_2012_spot_samples_remain_context_only(self):
+        root = Path(__file__).resolve().parents[1]
+        evidence = json.loads(
+            (root / "data" / "external_sources" / "tonnelnaya_2012_water_sampling_evidence.json")
+            .read_text(encoding="utf-8")
+        )
+        self.assertEqual(evidence["calibration_assessment"]["status"], "INVENTORY_ONLY")
+        self.assertEqual(evidence["calibration_assessment"]["calibration_eligibility"], "BLOCKED")
+        self.assertFalse(evidence["preservation"]["source_measurements_copied"])
+        datasets = {item["id"]: item for item in self.payload["datasets"]}
+        spot = datasets["TONNELNAYA-2012-SPOT-WATER-ISOTOPES"]
+        self.assertEqual(spot["status"], "INVENTORY_ONLY")
+        self.assertEqual(spot["calibration_eligibility"], "BLOCKED")
+        self.assertIn("SISAL_monv1", datasets["SPELEOTHEM-DELTA18O"]["future_research_path"])
+        self.assertEqual(self.payload["policy"]["scientifically_calibrated_models"], 0)
+
+    def test_cave_monitoring_followup_does_not_overstate_calibration_evidence(self):
+        root = Path(__file__).resolve().parents[1]
+        followup = json.loads(
+            (root / "data" / "external_sources" / "cave_monitoring_followup_evidence.json")
+            .read_text(encoding="utf-8")
+        )
+        ton = followup["tonnel_naya"]
+        self.assertIn("RAW_TIME_SERIES_NOT_RETRIEVED", ton["original_researcher_monitoring"]["classification"])
+        self.assertIn("SPECIMEN_LEVEL_CROSSWALK_NOT_ESTABLISHED", ton["2012_water_to_stalagmite_crosswalk"]["assessment"])
+        self.assertIn("Do not assign", ton["2012_water_to_stalagmite_crosswalk"]["decision"])
+        self.assertFalse(ton["modern_carbonate"]["modern_farmed_calcite_found"])
+        self.assertFalse(ton["modern_carbonate"]["modern_carbonate_isotope_time_series_found"])
+        self.assertEqual(followup["scientific_decision"]["scientifically_calibrated_models"], 0)
+        self.assertIn("PROXY_USE_ALLOWED", followup["scientific_decision"]["speleothem_delta18o"])
+        self.assertIn("PROXY_USE_ALLOWED", followup["scientific_decision"]["speleothem_delta13c"])
+        kesang = followup["kesang"]
+        self.assertIn("NO_DATED_CAVE_LOGGER", kesang["classification"])
+        self.assertFalse(followup["scientific_decision"]["source_measurements_copied"])
+        self.assertFalse(followup["scientific_decision"]["synthetic_values_created"])
+
+    def test_speleothem_proxy_use_is_allowed_separately_from_transfer_calibration(self):
+        datasets = {item["id"]: item for item in self.payload["datasets"]}
+        for dataset_id in ("SPELEOTHEM-DELTA18O", "SPELEOTHEM-DELTA13C"):
+            dataset = datasets[dataset_id]
+            self.assertEqual(dataset["proxy_use_status"], "ELIGIBLE_AS_PUBLISHED_PROXY_EVIDENCE")
+            self.assertEqual(
+                dataset["paleo_reconstruction_eligibility"],
+                "ALLOW_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
+            )
+            self.assertEqual(dataset["calibration_eligibility"], "BLOCKED")
+            self.assertEqual(
+                dataset["instrumental_transfer_calibration"],
+                "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+            )
+        self.assertIn("proxy_use_policy", self.payload["policy"])
+
     def test_registry_cannot_claim_scientific_calibration_from_experiment(self):
         altered = copy.deepcopy(self.payload)
         altered["policy"]["scientifically_calibrated_models"] = 1

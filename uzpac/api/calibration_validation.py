@@ -38,6 +38,9 @@ def build_calibration_validation_report() -> dict[str, Any]:
                 "id": item.get("id"),
                 "status": item.get("status"),
                 "calibration_eligibility": item.get("calibration_eligibility"),
+                "proxy_use_status": item.get("proxy_use_status"),
+                "paleo_reconstruction_eligibility": item.get("paleo_reconstruction_eligibility"),
+                "instrumental_transfer_calibration": item.get("instrumental_transfer_calibration"),
                 "reasons": item.get("reasons", []),
             }
             for item in items
@@ -90,14 +93,33 @@ def build_calibration_validation_report() -> dict[str, Any]:
                 "raw_rwl_and_pages2k_are_separate_sources": True,
             },
             "speleothem_delta18o_delta13c": {
-                "status": "BLOCKED_NO_MODERN_OVERLAP_ESTABLISHED",
+                "status": "PROXY_USE_ALLOWED_TRANSFER_CALIBRATION_PENDING",
+                "proxy_based_paleo_interpretation_allowed": True,
+                "instrumental_transfer_calibration": "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
                 "datasets": summarize(speleo),
                 "archive_specific_response_functions_approved": False,
+                "interpretation_note": (
+                    "Published δ18O and δ13C archives may be used as separate proxy evidence "
+                    "streams with explicit proxy-specific interpretation and chronology limits. "
+                    "They are not direct temperature or precipitation measurements."
+                ),
             },
             "archaeobotanical_evidence": {
                 "status": "CONTEXTUAL_INVENTORY_ONLY",
                 "direct_annual_instrumental_target": False,
             },
+        },
+        "proxy_based_paleo_interpretation": {
+            "status": "ALLOWED_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
+            "source_observation_count": 12978,
+            "core_isotope_series_count": 10,
+            "source_cores": ["TON-1", "TON-2", "KS06A-H", "KS08-2-H", "KS08-6"],
+            "output_product": "results/speleothem_proxy_evidence_indices.csv",
+            "runtime_api": "/api/speleothem_proxy_evidence.csv?start=...&end=...",
+            "within_core_standardization": True,
+            "climate_variable_conversion": False,
+            "cross_core_averaging": False,
+            "interpolation_or_extrapolation": False,
         },
         "independent_validation": {
             "status": "EXPERIMENTAL_BACKTEST_PIPELINE_AVAILABLE",
@@ -122,9 +144,19 @@ def build_calibration_validation_report() -> dict[str, Any]:
                 "interpretation": "Residual-block ensembles do not substitute for chronology ensembles or full proxy-system uncertainty.",
             },
             "reported_speleothem_age_links": {
-                "delta18o": {"linked_observations": 85, "total_observations": 6443},
-                "delta13c": {"linked_observations": 84, "total_observations": 6443},
-                "basis": "Unique exact-depth links to source-reported marginal uncertainty only.",
+                "delta18o": {
+                    "linked_observations": 85,
+                    "previously_audited_observations": 6443,
+                    "total_observations": 6489,
+                    "new_ks08_6_observations_without_rowwise_age_uncertainty": 46,
+                },
+                "delta13c": {
+                    "linked_observations": 84,
+                    "previously_audited_observations": 6443,
+                    "total_observations": 6489,
+                    "new_ks08_6_observations_without_rowwise_age_uncertainty": 46,
+                },
+                "basis": "Unique exact-depth links to source-reported marginal uncertainty for the previously audited 6,443-row subset only; KS08-6 has four published 230Th dates but no per-row age uncertainty attached in the NOAA isotope table.",
             },
         },
         "pseudoproxy": {
@@ -136,6 +168,13 @@ def build_calibration_validation_report() -> dict[str, Any]:
         "release_gate": {
             "scientific_approval": False,
             "production_reconstruction_allowed": False,
-            "reason": "No proxy family has completed source-level provenance review, archive-specific calibration, chronology uncertainty propagation and independent scientific review.",
+            "proxy_evidence_use_allowed": True,
+            "quantitative_climate_reconstruction_allowed": False,
+            "reason": (
+                "Published speleothem records are eligible for proxy-based paleo interpretation "
+                "with explicit limits. Quantitative production climate reconstruction remains "
+                "disallowed until site-specific transfer functions, chronology uncertainty "
+                "propagation, full proxy-system uncertainty and independent scientific review are complete."
+            ),
         },
     }

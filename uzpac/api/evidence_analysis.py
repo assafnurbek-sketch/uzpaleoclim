@@ -12,6 +12,7 @@ from typing import Any
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.science.exploratory_execution import EXPLORATORY_ALLOWLIST, IMPLEMENTED_FORMULAS
 from uzpac.api.calibration_validation import build_calibration_validation_report
+from scripts.build_speleothem_proxy_evidence import build_proxy_records
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -24,6 +25,45 @@ def _load_json(relative_path: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ValueError(f"Evidence registry must be a JSON object: {relative_path}")
     return value
+
+
+def build_speleothem_proxy_evidence(start_ce: int, end_ce: int) -> dict[str, Any]:
+    """Return published cave isotope observations for a CE window, without climate conversion."""
+    if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
+        raise ValueError("A valid inclusive CE interval is required.")
+    records, manifest = build_proxy_records(ROOT)
+    selected = []
+    counts: dict[tuple[str, str, str], int] = {}
+    for source_record in records:
+        year_ce = 1950.0 - float(source_record["age_calBP"])
+        if start_ce <= year_ce <= end_ce:
+            row = dict(source_record)
+            row["year_CE"] = round(year_ce, 3)
+            selected.append(row)
+            key = (row["site_id"], row["core_id"], row["proxy_id"])
+            counts[key] = counts.get(key, 0) + 1
+    series = [
+        {"site_id": key[0], "core_id": key[1], "proxy_id": key[2], "rows": count}
+        for key, count in sorted(counts.items())
+    ]
+    return {
+        "analysis_kind": "PUBLISHED_SPELEOTHEM_PROXY_EVIDENCE",
+        "status": "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION",
+        "requested_period_ce": {"start": start_ce, "end": end_ce},
+        "proxy_use_status": "ALLOWED_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS",
+        "instrumental_transfer_calibration": "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+        "scientifically_calibrated_transfer_functions": 0,
+        "total_source_observations": manifest["observation_count"],
+        "total_core_isotope_series": len(manifest["series"]),
+        "requested_period_observations": len(selected),
+        "series": series,
+        "records": selected,
+        "manifest": manifest,
+        "interpretation_note": (
+            "δ18O is precipitation-isotope/moisture-source and circulation evidence; "
+            "δ13C is local hydroecological evidence. These records are not direct °C or mm values."
+        ),
+    }
 
 
 def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
@@ -44,6 +84,10 @@ def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     result["legacy_reconstruction_used"] = False
     result["ml_readiness"] = build_ml_readiness()
     result["calibration_validation"] = build_calibration_validation_report()
+    proxy_evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
+    result["speleothem_proxy_evidence"] = {
+        key: value for key, value in proxy_evidence.items() if key not in {"records", "manifest"}
+    }
     formula_summary = result.get("data_analysis", {}).get("formula_registry", {})
     formula_summary["exploratory_allowlisted_count"] = len(EXPLORATORY_ALLOWLIST)
     formula_summary["runtime_implemented_count"] = len(IMPLEMENTED_FORMULAS)
@@ -225,7 +269,7 @@ def build_ml_readiness() -> dict[str, Any]:
         "No verified, complete target-plus-feature training matrix is registered in the repository.",
         "The site ERA5 daily acquisition artifact is recorded as pending, not as a verified repository input.",
         "Legacy ERA5 daily/annual/seasonal caches are explicitly marked NOT_VERIFIED and are not eligible for ML training.",
-        "Proxy chronology and archive-specific calibration remain incomplete; proxy series cannot be treated as direct instrumental targets.",
+        "Published cave proxy series are available for proxy-based paleo interpretation with chronology limits, but they cannot be treated as direct instrumental targets or converted to absolute climate values without site-specific transfer calibration.",
     ]
     return {
         "status": "BLOCKED_NO_VERIFIED_TRAINING_MATRIX",

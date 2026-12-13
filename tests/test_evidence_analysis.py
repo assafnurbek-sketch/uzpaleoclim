@@ -4,6 +4,7 @@ from uzpac.api.evidence_analysis import (
     build_data_analysis,
     build_ml_readiness,
     build_oasis_comparison,
+    build_speleothem_proxy_evidence,
 )
 
 
@@ -23,6 +24,32 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertFalse(result["calculation_executed"])
         self.assertFalse(result["scientific_reconstruction"])
         self.assertFalse(result["execution_allowed"])
+
+    def test_speleothem_proxy_evidence_returns_real_observations_without_climate_conversion(self):
+        result = build_speleothem_proxy_evidence(300, 400)
+        self.assertEqual(result["status"], "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION")
+        self.assertEqual(result["proxy_use_status"], "ALLOWED_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS")
+        self.assertEqual(result["instrumental_transfer_calibration"], "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION")
+        self.assertEqual(result["total_source_observations"], 12978)
+        self.assertEqual(result["total_core_isotope_series"], 10)
+        self.assertGreater(result["requested_period_observations"], 0)
+        self.assertTrue(all(300 <= row["year_CE"] <= 400 for row in result["records"]))
+        self.assertTrue(all(row["climate_variable_conversion"] == "NONE" for row in result["records"]))
+        self.assertTrue(all("air_T_C" not in row and "precip_mm" not in row for row in result["records"]))
+        self.assertTrue(any(row["core_id"] == "TON-2" and row["proxy_id"] == "SPELEOTHEM_DELTA18O" for row in result["records"]))
+        self.assertTrue(any(row["core_id"] == "TON-2" and row["proxy_id"] == "SPELEOTHEM_DELTA13C" for row in result["records"]))
+
+    def test_data_analysis_reports_proxy_use_and_transfer_calibration_separately(self):
+        result = build_data_analysis(300, 400)
+        proxy = result["speleothem_proxy_evidence"]
+        self.assertEqual(proxy["status"], "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION")
+        self.assertEqual(proxy["total_source_observations"], 12978)
+        self.assertEqual(proxy["total_core_isotope_series"], 10)
+        self.assertGreater(proxy["requested_period_observations"], 0)
+        self.assertEqual(
+            proxy["instrumental_transfer_calibration"],
+            "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+        )
 
     def test_oasis_comparison_reports_two_evidence_gated_units(self):
         result = build_oasis_comparison(300, 400)

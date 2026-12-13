@@ -13,9 +13,28 @@ class CalibrationValidationReportTests(unittest.TestCase):
         )
         self.assertEqual(
             report["archive_specific_calibration"]["speleothem_delta18o_delta13c"]["status"],
-            "BLOCKED_NO_MODERN_OVERLAP_ESTABLISHED",
+            "PROXY_USE_ALLOWED_TRANSFER_CALIBRATION_PENDING",
         )
         self.assertFalse(report["release_gate"]["scientific_approval"])
+
+    def test_speleothem_proxy_use_is_allowed_without_claiming_transfer_calibration(self):
+        report = build_calibration_validation_report()
+        speleo = report["archive_specific_calibration"]["speleothem_delta18o_delta13c"]
+        self.assertTrue(speleo["proxy_based_paleo_interpretation_allowed"])
+        self.assertEqual(
+            speleo["instrumental_transfer_calibration"],
+            "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
+        )
+        self.assertEqual(
+            report["proxy_based_paleo_interpretation"]["source_observation_count"],
+            12978,
+        )
+        self.assertEqual(
+            report["proxy_based_paleo_interpretation"]["core_isotope_series_count"],
+            10,
+        )
+        self.assertTrue(report["release_gate"]["proxy_evidence_use_allowed"])
+        self.assertFalse(report["release_gate"]["quantitative_climate_reconstruction_allowed"])
 
     def test_report_exposes_validation_protocols_and_uncertainty_gaps(self):
         report = build_calibration_validation_report()
