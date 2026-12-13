@@ -2,6 +2,7 @@
 
 from .evidence import EvidenceClass, DatasetEvidence, ScientificEvidenceError
 from .contracts import MethodCard, RunManifest
+from .oasis_context import OasisContextError, build_oasis_context
 
 __all__ = [
     "EvidenceClass",
@@ -9,4 +10,6 @@ __all__ = [
     "ScientificEvidenceError",
     "MethodCard",
     "RunManifest",
+    "OasisContextError",
+    "build_oasis_context",
 ]
