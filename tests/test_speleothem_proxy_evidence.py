@@ -55,7 +55,7 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         self.assertTrue(all(row["age_uncertainty_status"] == "NOT_ATTACHED_TO_THIS_ISOTOPE_ROW" for row in records))
 
     def test_within_core_standardized_values_are_centered_without_cross_core_mixing(self):
-        records, manifest = build_proxy_records(ROOT)
+        records, _manifest = build_proxy_records(ROOT)
         groups = {}
         for row in records:
             groups.setdefault((row["site_id"], row["core_id"], row["proxy_id"]), []).append(row["within_core_z"])
