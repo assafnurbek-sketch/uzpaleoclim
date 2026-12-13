@@ -28,6 +28,28 @@ class ModuleContractRegistryTests(unittest.TestCase):
         self.assertTrue(registry["evidence_policy"]["conflicting_published_reconstructions_must_remain_separate"])
         self.assertTrue(registry["evidence_policy"]["no_interpolation_between_discrete_events"])
 
+    def test_amudarya_syrdarya_spatial_inventory_preserves_geometry_and_chronology_limits(self):
+        import json
+
+        spatial = json.loads((ROOT / "data/amudarya_syrdarya_spatial_inventory.json").read_text())
+        geojson = json.loads((ROOT / "data/amudarya_syrdarya_dated_sample_sites.geojson").read_text())
+        self.assertGreaterEqual(len(spatial["map_sources"]), 5)
+        self.assertGreaterEqual(len(spatial["channel_corridors"]), 5)
+        self.assertEqual(geojson["type"], "FeatureCollection")
+        self.assertEqual(len(geojson["features"]), 8)
+        self.assertTrue(all(feature["geometry"]["type"] == "Point" for feature in geojson["features"]))
+        self.assertTrue(all(feature["properties"]["coordinate_accuracy"] == "NOT_REPORTED" for feature in geojson["features"]))
+        rejected = [feature for feature in geojson["features"] if feature["properties"]["chronology_status"] == "REJECTED_BY_SOURCE"]
+        self.assertEqual(len(rejected), 2)
+        self.assertTrue(all(feature["properties"]["calibrated_age_bp"] is None for feature in rejected))
+        self.assertTrue(all(corridor["geometry_status"] == "REFERENCE_MAP_ONLY_NOT_DIGITIZED" for corridor in spatial["channel_corridors"]))
+        for feature in geojson["features"]:
+            lon, lat = feature["geometry"]["coordinates"]
+            self.assertGreaterEqual(lon, -180)
+            self.assertLessEqual(lon, 180)
+            self.assertGreaterEqual(lat, -90)
+            self.assertLessEqual(lat, 90)
+
     def test_contracts_do_not_claim_implementation_or_validation(self):
         registry = json.loads((ROOT / "schemas/module-contracts.json").read_text())
         for module in registry["modules"]:
