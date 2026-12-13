@@ -1484,6 +1484,14 @@ async function runCalculationMode() {
         lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status);
         lines.push("  Rows: " + (item.rows ?? "not recorded") + " | Site: " + (item.site || "not recorded") + " | Coverage: " + item.coverage_for_requested_period);
         if (item.nominal_coverage) lines.push("  Registered period: " + item.nominal_coverage);
+        if (item.proxy_statistics) {
+          const ps = item.proxy_statistics;
+          lines.push("  Proxy CE coverage: " + ps.nominal_ce_coverage.start + " to " + ps.nominal_ce_coverage.end + " CE");
+          lines.push("  Descriptive values (" + ps.value_unit + "): " + JSON.stringify(ps.full_series_statistics));
+          lines.push("  Rows in requested period (nominal chronology): " + ps.requested_period_rows_nominal);
+          if (ps.requested_period_statistics_nominal) lines.push("  Period values: " + JSON.stringify(ps.requested_period_statistics_nominal));
+          lines.push("  Chronology uncertainty: " + ps.chronology_uncertainty);
+        }
         if (item.known_issues && item.known_issues.length) lines.push("  Gaps: " + item.known_issues.join(" "));
       }
       lines.push("");
