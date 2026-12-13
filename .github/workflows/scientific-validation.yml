@@ -153,4 +153,4 @@ jobs:
             scripts/run_phase3_pages2k_calibration.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
             scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py scripts/audit_phase6_chronology_uncertainty.py \
-            scripts/phase7_pseudoproxy_experiments.py
+            scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py
