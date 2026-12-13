@@ -99,3 +99,41 @@ For δ13C interpretation at both sites, additional soil/vegetation and cave-proc
 - Registry validator and calibration audit tests are run in CI for this branch.
 - CI success verifies data-contract and software behavior, not the scientific validity of a transfer function.
 - This branch must remain unmerged until the user reviews the changes and the CI result.
+
+
+## 8. Follow-up against original-researcher publications: cave monitoring and modern carbonate
+
+A second primary-source pass materially refines the earlier monitoring gap.
+
+### Tonnel'naya / Ton cave: monitoring data did exist
+
+Cheng et al. (2016), *Scientific Reports* 6, 36975, DOI [10.1038/srep36975](https://doi.org/10.1038/srep36975), reports that Ton cave relative humidity was approximately 100% and cave air temperature approximately 3.1 °C, both nearly constant (main text, Cave and Climate Settings; Supplementary Figure 2). The author-contribution statement explicitly says S.F.M. Breitenbach, Y.B. Lv, A. Votintseva and V. Loginov collected Tonnel'naya cave samples and obtained cave monitoring data.
+
+This is positive evidence that original researchers collected cave microclimate monitoring observations. It corrects any broad interpretation that no Tonnel'naya cave monitoring had ever been conducted. However, the inspected public article gives only a summary and a supplementary figure; it does not expose a machine-readable dated logger series, sampling interval, deployment dates or calibration metadata. Nor does it establish a paired repeated precipitation/dripwater isotope series or modern/farmed carbonate series.
+
+**Classification:** published evidence that microclimate monitoring existed; raw time series not retrieved. This is not sufficient for instrumental proxy calibration.
+
+### Kesang: published environmental context, not a monitoring series
+
+Cheng et al. (2012), *Geophysical Research Letters* 39, L01705, DOI [10.1029/2011GL050202](https://doi.org/10.1029/2011GL050202), reports mean cave temperature of approximately 4.2 °C and regional mean annual precipitation of approximately 500 mm, with approximately 400 mm falling from April to September. These are site/environmental summary values and regional climatology, not a dated cave logger or dripwater-isotope time series. The paper's measured carbonate subsamples are speleothem archive material, not modern/farmed calcite monitoring.
+
+### 2012 water samples versus TON-1 / TON-2
+
+The 2016 paper states that TON-1 and TON-2 were collected in 2011. The 2012 proceedings poster reports water sample IDs 2–5 from Tonnelnaya on 10 August 2012, described by drip type and cave lake. It does not provide exact cave coordinates, TON specimen IDs, named drip-site IDs or a sample-to-stalagmite chain of custody.
+
+The 2016 paper's Ton cave coordinates (38°24′N, 67°14′E) are consistent with the rounded NOAA/SISAL site coordinates, supporting the site-level identity of the speleothem records. They do not retrospectively identify the individual 2012 water samples. Therefore no 2012 water sample is assigned to TON-1 or TON-2.
+
+### Modern carbonate status
+
+The approximately 6,280 TON-1/TON-2 δ18O and δ13C measurements reported in 2016 are micromilled subsamples along the stalagmite archive. They are not modern/farmed calcite observations. The 46 KS08-6 measurements are likewise archive subsamples. No target-site modern/farmed calcite δ18O/δ13C time series was identified in the inspected primary papers or SISAL_monv1 v8.2 inventory.
+
+### Requests needed to close the remaining gap
+
+1. Request the original Ton cave logger data and Supplementary Figure 2 source data from corresponding author Hai Cheng and the field/monitoring authors; obtain deployment dates, interval, sensor calibration and cave-chamber location.
+2. Request the 2012 water sample field sheets, exact cave/drip coordinates, sample labels and any field photographs or chain-of-custody records. Do not assign IDs 2–5 to TON-1/TON-2 without this evidence.
+3. Request any repeated precipitation/dripwater δ18O/δ2H observations, drip-rate records and modern/farmed calcite δ18O/δ13C datasets for both caves.
+4. For δ13C, also require soil/vegetation and soil-CO2 context, cave-air pCO2 and hydrological state.
+
+Machine-readable follow-up: `data/external_sources/cave_monitoring_followup_evidence.json`.
+
+**Updated scientific decision:** Tonnel'naya microclimate monitoring is confirmed to have existed, but its raw series was not retrieved. Exact 2012 water-to-stalagmite specimen linkage remains unverified. Modern/farmed carbonate series remain unidentified. Both speleothem proxy families remain BLOCKED and the scientifically calibrated model count remains **0**.
