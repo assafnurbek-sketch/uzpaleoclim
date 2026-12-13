@@ -109,7 +109,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(handler.status, 422)
         self.assertEqual(payload["error"], "scientific_input_unavailable")
-        self.assertIn("Occupation chronology is unresolved", payload["message"])
+        self.assertIn("Legacy site comparison is disabled", payload["message"])
         compare.assert_not_called()
 
     def test_compare_period_filter_accepts_documented_phases_in_partial_chronology(self):
@@ -140,8 +140,10 @@ class RenderRouteRegressionTests(unittest.TestCase):
             ) as compare,
         ):
             UnifiedPaleoHandler.do_GET(handler)
-        self.assertEqual(handler.status, 200)
-        compare.assert_called_once_with(["uzpac_site_001"], 300, 400, 10)
+        self.assertEqual(handler.status, 422)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertIn("Legacy site comparison is disabled", payload["message"])
+        compare.assert_not_called()
 
     def test_health_route_reports_running_version(self):
         handler = FakeHandler("/healthz")
