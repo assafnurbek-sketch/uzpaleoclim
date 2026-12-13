@@ -33,7 +33,7 @@ class Case1719Tests(unittest.TestCase):
         report = build_case18(ROOT)
         self.assertEqual(len(report["sample_count_discrepancies"]), 2)
         names = {row["site"] for row in report["sample_count_discrepancies"]}
-        self.assertEqual(names, {"Obishir V", "Surungur"})
+        self.assertEqual(names, {"Obishir V", "Surungur Rockshelter"})
         by_site = {row["site"]: row for row in report["sample_count_discrepancies"]}
         self.assertEqual(
             by_site["Obishir V"]["reported_sample_counts"],
