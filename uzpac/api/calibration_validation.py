@@ -32,9 +32,6 @@ def build_calibration_validation_report() -> dict[str, Any]:
     if not isinstance(datasets, list):
         raise ValueError("Calibration registry datasets must be a list.")
 
-    def records(role: str) -> list[dict[str, Any]]:
-        return [item for item in datasets if isinstance(item, dict) and item.get("role") == role]
-
     def summarize(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return [
             {
