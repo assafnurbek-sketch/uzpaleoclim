@@ -16,6 +16,7 @@ from ml_paleo_ensemble import run_ml_reconstruction
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness
+from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
     APIError,
@@ -3736,6 +3737,19 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self._send_api_error(RequestValidationError(str(exc)))
             except Exception as exc:
                 self._log_analysis_failure("/api/oasis_comparison", exc)
+
+        elif parsed.path == "/api/calibration_validation":
+            try:
+                payload = json.dumps(build_calibration_validation_report(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/calibration_validation", exc)
 
         elif parsed.path == "/api/ml_readiness":
             try:
