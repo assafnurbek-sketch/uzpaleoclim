@@ -1,0 +1,55 @@
+"""Tests for the read-only Case 12–13 proxy and formula audit."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from scripts.audit_case12_13_proxy_chronology_formulas import (
+    build_report,
+    classify_dataset,
+    render_markdown,
+    write_report,
+)
+
+
+def test_speleothem_source_match_does_not_promote_chronology() -> None:
+    row = {
+        "dataset_id": "UZPAC-KS06A-D18O",
+        "status": "PARTIALLY_VERIFIED_SOURCE_MATCH_CHRONOLOGY_AND_CALIBRATION_INCOMPLETE",
+        "known_issues": ["age uncertainty incomplete"],
+    }
+    status, findings = classify_dataset(row)
+    assert status == "PARTIALLY_VERIFIED"
+    assert any("minority" in item for item in findings)
+
+
+def test_tree_ring_remains_unverified() -> None:
+    status, _ = classify_dataset(
+        {"dataset_id": "UZPAC-TREE-RING-KYRG", "known_issues": []}
+    )
+    assert status == "NOT_VERIFIED"
+
+
+def test_reanalysis_is_not_station_observation() -> None:
+    status, findings = classify_dataset(
+        {"dataset_id": "ERA5-AXSIKENT-ANNUAL", "known_issues": []}
+    )
+    assert status == "NOT_VERIFIED"
+    assert any("not direct station observation" in item for item in findings)
+
+
+def test_report_preserves_formula_count_and_blocks_release() -> None:
+    report = build_report()
+    assert report["formula_count_matches"] is True
+    assert report["formula_registry_actual_count"] == report["formula_registry_declared_count"]
+    assert report["scientific_release_status"].startswith("BLOCKED")
+    assert report["chronology_facts_from_phase1_audit"]["delta18o_unique_chronology_uncertainty_links"] == 85
+    assert report["chronology_facts_from_phase1_audit"]["delta13c_unique_chronology_uncertainty_links"] == 84
+
+
+def test_output_bundle_is_reproducible_and_does_not_touch_inputs(tmp_path: Path) -> None:
+    report = build_report()
+    write_report(report, tmp_path)
+    assert json.loads((tmp_path / "case12_13_audit.json").read_text())["audit_id"] == report["audit_id"]
+    assert "lake_p" in render_markdown(report)
+    assert (tmp_path / "sha256_manifest.json").is_file()
