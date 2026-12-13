@@ -60,6 +60,17 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
         raise ValueError("A valid inclusive CE interval is required.")
 
     registry = _load_json("data/oasis_comparison_registry.json")
+    geography_registry = _load_json("data/oasis_geography_registry.json")
+    map_catalog = _load_json("data/oasis_historical_map_catalog.json")
+    regional_evidence = _load_json("data/oasis_regional_evidence_register.json")
+    sites_path = (ROOT / "data/uzb_archaeological_sites.json").resolve()
+    if ROOT not in sites_path.parents or not sites_path.is_file():
+        raise ValueError("Archaeological site registry is unavailable.")
+    site_records = json.loads(sites_path.read_text(encoding="utf-8"))
+    geography_by_id = {
+        item.get("id"): item for item in geography_registry.get("regions", [])
+        if isinstance(item, dict) and item.get("id")
+    }
     groups = registry.get("evidence_groups")
     units = registry.get("comparison_units")
     if not isinstance(groups, list) or not isinstance(units, list):
@@ -84,6 +95,24 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             continue
         unit_id = unit.get("id")
         notes = unit.get("notes", [])
+        candidate_sites = [
+            {
+                "site_id": site.get("site_id"),
+                "name": site.get("name"),
+                "latitude": site.get("lat"),
+                "longitude": site.get("lon"),
+                "site_type": site.get("type"),
+                "candidate_region_ids": site.get("candidate_region_ids", []),
+                "membership_status": "UNRESOLVED_CANDIDATE_ONLY",
+                "source_reference": site.get("classification_source", {}).get("reference"),
+                "citation_status": site.get("classification_source", {}).get("citation_status"),
+                "classification_note": site.get("classification_note"),
+            }
+            for site in site_records
+            if isinstance(site, dict)
+            and unit_id in (site.get("candidate_region_ids") or [])
+        ]
+        geographic_record = geography_by_id.get(unit_id, {})
         comparison_units.append({
             "id": unit_id,
             "name": unit.get("name"),
@@ -93,6 +122,12 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             "geometry_status": unit.get("current_region_geometry_status", "not_documented"),
             "confirmed_polygon_available": bool(unit.get("confirmed_polygon")),
             "hydrology_summary": unit.get("hydrology_summary"),
+            "geographic_context": {
+                "hydro_systems": geographic_record.get("hydro_systems", []),
+                "geographic_parameters": geographic_record.get("geographic_parameters", {}),
+                "source_ids": geographic_record.get("source_ids", []),
+            },
+            "site_candidates": candidate_sites,
             "notes": notes,
             "evidence_groups": [
                 {
@@ -139,6 +174,14 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
             "purpose": registry.get("purpose"),
         },
         "comparison_units": comparison_units,
+        "source_catalog": registry.get("source_catalog", []),
+        "regional_evidence_records": [
+            item for item in regional_evidence.get("records", [])
+            if isinstance(item, dict)
+            and set(item.get("region_ids", [])) & {"fergana_valley", "tashkent_oasis"}
+        ],
+        "historical_map_catalog": map_catalog.get("records", []),
+        "historical_map_catalog_status": map_catalog.get("status"),
         "evidence_groups": [
             {
                 "id": item.get("id"),
