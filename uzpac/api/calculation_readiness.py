@@ -18,7 +18,7 @@ from uzpac.science.calculation_modes import (
 )
 from uzpac.science.formula_policy import REGISTRY_PATH
 
-REPOSITORY_ROOT = REGISTRY_PATH.resolve().parents[1]
+REPOSITORY_ROOT = REGISTRY_PATH.resolve().parents[2]
 DATASET_REGISTRY_PATH = REPOSITORY_ROOT / "data" / "dataset_registry.json"
 CALIBRATION_REGISTRY_PATH = REPOSITORY_ROOT / "data" / "calibration_registry.json"
 
