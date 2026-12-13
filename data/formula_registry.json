@@ -50,7 +50,7 @@
       "build_holocene_composite module execution"
     ],
     "phase3_phase4_method_extensions": 8,
-    "formula_inventory_note": "36 Phase-2 formula/method families plus 8 Phase-3/Phase-4 calibration, chronology, validation, metric and location-mapping methods; total 44."
+    "formula_inventory_note": "36 core Phase-2 formula/method families plus 12 subsequent Phase-3/Phase-4 and later method extensions; total 48. This note is descriptive only; formula_count and the formulas array are the authoritative inventory."
   },
   "formula_count": 48,
   "formulas": [
