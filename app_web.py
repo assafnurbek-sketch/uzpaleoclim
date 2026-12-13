@@ -419,6 +419,26 @@ window.uzpFmtScore = function(v) {
   return Number.isFinite(n) ? n.toFixed(1) : String(v);
 };
 </script>
+<script id="uzpOpenAnalysisBootstrap">
+window.openAnalysis = function openAnalysis() {
+  var welcome = document.getElementById("welcomeView");
+  var sources = document.getElementById("sourcesView");
+  var single = document.getElementById("sourceSingleView");
+  var analysis = document.getElementById("analysisView");
+  if (welcome) welcome.style.display = "none";
+  if (sources) sources.style.display = "none";
+  if (single) single.style.display = "none";
+  if (analysis) analysis.style.display = "block";
+  try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
+  if (!window.__uzpacAnalysisInitialized) {
+    window.__uzpacAnalysisInitialized = true;
+    if (typeof window.renderCompareChips === "function") window.renderCompareChips();
+    if (typeof window.loadFeedback === "function") window.loadFeedback();
+    var output = document.getElementById("outputArea");
+    if (output) output.style.display = "none";
+  }
+};
+</script>
 </head>
 <body>
 
