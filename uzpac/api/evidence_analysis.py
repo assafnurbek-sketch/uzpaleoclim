@@ -19,6 +19,28 @@ from scripts.build_speleothem_proxy_evidence import build_proxy_records
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def calendar_year_fields(year_astronomical: float) -> dict[str, Any]:
+    """Describe an astronomical year-axis value using historical BCE/CE notation.
+
+    Astronomical year 0 is 1 BCE; year 1 is 1 CE. Historical calendar notation
+    has no year zero. The numeric astronomical axis is retained explicitly.
+    """
+    value = float(year_astronomical)
+    if not (value == value and abs(value) != float("inf")):
+        raise ValueError("Calendar year must be finite.")
+    era = "BCE" if value <= 0 else "CE"
+    calendar_year = 1.0 - value if value <= 0 else value
+    rounded_axis = round(value, 3)
+    rounded_calendar_year = round(calendar_year, 3)
+    label_number = f"{rounded_calendar_year:.3f}".rstrip("0").rstrip(".")
+    return {
+        "year_astronomical": rounded_axis,
+        "calendar_year": rounded_calendar_year,
+        "calendar_era": era,
+        "calendar_year_label": f"{label_number} {era}",
+    }
+
+
 def _load_json(relative_path: str) -> dict[str, Any]:
     path = (ROOT / relative_path).resolve()
     if ROOT not in path.parents or not path.is_file():
