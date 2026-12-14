@@ -216,20 +216,18 @@ def main() -> None:
             "license": "CC0-1.0",
             "raw_sha256": raw_sha,
             "raw_byte_count": len(payload),
-            "repository_path": compressed_name,
+            "repository_path": f"data/external_sources/talisman2024/{compressed_name}",
             "repository_compression": "gzip; decompression reproduces original NOAA bytes",
             "repository_sha256": hashlib.sha256(compressed).hexdigest(),
             "repository_byte_count": len(compressed),
             "columns": columns,
             "variable_definitions": [
-                item for item in (
-                    parse_noaa_text(payload)[0] and [
-                        {"name": line[3:].split("\t", 1)[0].strip(),
-                         "definition": line[3:].split("\t", 1)[1].strip() if "\t" in line[3:] else ""}
-                        for line in payload.decode("utf-8-sig").splitlines()
-                        if line.startswith("## ")
-                    ]
-                )
+                {
+                    "name": line[3:].split("\t", 1)[0].strip(),
+                    "definition": line[3:].split("\t", 1)[1].strip() if "\t" in line[3:] else "",
+                }
+                for line in payload.decode("utf-8-sig").splitlines()
+                if line.startswith("## ")
             ],
             "observation_count": len(rows),
             "age_range_cal_yr_BP": numeric_range(rows, "age"),
@@ -250,6 +248,12 @@ def main() -> None:
     legacy_comparison = compare_legacy_rows(
         parsed_by_id["TALISMAN_F11_ISO_2024"][1], legacy_rows
     )
+    if (
+        legacy_comparison["matching_age_points"] != 1458
+        or legacy_comparison["both_isotopes_exact_matches"] != 1352
+        or legacy_comparison["at_least_one_isotope_value_differs"] != 106
+    ):
+        raise ValueError("Unexpected 2021/2024 source-version comparison; manual review required.")
 
     iso_horizons = parsed_by_id["TALISMAN_F11_ISO_2024"][2]
     if len(iso_horizons) != 33:
@@ -292,6 +296,7 @@ def main() -> None:
             "horizon_uncertainty": "Source-reported marginal 2σ age_corr_2s_yr at dated horizons only",
             "horizon_table_path": horizon_path.name,
             "full_copra_age_model_posterior": "NOT_IMPORTED",
+            "supplementary_posterior_file_access": "HTTP_403_NOT_RETRIEVED",
             "per_observation_uncertainty_policy": "2σ is linked only to an exact depth match; no age or uncertainty is interpolated to other samples.",
             "isotope_observations_with_exact_horizon_depth": exact_horizon_depth_count(
                 parsed_by_id["TALISMAN_F11_ISO_2024"][1], iso_horizons

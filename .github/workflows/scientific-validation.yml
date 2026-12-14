@@ -17,7 +17,7 @@ concurrency:
 jobs:
 
   case21-source-import:
-    if: \${{ github.event_name == 'pull_request' && github.event.pull_request.number == 85 && github.event.pull_request.head.repo.full_name == github.repository }}
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.number == 85 && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -25,7 +25,7 @@ jobs:
       - name: Checkout Case 21 branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.head.ref }}
           persist-credentials: true
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,7 +37,7 @@ jobs:
         run: python scripts/import_talisman_f11_sources.py --output-dir data/external_sources/talisman2024
       - name: Commit verified source archive to the Case 21 branch
         env:
-          HEAD_REF: \${{ github.event.pull_request.head.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
