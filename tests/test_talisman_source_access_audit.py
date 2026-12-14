@@ -26,6 +26,18 @@ class TalismanSourceAccessAuditTests(unittest.TestCase):
         self.assertEqual(result["age_range"], {"min": 755.0, "max": 800.0})
         self.assertEqual(result["depth_range"], {"min": 4.0, "max": 5.0})
 
+
+    def test_skips_plain_header_repeated_after_noaa_variable_definitions(self):
+        content = (
+            "## depth\\tdepth,,,millimeter,,speleothems,,,N,\\n"
+            "## age\\tage,,,calendar year before present,,speleothems,,,N,\\n"
+            "## d18O\\tdelta 18O,calcite,,per mil VPDB,,speleothems,,,N,\\n"
+            "depth\\tage\\td18O\\n"
+            "4\\t755\\t-10.2\\n"
+        )
+        result = parse_noaa_structure(content)
+        self.assertEqual(result["data_row_count"], 1)
+
     def test_metadata_only_file_is_not_misclassified_as_proxy_data(self):
         content = (
             "# Talisman F11\n"

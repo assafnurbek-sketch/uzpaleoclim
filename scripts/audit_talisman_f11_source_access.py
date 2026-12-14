@@ -79,6 +79,9 @@ def parse_noaa_structure(text: str) -> dict:
             if not stripped or stripped.startswith("#"):
                 continue
             fields = [part.strip() for part in stripped.split("\t")]
+            if fields == columns:
+                # NOAA files repeat the variable names as a plain tabular header.
+                continue
             if len(fields) == len(columns):
                 data_rows.append(fields)
             else:
