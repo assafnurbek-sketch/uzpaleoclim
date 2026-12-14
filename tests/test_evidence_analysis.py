@@ -88,13 +88,15 @@ class EvidenceAnalysisTests(unittest.TestCase):
         )
         self.assertEqual(calendar_year_fields(1)["calendar_year_label"], "1 CE")
         self.assertEqual(calendar_year_fields(-4999)["calendar_year_label"], "5000 BCE")
+        self.assertEqual(calendar_year_fields(0.4)["calendar_year_label"], "1 BCE")
+        self.assertEqual(calendar_year_fields(0.6)["calendar_year_label"], "1 CE")
 
     def test_bce_proxy_selection_exposes_explicit_calendar_labels(self):
         result = build_speleothem_proxy_evidence(-4999, -2999)
         self.assertGreater(result["requested_period_observations"], 0)
         self.assertEqual(
             result["calendar_convention"]["mapping"],
-            "1 BCE = 0; 1 CE = 1; no historical year zero",
+            "1 BCE = 0; 1 CE = 1; no historical year zero; calendar labels round to the nearest whole year",
         )
         self.assertTrue(all(row["calendar_era"] == "BCE" for row in result["records"]))
         self.assertTrue(all(row["year_astronomical"] <= 0 for row in result["records"]))
