@@ -200,7 +200,11 @@ def build_speleothem_proxy_evidence(
         "instrumental_transfer_calibration": "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION",
         "scientifically_calibrated_transfer_functions": 0,
         "total_source_observations": manifest["observation_count"],
-        "total_core_isotope_series": len(manifest["series"]),
+        "total_core_proxy_series": len(manifest["series"]),
+        "total_core_isotope_series": sum(
+            1 for item in manifest["series"]
+            if item["proxy_id"] in {"SPELEOTHEM_DELTA18O", "SPELEOTHEM_DELTA13C"}
+        ),
         "requested_period_observations": len(selected),
         "calendar_convention": {
             "year_axis": "astronomical_year_numbering",
@@ -241,6 +245,7 @@ def build_regional_proxy_analysis(region_id: str, start_ce: int, end_ce: int) ->
     result["source_manifest"] = {
         "product_id": evidence["manifest"]["product_id"],
         "source_publication": evidence["manifest"]["source_publication"],
+        "source_publications": evidence["manifest"]["source_publications"],
         "total_source_observations": evidence["total_source_observations"],
         "series_count": evidence["total_core_isotope_series"],
         "source_files": sorted({

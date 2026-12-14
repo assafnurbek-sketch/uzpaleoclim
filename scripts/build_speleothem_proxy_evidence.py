@@ -27,41 +27,83 @@ SOURCE_SERIES = (
         "site_id": "TONNELNAYA",
         "site_name": "Tonnel'naya Cave",
         "core_id": "TON-1",
+        "proxy_variables": ["d18OcarbVPDB", "d13CcarbVPDB"],
         "age_scale": 1.0,
         "source_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
     },
     {
         "path": "data/tonnelnaya2016ton2iso-noaa.txt",
         "site_id": "TONNELNAYA",
         "site_name": "Tonnel'naya Cave",
         "core_id": "TON-2",
+        "proxy_variables": ["d18OcarbVPDB", "d13CcarbVPDB"],
         "age_scale": 1.0,
         "source_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
     },
     {
         "path": "data/kesang2016ks06a-hiso-noaa.txt",
         "site_id": "KESANG",
         "site_name": "Kesang Cave",
         "core_id": "KS06A-H",
+        "proxy_variables": ["d18OcarbVPDB", "d13CcarbVPDB"],
         "age_scale": 1000.0,
         "source_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
     },
     {
         "path": "data/kesang2016ks08-2-hiso-noaa.txt",
         "site_id": "KESANG",
         "site_name": "Kesang Cave",
         "core_id": "KS08-2-H",
+        "proxy_variables": ["d18OcarbVPDB", "d13CcarbVPDB"],
         "age_scale": 1000.0,
         "source_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
     },
     {
         "path": "data/kesang2016ks08-6iso-noaa.txt",
         "site_id": "KESANG",
         "site_name": "Kesang Cave",
         "core_id": "KS08-6",
+        "proxy_variables": ["d18OcarbVPDB", "d13CcarbVPDB"],
         "age_scale": 1.0,
         "source_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
     },
+    {
+        "path": "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz",
+        "site_id": "TALISMAN",
+        "site_name": "Talisman Cave",
+        "core_id": "F11",
+        "proxy_variables": ["d18OcarbVPDB", "d13CcarbVPDB"],
+        "age_scale": 1.0,
+        "source_doi": "10.25921/wasd-k028",
+        "publication_doi": "10.1073/pnas.2321645121",
+        "source_id": "TALISMAN_F11_ISO_2024",
+        "source_manifest_path": "data/external_sources/talisman2024/source_manifest.json",
+        "chronology_path": "data/external_sources/talisman2024/talisman_f11_u_th_horizons.csv",
+    },
+    {
+        "path": "data/external_sources/talisman2024/tan2024-f11_trace.txt.gz",
+        "site_id": "TALISMAN",
+        "site_name": "Talisman Cave",
+        "core_id": "F11",
+        "proxy_variables": ["SrCa"],
+        "age_scale": 1.0,
+        "source_doi": "10.25921/wasd-k028",
+        "publication_doi": "10.1073/pnas.2321645121",
+        "source_id": "TALISMAN_F11_TRACE_2024",
+        "source_manifest_path": "data/external_sources/talisman2024/source_manifest.json",
+        "chronology_path": "data/external_sources/talisman2024/talisman_f11_u_th_horizons.csv",
+    },
+)
+
+EXPECTED_PROXY_SERIES_COUNT = sum(len(item["proxy_variables"]) for item in SOURCE_SERIES)
+EXPECTED_ISOTOPE_SERIES_COUNT = sum(
+    1 for item in SOURCE_SERIES for variable in item["proxy_variables"]
+    if variable in {"d18OcarbVPDB", "d13CcarbVPDB"}
 )
 
 PROXY_METADATA = {
@@ -85,6 +127,16 @@ PROXY_METADATA = {
         ),
         "not_a_direct_measure": "air temperature, rainfall amount or a unique vegetation type",
     },
+    
+    "SrCa": {
+        "proxy_id": "SPELEOTHEM_SR_CA",
+        "unit": "dimensionless Sr/Ca ratio",
+        "interpretation": (
+            "Trace-element ratio that may reflect cave-water chemistry, prior "
+            "calcite precipitation, hydrological state and growth/kinetic effects."
+        ),
+        "not_a_direct_measure": "local precipitation amount or air temperature",
+    },
 }
 
 
@@ -100,39 +152,91 @@ def _number(value: str) -> float | None:
 
 
 def parse_noaa_speleothem_file(path: str | Path) -> list[dict[str, Any]]:
-    """Parse the NOAA tabular data section using its declared column names."""
+    """Parse NOAA WDS text files, including gzip-compressed multi-line declarations."""
+    import gzip
+
     source = Path(path)
-    lines = source.read_text(encoding="utf-8-sig").splitlines()
-    header: list[str] | None = None
+    if source.suffix == ".gz":
+        with gzip.open(source, "rt", encoding="utf-8-sig") as stream:
+            lines = stream.read().splitlines()
+    else:
+        lines = source.read_text(encoding="utf-8-sig").splitlines()
+
+    definitions = []
+    definition_indexes = []
+    for index, line in enumerate(lines):
+        if line.startswith("## "):
+            name = line[3:].split("\t", 1)[0].strip()
+            definitions.append(name)
+            definition_indexes.append(index)
+
     records: list[dict[str, Any]] = []
-    for line in lines:
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        fields = [part.strip() for part in stripped.split("\t")]
-        age_column = next((name for name in ("age_calBP", "age_calkaBP") if name in fields), None)
-        if "depth_mm" in fields and age_column:
-            header = fields
-            continue
-        if header is None:
-            continue
-        if len(fields) != len(header):
-            continue
-        row = dict(zip(header, fields))
-        age_column = "age_calBP" if "age_calBP" in row else "age_calkaBP"
-        age = _number(row.get(age_column, ""))
-        depth = _number(row.get("depth_mm", ""))
-        if age is None or depth is None:
-            continue
-        # NOAA uses cal yr BP in some files and cal ka BP in the Kesang H files.
-        age_cal_bp = age * 1000.0 if age_column == "age_calkaBP" else age
-        record: dict[str, Any] = {"depth_mm": depth, "age_calBP": age_cal_bp}
-        for variable in PROXY_METADATA:
-            record[variable] = _number(row.get(variable, ""))
-        if record["d18OcarbVPDB"] is not None or record["d13CcarbVPDB"] is not None:
-            records.append(record)
+    if definitions:
+        data_start = max(definition_indexes) + 1
+        for line in lines[data_start:]:
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            fields = [part.strip() for part in stripped.split("\t")]
+            if fields == definitions or len(fields) != len(definitions):
+                continue
+            row = dict(zip(definitions, fields))
+            age_column = next(
+                (name for name in ("age", "Age", "age_calBP", "age_calkaBP") if name in row),
+                None,
+            )
+            depth_column = next(
+                (name for name in ("depth", "depth_mm") if name in row),
+                None,
+            )
+            if age_column is None or depth_column is None:
+                continue
+            age = _number(row.get(age_column, ""))
+            depth = _number(row.get(depth_column, ""))
+            if age is None or depth is None:
+                continue
+            age_cal_bp = age * 1000.0 if age_column == "age_calkaBP" else age
+            record: dict[str, Any] = {"depth_mm": depth, "age_calBP": age_cal_bp}
+            for canonical, source_names in {
+                "d18OcarbVPDB": ("d18OcarbVPDB", "d18O"),
+                "d13CcarbVPDB": ("d13CcarbVPDB", "d13C"),
+                "SrCa": ("SrCa", "Sr/Ca"),
+            }.items():
+                source_name = next((name for name in source_names if name in row), None)
+                record[canonical] = _number(row.get(source_name, "")) if source_name else None
+            if any(record[name] is not None for name in PROXY_METADATA):
+                records.append(record)
+    else:
+        header: list[str] | None = None
+        for line in lines:
+            stripped = line.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            fields = [part.strip() for part in stripped.split("\t")]
+            age_column = next(
+                (name for name in ("age_calBP", "age_calkaBP") if name in fields),
+                None,
+            )
+            if "depth_mm" in fields and age_column:
+                header = fields
+                continue
+            if header is None or len(fields) != len(header):
+                continue
+            row = dict(zip(header, fields))
+            age_column = "age_calBP" if "age_calBP" in row else "age_calkaBP"
+            age = _number(row.get(age_column, ""))
+            depth = _number(row.get("depth_mm", ""))
+            if age is None or depth is None:
+                continue
+            age_cal_bp = age * 1000.0 if age_column == "age_calkaBP" else age
+            record = {"depth_mm": depth, "age_calBP": age_cal_bp}
+            for variable in PROXY_METADATA:
+                record[variable] = _number(row.get(variable, ""))
+            if any(record[name] is not None for name in PROXY_METADATA):
+                records.append(record)
+
     if not records:
-        raise ValueError(f"No valid NOAA isotope observations found in {source}")
+        raise ValueError(f"No valid NOAA proxy observations found in {source}")
     return records
 
 
@@ -165,7 +269,40 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
             "KS08-2-H": next(item for item in SOURCES if item.source_id == "KESANG_KS08_D18O"),
         }
         spec = core_specs.get(source["core_id"])
-        if spec is not None:
+        if source.get("chronology_path"):
+            chronology_path = root_path / source["chronology_path"]
+            with chronology_path.open("r", encoding="utf-8-sig", newline="") as stream:
+                chronology_rows = list(csv.DictReader(stream))
+            chronology_rows = [
+                {
+                    "samp_id": row["sample_id"],
+                    "depth_top_mm": row["depth_top_mm"],
+                    "age_corr_BP1950": row["age_corr_BP1950"],
+                    "age_corr_2s_yr": row["age_corr_2s_yr"],
+                    "date_used": "yes" if row.get("date_used", "").strip().lower() in {"true", "yes"} else "no",
+                }
+                for row in chronology_rows
+            ]
+            horizons, hiatuses = build_horizons(
+                chronology_rows,
+                age_column="age_corr_BP1950",
+                uncertainty_column="age_corr_2s_yr",
+                years_per_age_unit=1.0,
+                uncertainty_years_per_unit=1.0,
+            )
+            source_manifest = json.loads(
+                (root_path / source["source_manifest_path"]).read_text(encoding="utf-8")
+            )
+            manifest_source = next(
+                item for item in source_manifest["source_files"]
+                if item["source_id"] == source["source_id"]
+            )
+            age_definition = next(
+                item["definition"] for item in manifest_source["variable_definitions"]
+                if item["name"] == "age"
+            )
+            age_units_verified = "calendar year before present" in age_definition.lower()
+        elif spec is not None:
             _raw_rows, chronology_rows, age_units_verified = _read_noaa(source_path, spec)
             age_column = "age_corr_kaBP" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
             horizons, hiatuses = build_horizons(
@@ -178,10 +315,11 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         else:
             # KS08-6's 46-row NOAA export has no accompanying U-Th chronology table.
             chronology_rows, horizons, hiatuses = [], [], []
-            age_units_verified = True  # source declares cal yr BP in its data header
-        # Keep each core in its own chronological and isotopic series.
+            age_units_verified = True
+        # Keep each core in its own chronological and proxy series.
         parsed.sort(key=lambda row: row["age_calBP"], reverse=True)
-        for variable, metadata in PROXY_METADATA.items():
+        for variable in source["proxy_variables"]:
+            metadata = PROXY_METADATA[variable]
             present = [row for row in parsed if row[variable] is not None]
             values = [float(row[variable]) for row in present]
             if len(values) < 2:
@@ -232,6 +370,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                     "age_units_verified": age_units_verified,
                     "source_file": source["path"],
                     "source_doi": source["source_doi"],
+                    "source_publication_doi": source["publication_doi"],
                     "interpretation": metadata["interpretation"],
                     "not_a_direct_measure": metadata["not_a_direct_measure"],
                     "climate_variable_conversion": "NONE",
@@ -243,6 +382,8 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                 "core_id": source["core_id"],
                 "proxy_id": metadata["proxy_id"],
                 "source_file": source["path"],
+                "source_doi": source["source_doi"],
+                "publication_doi": source["publication_doi"],
                 "n": len(present),
                 "age_min_calBP": min(row["age_calBP"] for row in present),
                 "age_max_calBP": max(row["age_calBP"] for row in present),
@@ -261,10 +402,20 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         "status": "PUBLISHED_PROXY_DATA_USABLE_FOR_PALEO_INTERPRETATION",
         "calibration_status": "INSTRUMENTAL_TRANSFER_FUNCTION_PENDING",
         "source_publication": {
-            "citation": "Cheng et al. (2016), Scientific Reports 6, 36975",
-            "doi": "10.1038/srep36975",
-            "data_doi": "10.25921/73x9-kn53",
+            "citation": "Multiple published speleothem source series; see source_publications.",
         },
+        "source_publications": [
+            {
+                "citation": "Cheng et al. (2016), Scientific Reports 6, 36975",
+                "doi": "10.1038/srep36975",
+                "data_doi": "10.25921/73x9-kn53",
+            },
+            {
+                "citation": "Tan et al. (2024), PNAS 121, e2321645121",
+                "doi": "10.1073/pnas.2321645121",
+                "data_doi": "10.25921/wasd-k028",
+            },
+        ],
         "method": {
             "age_unit": "cal yr BP, present = 1950 CE",
             "standardization": "z-score within each individual core and isotope series",
@@ -276,6 +427,8 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         "limitations": [
             "Per-observation age uncertainty is attached only at a unique exact match to a source-reported U-Th dated horizon; bracketed samples retain neighboring dated ages but receive no interpolated age or uncertainty.",
             "Marginal 2σ horizon widths do not provide cross-depth covariance or a complete age-depth posterior; they are not sufficient by themselves for a chronology Monte Carlo ensemble.",
+            "Talisman F11 isotope and Sr/Ca source files have different time grids; no interpolation or cross-file alignment is performed.",
+            "The Talisman published drought index is stored separately as a derived PCA product and is not included as an independent raw proxy series.",
             "A within-core z-score is a relative standardized proxy value, not a physical climate variable and not directly comparable in absolute magnitude between cores.",
             "δ18O is interpreted as a precipitation-isotope/moisture-source and circulation signal; it is not a universal monotonic rainfall or temperature gauge.",
             "δ13C is interpreted as a local hydroecological signal affected by vegetation/soil, infiltration, drip rate, CO2 degassing and PCP; the same sign need not imply the same mechanism at every cave or interval.",
