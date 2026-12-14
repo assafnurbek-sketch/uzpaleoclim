@@ -96,7 +96,7 @@ class ScientificStatusReportTests(unittest.TestCase):
         )
         self.assertEqual(
             ks08_6["period"]["age_unit_verification_status"],
-            "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA",
+            "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA",
         )
         self.assertEqual(
             ks08_6["period"]["source_copy_integrity_status"],
