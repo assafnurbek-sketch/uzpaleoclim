@@ -361,6 +361,25 @@ class RenderRouteRegressionTests(unittest.TestCase):
             ANALYSIS_LOCK.release()
 
 
+    def test_pdf_export_uses_bce_ce_labels_and_current_source_status(self):
+        start = app_web.HTML_PAGE.index("function exportAllResultsPdf()")
+        pdf = app_web.HTML_PAGE[start:start + 30000]
+        self.assertIn("reportCalendarYear(r)", pdf)
+        self.assertIn("reportCalendarYear(year)", pdf)
+        self.assertIn(
+            "reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)", pdf
+        )
+        self.assertIn(
+            "reportPeriodLabel(lastCompareData.start, lastCompareData.end)", pdf
+        )
+        self.assertNotIn("${r.year_CE} CE", pdf)
+        self.assertNotIn("${year} CE", pdf)
+        self.assertNotIn("<th>CE</th>", pdf)
+        self.assertIn("UNVERIFIED_LEGACY_OUTPUT", pdf)
+        self.assertIn("Current retrieval rejects cache files without a validated sidecar", pdf)
+        self.assertIn("missing verified data returns unavailable", pdf)
+
+
 class AnalysisErrorClassificationTests(unittest.TestCase):
     def test_proxy_coverage_failure_is_a_scientific_input_error(self):
         error = classify_analysis_exception(
