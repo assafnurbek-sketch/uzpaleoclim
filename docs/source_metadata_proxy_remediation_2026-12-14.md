@@ -36,7 +36,8 @@ All Ton ages remain `cal yr BP` with BP reference year 1950; isotope values rema
 
 - Preserve all 14 NOAA raw RWL files.
 - The current 1313-row master composite spans 694–2006 CE, but it uses full-record Z-scores and simple annual means. It is not a standard validated chronology or climate reconstruction.
-- Species/site identity, coordinates, missing elevation metadata, crossdating and measurement QC, detrending, EPS/Rbar, replication depth, and source citation require per-chronology review.
+- The 14 raw NOAA headers now register site name, species, species code, investigator, publication DOI, coordinates and reported elevation per file. KYRG008–011 have no elevation; KYRG001–005 and KYRG007 share identical supplied coordinates and need reconciliation.
+- Per-site crossdating/measurement QC, chronology statistics, detrending/standardization, EPS/Rbar and replication depth remain unverified. The paper's method description does not validate the separate UzPaC master composite.
 - No temperature or precipitation transfer is enabled. Raw chronology diagnostics may be inspected; scientific climate reconstruction remains blocked pending site/species/season-specific calibration and independent validation.
 
 ## UZPAC-VOLCANIC-FORCING
