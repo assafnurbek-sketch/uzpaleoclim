@@ -24,6 +24,19 @@ Additional filename patterns:
 
 These counts describe filenames and file types, not scientific validity.
 
+## High-priority aggregate-series finding
+
+The tracked file `series_220_1900_2025.csv` was parsed as a quoted CSV on the inspected revision:
+
+- 16,720 rows across 220 site IDs; exactly 76 rows per site.
+- The actual year axis is **1950–2025**, despite the filename containing `1900_2025`.
+- 16,698 rows (99.87%) have `series_mode=synthesized_1900_2025`.
+- The remaining 22 rows have `series_mode=ml_top3_direct`: 8 for Axsikent, 8 for Qanqa and 6 for Siypantosh. “Direct” here identifies a legacy model-output mode, not a measured climate observation.
+- `geo_unit` is blank in all 16,720 rows.
+- The file has no row-level source ID, calibration record, uncertainty field or reproducible run manifest.
+
+**Use restriction:** do not use this file as a 1900–2025 observational climate dataset, a paleoclimate reconstruction, a calibration target, or ML training/validation data. Preserve it as an unverified legacy output pending lineage review.
+
 ## Classification
 
 Unless an individual result is accompanied by a complete, independently reviewed run manifest, classify it as:
