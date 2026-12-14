@@ -180,7 +180,13 @@ class RenderRouteRegressionTests(unittest.TestCase):
     def test_speleothem_panel_uses_the_shared_main_analysis_period(self):
         self.assertNotIn('id="speleothemStart"', app_web.HTML_PAGE)
         self.assertNotIn('id="speleothemEnd"', app_web.HTML_PAGE)
-        self.assertIn('document.getElementById("start").value.trim()', app_web.HTML_PAGE)
+        self.assertIn('id="startEra"', app_web.HTML_PAGE)
+        self.assertIn('id="endEra"', app_web.HTML_PAGE)
+        self.assertIn("function selectedCalendarPeriod()", app_web.HTML_PAGE)
+        self.assertIn('parseYear("start", "startEra")', app_web.HTML_PAGE)
+        self.assertIn('parseYear("end", "endEra")', app_web.HTML_PAGE)
+        self.assertIn("const period = selectedCalendarPeriod();", app_web.HTML_PAGE)
+        self.assertIn("return new URLSearchParams({start: String(period.start), end: String(period.end)});", app_web.HTML_PAGE)
         self.assertIn('await analyzeSpeleothemProxyEvidence();', app_web.HTML_PAGE)
 
     def test_regional_evidence_is_separated_by_requested_period(self):

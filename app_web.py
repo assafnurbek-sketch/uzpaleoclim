@@ -826,13 +826,20 @@ initUzpSidebarAndInfo();
         <input id="lon" type="number" step="0.01" value="" placeholder="Uzunlik">
       </div>
       <div>
-        <label data-t="lbl_start">Boshlanish (CE)</label>
-        <input id="start" type="number" required placeholder="Boshlanish yili">
+        <label data-t="lbl_start">Boshlanish yili</label>
+        <div style="display:flex;gap:6px;">
+          <input id="start" type="number" min="1" max="200001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
+          <span data-t="lbl_start_era">Davr</span><select id="startEra" aria-label="Start era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+        </div>
       </div>
       <div>
-        <label data-t="lbl_end">Tugash (CE)</label>
-        <input id="end" type="number" required placeholder="Tugash yili">
+        <label data-t="lbl_end">Tugash yili</label>
+        <div style="display:flex;gap:6px;">
+          <input id="end" type="number" min="1" max="200001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
+          <span data-t="lbl_end_era">Davr</span><select id="endEra" aria-label="End era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+        </div>
       </div>
+      <div style="grid-column:1 / -1;font-size:11px;color:#64748b;" data-t="calendar_period_hint">BCE va CE alohida tanlanadi. 1 BCE dan keyin 1 CE keladi; 0-yil mavjud emas.</div>
       <div>
         <label data-t="lbl_step">Qadam (yil)</label>
         <input id="step" type="number" value="10" min="1">
@@ -1581,8 +1588,11 @@ const I18N = {
     lbl_name: "Joy nomi",
     lbl_lat: "Kenglik (Lat °N)",
     lbl_lon: "Uzunlik (Lon °E)",
-    lbl_start: "Boshlanish (CE)",
-    lbl_end: "Tugash (CE)",
+    lbl_start: "Boshlanish yili",
+    lbl_end: "Tugash yili",
+    lbl_start_era: "Davr",
+    lbl_end_era: "Davr",
+    calendar_period_hint: "BCE va CE alohida tanlanadi. 1 BCE dan keyin 1 CE keladi; 0-yil mavjud emas.",
     lbl_step: "Qadam (yil)",
     btn_run: "Barchasini Hisoblash",
     weather_title: "7 kunlik ob-havo prognozi",
@@ -1700,8 +1710,11 @@ const I18N = {
     lbl_name: "Site Name",
     lbl_lat: "Latitude (Lat °N)",
     lbl_lon: "Longitude (Lon °E)",
-    lbl_start: "Start Year (CE)",
-    lbl_end: "End Year (CE)",
+    lbl_start: "Start year",
+    lbl_end: "End year",
+    lbl_start_era: "Era",
+    lbl_end_era: "Era",
+    calendar_period_hint: "Choose BCE or CE separately. 1 BCE is followed by 1 CE; there is no year zero.",
     lbl_step: "Step (years)",
     btn_run: "Run Full Analysis",
     weather_title: "7-day weather forecast",
@@ -3212,7 +3225,7 @@ function renderDataAnalysisReport(data) {
   const tr = (uz, en) => isEn ? en : uz;
   const periodObj = inventory.requested_period_ce || proxy.requested_period_ce || {};
   const period = periodObj.start != null && periodObj.end != null
-    ? periodObj.start + "–" + periodObj.end + " CE" : "—";
+    ? formatCalendarYear(periodObj.start) + "–" + formatCalendarYear(periodObj.end) : "—";
   const counts = datasets.reduce((out, item) => {
     const key = item.coverage_for_requested_period || "NOT_REPORTED";
     out[key] = (out[key] || 0) + 1;
@@ -3322,7 +3335,7 @@ function renderOasisEvidenceReport(data) {
   const tr = (uz, en) => isEn ? en : uz;
   const period = data.requested_period_ce || {};
   const periodLabel = period.start != null && period.end != null
-    ? period.start + "–" + period.end + " CE" : "—";
+    ? formatCalendarYear(period.start) + "–" + formatCalendarYear(period.end) : "—";
   const statusLabels = {
     EVIDENCE_INVENTORY_ONLY: tr("Dalillar mavjudligi reyestri", "Evidence availability inventory"),
     NOT_SCIENTIFICALLY_VALIDATED: tr("Ilmiy validatsiya yakunlanmagan", "Not scientifically validated"),
@@ -3470,18 +3483,45 @@ async function runExploratoryCalculation() {
   }
 }
 
+function selectedCalendarPeriod() {
+  const parseYear = (inputId, eraId) => {
+    const raw = document.getElementById(inputId).value.trim();
+    const era = document.getElementById(eraId).value;
+    const year = Number(raw);
+    if (!raw || !Number.isSafeInteger(year) || year < 1 || year > 200001) {
+      throw new Error(currentLang === "en"
+        ? "Enter a whole calendar year from 1 to 200001; year zero is not used."
+        : "Yilni 1 dan 200001 gacha butun son bilan kiriting; 0-yil ishlatilmaydi.");
+    }
+    return era === "BCE" ? 1 - year : year;
+  };
+  const start = parseYear("start", "startEra");
+  const end = parseYear("end", "endEra");
+  if (start < -200000 || start > 3000 || end < -200000 || end > 3000) {
+    throw new Error(currentLang === "en"
+      ? "The currently supported analysis range is 200001 BCE to 3000 CE."
+      : "Hozirgi tahlil oralig‘i 200001 BCE dan 3000 CE gacha.");
+  }
+  if (start > end) {
+    throw new Error(currentLang === "en"
+      ? "The start date must be earlier than or equal to the end date."
+      : "Boshlanish sanasi tugash sanasidan oldin yoki unga teng bo‘lishi kerak.");
+  }
+  return {start, end};
+}
+
+function formatCalendarYear(value) {
+  const year = Number(value);
+  if (!Number.isFinite(year)) return "—";
+  const nearestCalendarAxisYear = Math.floor(year + 0.5);
+  const calendarYear = nearestCalendarAxisYear <= 0 ? 1 - nearestCalendarAxisYear : nearestCalendarAxisYear;
+  const formatted = calendarYear.toLocaleString(currentLang === "en" ? "en-US" : "uz-UZ");
+  return formatted + (nearestCalendarAxisYear <= 0 ? " BCE" : " CE");
+}
+
 function speleothemPeriodQuery() {
-  const start = document.getElementById("start").value.trim();
-  const end = document.getElementById("end").value.trim();
-  if (!start || !end) {
-    throw new Error("Avval asosiy tahlil bo‘limida boshlanish va tugash yilini kiriting.");
-  }
-  const startYear = Number(start);
-  const endYear = Number(end);
-  if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
-    throw new Error("CE davri butun sonlardan iborat bo‘lishi va boshlanish yili tugash yilidan katta bo‘lmasligi kerak.");
-  }
-  return new URLSearchParams({start: String(startYear), end: String(endYear)});
+  const period = selectedCalendarPeriod();
+  return new URLSearchParams({start: String(period.start), end: String(period.end)});
 }
 
 function renderSpeleothemProxySummary(data) {
@@ -3490,7 +3530,7 @@ function renderSpeleothemProxySummary(data) {
     "&":"&amp;", "<":"&lt;", ">":"&gt;", [String.fromCharCode(34)]:"&quot;", "'":"&#39;"
   })[char]);
   const period = data.requested_period_ce
-    ? data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE"
+    ? formatCalendarYear(data.requested_period_ce.start) + "–" + formatCalendarYear(data.requested_period_ce.end)
     : "barcha mavjud nashr qilingan davrlar";
   const coverage = data.archive_coverage_ce_envelope;
   const number = value => value == null ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:3});
@@ -3499,15 +3539,15 @@ function renderSpeleothemProxySummary(data) {
     <td>${escapeHtml(item.core_id)}</td>
     <td>${escapeHtml(item.proxy_id)}</td>
     <td style="text-align:right">${number(item.selected_observations)} / ${number(item.available_observations)}</td>
-    <td>${escapeHtml(number(item.available_period_ce.start) + "–" + number(item.available_period_ce.end))}</td>
-    <td>${item.selected_period_ce ? escapeHtml(number(item.selected_period_ce.start) + "–" + number(item.selected_period_ce.end)) : "—"}</td>
+    <td>${escapeHtml(formatCalendarYear(item.available_period_ce.start) + "–" + formatCalendarYear(item.available_period_ce.end))}</td>
+    <td>${item.selected_period_ce ? escapeHtml(formatCalendarYear(item.selected_period_ce.start) + "–" + formatCalendarYear(item.selected_period_ce.end)) : "—"}</td>
     <td>${item.mean_value == null ? "—" : number(item.mean_value) + " " + escapeHtml(item.measurement_unit)}</td>
     <td>${item.population_sd == null ? "—" : number(item.population_sd)}</td>
     <td>${item.minimum_value == null ? "—" : number(item.minimum_value) + " … " + number(item.maximum_value)}</td>
   </tr>`).join("");
   target.innerHTML = `
     <p><strong>Tanlangan qamrov:</strong> ${escapeHtml(period)} · <strong>qatorlar:</strong> ${number(data.requested_period_observations)} / ${number(data.total_source_observations)} · <strong>mustaqil qatorlar:</strong> ${number(data.total_core_isotope_series)}</p>
-    <p><strong>Arxiv qamrovi:</strong> ${number(coverage.start)}–${number(coverage.end)} (manfiy yillar CE dan oldingi davr; umumiy tashqi chegaralar, uzluksiz qamrov emas).</p>
+    <p><strong>Arxiv qamrovi:</strong> ${formatCalendarYear(coverage.start)}–${formatCalendarYear(coverage.end)} (umumiy tashqi chegaralar; uzluksiz qamrovni anglatmaydi).</p>
     <p>${escapeHtml(data.interpretation_note)} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
     <table style="width:100%;border-collapse:collapse;font-size:11px;">
       <thead><tr style="text-align:left;border-bottom:1px solid #cbd5e1;">
@@ -3550,7 +3590,7 @@ async function downloadSpeleothemProxyEvidence() {
     const link = document.createElement("a");
     link.href = url;
     link.download = "speleothem_proxy_evidence_" +
-      (query.get("start") ?? "all") + "_" + (query.get("end") ?? "all") + "_CE.csv";
+      (query.get("start") ?? "all") + "_" + (query.get("end") ?? "all") + "_calendar_years.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -3572,17 +3612,16 @@ async function runAll() {
   const btn = document.getElementById("runBtn");
   const errorBox = document.getElementById("analysisErrorBox");
   const panel = document.getElementById("calculationReadinessPanel");
-  const startRaw = document.getElementById("start").value.trim();
-  const endRaw = document.getElementById("end").value.trim();
-  const startYear = Number(startRaw);
-  const endYear = Number(endRaw);
-  if (!startRaw || !endRaw || !Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
-    errorBox.textContent = currentLang === "en"
-      ? "Enter a valid start and end year. No default historical period is assumed."
-      : "Boshlanish va tugash yilini to‘liq va to‘g‘ri kiriting. Standart tarixiy davr avtomatik tanlanmaydi.";
+  let selectedPeriod;
+  try {
+    selectedPeriod = selectedCalendarPeriod();
+  } catch (error) {
+    errorBox.textContent = error.message || String(error);
     errorBox.style.display = "block";
     return;
   }
+  const startYear = selectedPeriod.start;
+  const endYear = selectedPeriod.end;
   btn.disabled = true;
   btn.innerText = currentLang === "en" ? "Analyzing registered data..." : "Mavjud ma’lumotlar tahlil qilinmoqda...";
   errorBox.style.display = "none";
@@ -4730,7 +4769,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 start_raw = qs.get("start", [""])[0].strip()
                 end_raw = qs.get("end", [""])[0].strip()
                 if bool(start_raw) != bool(end_raw):
-                    raise ValueError("Provide both CE bounds, or leave both empty for the full archive.")
+                    raise ValueError("Provide both calendar-year bounds, or leave both empty for the full archive.")
                 start_ce = int(start_raw) if start_raw else None
                 end_ce = int(end_raw) if end_raw else None
                 evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
@@ -4749,7 +4788,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                     self.wfile.write(payload)
                 else:
                     fields = [
-                        "site_id", "site_name", "core_id", "proxy_id", "age_calBP", "year_CE",
+                        "site_id", "site_name", "core_id", "proxy_id", "age_calBP", "year_astronomical", "calendar_year", "calendar_era", "calendar_year_label",
                         "age_reference", "depth_mm", "measurement_value", "measurement_unit",
                         "within_core_z", "standardization", "age_uncertainty_status", "source_file",
                         "source_doi", "interpretation", "not_a_direct_measure",
@@ -4782,7 +4821,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 if not region_id:
                     raise ValueError("A region_id is required; no default region is assumed.")
                 if not start_raw or not end_raw:
-                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                    raise ValueError("Both start and end calendar years are required (signed astronomical-year values); no default period is assumed.")
                 result = build_regional_proxy_analysis(region_id, int(start_raw), int(end_raw))
                 payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
@@ -4819,7 +4858,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 start_raw = qs.get("start", [""])[0].strip()
                 end_raw = qs.get("end", [""])[0].strip()
                 if not start_raw or not end_raw:
-                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                    raise ValueError("Both start and end calendar years are required (signed astronomical-year values); no default period is assumed.")
                 start_ce = int(start_raw)
                 end_ce = int(end_raw)
                 payload = json.dumps(build_data_analysis(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
@@ -4841,7 +4880,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 start_raw = qs.get("start", [""])[0].strip()
                 end_raw = qs.get("end", [""])[0].strip()
                 if not start_raw or not end_raw:
-                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                    raise ValueError("Both start and end calendar years are required (signed astronomical-year values); no default period is assumed.")
                 start_ce = int(start_raw)
                 end_ce = int(end_raw)
                 payload = json.dumps(build_oasis_comparison(start_ce, end_ce), ensure_ascii=False).encode("utf-8")

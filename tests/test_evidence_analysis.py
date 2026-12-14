@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from uzpac.api.evidence_analysis import (
@@ -5,6 +6,7 @@ from uzpac.api.evidence_analysis import (
     build_ml_readiness,
     build_oasis_comparison,
     build_speleothem_proxy_evidence,
+    calendar_year_fields,
 )
 
 
@@ -75,6 +77,37 @@ class EvidenceAnalysisTests(unittest.TestCase):
             },
         )
 
+    def test_calendar_year_fields_use_historical_bce_ce_without_year_zero(self):
+        self.assertEqual(
+            calendar_year_fields(0),
+            {
+                "year_astronomical": 0.0,
+                "calendar_year": 1.0,
+                "calendar_era": "BCE",
+                "calendar_year_label": "1 BCE",
+            },
+        )
+        self.assertEqual(calendar_year_fields(1)["calendar_year_label"], "1 CE")
+        self.assertEqual(calendar_year_fields(-4999)["calendar_year_label"], "5000 BCE")
+        self.assertEqual(calendar_year_fields(0.4)["calendar_year_label"], "1 BCE")
+        self.assertEqual(calendar_year_fields(0.6)["calendar_year_label"], "1 CE")
+
+    def test_bce_proxy_selection_exposes_explicit_calendar_labels(self):
+        result = build_speleothem_proxy_evidence(-4999, -2999)
+        self.assertGreater(result["requested_period_observations"], 0)
+        self.assertEqual(
+            result["calendar_convention"]["mapping"],
+            "1 BCE = 0; 1 CE = 1; no historical year zero; calendar labels round to the nearest whole year",
+        )
+        self.assertTrue(all(row["calendar_era"] == "BCE" for row in result["records"]))
+        self.assertTrue(all(row["year_astronomical"] <= 0 for row in result["records"]))
+        self.assertTrue(all(row["calendar_year"] == 1 - math.floor(row["year_astronomical"] + 0.5) for row in result["records"]))
+        self.assertTrue(all(row["calendar_year_label"].endswith(" BCE") for row in result["records"]))
+
+    def test_analysis_accepts_oldest_registered_ton1_proxy_year(self):
+        result = build_data_analysis(-132109, -132109)
+        self.assertEqual(result["data_analysis"]["requested_period_ce"], {"start": -132109, "end": -132109})
+        self.assertGreater(result["speleothem_proxy_evidence"]["requested_period_observations"], 0)
     def test_oasis_comparison_uses_open_ended_geography_registry(self):
         result = build_oasis_comparison(1998, 2014)
         self.assertEqual(result["status"], "EVIDENCE_INVENTORY_ONLY")

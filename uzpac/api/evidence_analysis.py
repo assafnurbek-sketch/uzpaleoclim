@@ -6,6 +6,7 @@ run proxy-to-climate transfer functions or infer historical regional membership.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,27 @@ from uzpac.science.regional_proxy_calculation import build_regional_proxy_calcul
 from scripts.build_speleothem_proxy_evidence import build_proxy_records
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def calendar_year_fields(year_astronomical: float) -> dict[str, Any]:
+    """Describe an astronomical year-axis value using historical BCE/CE notation.
+
+    Astronomical year 0 is 1 BCE; year 1 is 1 CE. Historical calendar notation
+    has no year zero. The numeric astronomical axis is retained explicitly.
+    """
+    value = float(year_astronomical)
+    if not math.isfinite(value):
+        raise ValueError("Calendar year must be finite.")
+    rounded_axis = round(value, 3)
+    nearest_calendar_axis_year = math.floor(rounded_axis + 0.5)
+    era = "BCE" if nearest_calendar_axis_year <= 0 else "CE"
+    calendar_year = 1 - nearest_calendar_axis_year if nearest_calendar_axis_year <= 0 else nearest_calendar_axis_year
+    return {
+        "year_astronomical": rounded_axis,
+        "calendar_year": calendar_year,
+        "calendar_era": era,
+        "calendar_year_label": f"{calendar_year} {era}",
+    }
 
 
 def _load_json(relative_path: str) -> dict[str, Any]:
@@ -83,34 +105,36 @@ def build_speleothem_proxy_evidence(
     start_ce: int | None = None,
     end_ce: int | None = None,
 ) -> dict[str, Any]:
-    """Return descriptive proxy evidence for an optional inclusive CE window.
+    """Return descriptive proxy evidence for an optional inclusive astronomical-year window.
 
     With no period supplied, all published observations are included. Each
     core/isotope series remains independent; this is not a climate
     reconstruction or a proxy-to-climate transfer function.
     """
     if (start_ce is None) != (end_ce is None):
-        raise ValueError("Provide both CE bounds, or leave both empty for the full archive.")
+        raise ValueError("Provide both calendar-year bounds, or leave both empty for the full archive.")
     if start_ce is not None and (
         type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce
     ):
-        raise ValueError("A valid inclusive CE interval is required.")
+        raise ValueError("A valid inclusive calendar-year interval is required (astronomical year numbering).")
 
     records, manifest = build_proxy_records(ROOT)
     selected = []
     counts: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for source_record in records:
-        year_ce = 1950.0 - float(source_record["age_calBP"])
-        if start_ce is None or start_ce <= year_ce <= end_ce:
+        year_astronomical = 1950.0 - float(source_record["age_calBP"])
+        if start_ce is None or start_ce <= year_astronomical <= end_ce:
             row = dict(source_record)
-            row["year_CE"] = round(year_ce, 3)
+            row.update(calendar_year_fields(year_astronomical))
+            # Compatibility alias: this signed value is astronomical numbering, not CE-only.
+            row["year_CE"] = row["year_astronomical"]
             selected.append(row)
             key = (row["site_id"], row["core_id"], row["proxy_id"])
             counts.setdefault(key, []).append(row)
 
     # Stable chronological ordering makes exports and API responses reproducible.
     selected.sort(key=lambda row: (
-        row["year_CE"], row["site_id"], row["core_id"], row["proxy_id"],
+        row["year_astronomical"], row["site_id"], row["core_id"], row["proxy_id"],
         str(row.get("sample_id", "")),
     ))
 
@@ -128,7 +152,7 @@ def build_speleothem_proxy_evidence(
             population_sd = (
                 sum((value - mean_value) ** 2 for value in values) / len(values)
             ) ** 0.5
-            year_values = [float(row["year_CE"]) for row in rows]
+            year_values = [float(row["year_astronomical"]) for row in rows]
             selected_period = {
                 "start": round(min(year_values), 3),
                 "end": round(max(year_values), 3),
@@ -178,6 +202,11 @@ def build_speleothem_proxy_evidence(
         "total_source_observations": manifest["observation_count"],
         "total_core_isotope_series": len(manifest["series"]),
         "requested_period_observations": len(selected),
+        "calendar_convention": {
+            "year_axis": "astronomical_year_numbering",
+            "mapping": "1 BCE = 0; 1 CE = 1; no historical year zero; calendar labels round to the nearest whole year",
+            "legacy_field": "year_CE is retained in JSON records as a deprecated signed astronomical-year alias; CSV exports use year_astronomical and calendar_year_label.",
+        },
         "series": series,
         "records": selected,
         "manifest": manifest,
@@ -228,7 +257,7 @@ def build_regional_proxy_analysis(region_id: str, start_ce: int, end_ce: int) ->
 def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     """Return descriptive dataset statistics and formula diagnostics only."""
     if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
-        raise ValueError("A valid inclusive CE interval is required.")
+        raise ValueError("A valid inclusive calendar-year interval is required (astronomical year numbering).")
     query = {
         "mode": ["data_analysis"],
         "start": [str(start_ce)],
@@ -271,7 +300,7 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
     This is an evidence/readiness comparison, not a numerical climate ranking.
     """
     if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
-        raise ValueError("A valid inclusive CE interval is required.")
+        raise ValueError("A valid inclusive calendar-year interval is required (astronomical year numbering).")
 
     registry = _load_json("data/oasis_comparison_registry.json")
     geography_registry = _load_json("data/oasis_geography_registry.json")
