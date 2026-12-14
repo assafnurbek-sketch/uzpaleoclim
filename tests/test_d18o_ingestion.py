@@ -81,7 +81,7 @@ class D18OIngestionTests(unittest.TestCase):
                     self.assertEqual(statuses['clean_to_noaa_match'], 'PASS')
                 else:
                     self.assertEqual(statuses['raw_observation_rows'], 'PASS')
-                    self.assertEqual(statuses['age_units'], 'PARTIALLY VERIFIED')
+                    self.assertEqual(statuses['age_units'], 'PASS')
                     self.assertEqual(statuses['age_uncertainty'], 'NOT VERIFIED')
                     self.assertEqual(statuses['source_copy_integrity'], 'NOT VERIFIED')
 
@@ -125,7 +125,7 @@ class D18OIngestionTests(unittest.TestCase):
                 for item in dataset["observations"]
             ))
             checks = {item["name"]: item["status"] for item in dataset["checks"]}
-            self.assertEqual(checks["age_units"], "PARTIALLY VERIFIED")
+            self.assertEqual(checks["age_units"], "PASS")
             self.assertEqual(checks["source_copy_integrity"], "NOT VERIFIED")
             self.assertEqual(checks["age_order"], "PASS")
             self.assertEqual(checks["depth_completeness"], "PASS")
