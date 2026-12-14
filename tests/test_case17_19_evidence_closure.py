@@ -18,7 +18,7 @@ class Case1719Tests(unittest.TestCase):
     def test_real_registries_validate_and_fail_closed(self) -> None:
         case17, case18, case19 = build_reports(ROOT)
         self.assertFalse(case17["numeric_comparison_performed"])
-        self.assertEqual(case17["comparator_count"], 3)
+        self.assertEqual(case17["comparator_count"], 4)
         self.assertIsNone(
             case18["axsikent_qanqa_repository_gaps"]["uzpac_site_001"][
                 "sample_record_count"
@@ -36,6 +36,34 @@ class Case1719Tests(unittest.TestCase):
             case19["chronology_evidence"]["d13c_unique_exact_depth_2sigma_links"],
             84,
         )
+
+
+    def test_talisman_f11_f2_files_are_separated(self) -> None:
+        registry = json.loads(
+            (ROOT / "data/independent_reconstruction_registry.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        records = {row["id"]: row for row in registry["records"]}
+        f11 = records["TALISMAN_F11_TAN_2024"]
+        f2 = records["TALISMAN_F2_TAN_2024"]
+        f11_trace = (
+            "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/"
+            "kyrgyzstan/tan2024/tan2024-f11_trace.txt"
+        )
+        f2_iso = (
+            "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/"
+            "kyrgyzstan/tan2024/tan2024-f2_iso.txt"
+        )
+        self.assertIn(f11_trace, f11["data_urls"])
+        self.assertNotIn(f2_iso, f11["data_urls"])
+        self.assertEqual(f2["data_urls"], [f2_iso])
+        self.assertEqual(
+            f2["comparability"]["comparison_class"],
+            "WITHIN_CAVE_REPLICATION_NOT_INDEPENDENT_SITE",
+        )
+        self.assertEqual(f11["location"]["latitude"], f2["location"]["latitude"])
+        self.assertEqual(f11["location"]["longitude"], f2["location"]["longitude"])
 
     def test_sample_count_conflicts_are_preserved(self) -> None:
         report = build_case18(ROOT)

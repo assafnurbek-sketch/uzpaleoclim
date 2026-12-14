@@ -19,8 +19,8 @@
       ],
       "data_urls": [
         "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_iso.txt",
-        "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_drought.txt",
-        "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f2_iso.txt"
+        "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_trace.txt",
+        "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_drought.txt"
       ],
       "location": {
         "site": "Talisman Cave, Fergana Valley",
@@ -47,7 +47,7 @@
       },
       "temporal_resolution": "F11 average ~3.6 years; source paper reports <4-year resolution",
       "seasonality": "Winter and spring precipitation dominate; paper reports >70% of modern annual precipitation occurs in winter/spring.",
-      "chronology": "U-Th dated F11; source data include U-Th age table. The coherent age-model posterior has not been imported into UzPaC.",
+      "chronology": "F11 has 33 U-Th dates. The 2024 paper reports COPRA age modelling; the NOAA export includes dated-horizon age_corr_BP1950 and marginal 2σ fields, but the coherent age-model posterior has not been imported into UzPaC.",
       "published_interpretation": "F11 PC1 explains 61% of the variance in d18O, d13C and Sr/Ca; higher PC1 values represent drier conditions. The paper reports a long-term drying trend in western Central Asia and contrasts it with wetting in eastern Central Asia.",
       "comparability": {
         "project_dataset_ids": [
@@ -65,7 +65,10 @@
           "PC1 drought index is not precipitation in mm or temperature in degrees C.",
           "d18O is an isotope proxy and requires archive-specific interpretation.",
           "Talisman is in Kyrgyzstan, not at Axsikent or Qanqa.",
-          "Do not pool with eastern Central Asian summer-precipitation records without a proxy-system model."
+          "Do not pool with eastern Central Asian summer-precipitation records without a proxy-system model.",
+          "The three F11 files have different NOAA coverage: F11_iso 7774–656, F11_trace 7763–717, and F11_drought 7760–716 cal yr BP; do not treat them as one identical time grid.",
+          "F11_drought is a derived PCA drought index based on δ18O, δ13C and Sr/Ca, not an independent fourth proxy or direct precipitation in mm.",
+          "The F2 isotope file belongs to a second stalagmite in the same cave and is catalogued separately; it is not part of the F11 series."
         ]
       },
       "source_status": "PAPER_AND_NOAA_METADATA_REVIEWED_RAW_SERIES_NOT_INGESTED"
@@ -202,7 +205,69 @@
         ]
       },
       "source_status": "PAPER_AND_OPEN_PANGAEA_METADATA_REVIEWED_RAW_SERIES_NOT_INGESTED"
+    },
+    {
+      "id": "TALISMAN_F2_TAN_2024",
+      "title": "Talisman Cave F2 stalagmite isotope series — Tan et al. (2024)",
+      "authors": [
+        "Tan et al."
+      ],
+      "publication_year": 2024,
+      "publication_doi": "10.1073/pnas.2321645121",
+      "dataset_doi": "10.25921/wasd-k028",
+      "source_urls": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC10998633/",
+        "https://www.ncei.noaa.gov/access/paleo-search/study/39720"
+      ],
+      "data_urls": [
+        "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f2_iso.txt"
+      ],
+      "location": {
+        "site": "Talisman Cave, F2 stalagmite",
+        "country": "Kyrgyzstan",
+        "region": "southeastern Fergana Valley / winter-precipitation-dominated western Central Asia",
+        "latitude": 40.39,
+        "longitude": 72.35,
+        "elevation_m": 1486
+      },
+      "archive_type": "SPELEOTHEM",
+      "proxy_variables": [
+        "d18O",
+        "d13C"
+      ],
+      "derived_variables": [],
+      "period": {
+        "start": 4943,
+        "end": 211,
+        "unit": "cal yr BP",
+        "bp_reference_year": 1950
+      },
+      "temporal_resolution": "The paper reports 0.15 mm milling intervals for F2; time-domain cadence varies with growth rate and has not been recalculated from the raw series.",
+      "seasonality": "Same Talisman Cave setting as F11; the paper reports that more than 70% of modern annual precipitation occurs in winter and spring.",
+      "chronology": "The paper reports 16 U-Th dates and a F2 depositional interval of 4943–211 cal yr BP, with a hiatus longer than 300 years between 3628 and 3312 cal yr BP. The NOAA file gives 4943–211 cal yr BP coverage; its dated-horizon table spans corrected ages 270–4915 BP1950. The full COPRA age-model posterior has not been imported.",
+      "published_interpretation": "F2 δ18O and δ13C replicate F11 over their overlapping interval within dating uncertainty. The paper focuses on F11 because F2 has larger dating errors, a hiatus, and lower sample quality.",
+      "comparability": {
+        "project_dataset_ids": [
+          "UZPAC-TON1-PROXY",
+          "UZPAC-TON2-PROXY",
+          "UZPAC-KS06A-D18O",
+          "UZPAC-KS08-D18O"
+        ],
+        "comparison_class": "WITHIN_CAVE_REPLICATION_NOT_INDEPENDENT_SITE",
+        "spatial_match": "Same Talisman Cave as F11 (40.39°N, 72.35°E); not an independent spatial replicate.",
+        "season_match": "Same cave and winter/spring precipitation regime as F11; not an independent seasonal archive.",
+        "time_overlap": "Potential overlap with F11 from 4943 to 656 cal yr BP; F2 contains a hiatus at 3628–3312 cal yr BP. No common grid or age-model propagation has been computed.",
+        "numeric_status": "NOT_RUN_RAW_SERIES_NOT_INGESTED",
+        "limitations": [
+          "F2 is a second stalagmite from the same cave, not an independent site or spatial replicate.",
+          "The published record contains a >300-year hiatus between 3628 and 3312 cal yr BP.",
+          "The F2 record has larger dating errors and lower sample quality than F11, according to the paper.",
+          "NOAA time coverage is 4943–211 cal yr BP while the listed dated-horizon ages are 270–4915 BP1950; the relationship of series endpoints to dated horizons must be checked during raw-series ingestion.",
+          "Raw proxy values and the full age-model posterior have not been ingested; no numerical comparison has been performed."
+        ]
+      },
+      "source_status": "PAPER_AND_NOAA_METADATA_REVIEWED_RAW_SERIES_NOT_INGESTED"
     }
   ],
-  "interpretation": "Three relevant western/central Central Asian comparators are registered: two nearby speleothem records in southwestern Kyrgyzstan (Talisman F11 and Uluu-Too/Uluu-2) and a high-alpine lake-sediment multi-proxy record at Lake Son Kol. Their different archives, seasonal sensitivities and spatial settings are explicitly retained. Metadata support qualitative regional context only; no numerical comparison has been run because raw series and full age-model uncertainty ensembles have not been ingested and harmonized."
+  "interpretation": "Four archive records at three regional sites are catalogued: Talisman Cave F11 and F2 (two stalagmites from the same cave), Uluu-Too Cave, and Lake Son Kol. F11 is the primary high-resolution Talisman record; F2 is within-cave replication, not an independent spatial site. Uluu-Too's near-coincident coordinates remain unresolved for spatial independence. Lake Son Kol is a distinct high-alpine lake-sediment archive. Their different archive types, seasonal sensitivities and spatial settings are retained. Metadata support qualitative context only; no numerical comparison has been run because raw series and full age-model uncertainty ensembles have not been ingested and harmonized."
 }
