@@ -138,6 +138,8 @@
         "Do not infer per-row 2σ uncertainty, age-depth covariance, or a chronology posterior from the interpolated central ages.",
         "Published isotope values are proxy evidence only; δ18O and δ13C are not direct local temperature or precipitation measurements.",
         "The repository file is a simplified-header copy; its age-unit definition is not present locally. The NOAA parent-study metadata reports cal yr BP with BP = 1950 CE.",
+        "The repository copy has not been byte-compared with the NOAA-hosted file. Its local SHA-256 is not a source-origin verification.",
+        "The repository copy uses a simplified header rather than the NOAA variable-definition block, but its local Time unit comment explicitly states cal yr BP and present = 1950 CE.",
         "The repository copy has not been byte-compared with the NOAA-hosted file. Its local SHA-256 is not a source-origin verification."
       ],
       "dataset_id": "UZPAC-KS08-6-D18O",
@@ -148,9 +150,9 @@
       ],
       "isotope_column": "d18OcarbVPDB",
       "isotope_unit": "‰ VPDB",
-      "age_unit_verification_status": "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA",
+      "age_unit_verification_status": "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA",
       "age_unit_source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/21350",
-      "repository_file_header_status": "SIMPLIFIED_HEADER_MISSING_VARIABLE_LEVEL_AGE_DEFINITION",
+      "repository_file_header_status": "SIMPLIFIED_HEADER_WITH_AGE_UNIT_COMMENT",
       "source_representation_status": "REPOSITORY_COPY_NOT_BYTE_VERIFIED_AGAINST_NOAA_ORIGINAL",
       "source_copy_integrity_status": "NOT_VERIFIED"
     },
@@ -189,6 +191,8 @@
         "Do not infer per-row 2σ uncertainty, age-depth covariance, or a chronology posterior from the interpolated central ages.",
         "Published isotope values are proxy evidence only; δ18O and δ13C are not direct local temperature or precipitation measurements.",
         "The repository file is a simplified-header copy; its age-unit definition is not present locally. The NOAA parent-study metadata reports cal yr BP with BP = 1950 CE.",
+        "The repository copy has not been byte-compared with the NOAA-hosted file. Its local SHA-256 is not a source-origin verification.",
+        "The repository copy uses a simplified header rather than the NOAA variable-definition block, but its local Time unit comment explicitly states cal yr BP and present = 1950 CE.",
         "The repository copy has not been byte-compared with the NOAA-hosted file. Its local SHA-256 is not a source-origin verification."
       ],
       "dataset_id": "UZPAC-KS08-6-D13C",
@@ -199,9 +203,9 @@
       ],
       "isotope_column": "d13CcarbVPDB",
       "isotope_unit": "‰ VPDB",
-      "age_unit_verification_status": "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA",
+      "age_unit_verification_status": "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA",
       "age_unit_source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/21350",
-      "repository_file_header_status": "SIMPLIFIED_HEADER_MISSING_VARIABLE_LEVEL_AGE_DEFINITION",
+      "repository_file_header_status": "SIMPLIFIED_HEADER_WITH_AGE_UNIT_COMMENT",
       "source_representation_status": "REPOSITORY_COPY_NOT_BYTE_VERIFIED_AGAINST_NOAA_ORIGINAL",
       "source_copy_integrity_status": "NOT_VERIFIED"
     },
