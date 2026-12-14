@@ -5,6 +5,7 @@ from uzpac.api.evidence_analysis import (
     build_ml_readiness,
     build_oasis_comparison,
     build_speleothem_proxy_evidence,
+    calendar_year_fields,
 )
 
 
@@ -74,6 +75,31 @@ class EvidenceAnalysisTests(unittest.TestCase):
                 ("TON-2", "SPELEOTHEM_DELTA13C", 2),
             },
         )
+
+    def test_calendar_year_fields_use_historical_bce_ce_without_year_zero(self):
+        self.assertEqual(
+            calendar_year_fields(0),
+            {
+                "year_astronomical": 0.0,
+                "calendar_year": 1.0,
+                "calendar_era": "BCE",
+                "calendar_year_label": "1 BCE",
+            },
+        )
+        self.assertEqual(calendar_year_fields(1)["calendar_year_label"], "1 CE")
+        self.assertEqual(calendar_year_fields(-4999)["calendar_year_label"], "5,000 BCE")
+
+    def test_bce_proxy_selection_exposes_explicit_calendar_labels(self):
+        result = build_speleothem_proxy_evidence(-4999, -2999)
+        self.assertGreater(result["requested_period_observations"], 0)
+        self.assertEqual(
+            result["calendar_convention"]["mapping"],
+            "1 BCE = 0; 1 CE = 1; no historical year zero",
+        )
+        self.assertTrue(all(row["calendar_era"] == "BCE" for row in result["records"]))
+        self.assertTrue(all(row["year_astronomical"] <= 0 for row in result["records"]))
+        self.assertTrue(all(row["calendar_year"] == 1 - row["year_astronomical"] for row in result["records"]))
+        self.assertTrue(all(row["calendar_year_label"].endswith(" BCE") for row in result["records"]))
 
     def test_oasis_comparison_uses_open_ended_geography_registry(self):
         result = build_oasis_comparison(1998, 2014)
