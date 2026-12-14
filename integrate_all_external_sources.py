@@ -61,57 +61,11 @@ def load_guliya_ice():
         by_y[ce].append(v - mean_v)
     return {y: round(sum(vs) / len(vs), 4) for y, vs in sorted(by_y.items())}
 
-# 2. Steinhilber 2012 Quyosh TSI (.txt) faylini avtomatik o'qish
+# 2. NOAA Steinhilber et al. (2012) TSI: source rows remain 22-year means.
 def load_solar_tsi():
-    """Read the NOAA Steinhilber file by its named age_calBP and TSI columns."""
-    import os
-    import csv
-
-    candidates = [
-        "solar_tsi_steinhilber2012-noaa.txt",
-        "solar_tsi_steinhilber2012.txt",
-        "solar_tsi_steinhilber2009tsi.txt",
-    ]
-    for filename in candidates:
-        path = os.path.join(EXT_DIR, filename)
-        if not os.path.isfile(path):
-            continue
-        header = None
-        rows = defaultdict(list)
-        with open(path, "r", encoding="utf-8", errors="ignore") as handle:
-            for raw_line in handle:
-                line = raw_line.strip()
-                if not line or line.startswith("#"):
-                    continue
-                fields = line.split()
-                if header is None:
-                    normalized = [field.strip().lower() for field in fields]
-                    if "tsi" in normalized and any("age" in field for field in normalized):
-                        header = normalized
-                        continue
-                    # Legacy two-column files are not accepted without a documented header.
-                    raise ValueError(f"Solar proxy file has no recognized named header: {path}")
-                if len(fields) != len(header):
-                    continue
-                record = dict(zip(header, fields))
-                age_key = next((key for key in header if "age" in key), None)
-                if age_key is None or "tsi" not in record:
-                    raise ValueError(f"Solar proxy file lacks age and TSI columns: {path}")
-                try:
-                    age_bp = float(record[age_key])
-                    tsi_value = float(record["tsi"])
-                except ValueError:
-                    continue
-                if not math.isfinite(age_bp) or not math.isfinite(tsi_value):
-                    continue
-                if abs(tsi_value) >= 10.0:
-                    continue
-                year_ce = int(round(1950 - age_bp))
-                if -2000 <= year_ce <= 2025:
-                    rows[year_ce].append(tsi_value)
-        if rows:
-            return {year: round(sum(values) / len(values), 4) for year, values in sorted(rows.items())}
-    return {}
+    """Return source-preserving 22-year TSI records; never create annual values."""
+    from uzpac.science.solar_tsi import load_solar_tsi_records
+    return load_solar_tsi_records(os.path.join(EXT_DIR, "solar_tsi_steinhilber2012-noaa.txt"))
 
 # 3. GloFAS Daryo oqimi bazasini olish (keshdan yoki API dan)
 def get_glofas_baseline(lat, lon, provenance=None):

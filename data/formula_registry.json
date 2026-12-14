@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "audit_date": "2026-12-13",
+  "audit_date": "2026-12-14",
   "repository": "assafnurbek-sketch/uzpaleoclim",
   "base_branch": "main",
   "base_commit": "170d8b6869f6501c4e46a0c3da2a937550cf78fa",
@@ -52,7 +52,8 @@
     "phase3_phase4_method_extensions": 8,
     "formula_inventory_note": "36 Phase-2 formula/method families + 8 Phase-3/Phase-4 method extensions + 4 later method extensions; total 48. formula_count and formulas are authoritative.",
     "phase2_formula_method_families": 36,
-    "later_method_extensions": 4
+    "later_method_extensions": 4,
+    "runtime_enforcement_note": "Soil bonitet, unverified volcanic forcing, tree-ring climate transfer and uncalibrated proxy transfer are explicitly blocked. NOAA TSI remains descriptive 22-year forcing metadata only."
   },
   "formula_count": 48,
   "formulas": [
@@ -198,7 +199,7 @@
       "units": "Dimensionless z",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No crossdating/measurement QC, detrending or chronology standardization is performed here. Whole-record standardization can use future data and erase low-frequency information; site replication/sample depth is not modelled.",
+      "finding": "Raw NOAA RWL files are distinct site/species chronologies. The existing master composite applies full-record Z-scores and simple annual averaging, without validated crossdating/QC, standard detrending, EPS/Rbar or site replication weighting. It is not a climate reconstruction.",
       "case2_requirements": [
         "Raw ITRDB RWL with core/site/species metadata, crossdating and measurement QC",
         "Documented detrending/standardization method, replication depth and chronology statistics such as EPS",
@@ -219,7 +220,7 @@
       "units": "°C per z; mm yr−1 per z",
       "status": "UNVERIFIED_AND_NONCAUSAL",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "No site/species/season-specific climate-growth calibration. Centered windows include future rings for target year; tree-ring z does not automatically identify temperature or precipitation.",
+      "finding": "No site/species/season-specific calibration supports the legacy 0.28 °C/z or 22 mm/z coefficients. The master tree-ring series must remain a raw/experimental proxy diagnostic; no temperature or precipitation transfer is allowed.",
       "case2_requirements": [
         "Verified site/species chronology and target season metadata",
         "Matched instrumental/reanalysis climate-growth overlap; site/species-specific response coefficients with uncertainty",
@@ -261,7 +262,7 @@
       "units": "Require °C per AOD unit and °C per W m−2 (or stated TSI unit)",
       "status": "UNVERIFIED",
       "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
-      "finding": "Embedded legacy forcing series and response coefficients lack verified provenance, forcing units, calibration and response uncertainty. Forcing is not itself local temperature.",
+      "finding": "The 21-point legacy NATURAL_FORCING table has no verified source-row lineage, variable units, sign convention, chronology or response calibration. It is retained but blocked; sparse-point interpolation and forcing-to-local-temperature conversion are disabled.",
       "case2_requirements": [
         "Versioned primary TSI and volcanic aerosol/forcing series with named variables, units, age convention and checksums",
         "Documented forcing-to-temperature response model with spatial/temporal scope and uncertainty",
@@ -322,9 +323,9 @@
       "symbol": "Soil bonitet scores",
       "expression": "Capped SOC score + clay/sand optimum penalties + pH optimum score, fixed weights and floors/caps",
       "units": "Arbitrary 0–100 score",
-      "status": "UNVERIFIED_HEURISTIC",
-      "execution_policy": "EXPLORATORY_ONLY",
-      "finding": "Score is not a physical equation and has no local measured-profile calibration. SoilGrids is a spatial prediction, not a direct site observation or ancient soil.",
+      "status": "UNVERIFIED_HEURISTIC_BLOCKED",
+      "execution_policy": "BLOCK_FROM_SCIENTIFIC_CLAIMS",
+      "finding": "The 0-100 score is an uncalibrated heuristic, not a physical equation or measured bonitet. SoilGrids is a modelled modern-soil prediction; it is not an ancient soil observation. SoilGrids, IDW and elevation heuristics are separate methods. Runtime score output is disabled; only source-labelled SoilGrids properties may be returned.",
       "case2_requirements": [
         "Versioned SoilGrids product or local measured profile with depth, units, coordinates and prediction quantiles",
         "Locally measured soil profiles and property-specific calibration; retain predicted versus observed distinction",
@@ -332,9 +333,9 @@
       ],
       "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
       "mode_permissions": {
-        "data_analysis": "DIAGNOSTICS_ONLY",
-        "exploratory_reconstruction": "ALLOW_LABELLED",
-        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
+        "data_analysis": "RAW_MODELLED_PROPERTIES_ONLY",
+        "exploratory_reconstruction": "BLOCKED",
+        "scientific_reconstruction": "BLOCKED"
       },
       "exploratory_conditions": [
         "Soil score is heuristic only; never describe it as a measured soil profile or palaeoclimate variable.",

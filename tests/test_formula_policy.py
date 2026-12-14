@@ -24,6 +24,10 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
             "VAL-002", "MET-003", "MET-004", "GEO-001",
         }.issubset(registered))
 
+    def test_soil_tree_ring_and_forcing_methods_remain_blocked(self):
+        with self.assertRaises(ScientificFormulaBlocked):
+            require_scientific_formula_use(["SOIL-001", "TR-001", "TR-002", "FOR-001"])
+
     def test_unverified_isotope_transfer_is_blocked(self):
         with self.assertRaisesRegex(ScientificFormulaBlocked, "ISO-001=UNVERIFIED"):
             require_scientific_formula_use(["ISO-001"])

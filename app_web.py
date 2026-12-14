@@ -501,8 +501,8 @@ function initUzpSidebarAndInfo() {
         items: [
           "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi; tahlil qamrovi tanlangan davr va manba mavjudligiga bog'liq.",
           "<strong>2. Copernicus ERA5-Land:</strong> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq to'lqin ekstremumlari.",
-          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100 ball) ko'rsatkichlari.",
-          "<strong>4. FAO EcoCrop:</strong> Tarixiy harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligi.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va SoilGrids zamonaviy tuproq xususiyatlari model prognozlari (SOC, loy/qum, pH); qadimgi tuproq kuzatuvi yoki bonitet balli emas.",
+          "<strong>4. FAO EcoCrop:</strong> Ekin mosligi bo‘yicha hisoblar alohida metodik tekshiruv talab qiladi; SoilGrids boniteti qadimgi tuproq sifatida ishlatilmaydi.",
           "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Inson tomonidan chiqarilayotgan issiqxona gazlari (CO₂, CH₄, N₂O) emissiyasi va iqlimiy siljishlar tahlili.",
           "<strong>6. OpenStreetMap &amp; Wikidata:</strong> O'zbekiston hududidagi 220 ta arxeologik yodgorlik koordinatalari va voha pasportlari."
         ]
@@ -532,7 +532,7 @@ function initUzpSidebarAndInfo() {
         items: [
           "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing; coverage depends on the selected period and available source records.",
           "<strong>2. Copernicus ERA5-Land:</strong> Winter, Spring, Summer, and Autumn T_min, T_mean, T_max, and heatwave/cold-spell extremes.",
-          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and soil fertility scores (0–100) across oases and basins.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and modelled modern-soil properties (SOC, clay/sand, pH); not a validated fertility score across oases and basins.",
           "<strong>4. FAO EcoCrop:</strong> Crop suitability modeling for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate regimes.",
           "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Anthropogenic greenhouse gas emissions (CO₂, CH₄, N₂O) for modern and scenario climate attribution.",
           "<strong>6. OpenStreetMap &amp; Wikidata:</strong> Georeferenced coordinates and oasis metadata for 220 archaeological sites in Uzbekistan."
@@ -670,7 +670,7 @@ initUzpSidebarAndInfo();
     </div>
     <div class="feat-card">
       <h4 data-t="f3_t">3. Self-Healing Tuproq &amp; Daryo Havzasi</h4>
-      <p data-t="f3_d">ISRIC SoilGrids 2.0 tuproq boniteti (0–100) va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.</p>
+      <p data-t="f3_d">ISRIC SoilGrids 2.0 zamonaviy tuproq xususiyatlarining model prognozi (SOC, loy/qum, pH); bonitet emas va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.</p>
     </div>
     <div class="feat-card">
       <h4 data-t="f4_t">4. Ochiq Yodgorliklar Bazasi &amp; Qiyoslash</h4>
@@ -799,7 +799,7 @@ initUzpSidebarAndInfo();
   <div class="header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
     <div>
       <h1 data-t="an_title">UzPaC — Yagona Paleoiqlim, 4 Fasl va Agroekologiya Platformasi</h1>
-      <p data-t="an_sub">Multi-Proxy (Speleotem + Tyan-Shan daraxt halqalari + Guliya muz o'zagi + Quyosh/Vulqon) • Top-3 ML Ansambl • ERA5-Land 4 Fasl • Self-Healing SoilGrids &amp; GloFAS</p>
+      <p data-t="an_sub">Multi-Proxy (Speleotem + Tyan-Shan daraxt halqalari + Guliya muz o'zagi + Quyosh/Vulqon) • Top-3 ML Ansambl • ERA5-Land 4 Fasl • SoilGrids modelled soil properties &amp; GloFAS</p>
     </div>
     <button class="back-btn" onclick="showWelcome()" data-t="btn_welcome">← Tanishuv sahifasi</button>
   </div>
@@ -1459,7 +1459,7 @@ initUzpSidebarAndInfo();
         <table>
           <thead>
             <tr>
-              <th data-t="ct_site">Yodgorlik</th><th data-t="ct_soil">Tuproq boniteti</th><th data-t="ct_t">O'rtacha Havo T</th>
+              <th data-t="ct_site">Yodgorlik</th><th data-t="ct_soil">SoilGrids model prognozi</th><th data-t="ct_t">O'rtacha Havo T</th>
               <th data-t="ct_feels">His qilinadigan T</th><th data-t="ct_w">Qish (Min / O'rt)</th><th data-t="ct_sp">Bahor O'rt</th>
               <th data-t="ct_su">Yoz (O'rt / Max)</th><th data-t="ct_au">Kuz O'rt</th><th data-t="ct_p">Yillik Yog'in</th>
               <th data-t="ct_q">Daryo Oqimi</th><th data-t="ct_crop">Dominant Ekin</th>
@@ -1506,7 +1506,7 @@ initUzpSidebarAndInfo();
         <select id="fbCategory">
           <option value="Yangi yodgorlik qo‘shish" data-t="cat_1">Yangi arxeologik yodgorlik koordinatasi</option>
           <option value="Paleoiqlim va Proksi ma’lumotlar" data-t="cat_2">Paleoiqlim / Daraxt halqalari / Palinologiya</option>
-          <option value="Tuproq va Daryo havzasi" data-t="cat_3">Tuproq boniteti va Suv resurslari</option>
+          <option value="Tuproq va Daryo havzasi" data-t="cat_3">SoilGrids model prognozi va Suv resurslari</option>
           <option value="Interfeys va Tahlil metodikasi" data-t="cat_4">Interfeys va Tahlil metodikasi bo‘yicha taklif</option>
         </select>
       </div>
@@ -1549,7 +1549,7 @@ const I18N = {
     f2_t: "2. 4 Fasl Extremum Rekonstruksiyasi",
     f2_d: "ERA5-Land bazasi asosida Qish, Bahor, Yoz va Kuz fasllari uchun minimal (T_min), o‘rtacha va maksimal (T_max) harorat hamda issiq/sovuq to‘lqinlarni modellashtiradi.",
     f3_t: "3. Self-Healing Tuproq & Daryo Havzasi",
-    f3_d: "ISRIC SoilGrids 2.0 tuproq boniteti (0–100) va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.",
+    f3_d: "ISRIC SoilGrids 2.0 zamonaviy tuproq xususiyatlarining model prognozi (SOC, loy/qum, pH); bonitet emas va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.",
     f4_t: "4. Ochiq Yodgorliklar Bazasi & Qiyoslash",
     f4_d: "OpenStreetMap va Wikidata’dan yuklangan O‘zbekiston yodgorliklari ro‘yxatidan bir nechta vohani tanlab, barcha iqlimiy va agroekologik ko‘rsatkichlarni yonma-yon solishtiradi.",
     wfb_title: "Komment va Izohlar (Ma’lumotlarni Boyitish Bo‘yicha Takliflar)",
@@ -1622,7 +1622,7 @@ const I18N = {
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
     m_p: "Yillik Yog'ingarchilik (mm)", m_q: "Daryo Suv Sarfi (m³/s)",
-    ct_site: "Yodgorlik", ct_soil: "Tuproq boniteti", ct_t: "O'rtacha Havo T", ct_feels: "His qilinadigan T",
+    ct_site: "Yodgorlik", ct_soil: "SoilGrids model prognozi", ct_t: "O'rtacha Havo T", ct_feels: "His qilinadigan T",
     ct_w: "Qish (Min / O'rt)", ct_sp: "Bahor O'rt", ct_su: "Yoz (O'rt / Max)", ct_au: "Kuz O'rt",
     ct_p: "Yillik Yog'in", ct_q: "Daryo Oqimi", ct_crop: "Dominant Ekin",
     fb_title: "Ma’lumotlarni Boyitish Bo‘yicha Takliflar va Izohlar",
@@ -1631,7 +1631,7 @@ const I18N = {
     lbl_cat: "Taklif yo‘nalishi",
     cat_1: "Yangi arxeologik yodgorlik koordinatasi",
     cat_2: "Paleoiqlim / Daraxt halqalari / Palinologiya",
-    cat_3: "Tuproq boniteti va Suv resurslari",
+    cat_3: "SoilGrids model prognozi va Suv resurslari",
     cat_4: "Interfeys va Tahlil metodikasi bo‘yicha taklif",
     lbl_text: "Taklif yoki izoh matni",
     btn_save_fb: "Taklifni Saqlash",
@@ -1668,7 +1668,7 @@ const I18N = {
     f2_t: "2. 4-Season Extremes Reconstruction",
     f2_d: "Models minimum (T_min), mean, and maximum (T_max) temperatures along with heatwaves and cold spells across Winter, Spring, Summer, and Autumn based on ERA5-Land.",
     f3_t: "3. Self-Healing Soil & River Basin",
-    f3_d: "Evaluates ISRIC SoilGrids 2.0 soil fertility scores (0–100), GloFAS river discharge (m³/s), and FAO EcoCrop suitability for wheat, barley, millet, and cotton.",
+    f3_d: "Evaluates ISRIC SoilGrids 2.0 modelled modern-soil properties (SOC, clay/sand, pH); not a validated fertility score, GloFAS river discharge (m³/s), and FAO EcoCrop suitability for wheat, barley, millet, and cotton.",
     f4_t: "4. Open Sites Database & Multi-Site Comparison",
     f4_d: "Selects multiple oases from Uzbekistan's archaeological sites loaded via OpenStreetMap and Wikidata to compare all climatic and agro-ecological metrics side by side.",
     wfb_title: "Comments & Suggestions (Enriching Dataset & Methodology)",
@@ -1741,7 +1741,7 @@ const I18N = {
     m_t: "Mean Air Temperature (°C)", m_feels: "Apparent Feels-Like T (°C)", m_ymax: "Summer Maximum T (°C)",
     m_wmin: "Winter Minimum T (°C)", m_sp: "Spring Mean T (°C)", m_au: "Autumn Mean T (°C)",
     m_p: "Annual Precipitation (mm)", m_q: "River Discharge (m³/s)",
-    ct_site: "Site", ct_soil: "Soil Fertility", ct_t: "Mean Air T", ct_feels: "Feels-Like T",
+    ct_site: "Site", ct_soil: "SoilGrids model prediction", ct_t: "Mean Air T", ct_feels: "Feels-Like T",
     ct_w: "Winter (Min / Mean)", ct_sp: "Spring Mean", ct_su: "Summer (Mean / Max)", ct_au: "Autumn Mean",
     ct_p: "Annual Precip", ct_q: "River Discharge", ct_crop: "Dominant Crop",
     fb_title: "Suggestions & Comments for Enriching Data",
@@ -1750,7 +1750,7 @@ const I18N = {
     lbl_cat: "Suggestion Category",
     cat_1: "New Archaeological Site Coordinates",
     cat_2: "Paleoclimate / Tree Rings / Palynology",
-    cat_3: "Soil Fertility & Water Resources",
+    cat_3: "SoilGrids model prediction & Water Resources",
     cat_4: "Interface & Analytical Methodology Suggestion",
     lbl_text: "Suggestion or Comment Text",
     btn_save_fb: "Save Suggestion",
@@ -1772,16 +1772,16 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Paleo-Proksi • NOAA NCEI",
       title: "1. Markaziy Osiyo G‘or Speleotemlari (δ¹⁸O va δ¹³C)",
-      short: "Kesang va Tonnelnaya g‘orlari stalagmit izotop yozuvlari asosida so‘nggi ming yilliklardagi yog‘ingarchilik rejimi va g‘arbiy havo oqimlari namligini tiklaydi.",
-      desc: "Karst g‘orlaridagi stalagmitlarning kislorod (δ¹⁸O) va uglerod (δ¹³C) izotoplari yuqori xronologik (U-Th) aniqlikda mintaqadagi namgarchilik, bug‘lanish va g‘arbiy siklonlar (Westerlies) faolligini ko‘rsatadi.",
-      role: "Yillik yog‘ingarchilik anomaliyalari (mm) va nam/qurg‘oqchil davrlar indeksini kalibrlashda asosiy proksi sifatida ishlatiladi."
+      short: "Kesang va Tonnelnaya g‘orlarining manbaga mos δ¹⁸O/δ¹³C qatorlarini ko‘rsatadi; ular bevosita harorat yoki yog‘in o‘lchovi emas.",
+      desc: "Stalagmit δ¹⁸O va δ¹³C qiymatlari arxivga xos izotop proksilaridir. NOAA bilan qiymat mosligi manbani tasdiqlaydi, ammo to‘liq xronologik noaniqlik propagatsiyasi va zamonaviy kalibrlash hali tugallanmagan.",
+      role: "Faqat yadro va izotop kesimida tavsifiy tahlil; kalibrlangan mm yoki °C rekonstruksiyasi bloklangan."
     },
     en: {
       tag: "Paleo-Proxy • NOAA NCEI",
       title: "1. Central Asian Cave Speleothems (δ¹⁸O & δ¹³C)",
-      short: "Reconstructs multi-millennial precipitation regimes and Westerlies moisture dynamics from Kesang and Tonnelnaya cave stalagmite isotope records.",
-      desc: "Oxygen (δ¹⁸O) and carbon (δ¹³C) isotopes from U-Th dated stalagmites capture long-term hydroclimate variability, moisture balance, and Westerlies storm-track intensity across Central Asia.",
-      role: "Calibrates annual precipitation anomalies (mm) and wet/dry multi-decadal phases."
+      short: "Displays source-matched δ18O/δ13C cave proxy series; these are not direct temperature or precipitation measurements.",
+      desc: "Speleothem isotope values are archive-specific proxies. Exact NOAA value matches do not complete age-model uncertainty propagation or modern instrumental calibration.",
+      role: "Descriptive core/isotope diagnostics only; calibrated mm or °C reconstruction remains blocked."
     },
     links: [
       { label: "NOAA Speleothem Archive ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/speleothem" },
@@ -1793,16 +1793,16 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Dendroxronologiya • ITRDB",
       title: "2. Tyan-Shan va Pomir Daraxt Halqalari",
-      short: "Qadimgi archa va qoraqarag‘ay daraxtlarining yillik halqa kengligi master-xronologiyalari orqali vegetatsiya davri harorati va qurg‘oqchilik indekslarini aniqlaydi.",
-      desc: "ITRDB master-xronologiyalari Tyan-Shan va Pomir-Oloy tog‘laridagi ko‘p asrlik archa va qoraqarag‘ay daraxtlari orqali har bir yil uchun aniq harorat va namlik signalini beradi.",
-      role: "Yillik va yozgi harorat tebranishlarini hamda qurg‘oqchilik yillarini 1 yillik aniqlikda rekonstruksiya qiladi."
+      short: "14 ta NOAA raw RWL fayli va mavjud master qatori diagnostika uchun saqlanadi; crossdating, detrending, EPS/Rbar va sayt metama’lumotlari to‘liq tekshirilmagan.",
+      desc: "Mavjud master qator to‘liq davr Z-score va oddiy o‘rtacha asosida tuzilgan; u standartlashtirilgan, mustaqil validatsiyalangan iqlim rekonstruksiyasi emas.",
+      role: "Faqat xom halqa qatorlari va xronologiya sifatini tekshirish; harorat/yog‘in transferi bloklangan."
     },
     en: {
       tag: "Dendrochronology • ITRDB",
       title: "2. Tien Shan & Pamir Tree-Ring Chronologies",
-      short: "Determines growing-season temperatures and drought indices using ancient juniper and spruce master ring-width chronologies.",
-      desc: "ITRDB master chronologies from ancient Juniperus and Schrenk spruce stands in the Tien Shan and Pamir-Alay ranges preserve annual-resolution thermal and drought signals.",
-      role: "Reconstructs annual and warm-season temperature fluctuations and severe drought years at 1-year resolution."
+      short: "Retains NOAA raw RWL files and the existing master series for diagnostics; crossdating, detrending, EPS/Rbar and site metadata remain under review.",
+      desc: "The current composite uses full-record Z-scores and simple means; it is not a validated climate reconstruction.",
+      role: "Raw chronology diagnostics only; temperature/precipitation transfer remains blocked."
     },
     links: [
       { label: "ITRDB / NOAA Tree-Ring Database ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring" },
@@ -1835,16 +1835,16 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Astronomik & Vulqon • Sigl et al.",
       title: "4. Quyosh Radiatsiyasi (TSI) va Vulqon Aerozollari",
-      short: "Tarixiy yirik vulqon otilishlari (jumladan 536 CE «vulqon qishi») va quyosh faolligi sikllarining keskin harorat pasayishiga ta’sirini modellashtiradi.",
-      desc: "Stratosferik vulqon sulfat aerozollari (eVolv2k / Sigl et al.) va quyosh nurlanishi (TSI) rekonstruksiyalari keskin sovish va qurg‘oqchilikni modellashtiradi.",
-      role: "536–545 CE kabi yirik vulqon otilishlari davridagi keskin harorat tushishini ML ansambliga kiritadi."
+      short: "TSI 22 yillik o‘rtacha farq bo‘lib, PMOD 1986 minimumiga (1365.57 W/m²) nisbatan berilgan; cal yr BP va 1950 referens yili saqlanadi. Legacy vulqon jadvali manba va birliklar tasdiqlanmaguncha bloklangan.",
+      desc: "TSI 1365.57 W/m² PMOD 1986 minimumiga nisbatan farq; 22 yillik o‘rtacha qator. cal yr BP va 1950 referens yili saqlanadi. Vulqon jadvali manba, birlik va noaniqlik tasdiqlanmaguncha bloklangan.",
+      role: "Vulqon forcing qiymatlari hisoblashga kiritilmaydi; haroratga javob modeli yo‘q."
     },
     en: {
       tag: "Solar & Volcanic • Sigl et al.",
       title: "4. Total Solar Irradiance (TSI) & Volcanic Aerosols",
-      short: "Models abrupt cooling triggered by major historical eruptions (including the 536 CE volcanic winter) and solar activity cycles.",
-      desc: "Stratospheric volcanic sulfate aerosol forcing (eVolv2k / Sigl et al.) and solar irradiance reconstructions quantify radiative perturbations causing sudden multi-year cooling.",
-      role: "Injects volcanic cooling spikes (e.g., 536–545 CE) with ±σ uncertainty into the ML ensemble."
+      short: "Displays NOAA 22-year TSI source means; legacy volcanic points are disabled pending source, units and chronology verification.",
+      desc: "The NOAA TSI series is a 22-year difference relative to the PMOD 1986 minimum (1365.57 W/m²), not absolute irradiance. Preserve cal yr BP with reference epoch 1950; the legacy volcanic table has no verified source-row lineage or units and is not interpolated.",
+      role: "No volcanic forcing values enter the model; no forcing-to-local-temperature response is calculated."
     },
     links: [
       { label: "NOAA Solar Variability Archive ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/solar-variability" },
@@ -1877,16 +1877,16 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Tuproq & Gidrologiya • ISRIC / GloFAS",
       title: "6. SoilGrids 2.0 va GloFAS Daryo Oqimi API",
-      short: "ISRIC SoilGrids (250 m) orqali tuproq gumusi (SOC), loy/qum tarkibi va pH darajasini; GloFAS 3×3 tarmog‘i orqali daryo oqimini baholaydi.",
-      desc: "ISRIC SoilGrids 2.0 tuproq qatlamlarini (0–30 sm), Copernicus GloFAS esa daryo havzalari suv sarfini (m³/s) hisoblaydi.",
-      role: "Self-Healing kesh bilan tuproq bonitetini (0–100) va 3×3 katakcha qidiruvi orqali daryo oqimini aniqlaydi."
+      short: "SoilGrids zamonaviy tuproq xususiyatlarining model prognozlarini beradi; bonitet balli va qadimgi tuproq xulosasi chiqarilmaydi.",
+      desc: "SoilGrids 0–30 sm zamonaviy tuproq xususiyatlarining fazoviy model prognozini beradi; Copernicus GloFAS daryo oqimini model qiladi. Ikkalasi qadimgi bevosita kuzatuv emas.",
+      role: "Faqat source-specific metadata bilan SoilGrids model prognozlari; IDW va balandlik evristikasi alohida, bonitet hisoblanmaydi."
     },
     en: {
       tag: "Soil & Hydrology • ISRIC / GloFAS",
       title: "6. ISRIC SoilGrids 2.0 & Copernicus GloFAS River API",
-      short: "Evaluates soil organic carbon (SOC), clay/sand texture, and pH at 250 m resolution alongside 3×3 snapped river discharge (m³/s).",
+      short: "Displays SoilGrids 0–30 cm model predictions for modern soil separately from GloFAS river discharge; no calibrated bonitet score is produced.",
       desc: "ISRIC SoilGrids 2.0 maps global soil properties at 0–30 cm depth, while Copernicus GloFAS simulates river basin discharge.",
-      role: "Computes self-healing soil fertility scores (0–100) and snaps to the nearest river channel across a 3×3 grid."
+      role: "Computes self-healing modelled modern-soil properties (SOC, clay/sand, pH); not a validated fertility score and snaps to the nearest river channel across a 3×3 grid."
     },
     links: [
       { label: "ISRIC SoilGrids 2.0 ↗", url: "https://soilgrids.org/" },
@@ -1997,7 +1997,7 @@ const UNIVERSAL_I18N_PAIRS = [
   ["Yoz", "Summer"],
   ["Kuz", "Autumn"],
   ["Dominant Ekin", "Dominant Crop"],
-  ["Tuproq boniteti", "Soil Quality Score"],
+  ["SoilGrids model prognozi", "Soil Quality Score"],
   ["O'rtacha Yillik T / Yog'in", "Mean Annual T / Precip"],
   ["O‘rtacha Yillik T / Yog‘in", "Mean Annual T / Precip"],
   ["Daryo Oqimi", "River Discharge"],
@@ -2833,7 +2833,7 @@ function exportAllResultsPdf() {
       .replace("eng qurg[‘’']oqchil:", "driest:")
       .replace("Daryo oqimi o[‘’']rtacha", "Mean river discharge")
       .replace("Tuproq, ekin va ML aniqligi:", "Soil, crop & ML accuracy:")
-      .replace("Tuproq boniteti", "Soil suitability score")
+      .replace("SoilGrids model prognozi", "SoilGrids model prediction")
       .replace("dominant tavsiya etilgan ekin", "dominant recommended crop")
       .replace("davrda", "periods")
       .replace("Top-3 ML ansambl o[‘’']rtacha noaniqligi", "Top-3 ML ensemble mean uncertainty")
@@ -2951,7 +2951,7 @@ function exportAllResultsPdf() {
       ["avg_T_C", isEn ? "Mean annual temperature" : "O‘rtacha yillik harorat", "°C"],
       ["avg_P_mm", isEn ? "Annual precipitation" : "Yillik yog‘ingarchilik", " mm"],
       ["avg_River_Q", isEn ? "River discharge" : "Daryo oqimi", " m³/s"],
-      ["soil_score", isEn ? "Soil suitability score" : "Tuproq boniteti", "/100"]
+      ["soil_score", isEn ? "SoilGrids model prediction" : "SoilGrids model prognozi", "/100"]
     ];
     const comparisonFindings = comparisonMetrics.map(([key, label, unit]) => {
       const valid = lastCompareData.summary
@@ -3005,7 +3005,7 @@ function exportAllResultsPdf() {
       <table class="wide-table">
         <thead><tr>
           <th>${isEn ? "Site / coordinates" : "Yodgorlik / koordinatalar"}</th>
-          <th>${isEn ? "Soil score" : "Tuproq boniteti"}</th>
+          <th>${isEn ? "Soil score" : "SoilGrids model prognozi"}</th>
           <th>${isEn ? "Mean T" : "O‘rtacha T"}</th>
           <th>${isEn ? "Feels-like T" : "His qilinadigan T"}</th>
           <th>${isEn ? "Winter min / mean" : "Qish min / o‘rt"}</th>
@@ -3086,9 +3086,9 @@ function exportAllResultsPdf() {
         <tr><td>ERA5 / Open-Meteo archive API; <code>data/era5_master_*.csv</code></td><td>1950–2025 annual calibration/training baseline: T, apparent T, precipitation, ET₀.</td><td>Reanalysis and derived aggregates, not direct measurements at the archaeological site.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land">Copernicus ERA5-Land</a></td></tr>
         <tr><td>Seasonal cache: <code>data/era5_local_seasonal_*.json</code></td><td>Four-season temperature baseline.</td><td><b>Critical:</b> if cache is absent, current code creates a synthetic monthly 1951–1980 series. It must not be described as ERA5 observations.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">API documentation</a> (does not validate synthetic fallback).</td></tr>
         <tr><td>GloFAS / Open-Meteo Flood API; <code>data/external_sources/glofas_*.json</code></td><td>Baseline river discharge used to scale modelled annual flow.</td><td>API/cache when available; on retrieval failure or empty data, code may substitute fixed 45.0 m³/s. Not a site measurement.</td><td><a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Flood API</a>; <a href="https://www.globalfloods.eu/">Copernicus GloFAS</a></td></tr>
-        <tr><td>ISRIC SoilGrids API; <code>data/soilgrids_*.json</code></td><td>SOC, clay and pH inputs for derived soil score.</td><td>Remote profile/cache when available; fixed SOC/clay/pH defaults are substituted on API failure.</td><td><a href="https://rest.isric.org/">ISRIC SoilGrids REST API</a>; <a href="https://soilgrids.org/">SoilGrids</a></td></tr>
+        <tr><td>ISRIC SoilGrids API; <code>data/soilgrids_*.json</code></td><td>Modern soil property model predictions (SOC, clay, sand, pH).</td><td>Only source-specific MODELLED predictions are accepted. Legacy fallback and regional-standard caches are rejected; bonitet is disabled. Not ancient-soil evidence.</td><td><a href="https://rest.isric.org/">ISRIC SoilGrids REST API</a>; <a href="https://soilgrids.org/">SoilGrids</a></td></tr>
         <tr><td>Optional files: <code>data/kyrg_treering_master.csv</code>, <code>data/external_sources/guliya_ice_*.txt</code>, <code>data/external_sources/solar_tsi_*.txt</code></td><td>Tree-ring, Guliya ice-core and solar inputs, if files exist.</td><td>Optional local inputs; runtime presence and exact versions are not captured.</td><td><a href="https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring">NOAA ITRDB</a>; <a href="https://www.ncei.noaa.gov/access/paleo-search/study/14116">Guliya study record</a>; <a href="https://www.ncei.noaa.gov/products/paleoclimatology/solar-variability">NOAA Solar Variability</a></td></tr>
-        <tr><td><code>NATURAL_FORCING</code> in <code>paleo_master_cli.py</code></td><td>Interpolated volcanic-aerosol and solar-forcing values.</td><td>Hard-coded model table, not a downloaded observational dataset; no independently traceable dataset citation is attached in code.</td><td>Underlying source metadata not specified in repository.</td></tr>
+        <tr><td><code>NATURAL_FORCING</code> in <code>paleo_master_cli.py</code></td><td>Legacy 21-point forcing table retained for audit only.</td><td>Source rows, variable identity, units, chronology and uncertainty are unverified; runtime interpolation and temperature response are blocked.</td><td>Underlying source metadata not specified in repository.</td></tr>
       </tbody>
     </table>
     <h3>${isEn ? "Processing and interpretation notes" : "Qayta ishlash va talqin qaydlari"}</h3>
@@ -3225,6 +3225,11 @@ function renderDataAnalysisReport(data) {
   const fmt = value => value == null ? "—" : Number(value).toLocaleString(isEn ? "en-US" : "uz-UZ", {maximumFractionDigits:3});
   const statusText = value => ({
     "BLOCKED_NO_VERIFIED_TRAINING_MATRIX": tr("Tasdiqlangan o‘quv ma’lumotlari to‘plami mavjud emas","No verified training dataset is available"),
+    "UNVERIFIED_HEURISTIC_BLOCKED": tr("Tasdiqlanmagan evristika — hisoblash bloklangan","Unvalidated heuristic — calculation blocked"),
+    "MODELLED_PROPERTIES_ONLY_BONITET_BLOCKED": tr("SoilGrids model prognozi; bonitet balli bloklangan","SoilGrids model predictions only; bonitet score blocked"),
+    "SOURCE_MATCH_AND_22_YEAR_PARSER_VERIFIED_FOR_DESCRIPTIVE_FORCING_ONLY": tr("TSI manbasi saqlangan; 22 yillik tavsifiy qator, iqlim kalibrlashi yo‘q","TSI source preserved; descriptive 22-year series, no climate calibration"),
+    "SOURCE_FILES_PRESENT_CHRONOLOGY_AND_STANDARDIZATION_NOT_VERIFIED": tr("NOAA xom RWL fayllari bor; xronologiya va standartlashtirish tekshirilmagan","NOAA raw RWL files present; chronology and standardization unverified"),
+    "BLOCKED_LEGACY_POINTS_SOURCE_UNITS_AND_INTERPOLATION_UNVERIFIED": tr("Legacy vulqon forcing bloklangan; manba, birlik va interpolatsiya tasdiqlanmagan","Legacy volcanic forcing blocked; source, units and interpolation unverified"),
     "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED": tr("Faqat tajribaviy; ilmiy tasdiqlanmagan","Exploratory only; not scientifically validated"),
     "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION": tr("Zamonaviy monitoring va mustaqil validatsiya kutilmoqda","Pending modern monitoring and independent validation"),
     "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION": tr("Paleoiqlim proksisi sifatida talqin qilish mumkin","Available for palaeoclimate proxy interpretation"),
@@ -4068,7 +4073,7 @@ function translateBotTextToEn(str) {
       .replace("eng qurg[‘’']oqchil:", "driest:")
       .replace("Daryo oqimi o[‘’']rtacha", "Mean river discharge")
       .replace("Tuproq, ekin va ML aniqligi:", "Soil, crop & ML accuracy:")
-      .replace("Tuproq boniteti", "Soil suitability score")
+      .replace("SoilGrids model prognozi", "SoilGrids model prediction")
       .replace("dominant tavsiya etilgan ekin", "dominant recommended crop")
       .replace("davrda", "periods")
       .replace("Top-3 ML ansambl o[‘’']rtacha noaniqligi", "Top-3 ML ensemble mean uncertainty")
@@ -4164,7 +4169,7 @@ function runFreeAiBot() {
     </div>`;
   } else if (qRaw.includes("ekin") || qRaw.includes("tuproq") || qRaw.includes("agro")) {
     focusSection = `<div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Agroekologik natija tahlili:</b> Tuproq boniteti <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>. ${n} ta davr nuqtasining <b>${topCrop[1]}</b> tasida eng mos ekin <b>${topCrop[0]}</b> bo‘lib chiqdi.
+      <b>Agroekologik natija tahlili:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>. ${n} ta davr nuqtasining <b>${topCrop[1]}</b> tasida eng mos ekin <b>${topCrop[0]}</b> bo‘lib chiqdi.
     </div>`;
   }
 
@@ -4178,7 +4183,7 @@ function runFreeAiBot() {
         <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${wetRow.year_CE} CE, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${dryRow.year_CE} CE, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
       </div>
       <div style="margin-top:6px;">
-        <b>3. Tuproq, ekin va ML aniqligi:</b> Tuproq boniteti <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
+        <b>3. Tuproq, ekin va ML aniqligi:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
       </div>
     </div>
     ${focusSection}

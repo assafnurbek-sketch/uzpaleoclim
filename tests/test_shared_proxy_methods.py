@@ -23,17 +23,20 @@ class SharedProxyMethodsTests(unittest.TestCase):
         self.assertEqual(len(years), 21)
         self.assertEqual(years, sorted(set(years)))
 
-    def test_interpolation_returns_exact_anchor(self):
-        self.assertEqual(interpolate_forcing(536, LEGACY_FORCING_PROFILE), (0.45, -0.85))
+    def test_legacy_forcing_interpolation_is_blocked(self):
+        with self.assertRaisesRegex(RuntimeError, "Legacy NATURAL_FORCING is disabled"):
+            interpolate_forcing(536, LEGACY_FORCING_PROFILE)
 
-    def test_interpolation_is_linear_between_anchors(self):
-        result = interpolate_forcing((536 + 550) / 2, LEGACY_FORCING_PROFILE)
-        self.assertEqual(result, (0.335, -0.75))
+    def test_explicit_nonlegacy_profile_interpolation_is_linear(self):
+        profile = ((0, 0.0, 0.1), (10, 1.0, 0.3))
+        self.assertEqual(interpolate_forcing(0, profile), (0.0, 0.1))
+        self.assertEqual(interpolate_forcing(5, profile), (0.5, 0.2))
 
     def test_interpolation_rejects_extrapolation(self):
-        for year in (-201, 1951):
+        profile = ((0, 0.0, 0.1), (10, 1.0, 0.3))
+        for year in (-1, 11):
             with self.subTest(year=year), self.assertRaises(ValueError):
-                interpolate_forcing(year, LEGACY_FORCING_PROFILE)
+                interpolate_forcing(year, profile)
 
 
     def test_proxy_interpolation_returns_exact_and_interior_values(self):

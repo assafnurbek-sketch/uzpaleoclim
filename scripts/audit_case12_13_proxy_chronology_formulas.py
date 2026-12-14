@@ -41,11 +41,13 @@ def classify_dataset(dataset: dict[str, Any]) -> tuple[str, list[str]]:
     dataset_id = str(dataset.get("dataset_id", ""))
     status = str(dataset.get("status", ""))
     issues = [str(item) for item in dataset.get("known_issues", [])]
-    if dataset_id in {"UZPAC-KS06A-D18O", "UZPAC-KS08-D18O", "UZPAC-TON1-PROXY", "UZPAC-TON2-PROXY"}:
+    if dataset_id in {"UZPAC-KS06A-D18O", "UZPAC-KS08-D18O", "UZPAC-TON1-PROXY", "UZPAC-TON2-PROXY", "UZPAC-TON1-D13C", "UZPAC-TON2-D13C"}:
         return "PARTIALLY_VERIFIED", [
             "The registered NOAA source-value match is exact for the listed cleaned series.",
             "Chronology uncertainty is linked only for a minority of rows; no full age-model posterior propagation is registered.",
             "Source-value identity does not establish a climate transfer calibration.",
+            *([ "TON1 δ13C: 3791/3791 exact NOAA isotope-value matches; 4 age/value matches are ambiguous, 29 source rows lack finite age or isotope value, 22 clean ages repeat, and 26/3791 observations have a unique exact-depth chronology-uncertainty link." ] if dataset_id == "UZPAC-TON1-D13C" else []),
+            *([ "TON2 δ13C: 2467/2467 exact NOAA isotope-value matches; 22 source rows lack finite age or isotope value, 9 clean ages repeat, and 46/2467 observations have a unique exact-depth chronology-uncertainty link." ] if dataset_id == "UZPAC-TON2-D13C" else []),
             *issues,
         ]
     if dataset_id == "UZPAC-TREE-RING-KYRG":
@@ -63,8 +65,9 @@ def classify_dataset(dataset: dict[str, Any]) -> tuple[str, list[str]]:
         ]
     if dataset_id == "UZPAC-SOLAR-TSI":
         return "PARTIALLY_VERIFIED", [
-            "The named TSI column and cal yr BP convention are registered.",
-            "The series is a 22-year anomaly relative to the PMOD 1986 minimum, not absolute irradiance or annual local climate.",
+            "The parser preserves source rows and reads the named sixth column TSI (not 1.PC) and seventh column TSIErr.",
+            "The series is a 22-year difference relative to the PMOD 1986 minimum (1365.57 W/m2), not absolute irradiance or annual local climate.",
+            "The cal yr BP age is retained with BP reference epoch 1950; no annual averaging or local temperature conversion is allowed.",
             "Forcing-response interpretation and chronology uncertainty remain separate validation tasks.",
             *issues,
         ]
