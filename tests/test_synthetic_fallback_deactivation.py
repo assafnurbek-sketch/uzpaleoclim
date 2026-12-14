@@ -38,7 +38,7 @@ class SyntheticFallbackDeactivationTests(unittest.TestCase):
                 )
                 payload = quarantined.read_bytes()
                 git_blob = hashlib.sha1(
-                    f"blob {len(payload)}\\0".encode("ascii") + payload
+                    f"blob {len(payload)}\0".encode("ascii") + payload
                 ).hexdigest()
                 self.assertEqual(git_blob, record["git_blob_sha"])
 
