@@ -46,6 +46,13 @@ def _numeric_csv_range(path: Path, column: str) -> tuple[float, float] | None:
         return None
 
 
+def _historical_year_label(astronomical_year: float) -> str:
+    """Format astronomical year numbers as historical BCE/CE labels without year zero."""
+    if astronomical_year <= 0:
+        return f"{1 - astronomical_year:g} BCE"
+    return f"{astronomical_year:g} CE"
+
+
 def _period_from_file_audits(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Expose declared file time axes as observed extents, never as validation."""
     extents: list[tuple[str, str, str]] = []
@@ -193,13 +200,20 @@ def _dataset_review(
                 bp_reference = 1950
             if age_range is not None and scale > 0:
                 min_age, max_age = age_range
+                astronomical_min = bp_reference - max_age * scale
+                astronomical_max = bp_reference - min_age * scale
                 period_fields = {
                     "observed_age_min": min_age,
                     "observed_age_max": max_age,
                     "time_unit": item.get("time_unit", "NOT_RECORDED"),
                     "bp_reference_year": bp_reference,
-                    "calendar_year_ce_min": bp_reference - max_age * scale,
-                    "calendar_year_ce_max": bp_reference - min_age * scale,
+                    "astronomical_year_min": astronomical_min,
+                    "astronomical_year_max": astronomical_max,
+                    "historical_calendar_range": {
+                        "older": _historical_year_label(astronomical_min),
+                        "younger": _historical_year_label(astronomical_max),
+                    },
+                    "calendar_convention": "Historical BCE/CE numbering; no year zero.",
                     "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
                     "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION",
                 }
