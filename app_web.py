@@ -1039,7 +1039,7 @@ initUzpSidebarAndInfo();
   </div>
 
   <section id="historicalClimateCard" class="card" style="border:1px solid #99b4d8;">
-    <h3 style="margin:0 0 6px;color:#0f172a;">Tarixiy iqlim va anomaliyalar — ERA5-Land</h3>
+    <h3 style="margin:0 0 6px;color:#0f172a;">Tarixiy iqlim va anomaliyalar — ERA5</h3>
     <p style="margin:0 0 12px;color:#64748b;font-size:12.5px;">1950-yildan mavjud reanalysis ma'lumotlari. Stansiya kuzatuvi yoki qadimgi paleoiqlim rekonstruksiyasi emas. Bazaviy davr har bir kalendar oy uchun alohida hisoblanadi.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
       <label>Yil boshidan <input id="histStartYear" type="number" min="1950" max="2026" value="1950"></label>
@@ -1077,7 +1077,7 @@ initUzpSidebarAndInfo();
       baseline_start: document.getElementById("histBaselineStart").value,
       baseline_end: document.getElementById("histBaselineEnd").value
     });
-    button.disabled = true; status.textContent = "ERA5-Land tarixiy qatori olinmoqda va tekshirilmoqda...";
+    button.disabled = true; status.textContent = "ERA5 tarixiy qatori olinmoqda va tekshirilmoqda...";
     try {
       const response = await fetch("/api/historical_climate_anomalies?" + query.toString(), {cache:"no-store"});
       const data = await response.json();
@@ -1092,7 +1092,7 @@ initUzpSidebarAndInfo();
         " · bazaviy davr " + esc(data.baseline_period.start_year) + "–" + esc(data.baseline_period.end_year) +
         "<div style='font-size:11px;color:#64748b;margin-top:4px;'>" + esc(data.status) +
         " · To‘liq kunlik yozuvlar: " + esc(data.daily_complete_records) +
-        " · Manba: Copernicus ERA5-Land / Open-Meteo Historical API</div>";
+        " · Manba: Copernicus ERA5 / Open-Meteo Historical API</div>";
       const maxAbs = Math.max(1, ...annual.map(r => Math.abs(r.temperature_anomaly_c || 0)));
       const width = Math.max(680, annual.length * 8);
       const points = annual.map((r,i) => {
@@ -1119,7 +1119,7 @@ initUzpSidebarAndInfo();
         "</tr></thead><tbody>"+monthlyRows+"</tbody></table>";
       document.getElementById("historicalClimateTable").innerHTML =
         "<table style='min-width:760px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
-        ["Yil","T o‘rtacha °C","T anomaliya °C","Yog‘in mm","Yog‘in anomaliya mm","Yog‘in anomaliya %","ET₀ anomaliya mm"].map(x=>"<th style='padding:7px;border:1px solid #dbe3ee;background:#eff6ff;'>"+x+"</th>").join("") +
+        ["Yil","T o‘rtacha °C","T anomaliya °C","Yog‘in mm","Yog‘in anomaliya mm","Yog‘in anomaliya %"].map(x=>"<th style='padding:7px;border:1px solid #dbe3ee;background:#eff6ff;'>"+x+"</th>").join("") +
         "</tr></thead><tbody>"+rows+"</tbody></table>";
       document.getElementById("historicalClimateCsv").disabled = annual.length === 0;
       status.textContent = "Hisoblash tugadi. Oylik qatorlar: " + data.monthly.length + "; to‘liq yillik qatorlar: " + annual.length + ". SPI/SPEI va paleoiqlim transferi bloklangan.";
