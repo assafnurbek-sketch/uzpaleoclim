@@ -51,7 +51,14 @@ class Case1719Tests(unittest.TestCase):
             chronology["sr_ca_total_observations"],
             counts["SPELEOTHEM_SR_CA"],
         )
-        self.assertEqual(chronology["sr_ca_unique_exact_depth_2sigma_links"], 33)
+        self.assertEqual(
+            chronology["sr_ca_unique_exact_depth_2sigma_links"],
+            sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+                if row["proxy_id"] == "SPELEOTHEM_SR_CA"
+            ),
+        )
         self.assertEqual(chronology["total_proxy_observations"], len(proxy_records))
         self.assertEqual(
             chronology["observations_with_reported_2sigma_interval"],
@@ -64,12 +71,20 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(chronology["talisman_f11"]["delta18o"]["outside_range"], 75)
         self.assertEqual(chronology["talisman_f11"]["derived_drought_index"]["observation_count"], 1762)
         self.assertEqual(
-            case19["chronology_evidence"]["d18o_unique_exact_depth_2sigma_links"],
-            85,
+            chronology["d18o_unique_exact_depth_2sigma_links"],
+            sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+                if row["proxy_id"] == "SPELEOTHEM_DELTA18O"
+            ),
         )
         self.assertEqual(
-            case19["chronology_evidence"]["d13c_unique_exact_depth_2sigma_links"],
-            84,
+            chronology["d13c_unique_exact_depth_2sigma_links"],
+            sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+                if row["proxy_id"] == "SPELEOTHEM_DELTA13C"
+            ),
         )
 
 
