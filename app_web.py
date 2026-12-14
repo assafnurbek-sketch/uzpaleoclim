@@ -4769,7 +4769,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 start_raw = qs.get("start", [""])[0].strip()
                 end_raw = qs.get("end", [""])[0].strip()
                 if bool(start_raw) != bool(end_raw):
-                    raise ValueError("Provide both CE bounds, or leave both empty for the full archive.")
+                    raise ValueError("Provide both calendar-year bounds, or leave both empty for the full archive.")
                 start_ce = int(start_raw) if start_raw else None
                 end_ce = int(end_raw) if end_raw else None
                 evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
@@ -4821,7 +4821,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 if not region_id:
                     raise ValueError("A region_id is required; no default region is assumed.")
                 if not start_raw or not end_raw:
-                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                    raise ValueError("Both start and end calendar years are required (signed astronomical-year values); no default period is assumed.")
                 result = build_regional_proxy_analysis(region_id, int(start_raw), int(end_raw))
                 payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
@@ -4858,7 +4858,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 start_raw = qs.get("start", [""])[0].strip()
                 end_raw = qs.get("end", [""])[0].strip()
                 if not start_raw or not end_raw:
-                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                    raise ValueError("Both start and end calendar years are required (signed astronomical-year values); no default period is assumed.")
                 start_ce = int(start_raw)
                 end_ce = int(end_raw)
                 payload = json.dumps(build_data_analysis(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
@@ -4880,7 +4880,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 start_raw = qs.get("start", [""])[0].strip()
                 end_raw = qs.get("end", [""])[0].strip()
                 if not start_raw or not end_raw:
-                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                    raise ValueError("Both start and end calendar years are required (signed astronomical-year values); no default period is assumed.")
                 start_ce = int(start_raw)
                 end_ce = int(end_raw)
                 payload = json.dumps(build_oasis_comparison(start_ce, end_ce), ensure_ascii=False).encode("utf-8")
