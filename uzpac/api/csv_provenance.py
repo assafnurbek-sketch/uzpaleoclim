@@ -26,12 +26,14 @@ def _normalized_header(value: str) -> str:
     return str(value or "").strip().casefold().replace(" ", "_")
 
 
-def _resolve_site(row: dict[str, Any], id_column: str | None,
+def _resolve_site(row: dict[str, Any], id_columns: list[str],
                   name_column: str | None, by_legacy_id: dict[int, dict[str, Any]],
                   by_canonical_id: dict[str, dict[str, Any]],
                   by_name: dict[str, list[dict[str, Any]]]) -> dict[str, Any] | None:
-    raw_id = str(row.get(id_column, "")).strip() if id_column else ""
-    if raw_id:
+    for id_column in id_columns:
+        raw_id = str(row.get(id_column, "")).strip()
+        if not raw_id:
+            continue
         if raw_id in by_canonical_id:
             return by_canonical_id[raw_id]
         try:
@@ -59,13 +61,13 @@ def enrich_site_csv_with_coordinates(csv_text: str) -> str:
 
     headers = list(reader.fieldnames)
     normalized = {_normalized_header(name): name for name in headers}
-    id_column = next((normalized[key] for key in
-                      ("canonical_site_id", "site_id", "legacy_master_site_id", "id")
-                      if key in normalized), None)
+    id_columns = [normalized[key] for key in
+                  ("canonical_site_id", "site_id", "legacy_master_site_id", "id")
+                  if key in normalized]
     name_column = next((normalized[key] for key in
                         ("site_name", "name", "site", "site_label")
                         if key in normalized), None)
-    if not id_column and not name_column:
+    if not id_columns and not name_column:
         return csv_text
 
     sites, _ = load_site_registry()
@@ -81,7 +83,7 @@ def enrich_site_csv_with_coordinates(csv_text: str) -> str:
     writer.writeheader()
     for row in reader:
         site = _resolve_site(
-            row, id_column, name_column, by_legacy_id, by_canonical_id, by_name
+            row, id_columns, name_column, by_legacy_id, by_canonical_id, by_name
         )
         enriched = dict(row)
         if site:
