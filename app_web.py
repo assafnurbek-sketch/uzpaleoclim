@@ -1052,6 +1052,8 @@ initUzpSidebarAndInfo();
     <div id="historicalClimateSummary" style="margin-top:12px;"></div>
     <div id="historicalClimateMap" style="height:260px;margin-top:12px;border:1px solid #e2e8f0;border-radius:10px;"></div>
     <div id="historicalClimateChart" style="margin-top:14px;overflow-x:auto;"></div>
+    <div id="historicalClimateSeasonal" style="margin-top:14px;overflow-x:auto;"></div>
+    <div id="historicalClimateMonthly" style="margin-top:14px;overflow-x:auto;"></div>
     <div id="historicalClimateTable" style="margin-top:14px;overflow-x:auto;"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
       <button type="button" id="historicalClimateCsv" disabled style="width:auto;background:#0f766e;" onclick="downloadHistoricalClimateCsv()">CSV eksport</button>
@@ -1105,6 +1107,16 @@ initUzpSidebarAndInfo();
         "<polyline fill='none' stroke='#2563eb' stroke-width='2' points='" + points + "'/>" +
         "<text x='8' y='16' font-size='10' fill='#475569'>+" + fmt(maxAbs) + "</text><text x='8' y='124' font-size='10' fill='#475569'>−" + fmt(maxAbs) + "</text></svg>";
       const rows = annual.map(r => "<tr><td>"+esc(r.year)+"</td><td>"+fmt(r.temperature_mean_c)+"</td><td>"+fmt(r.temperature_anomaly_c)+"</td><td>"+fmt(r.precipitation_sum_mm)+"</td><td>"+fmt(r.precipitation_anomaly_mm)+"</td><td>"+fmt(r.precipitation_anomaly_percent)+"</td><td>"+fmt(r.et0_anomaly_mm)+"</td></tr>").join("");
+      const seasonalRows = (data.seasonal || []).map(r => "<tr><td>"+esc(r.season_year)+"</td><td>"+esc(r.season)+"</td><td>"+fmt(r.temperature_anomaly_c)+"</td><td>"+fmt(r.precipitation_anomaly_mm)+"</td><td>"+fmt(r.precipitation_anomaly_percent)+"</td></tr>").join("");
+      document.getElementById("historicalClimateSeasonal").innerHTML =
+        "<b style='font-size:13px;'>Mavsumiy anomaliyalar</b><table style='min-width:560px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
+        ["Yil","Fasl","T anomaliya °C","Yog‘in anomaliya mm","Yog‘in anomaliya %"].map(x=>"<th style='padding:7px;border:1px solid #dbe3ee;background:#eff6ff;'>"+x+"</th>").join("") +
+        "</tr></thead><tbody>"+seasonalRows+"</tbody></table>";
+      const monthlyRows = (data.monthly || []).slice(-36).map(r => "<tr><td>"+esc(r.year)+"</td><td>"+esc(r.month)+"</td><td>"+fmt(r.temperature_anomaly_c)+"</td><td>"+fmt(r.precipitation_anomaly_mm)+"</td></tr>").join("");
+      document.getElementById("historicalClimateMonthly").innerHTML =
+        "<b style='font-size:13px;'>Oylik anomaliyalar (oxirgi 36 oy)</b><table style='min-width:430px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
+        ["Yil","Oy","T anomaliya °C","Yog‘in anomaliya mm"].map(x=>"<th style='padding:7px;border:1px solid #dbe3ee;background:#eff6ff;'>"+x+"</th>").join("") +
+        "</tr></thead><tbody>"+monthlyRows+"</tbody></table>";
       document.getElementById("historicalClimateTable").innerHTML =
         "<table style='min-width:760px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
         ["Yil","T o‘rtacha °C","T anomaliya °C","Yog‘in mm","Yog‘in anomaliya mm","Yog‘in anomaliya %","ET₀ anomaliya mm"].map(x=>"<th style='padding:7px;border:1px solid #dbe3ee;background:#eff6ff;'>"+x+"</th>").join("") +
