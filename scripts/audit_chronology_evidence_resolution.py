@@ -10,6 +10,11 @@ from typing import Any
 from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES, _read_noaa, _finite_number
 from uzpac.science.chronology_evidence import assess_dataset_depths, build_horizons
 
+def _chronology_age_column(spec: Any) -> str:
+    """Return the exact age column used by the source NOAA chronology table."""
+    return "age_corr_kaBP1950" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
+
+
 def run(root: Path) -> dict[str, Any]:
     results = []
     for spec in (*SOURCES, *D13C_SOURCES):
@@ -18,7 +23,7 @@ def run(root: Path) -> dict[str, Any]:
         if not noaa.is_file() or not clean.is_file():
             results.append({"source_id": spec.source_id, "status": "SOURCE_OR_CLEAN_FILE_MISSING"}); continue
         raw, chronology, _ = _read_noaa(noaa, spec)
-        age_col = "age_corr_kaBP" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
+        age_col = _chronology_age_column(spec)
         horizons, hiatuses = build_horizons(
             chronology, age_column=age_col, uncertainty_column=spec.uncertainty_column,
             years_per_age_unit=spec.years_per_age_unit,
