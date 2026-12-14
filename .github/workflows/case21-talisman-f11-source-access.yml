@@ -30,10 +30,18 @@ jobs:
       - name: Retrieve and inspect published source files
         run: python scripts/audit_talisman_f11_source_access.py --output-dir artifacts/case21_source_access
 
+      - name: Retrieve, verify and archive the F11 source files in the workspace
+        run: python scripts/import_talisman_f11_sources.py --output-dir data/external_sources/talisman2024
+
+      - name: Validate archived source hashes, chronology and registry links
+        run: python -m unittest discover -s tests -p "test_talisman_f11_import.py" -v
+
       - name: Upload source-access report and exact downloaded payloads
         uses: actions/upload-artifact@v4
         with:
           name: case21-talisman-f11-source-access
-          path: artifacts/case21_source_access/
+          path: |
+            artifacts/case21_source_access/
+            data/external_sources/talisman2024/
           if-no-files-found: error
           retention-days: 14
