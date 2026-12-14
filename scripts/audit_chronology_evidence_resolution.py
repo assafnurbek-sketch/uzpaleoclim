@@ -65,6 +65,7 @@ def run(root: Path) -> dict[str, Any]:
             "Bracketed samples receive no interpolated age or uncertainty.",
             "Hiatus boundaries are explicit; brackets crossing hiatuses are not continuous-growth assumptions.",
             "The inspected NOAA Age_Model_Method field is blank; no posterior or cross-depth covariance is inferred.",
+            "An empty dated-horizon table means no horizon table is available in the inspected repository source; it does not assert that the publication contains no U-Th dates.",
             "Read-only: source ages, isotope values and reconstruction outputs are unchanged."]}
 
 def render(report: dict[str, Any]) -> str:
@@ -73,7 +74,7 @@ def render(report: dict[str, Any]) -> str:
         "|---|---:|---:|---:|---:|---:|"]
     for item in report["datasets"]:
         c = item.get("status_counts", {})
-        lines.append(f"| {item['source_id']} | {item.get('sample_count',0)} | {c.get('DIRECT_DATED_HORIZON',0)} | {c.get('BRACKETED_NO_UNCERTAINTY_PROPAGATION',0)} | {c.get('OUTSIDE_DATED_HORIZON_RANGE',0)} | {c.get('BRACKET_CROSSES_HIATUS',0)} |")
+        lines.append(f"| {item['source_id']} | {item.get('sample_count',0)} | {c.get('DIRECT_DATED_HORIZON',0)} | {c.get('BRACKETED_NO_UNCERTAINTY_PROPAGATION',0)} | {c.get('NO_DATED_HORIZON_TABLE_AVAILABLE',0)} | {c.get('OUTSIDE_DATED_HORIZON_RANGE',0)} | {c.get('BRACKET_CROSSES_HIATUS',0)} |")
     lines += ["", "## Scientific safeguards", ""]
     lines.extend("- "+x for x in report["scientific_policy"])
     lines += ["", "Bracketed observations are not assigned invented ages or uncertainty widths. A subsequent age-depth model requires complete dating evidence and an explicit model specification.", ""]
