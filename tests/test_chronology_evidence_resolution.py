@@ -19,6 +19,11 @@ class ChronologyEvidenceResolutionTests(unittest.TestCase):
         self.assertEqual(assess_sample_depth(3.0,self.horizons,[2.0]).status,"BRACKET_CROSSES_HIATUS")
     def test_no_extrapolation(self):
         self.assertEqual(assess_sample_depth(8.0,self.horizons).status,"OUTSIDE_DATED_HORIZON_RANGE")
+    def test_missing_dated_horizon_table_is_not_mislabeled_as_outside_range(self):
+        self.assertEqual(
+            assess_sample_depth(4.0, []).status,
+            "NO_DATED_HORIZON_TABLE_AVAILABLE",
+        )
     def test_duplicate_horizon(self):
         h=self.horizons+[DatedHorizon(1.0,1100.0,25.0,"A2",3)]
         self.assertEqual(assess_sample_depth(1.0,h).status,"AMBIGUOUS_DUPLICATE_HORIZON")
