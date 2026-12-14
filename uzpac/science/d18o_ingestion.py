@@ -1,4 +1,4 @@
-"""Source-preserving ingestion and validation for the four NOAA cave isotope series.
+"""Source-preserving ingestion and validation for the the registered NOAA cave isotope series.
 
 This module reads the repository's NOAA text exports and cleaned CSVs without
 modifying either file. Raw isotope values are retained; age conversion is explicit.
@@ -390,6 +390,11 @@ def audit_raw_source(
     header_columns = set(header_line.split("\t"))
     schema_ok = required_columns.issubset(header_columns)
     expected_rows = 46
+    ages = [item.age_years_bp for item in observations]
+    depths = [item.depth_mm for item in observations if item.depth_mm is not None]
+    ages_ordered = all(left <= right for left, right in zip(ages, ages[1:]))
+    depths_ordered = all(left <= right for left, right in zip(depths, depths[1:]))
+    duplicate_age_count = len(ages) - len(set(ages))
     checks = [
         Check("source_files", "PASS", "Original NOAA source file present; no clean derivative is registered."),
         Check("noaa_schema", "PASS" if schema_ok else "FAIL",
@@ -398,6 +403,12 @@ def audit_raw_source(
               f"Source age unit is {spec.age_unit}; BP reference year is 1950."),
         Check("raw_observation_rows", "PASS" if len(raw_rows) == expected_rows and invalid_rows == 0 else "FAIL",
               f"Parsed {len(raw_rows)} rows; {len(observations)} valid; {invalid_rows} invalid."),
+        Check("age_order", "PASS" if ages_ordered else "FAIL",
+              "Published age_calBP values are monotonic with source row order."),
+        Check("depth_order", "PASS" if depths_ordered else "FAIL",
+              "Published depth_mm values are monotonic with source row order."),
+        Check("duplicate_ages", "PASS" if duplicate_age_count == 0 else "FAIL",
+              f"Duplicate age values: {duplicate_age_count}."),
         Check("source_value_preservation", "NOT APPLICABLE",
               "No cleaned derivative exists; raw source values are read without modification or source-match claims."),
         Check("age_model_method", "PARTIALLY VERIFIED",
