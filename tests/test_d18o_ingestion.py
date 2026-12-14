@@ -122,6 +122,11 @@ class D18OIngestionTests(unittest.TestCase):
                 item["source_match_status"] == "RAW_SOURCE_ONLY_NO_CLEAN_DERIVATIVE"
                 for item in dataset["observations"]
             ))
+            checks = {item["name"]: item["status"] for item in dataset["checks"]}
+            self.assertEqual(checks["age_order"], "PASS")
+            self.assertEqual(checks["depth_completeness"], "PASS")
+            self.assertEqual(checks["depth_order"], "PASS")
+            self.assertEqual(checks["duplicate_ages"], "PASS")
 
     def test_audit_command_renders_a_report_from_real_repository_data(self):
         import importlib.util
