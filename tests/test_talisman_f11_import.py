@@ -14,7 +14,7 @@ class TalismanF11ImportTests(unittest.TestCase):
     def test_parses_noaa_multiline_variables_and_rows(self):
         raw = (
             b"# Talisman F11\n"
-            b"# F11-1 4 100 2 100 2 1 1 1 1 1 800 2 790 2 1 1 755 9 yes\n"
+            b"# F11-1 4 637.9 0.8 304 7 421 10 605.3 1.9 0.0122 0.0001 2016 830 6 821 9 607 2 755 9\n"
             b"## depth\tdepth,,,millimeter,,speleothems,,,N,\n"
             b"## age\tage,,,calendar year before present,,speleothems,,,N,\n"
             b"## d18O\tdelta 18O,calcite,,per mil VPDB,,speleothems,,,N,\n"
