@@ -122,17 +122,19 @@ def build_speleothem_proxy_evidence(
     selected = []
     counts: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for source_record in records:
-        year_ce = 1950.0 - float(source_record["age_calBP"])
-        if start_ce is None or start_ce <= year_ce <= end_ce:
+        year_astronomical = 1950.0 - float(source_record["age_calBP"])
+        if start_ce is None or start_ce <= year_astronomical <= end_ce:
             row = dict(source_record)
-            row["year_CE"] = round(year_ce, 3)
+            row.update(calendar_year_fields(year_astronomical))
+            # Compatibility alias: this signed value is astronomical numbering, not CE-only.
+            row["year_CE"] = row["year_astronomical"]
             selected.append(row)
             key = (row["site_id"], row["core_id"], row["proxy_id"])
             counts.setdefault(key, []).append(row)
 
     # Stable chronological ordering makes exports and API responses reproducible.
     selected.sort(key=lambda row: (
-        row["year_CE"], row["site_id"], row["core_id"], row["proxy_id"],
+        row["year_astronomical"], row["site_id"], row["core_id"], row["proxy_id"],
         str(row.get("sample_id", "")),
     ))
 
@@ -150,7 +152,7 @@ def build_speleothem_proxy_evidence(
             population_sd = (
                 sum((value - mean_value) ** 2 for value in values) / len(values)
             ) ** 0.5
-            year_values = [float(row["year_CE"]) for row in rows]
+            year_values = [float(row["year_astronomical"]) for row in rows]
             selected_period = {
                 "start": round(min(year_values), 3),
                 "end": round(max(year_values), 3),
@@ -200,6 +202,11 @@ def build_speleothem_proxy_evidence(
         "total_source_observations": manifest["observation_count"],
         "total_core_isotope_series": len(manifest["series"]),
         "requested_period_observations": len(selected),
+        "calendar_convention": {
+            "year_axis": "astronomical_year_numbering",
+            "mapping": "1 BCE = 0; 1 CE = 1; no historical year zero",
+            "legacy_field": "year_CE is retained in JSON records as a deprecated signed astronomical-year alias; CSV exports use year_astronomical and calendar_year_label.",
+        },
         "series": series,
         "records": selected,
         "manifest": manifest,
