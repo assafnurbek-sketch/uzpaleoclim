@@ -138,7 +138,16 @@
       "source_file_last_modified": "2024-02-21",
       "source_value_match_rows": 3791,
       "source_value_match_status": "EXACT_NOAA_MATCH",
-      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement."
+      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement.",
+      "temporal_coverage": {
+        "age_min_cal_yr_bp": 7969,
+        "age_max_cal_yr_bp": 134059,
+        "calendar_year_ce_min": -132109,
+        "calendar_year_ce_max": -6019,
+        "bp_reference_year": 1950,
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+      },
+      "coverage_note": "No overlap with Common Era archaeological periods; a selected CE period should report NO_OVERLAP rather than treating this dataset as missing or corrupt."
     },
     {
       "dataset_id": "UZPAC-TON2-PROXY",
@@ -175,7 +184,16 @@
       "source_file_last_modified": "2024-02-21",
       "source_value_match_rows": 2467,
       "source_value_match_status": "EXACT_NOAA_MATCH",
-      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement."
+      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement.",
+      "temporal_coverage": {
+        "age_min_cal_yr_bp": -58,
+        "age_max_cal_yr_bp": 114822,
+        "calendar_year_ce_min": -112872,
+        "calendar_year_ce_max": 2008,
+        "bp_reference_year": 1950,
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+      },
+      "coverage_note": "Includes late Holocene and Common Era coverage; actual overlap must still be calculated against the user-selected period."
     },
     {
       "dataset_id": "UZPAC-TREE-RING-KYRG",
@@ -767,7 +785,16 @@
       "source_file_last_modified": "2024-02-21",
       "source_value_match_rows": 3791,
       "source_value_match_status": "EXACT_NOAA_MATCH",
-      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement."
+      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement.",
+      "temporal_coverage": {
+        "age_min_cal_yr_bp": 7969,
+        "age_max_cal_yr_bp": 134059,
+        "calendar_year_ce_min": -132109,
+        "calendar_year_ce_max": -6019,
+        "bp_reference_year": 1950,
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+      },
+      "coverage_note": "No overlap with Common Era archaeological periods; a selected CE period should report NO_OVERLAP rather than treating this dataset as missing or corrupt."
     },
     {
       "dataset_id": "UZPAC-TON2-D13C",
@@ -812,7 +839,16 @@
       "source_file_last_modified": "2024-02-21",
       "source_value_match_rows": 2467,
       "source_value_match_status": "EXACT_NOAA_MATCH",
-      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement."
+      "isotope_interpretation": "δ18O: precipitation-isotope / supra-regional circulation signal; δ13C: local hydroclimatic signal; neither is a direct temperature or rainfall measurement.",
+      "temporal_coverage": {
+        "age_min_cal_yr_bp": -58,
+        "age_max_cal_yr_bp": 114822,
+        "calendar_year_ce_min": -112872,
+        "calendar_year_ce_max": 2008,
+        "bp_reference_year": 1950,
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+      },
+      "coverage_note": "Includes late Holocene and Common Era coverage; actual overlap must still be calculated against the user-selected period."
     },
     {
       "dataset_id": "UZPAC-ERA5-DAILY-SITES-1950-2025",
