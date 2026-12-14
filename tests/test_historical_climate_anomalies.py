@@ -107,6 +107,8 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
                 "site_name": "Burquttepa",
                 "latitude": 40.13823,
                 "longitude": 65.39405,
+                "coordinate_crs": "EPSG:4326",
+                "coordinate_units": "decimal_degrees",
                 "coordinate_source": "Wikidata",
                 "coordinate_status": "registry_recorded_source_not_independently_verified",
                 "era5_grid_latitude": 40.125,
@@ -127,6 +129,8 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
         self.assertEqual(values["site_name"], "Burquttepa")
         self.assertEqual(values["latitude"], "40.13823")
         self.assertEqual(values["longitude"], "65.39405")
+        self.assertEqual(values["coordinate_crs"], "EPSG:4326")
+        self.assertEqual(values["coordinate_units"], "decimal_degrees")
         self.assertEqual(values["coordinate_status"], "registry_recorded_source_not_independently_verified")
         self.assertEqual(annual_values["site_id"], "uzpac_site_026")
         self.assertEqual(annual_values["climate_model"], "era5")
