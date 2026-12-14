@@ -50,9 +50,20 @@ jobs:
             ghg_primap_module.py uz_paleo_forecast.py multi_step_forecast.py \
             predict_baseline.py build_holocene_composite.py build_dual_ssp_dashboard.py \
             train_co2_ssp_model.py build_final_dashboard.py agro_ghg_220.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/run_case8_final_integration.py scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py scripts/run_case14_16_scientific_validation.py scripts/build_speleothem_proxy_evidence.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/run_case8_final_integration.py scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py scripts/run_case14_16_scientific_validation.py scripts/build_speleothem_proxy_evidence.py scripts/audit_talisman_f11_source_access.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
+      - name: Audit Talisman F11 published source access
+        run: |
+          python scripts/audit_talisman_f11_source_access.py \
+            --output-dir "$RUNNER_TEMP/case21-source-access"
+      - name: Upload Case 21 Talisman F11 source-access audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: case21-talisman-f11-source-access
+          path: ${{ runner.temp }}/case21-source-access
+          if-no-files-found: error
+          retention-days: 14
       - name: Build provenance-preserving speleothem proxy evidence indices
         run: |
           python scripts/build_speleothem_proxy_evidence.py \
