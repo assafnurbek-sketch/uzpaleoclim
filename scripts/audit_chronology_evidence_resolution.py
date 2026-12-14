@@ -108,7 +108,7 @@ def run(root: Path) -> dict[str, Any]:
 def render(report: dict[str, Any]) -> str:
     lines = ["# Chronology evidence resolution", "", f"**Status:** {report['status']}", "",
         "| Dataset | Samples | Direct horizon | Bracketed only | Outside range | Hiatus crossing | No structured horizon table |",
-        "|---|---:|---:|---:|---:|---:|"]
+        "|---|---:|---:|---:|---:|---:|---:|"]
     for item in report["datasets"]:
         c = item.get("status_counts", {})
         lines.append(f"| {item['source_id']} | {item.get('sample_count',0)} | {c.get('DIRECT_DATED_HORIZON',0)} | {c.get('BRACKETED_NO_UNCERTAINTY_PROPAGATION',0)} | {c.get('OUTSIDE_DATED_HORIZON_RANGE',0)} | {c.get('BRACKET_CROSSES_HIATUS',0)} | {c.get('NO_STRUCTURED_HORIZON_TABLE_IN_NOAA_EXPORT',0)} |")
