@@ -3021,7 +3021,7 @@ function renderDataAnalysisReport(data) {
     "Formula registry: " + (formulaSummary.formula_count ?? formulas.length),
     "Exploratory allowlist: " + (formulaSummary.exploratory_allowlisted_count ?? "—"),
     "Runtime implementations: " + (formulaSummary.runtime_implemented_count ?? "—")
-  ].join("\n");
+  ].join("\\n");
 
   panel.innerHTML =
     '<section class="analysis-report">' +
@@ -3176,7 +3176,7 @@ function renderOasisEvidenceReport(data) {
   }
   lines.push("", tr("Tizim sababi: ", "System rationale: ") + (data.reason || "—"));
   lines.push(tr("Eski model natijalari ishlatilgan: ", "Legacy model outputs used: ") + (data.legacy_model_outputs_used ? tr("ha", "yes") : tr("yo‘q", "no")));
-  output.textContent = lines.join("\n");
+  output.textContent = lines.join("\\n");
   area.style.display = "block";
 }
 async function runExploratoryCalculation() {
