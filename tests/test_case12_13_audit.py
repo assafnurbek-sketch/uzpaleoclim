@@ -23,6 +23,41 @@ def test_speleothem_source_match_does_not_promote_chronology() -> None:
     assert any("minority" in item for item in findings)
 
 
+def test_ton_delta13c_is_partially_verified_without_calibration() -> None:
+    status, findings = classify_dataset({
+        "dataset_id": "UZPAC-TON1-D13C",
+        "status": "PARTIALLY_VERIFIED_SOURCE_MATCH_CHRONOLOGY_AND_CALIBRATION_INCOMPLETE",
+        "known_issues": [],
+    })
+    assert status == "PARTIALLY_VERIFIED"
+    assert any("3791/3791" in item for item in findings)
+    assert any("26/3791" in item for item in findings)
+    assert any("calibration" in item.lower() for item in findings)
+
+
+def test_ton2_delta13c_is_partially_verified_without_calibration() -> None:
+    status, findings = classify_dataset({
+        "dataset_id": "UZPAC-TON2-D13C",
+        "status": "PARTIALLY_VERIFIED_SOURCE_MATCH_CHRONOLOGY_AND_CALIBRATION_INCOMPLETE",
+        "known_issues": [],
+    })
+    assert status == "PARTIALLY_VERIFIED"
+    assert any("2467/2467" in item for item in findings)
+    assert any("46/2467" in item for item in findings)
+
+
+def test_solar_tsi_remains_22_year_descriptive_forcing_only() -> None:
+    status, findings = classify_dataset({
+        "dataset_id": "UZPAC-SOLAR-TSI",
+        "status": "SOURCE_MATCH_AND_22_YEAR_PARSER_VERIFIED_FOR_DESCRIPTIVE_FORCING_ONLY",
+        "known_issues": [],
+    })
+    assert status == "PARTIALLY_VERIFIED"
+    assert any("sixth column TSI" in item for item in findings)
+    assert any("1365.57" in item for item in findings)
+    assert any("1950" in item for item in findings)
+
+
 def test_tree_ring_remains_unverified() -> None:
     status, _ = classify_dataset(
         {"dataset_id": "UZPAC-TREE-RING-KYRG", "known_issues": []}
