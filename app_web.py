@@ -18,6 +18,7 @@ from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
 from uzpac.api.scientific_status import build_scientific_status_report
+from uzpac.api.csv_provenance import enrich_site_csv_with_coordinates
 from uzpac.api.historical_climate_anomalies import (
     build_historical_climate_anomalies,
     historical_anomalies_csv,
@@ -4935,7 +4936,17 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             with candidate.open("rb") as stream:
-                self.wfile.write(stream.read())
+                file_bytes = stream.read()
+            if candidate.suffix.lower() == ".csv":
+                try:
+                    csv_text = file_bytes.decode("utf-8-sig")
+                    enriched_csv = enrich_site_csv_with_coordinates(csv_text)
+                    self.wfile.write(enriched_csv.encode("utf-8-sig"))
+                except (UnicodeDecodeError, csv.Error, ValueError):
+                    # Preserve the original download if a file is not a valid text CSV.
+                    self.wfile.write(file_bytes)
+            else:
+                self.wfile.write(file_bytes)
         else:
             self.send_error(404, "Route not found")
 
