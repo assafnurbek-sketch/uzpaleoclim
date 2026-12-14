@@ -355,6 +355,22 @@ class RenderRouteRegressionTests(unittest.TestCase):
     def test_server_uses_threaded_http_server(self):
         self.assertTrue(issubclass(app_web.ThreadingHTTPServer, HTTPServer))
 
+    def test_heavy_analysis_route_returns_busy_when_another_analysis_holds_lock(self):
+        handler = FakeHandler("/api/data_analysis?start=650&end=700")
+        handler._send_api_error = lambda error: (
+            setattr(handler, "captured_error", error),
+            FakeHandler._send_api_error(handler, error),
+        )
+        self.assertTrue(ANALYSIS_LOCK.acquire(blocking=False))
+        try:
+            UnifiedPaleoHandler.do_GET(handler)
+            self.assertEqual(handler.status, 503)
+            payload = json.loads(handler.body.getvalue().decode("utf-8"))
+            self.assertEqual(payload["error"], "analysis_busy")
+            self.assertEqual(handler.captured_error.status, 503)
+        finally:
+            ANALYSIS_LOCK.release()
+
     def test_analysis_lock_rejects_a_second_concurrent_analysis(self):
         handler = FakeHandler("/api/run_all")
         handler._send_api_error = lambda error: setattr(handler, "captured_error", error)
