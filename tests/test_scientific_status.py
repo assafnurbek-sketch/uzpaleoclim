@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 
 from uzpac.api.scientific_status import build_scientific_status_report
 from uzpac.science.exploratory_execution import IMPLEMENTED_FORMULAS, _HANDLERS
@@ -12,8 +14,10 @@ class ScientificStatusReportTests(unittest.TestCase):
         cls.report = build_scientific_status_report()
 
     def test_all_registered_datasets_are_included_without_promoting_unverified_sources(self) -> None:
-        self.assertEqual(self.report["dataset_summary"]["registered_count"], 29)
-        self.assertEqual(len(self.report["datasets"]), 29)
+        registry = json.loads((Path(__file__).resolve().parents[1] / "data/dataset_registry.json").read_text(encoding="utf-8"))
+        expected_count = len(registry["datasets"])
+        self.assertEqual(self.report["dataset_summary"]["registered_count"], expected_count)
+        self.assertEqual(len(self.report["datasets"]), expected_count)
         self.assertEqual(self.report["dataset_summary"]["regional_assignment_confirmed_count"], 0)
         self.assertTrue(all(item["review_status"] in {
             "TASDIQLANGAN", "PARTIALLY_VERIFIED", "NOT_VERIFIED"

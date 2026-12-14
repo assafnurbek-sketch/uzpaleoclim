@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 
@@ -10,7 +12,8 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertEqual(result["request_scope"]["formula_count"], 48)
         self.assertEqual(len(result["formula_diagnostics"]), 48)
         self.assertEqual(result["request_scope"]["input_verification"], "NOT_PERFORMED")
-        self.assertEqual(result["data_analysis"]["dataset_count"], 29)
+        registry = json.loads((Path(__file__).resolve().parents[1] / "data/dataset_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["data_analysis"]["dataset_count"], len(registry["datasets"]))
         self.assertEqual(result["data_analysis"]["requested_period_ce"], {"start": 300, "end": 400})
         self.assertEqual(result["data_analysis"]["calibration"]["scientifically_calibrated_models"], 0)
         ks06a = next(item for item in result["data_analysis"]["datasets"] if item["dataset_id"] == "UZPAC-KS06A-D18O")

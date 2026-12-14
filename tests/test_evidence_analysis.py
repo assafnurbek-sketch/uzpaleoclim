@@ -1,5 +1,7 @@
+import json
 import math
 import unittest
+from pathlib import Path
 
 from uzpac.api.evidence_analysis import (
     build_data_analysis,
@@ -16,7 +18,8 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["mode"], "data_analysis")
         self.assertEqual(result["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
         self.assertEqual(result["data_analysis"]["formula_registry"]["formula_count"], 48)
-        self.assertEqual(result["data_analysis"]["dataset_count"], 29)
+        registry = json.loads((Path(__file__).resolve().parents[1] / "data/dataset_registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(result["data_analysis"]["dataset_count"], len(registry["datasets"]))
         # SOIL-001 is intentionally excluded because its legacy reconstruction is blocked.
         self.assertEqual(result["data_analysis"]["formula_registry"]["exploratory_allowlisted_count"], 9)
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_implemented_count"], 6)
