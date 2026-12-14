@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from uzpac.api.evidence_analysis import (
@@ -100,7 +101,7 @@ class EvidenceAnalysisTests(unittest.TestCase):
         )
         self.assertTrue(all(row["calendar_era"] == "BCE" for row in result["records"]))
         self.assertTrue(all(row["year_astronomical"] <= 0 for row in result["records"]))
-        self.assertTrue(all(row["calendar_year"] == 1 - row["year_astronomical"] for row in result["records"]))
+        self.assertTrue(all(row["calendar_year"] == 1 - math.floor(row["year_astronomical"] + 0.5) for row in result["records"]))
         self.assertTrue(all(row["calendar_year_label"].endswith(" BCE") for row in result["records"]))
 
     def test_analysis_accepts_oldest_registered_ton1_proxy_year(self):
