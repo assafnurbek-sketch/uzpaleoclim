@@ -1,7 +1,7 @@
 import unittest
 
 # ruff: noqa: E701, E702
-from scripts.audit_chronology_evidence_resolution import _chronology_age_column
+from scripts.audit_chronology_evidence_resolution import _chronology_age_column, _same_age_in_source_units
 from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES
 from uzpac.science.chronology_evidence import DatedHorizon, assess_sample_depth, build_horizons
 
@@ -31,4 +31,9 @@ class ChronologyEvidenceResolutionTests(unittest.TestCase):
         for spec in (*SOURCES, *D13C_SOURCES):
             expected = "age_corr_kaBP1950" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
             self.assertEqual(_chronology_age_column(spec), expected)
+
+    def test_clean_age_matches_noaa_in_native_source_units(self):
+        self.assertTrue(_same_age_in_source_units("3.57", 3.57))
+        self.assertFalse(_same_age_in_source_units("3.57", 3570.0))
+        self.assertTrue(_same_age_in_source_units("7969", 7969.0))
 if __name__ == "__main__": unittest.main()
