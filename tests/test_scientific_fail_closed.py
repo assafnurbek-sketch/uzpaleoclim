@@ -57,7 +57,7 @@ class FailClosedScientificInputTests(unittest.TestCase):
                     json.dumps({"soc_g_kg": 13.5, "clay_pct": 21.0, "ph": 7.9}),
                     encoding="utf-8",
                 )
-                with self.assertRaisesRegex(RuntimeError, "Unverified legacy soil cache"):
+                with self.assertRaisesRegex(RuntimeError, "SoilGrids model prediction unavailable"):
                     master.get_soil_profile(40.0, 70.0)
             finally:
                 os.chdir(previous)
