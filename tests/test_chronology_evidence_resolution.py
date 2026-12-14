@@ -52,7 +52,7 @@ class ChronologyEvidenceResolutionTests(unittest.TestCase):
             )
             self.assertEqual(item["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
             self.assertEqual(item["age_unit_verification_status"], "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA")
-            self.assertEqual(item["source_copy_integrity_status"], "NOT_VERIFIED")
+            self.assertEqual(item["source_copy_integrity_status"], "NOT_BYTE_COMPARED_TO_NOAA_ORIGINAL")
             self.assertEqual(item["assessments"], [])
         self.assertIn("No structured horizon table", render(report))
 
