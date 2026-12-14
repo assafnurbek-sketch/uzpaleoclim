@@ -212,6 +212,7 @@ def verify_archived_sources(repository_root: Path) -> list[dict]:
         archive_sha = hashlib.sha256(payload).hexdigest()
         record.update({
             "archive_byte_count": len(payload),
+            "archive_byte_count_matches": len(payload) == source.get("repository_byte_count"),
             "archive_sha256": archive_sha,
             "archive_sha256_matches": archive_sha == source.get("repository_sha256"),
         })
