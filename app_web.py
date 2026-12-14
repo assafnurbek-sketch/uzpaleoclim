@@ -3225,6 +3225,11 @@ function renderDataAnalysisReport(data) {
   const fmt = value => value == null ? "—" : Number(value).toLocaleString(isEn ? "en-US" : "uz-UZ", {maximumFractionDigits:3});
   const statusText = value => ({
     "BLOCKED_NO_VERIFIED_TRAINING_MATRIX": tr("Tasdiqlangan o‘quv ma’lumotlari to‘plami mavjud emas","No verified training dataset is available"),
+    "UNVERIFIED_HEURISTIC_BLOCKED": tr("Tasdiqlanmagan evristika — hisoblash bloklangan","Unvalidated heuristic — calculation blocked"),
+    "MODELLED_PROPERTIES_ONLY_BONITET_BLOCKED": tr("SoilGrids model prognozi; bonitet balli bloklangan","SoilGrids model predictions only; bonitet score blocked"),
+    "SOURCE_MATCH_AND_22_YEAR_PARSER_VERIFIED_FOR_DESCRIPTIVE_FORCING_ONLY": tr("TSI manbasi saqlangan; 22 yillik tavsifiy qator, iqlim kalibrlashi yo‘q","TSI source preserved; descriptive 22-year series, no climate calibration"),
+    "SOURCE_FILES_PRESENT_CHRONOLOGY_AND_STANDARDIZATION_NOT_VERIFIED": tr("NOAA xom RWL fayllari bor; xronologiya va standartlashtirish tekshirilmagan","NOAA raw RWL files present; chronology and standardization unverified"),
+    "BLOCKED_LEGACY_POINTS_SOURCE_UNITS_AND_INTERPOLATION_UNVERIFIED": tr("Legacy vulqon forcing bloklangan; manba, birlik va interpolatsiya tasdiqlanmagan","Legacy volcanic forcing blocked; source, units and interpolation unverified"),
     "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED": tr("Faqat tajribaviy; ilmiy tasdiqlanmagan","Exploratory only; not scientifically validated"),
     "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION": tr("Zamonaviy monitoring va mustaqil validatsiya kutilmoqda","Pending modern monitoring and independent validation"),
     "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION": tr("Paleoiqlim proksisi sifatida talqin qilish mumkin","Available for palaeoclimate proxy interpretation"),
