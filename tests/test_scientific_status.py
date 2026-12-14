@@ -43,6 +43,34 @@ class ScientificStatusReportTests(unittest.TestCase):
         self.assertEqual(self.report["bayesian"]["status"], "BLOCKED_INCOMPLETE_CHRONOLOGY_POSTERIOR")
         self.assertFalse(self.report["bayesian"]["activated"])
 
+    def test_each_runtime_formula_has_a_specific_unit_test_mapping(self) -> None:
+        runtime = self.report["runtime_implementations"]
+        self.assertEqual(len(runtime), 6)
+        self.assertTrue(all(item["test_file"] == "tests/test_exploratory_execution.py" for item in runtime))
+        self.assertTrue(all(item["test_methods"] for item in runtime))
+        self.assertEqual(self.report["runtime_summary"]["test_mapping_missing"], [])
+
+    def test_cave_proxy_periods_are_derived_only_from_existing_clean_csv_values(self) -> None:
+        cave_ids = {
+            "UZPAC-KS06A-D18O", "UZPAC-KS08-D18O",
+            "UZPAC-TON1-PROXY", "UZPAC-TON2-PROXY",
+            "UZPAC-KS06A-D13C", "UZPAC-KS08-D13C",
+            "UZPAC-TON1-D13C", "UZPAC-TON2-D13C",
+        }
+        rows = {item["dataset_id"]: item for item in self.report["datasets"]}
+        for dataset_id in cave_ids:
+            period = rows[dataset_id]["period"]
+            self.assertEqual(
+                period.get("period_basis"),
+                "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
+            )
+            self.assertIn("calendar_year_ce_min", period)
+            self.assertIn("calendar_year_ce_max", period)
+
+    def test_formula_categories_are_explicitly_labelled_as_rule_based_triage(self) -> None:
+        self.assertIn("rule-based triage", self.report["formula_summary"]["classification_basis"])
+        self.assertIn("not independent peer review", self.report["formula_summary"]["classification_basis"])
+
     def test_report_does_not_claim_paleoclimate_reconstruction(self) -> None:
         self.assertFalse(self.report["scientific_reconstruction"])
         self.assertEqual(self.report["status"], "DIAGNOSTIC_REVIEW_AVAILABLE")
