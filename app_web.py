@@ -1106,7 +1106,7 @@ initUzpSidebarAndInfo();
         "<line x1='25' y1='105' x2='" + (width-20) + "' y2='105' stroke='#64748b' stroke-dasharray='4 4'/>" +
         "<polyline fill='none' stroke='#2563eb' stroke-width='2' points='" + points + "'/>" +
         "<text x='8' y='16' font-size='10' fill='#475569'>+" + fmt(maxAbs) + "</text><text x='8' y='124' font-size='10' fill='#475569'>−" + fmt(maxAbs) + "</text></svg>";
-      const rows = annual.map(r => "<tr><td>"+esc(r.year)+"</td><td>"+fmt(r.temperature_mean_c)+"</td><td>"+fmt(r.temperature_anomaly_c)+"</td><td>"+fmt(r.precipitation_sum_mm)+"</td><td>"+fmt(r.precipitation_anomaly_mm)+"</td><td>"+fmt(r.precipitation_anomaly_percent)+"</td><td>"+fmt(r.et0_anomaly_mm)+"</td></tr>").join("");
+      const rows = annual.map(r => "<tr><td>"+esc(r.year)+"</td><td>"+fmt(r.temperature_mean_c)+"</td><td>"+fmt(r.temperature_anomaly_c)+"</td><td>"+fmt(r.precipitation_sum_mm)+"</td><td>"+fmt(r.precipitation_anomaly_mm)+"</td><td>"+fmt(r.precipitation_anomaly_percent)+"</td></tr>").join("");
       const seasonalRows = (data.seasonal || []).map(r => "<tr><td>"+esc(r.season_year)+"</td><td>"+esc(r.season)+"</td><td>"+fmt(r.temperature_anomaly_c)+"</td><td>"+fmt(r.precipitation_anomaly_mm)+"</td><td>"+fmt(r.precipitation_anomaly_percent)+"</td></tr>").join("");
       document.getElementById("historicalClimateSeasonal").innerHTML =
         "<b style='font-size:13px;'>Mavsumiy anomaliyalar</b><table style='min-width:560px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
