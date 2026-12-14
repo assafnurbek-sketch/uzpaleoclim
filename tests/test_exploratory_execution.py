@@ -64,7 +64,7 @@ class ExploratoryExecutionTests(unittest.TestCase):
 
     def test_registry_allowed_but_unimplemented_formula_is_not_guessed(self):
         request = self.request("SOIL-001", {"soc": 1})
-        with self.assertRaisesRegex(ExploratoryCalculationBlocked, "no safe runtime implementation"):
+        with self.assertRaisesRegex(ExploratoryCalculationBlocked, "not in the registry exploratory permission set"):
             run_exploratory_calculation(request)
 
     def test_iso006_interpolates_only_inside_verified_anchor_range(self):
