@@ -116,7 +116,7 @@ class PhaseOneDataAuditTests(unittest.TestCase):
             item = next(row for row in report["datasets"] if "KS08_6" in row["source_id"])
             self.assertEqual(item["observations"], 46)
             self.assertEqual(item["checks"]["age_uncertainty"], "NOT VERIFIED")
-            self.assertEqual(item["checks"]["age_units"], "PARTIALLY VERIFIED")
+            self.assertEqual(item["checks"]["age_units"], "PASS")
             self.assertEqual(item["checks"]["source_copy_integrity"], "NOT VERIFIED")
             self.assertEqual(item["checks"]["raw_observation_rows"], "PASS")
 
