@@ -304,6 +304,7 @@ def get_soilgrids_properties(lat, lon, provenance=None):
             and cached.get("product_version") == "SoilGrids v2.0"
             and cached.get("depth") == "0-30cm"
             and cached.get("statistic") == "mean"
+            and cached.get("units") == {"soc_g_kg": "g/kg", "clay_pct": "%", "sand_pct": "%", "ph": "pH"}
             and cached.get("latitude") == lat and cached.get("longitude") == lon
             and isinstance(cached.get("retrieved_utc"), str)
             and isinstance(cached.get("updated_at"), (int, float))
