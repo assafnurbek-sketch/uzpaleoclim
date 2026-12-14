@@ -829,14 +829,14 @@ initUzpSidebarAndInfo();
         <label data-t="lbl_start">Boshlanish yili</label>
         <div style="display:flex;gap:6px;">
           <input id="start" type="number" min="1" max="10001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
-          <select id="startEra" aria-label="Start era" data-t="lbl_start_era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+          <span data-t="lbl_start_era">Davr</span><select id="startEra" aria-label="Start era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
         </div>
       </div>
       <div>
         <label data-t="lbl_end">Tugash yili</label>
         <div style="display:flex;gap:6px;">
           <input id="end" type="number" min="1" max="10001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
-          <select id="endEra" aria-label="End era" data-t="lbl_end_era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+          <span data-t="lbl_end_era">Davr</span><select id="endEra" aria-label="End era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
         </div>
       </div>
       <div style="grid-column:1 / -1;font-size:11px;color:#64748b;" data-t="calendar_period_hint">BCE va CE alohida tanlanadi. 1 BCE dan keyin 1 CE keladi; 0-yil mavjud emas.</div>
