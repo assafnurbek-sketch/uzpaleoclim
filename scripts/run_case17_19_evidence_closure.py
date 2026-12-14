@@ -62,7 +62,7 @@ CASE_STATUS = {
     14: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Instrumental calibration status integrated; no scientifically calibrated model."),
     15: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Independent validation diagnostics integrated; no full scientific release."),
     16: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Chronology/PPE status integrated; synthetic PPE is not a real reconstruction."),
-    17: ("COMPARATOR_REGISTRY_COMPLETE", "NUMERIC_COMPARISON_PENDING", "Three regional comparator sites represented by four archive records; Talisman F11/F2 are within-cave series, not independent sites; no raw-series numerical comparison."),
+    17: ("COMPARATOR_REGISTRY_COMPLETE", "RAW_SERIES_ARCHIVED_NUMERIC_COMPARISON_PENDING", "Talisman F11 NOAA source series are archived and hash-verified; numeric comparison remains pending. F11/F2 are within-cave records, not independent spatial sites."),
     18: ("LITERATURE_EVIDENCE_REGISTER_COMPLETE", "AXSIKENT_QANQA_SAMPLE_GAP_REMAINS", "Archaeological context and regional archaeobotanical literature captured; no Axsikent/Qanqa sample records inferred."),
     19: ("FINAL_STATUS_REPORT_COMPLETE", "SCIENTIFIC_RELEASE_BLOCKED", "Consolidated status and release blockers reported; software completion is distinct from scientific approval."),
 }
@@ -103,11 +103,15 @@ def build_case17(root: Path) -> dict[str, Any]:
     dataset_ids = {row.get("dataset_id") for row in datasets.get("datasets", [])}
     rows = registry["records"]
     unresolved = []
+    allowed_numeric_statuses = {
+        "NOT_RUN_RAW_SERIES_NOT_INGESTED",
+        "RAW_SERIES_ARCHIVED_NUMERIC_COMPARISON_NOT_RUN",
+    }
     for row in rows:
         for dataset_id in row["comparability"]["project_dataset_ids"]:
             if dataset_id not in dataset_ids:
                 raise ValueError(f"Unknown project dataset ID in comparator: {dataset_id}")
-        if row["comparability"]["numeric_status"] != "NOT_RUN_RAW_SERIES_NOT_INGESTED":
+        if row["comparability"]["numeric_status"] not in allowed_numeric_statuses:
             unresolved.append(row["id"])
     if unresolved:
         raise ValueError(
@@ -116,7 +120,7 @@ def build_case17(root: Path) -> dict[str, Any]:
         )
     return {
         "case_id": 17,
-        "status": "QUALITATIVE_CONTEXT_ONLY_NUMERIC_COMPARISON_PENDING",
+        "status": "RAW_COMPARATOR_ARCHIVE_AVAILABLE_NUMERIC_COMPARISON_PENDING",
         "comparator_count": len(rows),
         "comparators": [
             {

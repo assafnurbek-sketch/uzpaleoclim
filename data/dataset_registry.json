@@ -1,7 +1,7 @@
 {
   "registry_version": "0.1.0",
   "updated_at": "2026-12-14",
-  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete. Source remediation 2026-12-14: SoilGrids modelled properties separated from unvalidated bonitet; NOAA TSI source rows preserved at 22-year resolution; Ton δ13C audit classification expanded; tree-ring and volcanic limitations explicitly retained. KS08-6 is registered as separate δ18O and δ13C series from the same NOAA source file; the published four-date linear chronology is recorded without inventing per-row age uncertainty. Consolidated KS08-6 evidence branch: raw NOAA transcription remains the primary source; paired clean CSV derivatives are separately identified and value-matched only to the local transcription. δ13C age-unit verification remains partial; no per-row 2σ uncertainty or chronology posterior is inferred.",
+  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete. Source remediation 2026-12-14: SoilGrids modelled properties separated from unvalidated bonitet; NOAA TSI source rows preserved at 22-year resolution; Ton δ13C audit classification expanded; tree-ring and volcanic limitations explicitly retained. KS08-6 is registered as separate δ18O and δ13C series from the same NOAA source file; the published four-date linear chronology is recorded without inventing per-row age uncertainty. Consolidated KS08-6 evidence branch: raw NOAA transcription remains the primary source; paired clean CSV derivatives are separately identified and value-matched only to the local transcription. δ13C age-unit verification remains partial; no per-row 2σ uncertainty or chronology posterior is inferred. Added source-verified Talisman F11 NOAA 2024 files; the published drought index is registered separately as a derived product, not as an independent raw proxy.",
   "provenance_classes": [
     "OBSERVED",
     "PROXY",
@@ -1105,6 +1105,145 @@
       ],
       "source_id": "amudarya_syrdarya_spatial_inventory.json",
       "citation": "Krivonogov et al. (2014), Table 4 and Fig. 12–15; Deom & Sala (2022), Figs. 1 and 3."
+    },
+    {
+      "dataset_id": "UZPAC-TALISMAN-F11-ISOTOPES-TAN2024",
+      "path": "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz",
+      "provenance_class": "PROXY",
+      "domain": "speleothem_stable_isotopes",
+      "status": "SOURCE_VERIFIED_ARCHIVED_NOT_YET_NORMALIZED_FOR_COMPARISON",
+      "variables": [
+        "d18O",
+        "d13C"
+      ],
+      "source_id": "NOAA-WDS-STUDY-39720",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_iso.txt",
+      "source_manifest_path": "data/external_sources/talisman2024/source_manifest.json",
+      "source_doi": "10.25921/wasd-k028",
+      "citation": "Tan et al. (2024), PNAS 121, e2321645121. DOI: 10.1073/pnas.2321645121.",
+      "publication_doi": "10.1073/pnas.2321645121",
+      "license": "CC0-1.0",
+      "source_sha256": "58ca6b814e094be9d7d7cc649950440366b8146ced633a5d252196c632726530",
+      "rows": 2001,
+      "site": "Talisman Cave",
+      "country": "Kyrgyzstan",
+      "region": "southeastern Fergana Valley",
+      "latitude": 40.39,
+      "longitude": 72.35,
+      "elevation_m": 1486,
+      "age_column": "age",
+      "time_unit": "cal yr BP",
+      "bp_reference_year": 1950,
+      "depth_column": "depth",
+      "depth_unit": "mm",
+      "isotope_unit": "‰ VPDB",
+      "age_uncertainty_source_file": "data/external_sources/talisman2024/talisman_f11_u_th_horizons.csv",
+      "age_uncertainty_link_policy": "EXACT_DEPTH_MATCH_ONLY_NO_INTERPOLATION",
+      "age_uncertainty_horizon_count": 33,
+      "exact_depth_uncertainty_links": 33,
+      "temporal_coverage": {
+        "age_min_cal_yr_bp": 656,
+        "age_max_cal_yr_bp": 7774,
+        "bp_reference_year": 1950,
+        "time_unit": "cal yr BP",
+        "period_status": "SOURCE_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION"
+      },
+      "known_issues": [
+        "NOAA source bytes are archived losslessly as deterministic gzip; see data/external_sources/talisman2024/source_manifest.json for original and compressed SHA-256 values.",
+        "The 2024 F11 source has 33 U-Th horizons with source-reported marginal 2σ ages; 2σ is linked only at exact depth matches, with no interpolation.",
+        "The full COPRA age-model posterior is not imported; the published supplementary workbook could not be retrieved (HTTP 403).",
+        "δ18O and δ13C are measured isotope ratios (‰ VPDB), not direct temperature or precipitation measurements.",
+        "The 2021 legacy F11 file has 1458 matching age points; 106 matched age points differ in at least one isotope value from the 2024 source. Versions are kept separate and not blended.",
+        "1968 of 2001 isotope observations have no exact U-Th horizon depth match; no per-observation 2σ is assigned to them.",
+        "This is a regional comparator from Kyrgyzstan, not a local Axsikent or Qanqa measurement."
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-TALISMAN-F11-TRACE-TAN2024",
+      "path": "data/external_sources/talisman2024/tan2024-f11_trace.txt.gz",
+      "provenance_class": "PROXY",
+      "domain": "speleothem_trace_elements",
+      "status": "SOURCE_VERIFIED_ARCHIVED_NOT_YET_NORMALIZED_FOR_COMPARISON",
+      "variables": [
+        "Sr/Ca"
+      ],
+      "source_id": "NOAA-WDS-STUDY-39720",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_trace.txt",
+      "source_manifest_path": "data/external_sources/talisman2024/source_manifest.json",
+      "source_doi": "10.25921/wasd-k028",
+      "citation": "Tan et al. (2024), PNAS 121, e2321645121. DOI: 10.1073/pnas.2321645121.",
+      "publication_doi": "10.1073/pnas.2321645121",
+      "license": "CC0-1.0",
+      "source_sha256": "d7f9efa23ef2ab32a5effbe96c326d79be33d090da4aa0b3d9ca640a660e1b15",
+      "rows": 1984,
+      "site": "Talisman Cave",
+      "country": "Kyrgyzstan",
+      "region": "southeastern Fergana Valley",
+      "latitude": 40.39,
+      "longitude": 72.35,
+      "elevation_m": 1486,
+      "age_column": "age",
+      "time_unit": "cal yr BP",
+      "bp_reference_year": 1950,
+      "depth_column": "depth",
+      "depth_unit": "mm",
+      "variable_unit": "dimensionless Sr/Ca ratio",
+      "age_uncertainty_source_file": "data/external_sources/talisman2024/talisman_f11_u_th_horizons.csv",
+      "age_uncertainty_link_policy": "EXACT_DEPTH_MATCH_ONLY_NO_INTERPOLATION",
+      "age_uncertainty_horizon_count": 33,
+      "exact_depth_uncertainty_links": 33,
+      "temporal_coverage": {
+        "age_min_cal_yr_bp": 717,
+        "age_max_cal_yr_bp": 7763,
+        "bp_reference_year": 1950,
+        "time_unit": "cal yr BP",
+        "period_status": "SOURCE_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION"
+      },
+      "known_issues": [
+        "Sr/Ca is retained as a trace-element ratio; it is not converted to rainfall or temperature.",
+        "The file covers 7763–717 cal yr BP and is not on the same time grid as the isotope or drought-index files.",
+        "The 33 dated-horizon 2σ values are linked only at exact depth matches; no uncertainty is interpolated."
+      ]
+    },
+    {
+      "dataset_id": "UZPAC-TALISMAN-F11-PUBLISHED-DROUGHT-INDEX-TAN2024",
+      "path": "data/external_sources/talisman2024/tan2024-f11_drought.txt.gz",
+      "provenance_class": "RECONSTRUCTED",
+      "domain": "published_derived_speleothem_drought_index",
+      "status": "PUBLISHED_DERIVED_INDEX_ARCHIVED_NOT_RAW_PROXY",
+      "variables": [
+        "drought_index",
+        "detrended_drought_index"
+      ],
+      "source_id": "NOAA-WDS-STUDY-39720",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_drought.txt",
+      "source_manifest_path": "data/external_sources/talisman2024/source_manifest.json",
+      "source_doi": "10.25921/wasd-k028",
+      "citation": "Tan et al. (2024), PNAS 121, e2321645121. DOI: 10.1073/pnas.2321645121.",
+      "publication_doi": "10.1073/pnas.2321645121",
+      "license": "CC0-1.0",
+      "source_sha256": "76b929eb16aeadef59defd80253a107061c8ce7105a3f83254c0a55f78d84560",
+      "rows": 1762,
+      "site": "Talisman Cave",
+      "country": "Kyrgyzstan",
+      "region": "southeastern Fergana Valley",
+      "latitude": 40.39,
+      "longitude": 72.35,
+      "age_column": "age",
+      "time_unit": "cal yr BP",
+      "bp_reference_year": 1950,
+      "temporal_coverage": {
+        "age_min_cal_yr_bp": 716,
+        "age_max_cal_yr_bp": 7760,
+        "bp_reference_year": 1950,
+        "time_unit": "cal yr BP",
+        "period_status": "SOURCE_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION"
+      },
+      "known_issues": [
+        "This is a published derived PCA drought index based on δ18O, δ13C and Sr/Ca, not an independent fourth proxy.",
+        "The index is dimensionless and is not precipitation in mm or temperature in degrees C.",
+        "It has a separate time coverage of 7760–716 cal yr BP and must not be forced onto the isotope or trace time grid."
+      ]
     }
   ]
 }

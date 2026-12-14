@@ -38,6 +38,34 @@ class Case1719Tests(unittest.TestCase):
         )
 
 
+
+    def test_talisman_f11_archive_is_registered_but_not_numerically_compared(self) -> None:
+        registry = json.loads(
+            (ROOT / "data/independent_reconstruction_registry.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        f11 = next(row for row in registry["records"] if row["id"] == "TALISMAN_F11_TAN_2024")
+        self.assertEqual(
+            f11["comparability"]["numeric_status"],
+            "RAW_SERIES_ARCHIVED_NUMERIC_COMPARISON_NOT_RUN",
+        )
+        self.assertIn("ARCHIVED_HASH_VERIFIED", f11["source_status"])
+
+        datasets = json.loads((ROOT / "data/dataset_registry.json").read_text(encoding="utf-8"))
+        ids = {row["dataset_id"] for row in datasets["datasets"]}
+        self.assertTrue({
+            "UZPAC-TALISMAN-F11-ISOTOPES-TAN2024",
+            "UZPAC-TALISMAN-F11-TRACE-TAN2024",
+            "UZPAC-TALISMAN-F11-PUBLISHED-DROUGHT-INDEX-TAN2024",
+        }.issubset(ids))
+        derived = next(
+            row for row in datasets["datasets"]
+            if row["dataset_id"] == "UZPAC-TALISMAN-F11-PUBLISHED-DROUGHT-INDEX-TAN2024"
+        )
+        self.assertEqual(derived["provenance_class"], "RECONSTRUCTED")
+        self.assertIn("not an independent fourth proxy", " ".join(derived["known_issues"]))
+
     def test_talisman_f11_f2_files_are_separated(self) -> None:
         registry = json.loads(
             (ROOT / "data/independent_reconstruction_registry.json").read_text(

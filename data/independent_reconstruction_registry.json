@@ -60,7 +60,7 @@
         "spatial_match": "REGIONAL_NOT_SITE_MATCHED",
         "season_match": "PARTIAL; Talisman is winter/spring precipitation dominated; Kesang has a different dominant precipitation season.",
         "time_overlap": "Potential Holocene overlap with existing Kesang/Tonnel'naya series; exact common interval and age uncertainty have not been computed.",
-        "numeric_status": "NOT_RUN_RAW_SERIES_NOT_INGESTED",
+        "numeric_status": "RAW_SERIES_ARCHIVED_NUMERIC_COMPARISON_NOT_RUN",
         "limitations": [
           "PC1 drought index is not precipitation in mm or temperature in degrees C.",
           "d18O is an isotope proxy and requires archive-specific interpretation.",
@@ -68,10 +68,14 @@
           "Do not pool with eastern Central Asian summer-precipitation records without a proxy-system model.",
           "The three F11 files have different NOAA coverage: F11_iso 7774–656, F11_trace 7763–717, and F11_drought 7760–716 cal yr BP; do not treat them as one identical time grid.",
           "F11_drought is a derived PCA drought index based on δ18O, δ13C and Sr/Ca, not an independent fourth proxy or direct precipitation in mm.",
-          "The F2 isotope file belongs to a second stalagmite in the same cave and is catalogued separately; it is not part of the F11 series."
+          "The F2 isotope file belongs to a second stalagmite in the same cave and is catalogued separately; it is not part of the F11 series.",
+          "NOAA 2024 raw F11 isotope, Sr/Ca trace and published derived drought-index files are archived under data/external_sources/talisman2024/ with original and compressed SHA-256 hashes.",
+          "The F11 isotope file contains 2001 observations; 33 observations have exact U-Th horizon depth matches with marginal 2σ. The remaining 1968 observations do not receive interpolated 2σ values.",
+          "The 2021 legacy source and 2024 source share 1458 age points but differ in at least one isotope value at 106 points; source versions remain separate.",
+          "The full COPRA age-model posterior remains unavailable; the 33 marginal U-Th 2σ values do not provide cross-depth covariance."
         ]
       },
-      "source_status": "PAPER_AND_NOAA_METADATA_REVIEWED_RAW_SERIES_NOT_INGESTED"
+      "source_status": "NOAA_RAW_FILES_ARCHIVED_HASH_VERIFIED_NORMALIZED_COMPARISON_PENDING"
     },
     {
       "id": "ULUU_TOO_WOLFF_2017",
@@ -269,5 +273,5 @@
       "source_status": "PAPER_AND_NOAA_METADATA_REVIEWED_RAW_SERIES_NOT_INGESTED"
     }
   ],
-  "interpretation": "Four archive records at three regional sites are catalogued: Talisman Cave F11 and F2 (two stalagmites from the same cave), Uluu-Too Cave, and Lake Son Kol. F11 is the primary high-resolution Talisman record; F2 is within-cave replication, not an independent spatial site. Uluu-Too's near-coincident coordinates remain unresolved for spatial independence. Lake Son Kol is a distinct high-alpine lake-sediment archive. Their different archive types, seasonal sensitivities and spatial settings are retained. Metadata support qualitative context only; no numerical comparison has been run because raw series and full age-model uncertainty ensembles have not been ingested and harmonized."
+  "interpretation": "Four archive records at three regional comparator sites are catalogued. Talisman F11 NOAA 2024 isotope, Sr/Ca and published derived drought-index source files are archived with hashes; numeric comparison and common-grid harmonization remain pending. Talisman F11 and F2 are two stalagmites from the same cave, not independent spatial sites. Uluu-Too's near-coincident coordinates remain unresolved for spatial independence. Lake Son Kol is a distinct high-alpine lake-sediment archive. Archive type, seasonal sensitivity and spatial setting remain separate. No numeric composite or transfer-function calibration is authorized."
 }
