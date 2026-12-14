@@ -349,6 +349,7 @@ def historical_anomalies_csv(result: dict[str, Any]) -> str:
     """Export anomaly rows with repeatable site, coordinate, grid and source provenance."""
     provenance_fields = [
         "site_id", "site_name", "latitude", "longitude",
+        "coordinate_crs", "coordinate_units",
         "coordinate_source", "coordinate_status", "coordinate_precision_m",
         "requested_latitude", "requested_longitude",
         "era5_grid_latitude", "era5_grid_longitude", "grid_selection",
