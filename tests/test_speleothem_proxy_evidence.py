@@ -60,7 +60,7 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
             for row in records
         ))
         self.assertTrue(all(
-            row["age_uncertainty_status"] == "NO_CHRONOLOGY_HORIZONS"
+            row["age_uncertainty_status"] == "NO_DATED_HORIZON_TABLE_AVAILABLE"
             and row["age_uncertainty_2sigma_years"] is None
             for row in records if row["core_id"] == "KS08-6"
         ))
@@ -75,7 +75,7 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
             "BRACKET_CROSSES_HIATUS",
             "AT_HIATUS_BOUNDARY",
             "OUTSIDE_DATED_HORIZON_RANGE",
-            "NO_CHRONOLOGY_HORIZONS",
+            "NO_DATED_HORIZON_TABLE_AVAILABLE",
         }
         for row in records:
             self.assertIn(row["age_uncertainty_status"], allowed)
@@ -87,7 +87,7 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
                     "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH",
                 )
             if row["core_id"] == "KS08-6":
-                self.assertEqual(row["age_uncertainty_status"], "NO_CHRONOLOGY_HORIZONS")
+                self.assertEqual(row["age_uncertainty_status"], "NO_DATED_HORIZON_TABLE_AVAILABLE")
                 self.assertIsNone(uncertainty)
             if row["age_uncertainty_status"] == "BRACKETED_NO_UNCERTAINTY_PROPAGATION":
                 self.assertIsNone(uncertainty)
