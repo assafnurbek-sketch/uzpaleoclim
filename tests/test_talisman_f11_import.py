@@ -30,6 +30,7 @@ class TalismanF11ImportTests(unittest.TestCase):
         self.assertEqual(len(horizons), 1)
         self.assertEqual(horizons[0]["age_corr_BP1950"], 755.0)
         self.assertEqual(horizons[0]["age_corr_2s_yr"], 9.0)
+        self.assertNotIn("date_used", horizons[0])
 
     def test_gzip_round_trip_preserves_exact_source_bytes(self):
         source = b"# source\n## age\tage,,,calendar year before present\nage\n1000\n"

@@ -117,9 +117,8 @@ def parse_chronology_horizons(lines: list[str]) -> list[dict[str, Any]]:
         horizons.append({
             "sample_id": match.group(1),
             "depth_top_mm": float(values[0]),
-            "age_corr_BP1950": float(values[17]),
-            "age_corr_2s_yr": float(values[18]),
-            "date_used": values[19].lower() == "yes",
+            "age_corr_BP1950": float(values[18]),
+            "age_corr_2s_yr": float(values[19]),
         })
     return horizons
 
@@ -258,13 +257,11 @@ def main() -> None:
     iso_horizons = parsed_by_id["TALISMAN_F11_ISO_2024"][2]
     if len(iso_horizons) != 33:
         raise ValueError(f"Expected 33 F11 U-Th horizons, found {len(iso_horizons)}")
-    if not all(item["date_used"] for item in iso_horizons):
-        raise ValueError("One or more F11 U-Th horizons are not marked as used.")
     horizon_path = output_dir / "talisman_f11_u_th_horizons.csv"
     with horizon_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(
             handle,
-            fieldnames=["sample_id", "depth_top_mm", "age_corr_BP1950", "age_corr_2s_yr", "date_used"],
+            fieldnames=["sample_id", "depth_top_mm", "age_corr_BP1950", "age_corr_2s_yr"],
         )
         writer.writeheader()
         writer.writerows(iso_horizons)
