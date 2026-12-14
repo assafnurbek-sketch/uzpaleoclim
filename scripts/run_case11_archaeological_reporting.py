@@ -17,7 +17,6 @@ from uzpac.api.evidence_analysis import build_data_analysis, build_ml_readiness,
 from uzpac.api.calibration_validation import build_calibration_validation_report
 
 ROOT=Path(__file__).resolve().parents[1]
-DEFAULT_SITE_IDS=("uzpac_site_001","uzpac_site_002")
 INPUTS=("data/archaeological_evidence_catalog.json","schemas/archaeological_evidence_catalog.schema.json","data/uzb_archaeological_sites.json","data/archaeological_regions.json","data/dataset_registry.json","data/formula_registry.json","data/calibration_registry.json","data/oasis_comparison_registry.json","data/axsikent_era5_1950_2025.csv","data/qanqa_era5_1950_2025.csv","docs/phase8_archaeological_evidence_inventory_2026-12-12.md","DATA_GOVERNANCE.md","uzpac/api/evidence_analysis.py","uzpac/api/calibration_validation.py","scripts/run_case11_archaeological_reporting.py",".github/workflows/scientific-validation.yml")
 def sha(path:Path)->str:
  h=hashlib.sha256()
@@ -43,9 +42,11 @@ def climate_inventory(root:Path,rel:str)->dict[str,Any]:
   for c in cols:
    if row.get(c) is None or not str(row.get(c,"")).strip(): missing[c]+=1  # noqa: E701, E702
  return {"path":rel,"status":"PRESENT_PROVENANCE_REVIEW_REQUIRED","provenance_class":"MODELLED","columns":cols,"rows":len(rows),"coverage_years":{"start":min(years),"end":max(years)} if years else None,"missing_values_by_column":missing,"sha256":sha(p),"interpretation":"Annual gridded modern climate context only; source lineage requires review; not archaeological evidence."}  # noqa: E701, E702
-def build_report(root:Path=ROOT,*,start_ce:int=300,end_ce:int=400,site_ids:tuple[str,...]|list[str]=DEFAULT_SITE_IDS,commit_sha:str|None=None,branch:str|None=None,run_id:str|None=None,started_at_utc:str|None=None)->dict[str,Any]:
+def build_report(root:Path=ROOT,*,start_ce:int|None=None,end_ce:int|None=None,site_ids:tuple[str,...]|list[str]|None=None,commit_sha:str|None=None,branch:str|None=None,run_id:str|None=None,started_at_utc:str|None=None)->dict[str,Any]:
  root=root.resolve()
+ if start_ce is None or end_ce is None: raise ValueError("start_ce and end_ce must be explicitly supplied; no default period is used.")  # noqa: E701, E702
  if type(start_ce)is not int or type(end_ce)is not int or start_ce>end_ce: raise ValueError("A valid inclusive CE interval is required.")  # noqa: E701, E702
+ if site_ids is None: raise ValueError("site_ids must be explicitly supplied; no default site is used.")  # noqa: E701, E702
  ids=tuple(site_ids)
  if not ids or len(ids)!=len(set(ids)): raise ValueError("site_ids must be non-empty and unique.")  # noqa: E701, E702
  catalog=read_json(root,"data/archaeological_evidence_catalog.json"); schema=read_json(root,"schemas/archaeological_evidence_catalog.schema.json"); registry=read_json(root,"data/uzb_archaeological_sites.json")  # noqa: E701, E702
@@ -99,7 +100,7 @@ def write_bundle(report:dict[str,Any],out:Path)->dict[str,Any]:
  (out/"sha256_manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2,sort_keys=True)+"\n",encoding="utf-8")
  return manifest
 def main()->int:
- p=argparse.ArgumentParser(description=__doc__); p.add_argument("--output-dir",type=Path,required=True); p.add_argument("--start-ce",type=int,default=300); p.add_argument("--end-ce",type=int,default=400); p.add_argument("--site-ids",nargs="+",default=list(DEFAULT_SITE_IDS)); a=p.parse_args()  # noqa: E701, E702
+ p=argparse.ArgumentParser(description=__doc__); p.add_argument("--output-dir",type=Path,required=True); p.add_argument("--start-ce",type=int,required=True); p.add_argument("--end-ce",type=int,required=True); p.add_argument("--site-ids",nargs="+",required=True); a=p.parse_args()  # noqa: E701, E702
  r=build_report(start_ce=a.start_ce,end_ce=a.end_ce,site_ids=a.site_ids); manifest=write_bundle(r,a.output_dir)  # noqa: E701, E702
  print(f"UzPaC report {r['overall_status']}; archaeology {r['analyses']['archaeological_site_integration']['status']}; {len(manifest['inputs'])} input and {len(manifest['outputs'])} output hashes.")  # noqa: E701, E702
  return 0
