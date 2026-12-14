@@ -77,6 +77,16 @@ def test_tree_ring_registry_has_per_file_noaa_metadata_but_keeps_climate_gate_cl
     assert any(item["elevation_m"] is None for item in metadata["chronologies"])
 
 
+def test_ton_temporal_coverage_distinguishes_ton1_from_ton2() -> None:
+    root = Path(__file__).resolve().parents[1]
+    registry = json.loads((root / "data" / "dataset_registry.json").read_text(encoding="utf-8"))
+    rows = {item["dataset_id"]: item for item in registry["datasets"]}
+    assert rows["UZPAC-TON1-PROXY"]["temporal_coverage"]["calendar_year_ce_max"] == -6019
+    assert rows["UZPAC-TON1-D13C"]["temporal_coverage"]["calendar_year_ce_max"] == -6019
+    assert rows["UZPAC-TON2-PROXY"]["temporal_coverage"]["calendar_year_ce_max"] == 2008
+    assert rows["UZPAC-TON2-D13C"]["temporal_coverage"]["calendar_year_ce_max"] == 2008
+
+
 def test_reanalysis_is_not_station_observation() -> None:
     status, findings = classify_dataset(
         {"dataset_id": "ERA5-AXSIKENT-ANNUAL", "known_issues": []}
