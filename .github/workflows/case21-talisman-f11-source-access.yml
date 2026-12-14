@@ -1,0 +1,39 @@
+name: Case 21 Talisman F11 source-access audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/audit_talisman_f11_source_access.py"
+      - "tests/test_talisman_source_access_audit.py"
+      - ".github/workflows/case21-talisman-f11-source-access.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-access-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Test source parser
+        run: python -m unittest discover -s tests -p "test_talisman_source_access_audit.py" -v
+
+      - name: Retrieve and inspect published source files
+        run: python scripts/audit_talisman_f11_source_access.py --output-dir artifacts/case21_source_access
+
+      - name: Upload source-access report and exact downloaded payloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: case21-talisman-f11-source-access
+          path: artifacts/case21_source_access/
+          if-no-files-found: error
+          retention-days: 14
