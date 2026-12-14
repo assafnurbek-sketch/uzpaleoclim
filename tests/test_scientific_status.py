@@ -94,6 +94,14 @@ class ScientificStatusReportTests(unittest.TestCase):
             ks08_6["period"]["age_uncertainty_status"],
             "NOT_AVAILABLE_PER_OBSERVATION",
         )
+        self.assertEqual(
+            ks08_6["period"]["age_unit_verification_status"],
+            "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA",
+        )
+        self.assertEqual(
+            ks08_6["period"]["source_copy_integrity_status"],
+            "NOT_VERIFIED",
+        )
 
     def test_formula_categories_are_explicitly_labelled_as_rule_based_triage(self) -> None:
         self.assertIn("rule-based triage", self.report["formula_summary"]["classification_basis"])
