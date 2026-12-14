@@ -1,5 +1,7 @@
-"""Verify synthetic network fallbacks are disabled while source files are preserved."""
+"""Verify synthetic network fallbacks are disabled and quarantined assets are preserved."""
 import ast
+import hashlib
+import json
 import ssl
 import urllib
 import unittest
@@ -13,24 +15,30 @@ NETWORK_MODULES = (
     "site_paleo_analyzer.py",
     "soil_self_healing.py",
 )
-PRESERVED_SOURCE_FILES = (
-    ".cache_era5/39.67_66.99.json",
-    "data/era5_safe_daily_37.26_67.19.json",
-    "data/era5_local_seasonal_37.41_67.15.json",
-    "data/era5_local_master_39.58_64.01.json",
-    "data/era5_master_37.26_67.19.csv",
-    "data/external_sources/glofas_37.26_67.19.json",
-    "data/soil_cache.json",
-    "data/soilgrids_39.75_68.78.json",
-    "data/soilgrids_40.88_71.45.json",
-)
-
-
 class SyntheticFallbackDeactivationTests(unittest.TestCase):
-    def test_candidate_source_files_are_preserved(self):
-        for relative_path in PRESERVED_SOURCE_FILES:
-            with self.subTest(path=relative_path):
-                self.assertTrue((ROOT / relative_path).is_file(), relative_path)
+    def test_quarantined_assets_are_inactive_and_byte_preserved(self):
+        manifest_path = ROOT / "quarantine" / "pr13" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        records = manifest.get("records", [])
+
+        self.assertEqual(manifest.get("count"), 663)
+        self.assertEqual(len(records), manifest.get("count"))
+
+        for record in records:
+            original = ROOT / record["original_path"]
+            quarantined = ROOT / record["quarantine_path"]
+            with self.subTest(path=record["original_path"]):
+                self.assertFalse(original.exists(), "original active path must be inactive")
+                self.assertTrue(quarantined.is_file(), "quarantined copy must exist")
+                self.assertTrue(
+                    quarantined.is_relative_to(ROOT / "quarantine" / "pr13"),
+                    "quarantined asset must remain outside active data paths",
+                )
+                payload = quarantined.read_bytes()
+                git_blob = hashlib.sha1(
+                    f"blob {len(payload)}\\0".encode("ascii") + payload
+                ).hexdigest()
+                self.assertEqual(git_blob, record["git_blob_sha"])
 
     def test_offline_urlopen_helpers_only_call_verified_upstream(self):
         for filename in NETWORK_MODULES:
