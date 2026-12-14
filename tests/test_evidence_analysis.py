@@ -103,6 +103,10 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertTrue(all(row["calendar_year"] == 1 - row["year_astronomical"] for row in result["records"]))
         self.assertTrue(all(row["calendar_year_label"].endswith(" BCE") for row in result["records"]))
 
+    def test_analysis_accepts_oldest_registered_ton1_proxy_year(self):
+        result = build_data_analysis(-132109, -132109)
+        self.assertEqual(result["data_analysis"]["requested_period_ce"], {"start": -132109, "end": -132109})
+        self.assertGreater(result["speleothem_proxy_evidence"]["requested_period_observations"], 0)
     def test_oasis_comparison_uses_open_ended_geography_registry(self):
         result = build_oasis_comparison(1998, 2014)
         self.assertEqual(result["status"], "EVIDENCE_INVENTORY_ONLY")
