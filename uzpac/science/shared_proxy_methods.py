@@ -55,7 +55,12 @@ def interpolate_proxy(values: dict[float, float], sorted_years: list[float], yea
 
 
 def interpolate_forcing(year: float, profile: tuple[tuple[int, float, float], ...]) -> tuple[float, float]:
-    """Linearly interpolate within profile coverage; never extrapolate."""
+    """Interpolate only explicitly supplied non-legacy forcing profiles."""
+    if profile is LEGACY_FORCING_PROFILE or profile == LEGACY_FORCING_PROFILE:
+        raise RuntimeError(
+            "Legacy NATURAL_FORCING is disabled: source identity, units, chronology, "
+            "uncertainty and interpolation justification are unverified."
+        )
     if len(profile) < 2:
         raise ValueError("Forcing profile requires at least two points.")
     years = [point[0] for point in profile]
