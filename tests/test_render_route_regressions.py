@@ -160,7 +160,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
             {"start": 650, "end": 700},
         )
         self.assertEqual(
-            payload["speleothem_proxy_evidence"]["total_source_observations"], 12978
+            payload["speleothem_proxy_evidence"]["total_source_observations"], 18964
         )
 
     def test_analysis_apis_reject_missing_period_instead_of_using_a_default(self):

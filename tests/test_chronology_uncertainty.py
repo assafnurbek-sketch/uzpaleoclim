@@ -59,11 +59,24 @@ class ChronologyUncertaintyTests(unittest.TestCase):
     def test_repository_phase6_audit_includes_ks08_6_raw_only_rows(self):
         repository_root = Path(__file__).resolve().parents[1]
         report = build_report(repository_root)
-        self.assertEqual(report["summary"]["dataset_count"], 10)
-        self.assertEqual(report["summary"]["total_observations"], 12978)
-        self.assertEqual(report["summary"]["observations_with_reported_2sigma_interval"], 169)
-        self.assertEqual(report["summary"]["observations_without_usable_interval"], 12809)
-        self.assertAlmostEqual(report["summary"]["coverage_fraction"], 169 / 12978)
+        self.assertEqual(report["summary"]["dataset_count"], 13)
+        self.assertEqual(report["summary"]["total_observations"], 18964)
+        self.assertEqual(report["summary"]["observations_with_reported_2sigma_interval"], 268)
+        self.assertEqual(report["summary"]["observations_without_usable_interval"], 18696)
+        self.assertAlmostEqual(report["summary"]["coverage_fraction"], 268 / 18964)
+        self.assertEqual(report["proxy_evidence_series_count"], 13)
+        self.assertEqual(report["derived_series_exclusions"][0]["observation_count"], 1762)
+        for source_id, count in (
+            ("TALISMAN_F11_ISO_2024_D18O", 2001),
+            ("TALISMAN_F11_ISO_2024_D13C", 2001),
+            ("TALISMAN_F11_TRACE_2024_SR_CA", 1984),
+        ):
+            item = next(row for row in report["datasets"] if row["source_id"] == source_id)
+            self.assertEqual(item["total_observations"], count)
+            self.assertEqual(item["observations_with_reported_2sigma_interval"], 33)
+            self.assertEqual(item["age_model_method_status"], "PUBLISHED_COPRA_AGE_MODEL_REPORTED_NOT_IMPORTED")
+            self.assertEqual(item["chronology_ensemble_status"], "BLOCKED_FULL_COPRA_POSTERIOR_NOT_IMPORTED; CROSS_DEPTH_COVARIANCE_UNAVAILABLE")
+        self.assertIn("SPELEOTHEM_SR_CA", report["bayesian_hierarchical_readiness"])
         for source_id in ("KESANG_KS08_6_D18O", "KESANG_KS08_6_D13C"):
             item = next(row for row in report["datasets"] if row["source_id"] == source_id)
             self.assertEqual(item["total_observations"], 46)

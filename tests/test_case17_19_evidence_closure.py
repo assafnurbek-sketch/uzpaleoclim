@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.build_speleothem_proxy_evidence import build_proxy_records
 from scripts.run_case17_19_evidence_closure import (
     ROOT,
     build_case18,
@@ -28,15 +29,92 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(case19["scientific_release_status"], "BLOCKED")
         self.assertEqual(case19["scientifically_calibrated_model_count"], 0)
         self.assertEqual(case19["case_status_count"], 19)
+        chronology = case19["chronology_evidence"]
+        proxy_records, _proxy_manifest = build_proxy_records(ROOT)
+        counts = {
+            proxy_id: sum(1 for row in proxy_records if row["proxy_id"] == proxy_id)
+            for proxy_id in {
+                "SPELEOTHEM_DELTA18O",
+                "SPELEOTHEM_DELTA13C",
+                "SPELEOTHEM_SR_CA",
+            }
+        }
         self.assertEqual(
-            case19["chronology_evidence"]["d18o_unique_exact_depth_2sigma_links"],
-            85,
+            chronology["d18o_total_observations"],
+            counts["SPELEOTHEM_DELTA18O"],
         )
         self.assertEqual(
-            case19["chronology_evidence"]["d13c_unique_exact_depth_2sigma_links"],
-            84,
+            chronology["d13c_total_observations"],
+            counts["SPELEOTHEM_DELTA13C"],
+        )
+        self.assertEqual(
+            chronology["sr_ca_total_observations"],
+            counts["SPELEOTHEM_SR_CA"],
+        )
+        self.assertEqual(
+            chronology["sr_ca_unique_exact_depth_2sigma_links"],
+            sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+                if row["proxy_id"] == "SPELEOTHEM_SR_CA"
+            ),
+        )
+        self.assertEqual(chronology["total_proxy_observations"], len(proxy_records))
+        self.assertEqual(
+            chronology["observations_with_reported_2sigma_interval"],
+            sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+            ),
+        )
+        self.assertEqual(chronology["talisman_f11"]["delta18o"]["bracketed_only"], 1893)
+        self.assertEqual(chronology["talisman_f11"]["delta18o"]["outside_range"], 75)
+        self.assertEqual(chronology["talisman_f11"]["derived_drought_index"]["observation_count"], 1762)
+        self.assertEqual(
+            chronology["d18o_unique_exact_depth_2sigma_links"],
+            sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+                if row["proxy_id"] == "SPELEOTHEM_DELTA18O"
+            ),
+        )
+        self.assertEqual(
+            chronology["d13c_unique_exact_depth_2sigma_links"],
+            sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+                if row["proxy_id"] == "SPELEOTHEM_DELTA13C"
+            ),
         )
 
+
+
+    def test_talisman_f11_archive_is_registered_but_not_numerically_compared(self) -> None:
+        registry = json.loads(
+            (ROOT / "data/independent_reconstruction_registry.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        f11 = next(row for row in registry["records"] if row["id"] == "TALISMAN_F11_TAN_2024")
+        self.assertEqual(
+            f11["comparability"]["numeric_status"],
+            "RAW_SERIES_ARCHIVED_NUMERIC_COMPARISON_NOT_RUN",
+        )
+        self.assertIn("ARCHIVED_HASH_VERIFIED", f11["source_status"])
+
+        datasets = json.loads((ROOT / "data/dataset_registry.json").read_text(encoding="utf-8"))
+        ids = {row["dataset_id"] for row in datasets["datasets"]}
+        self.assertTrue({
+            "UZPAC-TALISMAN-F11-ISOTOPES-TAN2024",
+            "UZPAC-TALISMAN-F11-TRACE-TAN2024",
+            "UZPAC-TALISMAN-F11-PUBLISHED-DROUGHT-INDEX-TAN2024",
+        }.issubset(ids))
+        derived = next(
+            row for row in datasets["datasets"]
+            if row["dataset_id"] == "UZPAC-TALISMAN-F11-PUBLISHED-DROUGHT-INDEX-TAN2024"
+        )
+        self.assertEqual(derived["provenance_class"], "RECONSTRUCTED")
+        self.assertIn("not an independent fourth proxy", " ".join(derived["known_issues"]))
 
     def test_talisman_f11_f2_files_are_separated(self) -> None:
         registry = json.loads(
@@ -93,7 +171,7 @@ class Case1719Tests(unittest.TestCase):
             manifest = json.loads(
                 (output / "sha256_manifest.json").read_text(encoding="utf-8")
             )
-            self.assertEqual(len(manifest["source_sha256"]), 13)
+            self.assertEqual(len(manifest["source_sha256"]), 20)
             self.assertEqual(len(manifest["output_sha256"]), 6)
             self.assertTrue(
                 (output / "case19_final_scientific_status.md").is_file()

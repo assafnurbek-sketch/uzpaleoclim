@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "UZPAC-TALISMAN-F11-TAN-2024",
+  "status": "RAW_SOURCE_FILES_VERIFIED_AND_ARCHIVED",
+  "site": {
+    "name": "Talisman Cave",
+    "country": "Kyrgyzstan",
+    "region": "southeastern Fergana Valley",
+    "latitude": 40.39,
+    "longitude": 72.35,
+    "elevation_m": 1486
+  },
+  "archive": "SPELEOTHEM",
+  "age_convention": "cal yr BP; present = 1950 CE",
+  "publication": {
+    "citation": "Tan et al. (2024), PNAS 121, e2321645121",
+    "doi": "10.1073/pnas.2321645121",
+    "dataset_doi": "10.25921/wasd-k028"
+  },
+  "source_files": [
+    {
+      "source_id": "TALISMAN_F11_ISO_2024",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_iso.txt",
+      "source_doi": "10.25921/wasd-k028",
+      "publication_doi": "10.1073/pnas.2321645121",
+      "source_kind": "MEASURED_SPELEOTHEM_ISOTOPES",
+      "license": "CC0-1.0",
+      "raw_sha256": "58ca6b814e094be9d7d7cc649950440366b8146ced633a5d252196c632726530",
+      "raw_byte_count": 58730,
+      "repository_path": "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz",
+      "repository_compression": "gzip; decompression reproduces original NOAA bytes",
+      "repository_sha256": "c4051986cffe3d9a8b44bdb38a8eb3814cf9426116f001471704a8be54a17bef",
+      "repository_byte_count": 22380,
+      "columns": [
+        "depth",
+        "age",
+        "d18O",
+        "d13C"
+      ],
+      "variable_definitions": [
+        {
+          "name": "depth",
+          "definition": "depth,,,millimeter,,speleothems,,,N,"
+        },
+        {
+          "name": "age",
+          "definition": "age,,,calendar year before present,,speleothems,,,N,"
+        },
+        {
+          "name": "d18O",
+          "definition": "delta 18O,calcite,,per mil VPDB,,speleothems,,isotope ratio mass spectrometry,N,error 0.1 per mil"
+        },
+        {
+          "name": "d13C",
+          "definition": "delta 13C,calcite,,per mil VPDB,,speleothems,,isotope ratio mass spectrometry,N,error 0.1 per mil"
+        }
+      ],
+      "observation_count": 2001,
+      "age_range_cal_yr_BP": {
+        "min": 656.0,
+        "max": 7774.0
+      },
+      "depth_range_mm": {
+        "min": 0.0,
+        "max": 200.0
+      },
+      "exact_depth_matches_to_reported_u_th_horizons": 33
+    },
+    {
+      "source_id": "TALISMAN_F11_TRACE_2024",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_trace.txt",
+      "source_doi": "10.25921/wasd-k028",
+      "publication_doi": "10.1073/pnas.2321645121",
+      "source_kind": "MEASURED_SPELEOTHEM_TRACE_ELEMENT",
+      "license": "CC0-1.0",
+      "raw_sha256": "d7f9efa23ef2ab32a5effbe96c326d79be33d090da4aa0b3d9ca640a660e1b15",
+      "raw_byte_count": 48563,
+      "repository_path": "data/external_sources/talisman2024/tan2024-f11_trace.txt.gz",
+      "repository_compression": "gzip; decompression reproduces original NOAA bytes",
+      "repository_sha256": "7c7a9a9d1dffb2cfc45924eefe213d4684a5e5821133bd36c3bc6cf375b469e0",
+      "repository_byte_count": 20812,
+      "columns": [
+        "depth",
+        "age",
+        "Sr/Ca"
+      ],
+      "variable_definitions": [
+        {
+          "name": "depth",
+          "definition": "depth,,,millimeter,,speleothems,,,N,"
+        },
+        {
+          "name": "age",
+          "definition": "age,,,calendar year before present,,speleothems,,,N,"
+        },
+        {
+          "name": "Sr/Ca",
+          "definition": "strontium/calcium,calcite,,dimensionless,,speleothems,,x-ray fluorescence spectroscopy,N,"
+        }
+      ],
+      "observation_count": 1984,
+      "age_range_cal_yr_BP": {
+        "min": 717.0,
+        "max": 7763.0
+      },
+      "depth_range_mm": {
+        "min": 0.1,
+        "max": 198.4
+      },
+      "exact_depth_matches_to_reported_u_th_horizons": 33
+    },
+    {
+      "source_id": "TALISMAN_F11_DROUGHT_2024",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_drought.txt",
+      "source_doi": "10.25921/wasd-k028",
+      "publication_doi": "10.1073/pnas.2321645121",
+      "source_kind": "PUBLISHED_DERIVED_PCA_INDEX",
+      "license": "CC0-1.0",
+      "raw_sha256": "76b929eb16aeadef59defd80253a107061c8ce7105a3f83254c0a55f78d84560",
+      "raw_byte_count": 46641,
+      "repository_path": "data/external_sources/talisman2024/tan2024-f11_drought.txt.gz",
+      "repository_compression": "gzip; decompression reproduces original NOAA bytes",
+      "repository_sha256": "ae4545a69b3c911f489addce0bf01931e9a3335288cba10f6e255802c4f5a313",
+      "repository_byte_count": 19759,
+      "columns": [
+        "age",
+        "drought_index",
+        "detrended_drought_index"
+      ],
+      "variable_definitions": [
+        {
+          "name": "age",
+          "definition": "age,,,calendar year before present,,speleothems,,,N,"
+        },
+        {
+          "name": "drought_index",
+          "definition": "standardized precipitation index,,,dimensionless,,speleothems,,,N,"
+        },
+        {
+          "name": "detrended_drought_index",
+          "definition": "standardized precipitation index,,,dimensionless,,speleothems,detrended,,N,reference period: 7760-716 yr BP"
+        }
+      ],
+      "observation_count": 1762,
+      "age_range_cal_yr_BP": {
+        "min": 716.0,
+        "max": 7760.0
+      },
+      "depth_range_mm": null,
+      "exact_depth_matches_to_reported_u_th_horizons": null
+    }
+  ],
+  "chronology": {
+    "method_reported_in_publication": "COPRA age modelling with 5000 Monte Carlo simulations",
+    "noaa_Age_Model_Method_field": "EMPTY",
+    "u_th_horizon_count": 33,
+    "horizon_uncertainty": "Source-reported marginal 2σ age_corr_2s_yr at dated horizons only",
+    "horizon_table_path": "talisman_f11_u_th_horizons.csv",
+    "full_copra_age_model_posterior": "NOT_IMPORTED",
+    "supplementary_posterior_file_access": "HTTP_403_NOT_RETRIEVED",
+    "per_observation_uncertainty_policy": "2σ is linked only to an exact depth match; no age or uncertainty is interpolated to other samples.",
+    "isotope_observations_with_exact_horizon_depth": 33,
+    "isotope_observations_without_exact_horizon_depth": 1968
+  },
+  "legacy_version_comparison": {
+    "source_id": "TALISMAN_F11_ISO_2021_LEGACY",
+    "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/talisman2021f11iso-noaa.txt",
+    "dataset_doi": "10.25921/madb-xf09",
+    "publication_doi": "10.1016/j.scib.2020.10.011",
+    "raw_sha256": "c9b94367f780b995febc71b8d42c52a3b637d6dae27f8f904a2a11643c7cc353",
+    "legacy_observations": 1458,
+    "matching_age_points": 1458,
+    "d18O_exact_value_matches": 1355,
+    "d13C_exact_value_matches": 1354,
+    "both_isotopes_exact_matches": 1352,
+    "at_least_one_isotope_value_differs": 106,
+    "mean_absolute_difference_d18O_permil": 0.02198216735253772,
+    "max_absolute_difference_d18O_permil": 1.42,
+    "mean_absolute_difference_d13C_permil": 0.025267489711934158,
+    "max_absolute_difference_d13C_permil": 2.6799999999999997,
+    "policy": "VERSIONS_RETAINED_SEPARATELY_NO_VALUE_MERGING"
+  },
+  "interpretation_limits": [
+    "δ18O and δ13C are measured isotope ratios in per mil VPDB, not direct temperature or precipitation measurements.",
+    "Sr/Ca is retained as a trace-element ratio; it is not converted to rainfall or temperature.",
+    "The published drought index is a derived PCA index and is not an independent raw proxy or precipitation in mm.",
+    "Talisman Cave is a regional comparator in Kyrgyzstan, not an Axsikent or Qanqa archaeological-site measurement.",
+    "The 2021 and 2024 F11 source versions are kept separate because values differ at some identical age points.",
+    "The published COPRA posterior is not present in the imported NOAA files; the 33 marginal horizon uncertainties do not supply cross-depth covariance."
+  ],
+  "synthetic_values_created": false,
+  "interpolation_performed": false,
+  "climate_variable_conversion_performed": false
+}

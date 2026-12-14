@@ -41,7 +41,21 @@ def fixtures():
         "scientifically_validated_model_count": 0,
         "case14_instrumental_calibration": {},
         "case15_independent_validation": {},
-        "case16_uncertainty_and_pseudoproxy": {},
+        "case16_uncertainty_and_pseudoproxy": {
+            "chronology_summary": {
+                "dataset_count": 13,
+                "total_observations": 18964,
+                "observations_with_reported_2sigma_interval": 268,
+                "coverage_fraction": 268 / 18964,
+            },
+            "bayesian_readiness": {
+                "SPELEOTHEM_D18O": "BLOCKED",
+                "SPELEOTHEM_D13C": "BLOCKED",
+                "SPELEOTHEM_SR_CA": "BLOCKED",
+            },
+            "pseudoproxy_scenario_count": 54,
+            "pseudoproxy_interval_coverage_90_range": [0.0578, 0.5718],
+        },
         "release_blockers": ["No validated model."],
     }
     case17 = {
@@ -75,7 +89,7 @@ def fixtures():
         "release_blockers": ["Scientific approval is absent."],
     }
     f11 = {
-        "status": "SOURCE_METADATA_ONLY_RAW_INGESTION_PENDING",
+        "status": "SOURCE_VERIFIED_RAW_FILES_ARCHIVED_COMPARISON_PENDING",
         "archive": {
             "archive_id": "UZPAC-ARCHIVE-TALISMAN-F11",
             "spatial_role": "REGIONAL_PROXY_ARCHIVE_NOT_ARCHAEOLOGICAL_SITE",
@@ -90,7 +104,10 @@ def fixtures():
             "first_year_bp": 7774,
             "last_year_bp": 656,
             "evidence_class": "PROXY",
-            "native_units": "NOT_VERIFIED",
+            "native_units": "δ18O and δ13C: per mil VPDB",
+            "observation_count": 2001,
+            "age_range_cal_yr_BP": "656–7774",
+            "exact_depth_matches_to_reported_u_th_horizons": 33,
         }],
     }
     return case11, case14, case17, case18, case19, f11

@@ -36,7 +36,7 @@ class ChronologyEvidenceResolutionTests(unittest.TestCase):
     def test_ks08_6_is_reported_without_invented_horizon_links(self):
         repository_root = Path(__file__).resolve().parents[1]
         report = run(repository_root)
-        self.assertEqual(len(report["datasets"]), 10)
+        self.assertEqual(len(report["datasets"]), 13)
         for source_id in ("KESANG_KS08_6_D18O", "KESANG_KS08_6_D13C"):
             item = next(row for row in report["datasets"] if row["source_id"] == source_id)
             self.assertEqual(item["sample_count"], 46)
@@ -56,6 +56,23 @@ class ChronologyEvidenceResolutionTests(unittest.TestCase):
             self.assertEqual(item["source_copy_integrity_status"], "NOT_BYTE_COMPARED_TO_NOAA_ORIGINAL")
             self.assertEqual(item["assessments"], [])
         self.assertIn("No structured horizon table", render(report))
+        self.assertEqual(report["proxy_evidence_series_count"], 13)
+        self.assertEqual(report["derived_series_exclusions"][0]["observation_count"], 1762)
+        expected = {
+            "TALISMAN_F11_ISO_2024_D18O": (2001, 33, 1893, 75),
+            "TALISMAN_F11_ISO_2024_D13C": (2001, 33, 1893, 75),
+            "TALISMAN_F11_TRACE_2024_SR_CA": (1984, 33, 1893, 58),
+        }
+        for source_id, values in expected.items():
+            row = next(item for item in report["datasets"] if item["source_id"] == source_id)
+            self.assertEqual((
+                row["sample_count"],
+                row["status_counts"]["DIRECT_DATED_HORIZON"],
+                row["status_counts"]["BRACKETED_NO_UNCERTAINTY_PROPAGATION"],
+                row["status_counts"]["OUTSIDE_DATED_HORIZON_RANGE"],
+            ), values)
+            self.assertEqual(row["sample_depth_link_status"], "CLASSIFIED_FROM_ARCHIVED_NOAA_RAW_SOURCE")
+            self.assertEqual(row["age_model_method_status"], "PUBLISHED_COPRA_AGE_MODEL_REPORTED_NOT_IMPORTED")
 
     def test_clean_age_matches_noaa_in_native_source_units(self):
         self.assertTrue(_same_age_in_source_units("3.57", 3.57))

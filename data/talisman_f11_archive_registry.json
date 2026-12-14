@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_id": "uzpac_talisman_f11_archive",
-  "status": "SOURCE_METADATA_ONLY_RAW_INGESTION_PENDING",
+  "status": "SOURCE_VERIFIED_RAW_FILES_ARCHIVED_COMPARISON_PENDING",
   "archive": {
     "archive_id": "UZPAC-ARCHIVE-TALISMAN-F11",
     "archive_type": "speleothem",
@@ -26,26 +26,28 @@
     "dataset_doi": "10.25921/wasd-k028",
     "publication": "Tan et al. (2024), PNAS 121, e2321645121",
     "publication_doi": "10.1073/pnas.2321645121",
-    "license": "NOAA catalog metadata reports CC0 1.0; verify file-level terms at retrieval",
-    "retrieval_status": "NOT_YET_RETRIEVED_IN_THIS_REPOSITORY"
+    "license": "CC0-1.0 (as recorded in NOAA source-file metadata and the verified source manifest)",
+    "retrieval_status": "RAW_FILES_RETRIEVED_HASH_VERIFIED_AND_ARCHIVED",
+    "source_manifest_path": "data/external_sources/talisman2024/source_manifest.json",
+    "source_file_count": 3
   },
   "chronology": {
-    "method": "Uranium-Thorium",
+    "method": "Uranium-Thorium dated horizons; Tan et al. (2024) report COPRA age modelling with 5,000 Monte Carlo simulations.",
     "dated_horizon_count_reported": 33,
     "age_field": "age_corr_BP1950",
     "age_unit": "calendar year before present",
     "bp_reference_year": 1950,
     "uncertainty_field": "age_corr_2s_yr",
     "uncertainty_unit": "years, marginal 2σ at dated horizons",
-    "per_observation_age_uncertainty": "NOT_AVAILABLE_FROM_THIS_TABLE_ALONE",
-    "age_model_posterior": "NOT_PROVIDED_BY_THIS_REGISTRY",
-    "chronology_review_status": "PENDING"
+    "per_observation_age_uncertainty": "NOT_AVAILABLE_EXCEPT_SOURCE_REPORTED_MARGINAL_2SIGMA_AT_33_EXACT_DEPTH_MATCHES; NO_INTERPOLATION",
+    "age_model_posterior": "NOT_IMPORTED; supplementary workbook access returned HTTP 403.",
+    "chronology_review_status": "SOURCE_HORIZONS_VERIFIED_FULL_POSTERIOR_NOT_AVAILABLE"
   },
   "series": [
     {
       "series_id": "F11_iso",
-      "file": "tan2024-f11_iso.txt",
-      "expected_path": "data/raw/talisman_f11/tan2024-f11_iso.txt",
+      "file": "tan2024-f11_iso.txt.gz",
+      "expected_path": "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz",
       "first_year_bp": 7774,
       "last_year_bp": 656,
       "time_unit": "calendar year before present",
@@ -53,37 +55,76 @@
         "d18O",
         "d13C"
       ],
-      "native_units": "NOT_VERIFIED_FROM_PRESERVED_RAW_HEADER",
+      "native_units": "δ18O and δ13C: per mil VPDB; depth: mm; age: cal yr BP (BP=1950 CE); NOAA reports analytical error 0.1 per mil for each isotope.",
       "evidence_class": "PROXY",
-      "interpretation_limit": "Stable-isotope proxy evidence; not direct temperature or precipitation measurements."
+      "interpretation_limit": "Stable-isotope proxy evidence; not direct temperature or precipitation measurements.",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_iso.txt",
+      "source_id": "TALISMAN_F11_ISO_2024",
+      "raw_sha256": "58ca6b814e094be9d7d7cc649950440366b8146ced633a5d252196c632726530",
+      "repository_sha256": "c4051986cffe3d9a8b44bdb38a8eb3814cf9426116f001471704a8be54a17bef",
+      "observation_count": 2001,
+      "age_range_cal_yr_BP": {
+        "min": 656,
+        "max": 7774
+      },
+      "depth_range_mm": {
+        "min": 0,
+        "max": 200
+      },
+      "exact_depth_matches_to_reported_u_th_horizons": 33
     },
     {
       "series_id": "F11_trace",
-      "file": "tan2024-f11_trace.txt",
-      "expected_path": "data/raw/talisman_f11/tan2024-f11_trace.txt",
+      "file": "tan2024-f11_trace.txt.gz",
+      "expected_path": "data/external_sources/talisman2024/tan2024-f11_trace.txt.gz",
       "first_year_bp": 7763,
       "last_year_bp": 717,
       "time_unit": "calendar year before present",
       "published_variables": [
         "trace elements; Sr/Ca reported in the publication"
       ],
-      "native_units": "NOT_VERIFIED_FROM_PRESERVED_RAW_HEADER",
+      "native_units": "Sr/Ca: dimensionless; depth: mm; age: cal yr BP (BP=1950 CE); measured by X-ray fluorescence spectroscopy.",
       "evidence_class": "PROXY",
-      "interpretation_limit": "Trace-element proxy evidence; no direct temperature or precipitation conversion."
+      "interpretation_limit": "Trace-element proxy evidence; no direct temperature or precipitation conversion.",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_trace.txt",
+      "source_id": "TALISMAN_F11_TRACE_2024",
+      "raw_sha256": "d7f9efa23ef2ab32a5effbe96c326d79be33d090da4aa0b3d9ca640a660e1b15",
+      "repository_sha256": "7c7a9a9d1dffb2cfc45924eefe213d4684a5e5821133bd36c3bc6cf375b469e0",
+      "observation_count": 1984,
+      "age_range_cal_yr_BP": {
+        "min": 717,
+        "max": 7763
+      },
+      "depth_range_mm": {
+        "min": 0.1,
+        "max": 198.4
+      },
+      "exact_depth_matches_to_reported_u_th_horizons": 33
     },
     {
       "series_id": "F11_drought",
-      "file": "tan2024-f11_drought.txt",
-      "expected_path": "data/raw/talisman_f11/tan2024-f11_drought.txt",
+      "file": "tan2024-f11_drought.txt.gz",
+      "expected_path": "data/external_sources/talisman2024/tan2024-f11_drought.txt.gz",
       "first_year_bp": 7760,
       "last_year_bp": 716,
       "time_unit": "calendar year before present",
       "published_variables": [
         "published derived drought/PCA index"
       ],
-      "native_units": "NOT_VERIFIED_FROM_PRESERVED_RAW_HEADER",
+      "native_units": "Published standardized precipitation/drought PCA index: dimensionless; age: cal yr BP (BP=1950 CE); derived, not an independent raw proxy and not precipitation in mm.",
       "evidence_class": "DERIVED",
-      "interpretation_limit": "Keep separate from raw isotope and trace-element series; not an independent fourth proxy and not precipitation in mm."
+      "interpretation_limit": "Keep separate from raw isotope and trace-element series; not an independent fourth proxy and not precipitation in mm.",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/tan2024/tan2024-f11_drought.txt",
+      "source_id": "TALISMAN_F11_DROUGHT_2024",
+      "raw_sha256": "76b929eb16aeadef59defd80253a107061c8ce7105a3f83254c0a55f78d84560",
+      "repository_sha256": "ae4545a69b3c911f489addce0bf01931e9a3335288cba10f6e255802c4f5a313",
+      "observation_count": 1762,
+      "age_range_cal_yr_BP": {
+        "min": 716,
+        "max": 7760
+      },
+      "depth_range_mm": null,
+      "exact_depth_matches_to_reported_u_th_horizons": null
     }
   ],
   "policy": {
@@ -92,6 +133,28 @@
     "infer_missing_units": false,
     "assign_horizon_ages_to_observations": false,
     "climate_conversion_allowed": false,
-    "archaeological_site_linking_allowed": false
+    "archaeological_site_linking_allowed": false,
+    "source_manifest_path": "data/external_sources/talisman2024/source_manifest.json",
+    "noaa_raw_bytes_sha256_verified": true,
+    "repository_archives_are_gzip_round_trip_verified": true,
+    "no_interpolation_or_climate_conversion": true
+  },
+  "version_comparison": {
+    "source_id": "TALISMAN_F11_ISO_2021_LEGACY",
+    "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/kyrgyzstan/talisman2021f11iso-noaa.txt",
+    "dataset_doi": "10.25921/madb-xf09",
+    "publication_doi": "10.1016/j.scib.2020.10.011",
+    "raw_sha256": "c9b94367f780b995febc71b8d42c52a3b637d6dae27f8f904a2a11643c7cc353",
+    "legacy_observations": 1458,
+    "matching_age_points": 1458,
+    "d18O_exact_value_matches": 1355,
+    "d13C_exact_value_matches": 1354,
+    "both_isotopes_exact_matches": 1352,
+    "at_least_one_isotope_value_differs": 106,
+    "mean_absolute_difference_d18O_permil": 0.02198216735253772,
+    "max_absolute_difference_d18O_permil": 1.42,
+    "mean_absolute_difference_d13C_permil": 0.025267489711934158,
+    "max_absolute_difference_d13C_permil": 2.6799999999999997,
+    "policy": "VERSIONS_RETAINED_SEPARATELY_NO_VALUE_MERGING"
   }
 }
