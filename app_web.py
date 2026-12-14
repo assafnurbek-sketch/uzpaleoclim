@@ -532,7 +532,7 @@ function initUzpSidebarAndInfo() {
         items: [
           "<strong>1. NOAA Paleoclimate Archives:</strong> Central Asian cave speleothems, Tien Shan tree rings, Guliya ice core, and solar/volcanic forcing; coverage depends on the selected period and available source records.",
           "<strong>2. Copernicus ERA5-Land:</strong> Winter, Spring, Summer, and Autumn T_min, T_mean, T_max, and heatwave/cold-spell extremes.",
-          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and soil fertility scores (0–100) across oases and basins.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> River discharge (m³/s) and modelled modern-soil properties (SOC, clay/sand, pH); not a validated fertility score across oases and basins.",
           "<strong>4. FAO EcoCrop:</strong> Crop suitability modeling for Wheat, Barley, Millet, Rice, and Cotton under reconstructed climate regimes.",
           "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Anthropogenic greenhouse gas emissions (CO₂, CH₄, N₂O) for modern and scenario climate attribution.",
           "<strong>6. OpenStreetMap &amp; Wikidata:</strong> Georeferenced coordinates and oasis metadata for 220 archaeological sites in Uzbekistan."
@@ -670,7 +670,7 @@ initUzpSidebarAndInfo();
     </div>
     <div class="feat-card">
       <h4 data-t="f3_t">3. Self-Healing Tuproq &amp; Daryo Havzasi</h4>
-      <p data-t="f3_d">ISRIC SoilGrids 2.0 tuproq boniteti (0–100) va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.</p>
+      <p data-t="f3_d">ISRIC SoilGrids 2.0 zamonaviy tuproq xususiyatlarining model prognozi (SOC, loy/qum, pH); bonitet emas va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.</p>
     </div>
     <div class="feat-card">
       <h4 data-t="f4_t">4. Ochiq Yodgorliklar Bazasi &amp; Qiyoslash</h4>
@@ -799,7 +799,7 @@ initUzpSidebarAndInfo();
   <div class="header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
     <div>
       <h1 data-t="an_title">UzPaC — Yagona Paleoiqlim, 4 Fasl va Agroekologiya Platformasi</h1>
-      <p data-t="an_sub">Multi-Proxy (Speleotem + Tyan-Shan daraxt halqalari + Guliya muz o'zagi + Quyosh/Vulqon) • Top-3 ML Ansambl • ERA5-Land 4 Fasl • Self-Healing SoilGrids &amp; GloFAS</p>
+      <p data-t="an_sub">Multi-Proxy (Speleotem + Tyan-Shan daraxt halqalari + Guliya muz o'zagi + Quyosh/Vulqon) • Top-3 ML Ansambl • ERA5-Land 4 Fasl • SoilGrids modelled soil properties &amp; GloFAS</p>
     </div>
     <button class="back-btn" onclick="showWelcome()" data-t="btn_welcome">← Tanishuv sahifasi</button>
   </div>
@@ -1459,7 +1459,7 @@ initUzpSidebarAndInfo();
         <table>
           <thead>
             <tr>
-              <th data-t="ct_site">Yodgorlik</th><th data-t="ct_soil">Tuproq boniteti</th><th data-t="ct_t">O'rtacha Havo T</th>
+              <th data-t="ct_site">Yodgorlik</th><th data-t="ct_soil">SoilGrids model prognozi</th><th data-t="ct_t">O'rtacha Havo T</th>
               <th data-t="ct_feels">His qilinadigan T</th><th data-t="ct_w">Qish (Min / O'rt)</th><th data-t="ct_sp">Bahor O'rt</th>
               <th data-t="ct_su">Yoz (O'rt / Max)</th><th data-t="ct_au">Kuz O'rt</th><th data-t="ct_p">Yillik Yog'in</th>
               <th data-t="ct_q">Daryo Oqimi</th><th data-t="ct_crop">Dominant Ekin</th>
@@ -1506,7 +1506,7 @@ initUzpSidebarAndInfo();
         <select id="fbCategory">
           <option value="Yangi yodgorlik qo‘shish" data-t="cat_1">Yangi arxeologik yodgorlik koordinatasi</option>
           <option value="Paleoiqlim va Proksi ma’lumotlar" data-t="cat_2">Paleoiqlim / Daraxt halqalari / Palinologiya</option>
-          <option value="Tuproq va Daryo havzasi" data-t="cat_3">Tuproq boniteti va Suv resurslari</option>
+          <option value="Tuproq va Daryo havzasi" data-t="cat_3">SoilGrids model prognozi va Suv resurslari</option>
           <option value="Interfeys va Tahlil metodikasi" data-t="cat_4">Interfeys va Tahlil metodikasi bo‘yicha taklif</option>
         </select>
       </div>
@@ -1549,7 +1549,7 @@ const I18N = {
     f2_t: "2. 4 Fasl Extremum Rekonstruksiyasi",
     f2_d: "ERA5-Land bazasi asosida Qish, Bahor, Yoz va Kuz fasllari uchun minimal (T_min), o‘rtacha va maksimal (T_max) harorat hamda issiq/sovuq to‘lqinlarni modellashtiradi.",
     f3_t: "3. Self-Healing Tuproq & Daryo Havzasi",
-    f3_d: "ISRIC SoilGrids 2.0 tuproq boniteti (0–100) va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.",
+    f3_d: "ISRIC SoilGrids 2.0 zamonaviy tuproq xususiyatlarining model prognozi (SOC, loy/qum, pH); bonitet emas va GloFAS daryo suv sarfi (m³/s) hamda FAO EcoCrop bo‘yicha bug‘doy, arpa, tariq va paxta mosligini baholaydi.",
     f4_t: "4. Ochiq Yodgorliklar Bazasi & Qiyoslash",
     f4_d: "OpenStreetMap va Wikidata’dan yuklangan O‘zbekiston yodgorliklari ro‘yxatidan bir nechta vohani tanlab, barcha iqlimiy va agroekologik ko‘rsatkichlarni yonma-yon solishtiradi.",
     wfb_title: "Komment va Izohlar (Ma’lumotlarni Boyitish Bo‘yicha Takliflar)",
@@ -1622,7 +1622,7 @@ const I18N = {
     m_t: "O'rtacha Havo Harorati (°C)", m_feels: "Real his qilinadigan T (°C)", m_ymax: "Yozgi Maksimal T (°C)",
     m_wmin: "Qishki Minimal T (°C)", m_sp: "Bahorgi O'rtacha T (°C)", m_au: "Kuzgi O'rtacha T (°C)",
     m_p: "Yillik Yog'ingarchilik (mm)", m_q: "Daryo Suv Sarfi (m³/s)",
-    ct_site: "Yodgorlik", ct_soil: "Tuproq boniteti", ct_t: "O'rtacha Havo T", ct_feels: "His qilinadigan T",
+    ct_site: "Yodgorlik", ct_soil: "SoilGrids model prognozi", ct_t: "O'rtacha Havo T", ct_feels: "His qilinadigan T",
     ct_w: "Qish (Min / O'rt)", ct_sp: "Bahor O'rt", ct_su: "Yoz (O'rt / Max)", ct_au: "Kuz O'rt",
     ct_p: "Yillik Yog'in", ct_q: "Daryo Oqimi", ct_crop: "Dominant Ekin",
     fb_title: "Ma’lumotlarni Boyitish Bo‘yicha Takliflar va Izohlar",
@@ -1631,7 +1631,7 @@ const I18N = {
     lbl_cat: "Taklif yo‘nalishi",
     cat_1: "Yangi arxeologik yodgorlik koordinatasi",
     cat_2: "Paleoiqlim / Daraxt halqalari / Palinologiya",
-    cat_3: "Tuproq boniteti va Suv resurslari",
+    cat_3: "SoilGrids model prognozi va Suv resurslari",
     cat_4: "Interfeys va Tahlil metodikasi bo‘yicha taklif",
     lbl_text: "Taklif yoki izoh matni",
     btn_save_fb: "Taklifni Saqlash",
@@ -1668,7 +1668,7 @@ const I18N = {
     f2_t: "2. 4-Season Extremes Reconstruction",
     f2_d: "Models minimum (T_min), mean, and maximum (T_max) temperatures along with heatwaves and cold spells across Winter, Spring, Summer, and Autumn based on ERA5-Land.",
     f3_t: "3. Self-Healing Soil & River Basin",
-    f3_d: "Evaluates ISRIC SoilGrids 2.0 soil fertility scores (0–100), GloFAS river discharge (m³/s), and FAO EcoCrop suitability for wheat, barley, millet, and cotton.",
+    f3_d: "Evaluates ISRIC SoilGrids 2.0 modelled modern-soil properties (SOC, clay/sand, pH); not a validated fertility score, GloFAS river discharge (m³/s), and FAO EcoCrop suitability for wheat, barley, millet, and cotton.",
     f4_t: "4. Open Sites Database & Multi-Site Comparison",
     f4_d: "Selects multiple oases from Uzbekistan's archaeological sites loaded via OpenStreetMap and Wikidata to compare all climatic and agro-ecological metrics side by side.",
     wfb_title: "Comments & Suggestions (Enriching Dataset & Methodology)",
@@ -1741,7 +1741,7 @@ const I18N = {
     m_t: "Mean Air Temperature (°C)", m_feels: "Apparent Feels-Like T (°C)", m_ymax: "Summer Maximum T (°C)",
     m_wmin: "Winter Minimum T (°C)", m_sp: "Spring Mean T (°C)", m_au: "Autumn Mean T (°C)",
     m_p: "Annual Precipitation (mm)", m_q: "River Discharge (m³/s)",
-    ct_site: "Site", ct_soil: "Soil Fertility", ct_t: "Mean Air T", ct_feels: "Feels-Like T",
+    ct_site: "Site", ct_soil: "SoilGrids model prediction", ct_t: "Mean Air T", ct_feels: "Feels-Like T",
     ct_w: "Winter (Min / Mean)", ct_sp: "Spring Mean", ct_su: "Summer (Mean / Max)", ct_au: "Autumn Mean",
     ct_p: "Annual Precip", ct_q: "River Discharge", ct_crop: "Dominant Crop",
     fb_title: "Suggestions & Comments for Enriching Data",
@@ -1750,7 +1750,7 @@ const I18N = {
     lbl_cat: "Suggestion Category",
     cat_1: "New Archaeological Site Coordinates",
     cat_2: "Paleoclimate / Tree Rings / Palynology",
-    cat_3: "Soil Fertility & Water Resources",
+    cat_3: "SoilGrids model prediction & Water Resources",
     cat_4: "Interface & Analytical Methodology Suggestion",
     lbl_text: "Suggestion or Comment Text",
     btn_save_fb: "Save Suggestion",
@@ -1842,9 +1842,9 @@ const OPEN_SOURCES_DATA = [
     en: {
       tag: "Solar & Volcanic • Sigl et al.",
       title: "4. Total Solar Irradiance (TSI) & Volcanic Aerosols",
-      short: "Models abrupt cooling triggered by major historical eruptions (including the 536 CE volcanic winter) and solar activity cycles.",
+      short: "Displays solar and volcanic forcing context only; the legacy volcanic points are disabled pending source and unit verification (including the 536 CE volcanic winter) and solar activity cycles.",
       desc: "Stratospheric volcanic sulfate aerosol forcing (eVolv2k / Sigl et al.) and solar irradiance reconstructions quantify radiative perturbations causing sudden multi-year cooling.",
-      role: "Injects volcanic cooling spikes (e.g., 536–545 CE) with ±σ uncertainty into the ML ensemble."
+      role: "Legacy volcanic forcing is disabled; no interpolation or local temperature response is calculated (e.g., 536–545 CE) with ±σ uncertainty into the ML ensemble."
     },
     links: [
       { label: "NOAA Solar Variability Archive ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/solar-variability" },
@@ -1886,7 +1886,7 @@ const OPEN_SOURCES_DATA = [
       title: "6. ISRIC SoilGrids 2.0 & Copernicus GloFAS River API",
       short: "Evaluates soil organic carbon (SOC), clay/sand texture, and pH at 250 m resolution alongside 3×3 snapped river discharge (m³/s).",
       desc: "ISRIC SoilGrids 2.0 maps global soil properties at 0–30 cm depth, while Copernicus GloFAS simulates river basin discharge.",
-      role: "Computes self-healing soil fertility scores (0–100) and snaps to the nearest river channel across a 3×3 grid."
+      role: "Computes self-healing modelled modern-soil properties (SOC, clay/sand, pH); not a validated fertility score and snaps to the nearest river channel across a 3×3 grid."
     },
     links: [
       { label: "ISRIC SoilGrids 2.0 ↗", url: "https://soilgrids.org/" },
@@ -1997,7 +1997,7 @@ const UNIVERSAL_I18N_PAIRS = [
   ["Yoz", "Summer"],
   ["Kuz", "Autumn"],
   ["Dominant Ekin", "Dominant Crop"],
-  ["Tuproq boniteti", "Soil Quality Score"],
+  ["SoilGrids model prognozi", "Soil Quality Score"],
   ["O'rtacha Yillik T / Yog'in", "Mean Annual T / Precip"],
   ["O‘rtacha Yillik T / Yog‘in", "Mean Annual T / Precip"],
   ["Daryo Oqimi", "River Discharge"],
@@ -2833,7 +2833,7 @@ function exportAllResultsPdf() {
       .replace("eng qurg[‘’']oqchil:", "driest:")
       .replace("Daryo oqimi o[‘’']rtacha", "Mean river discharge")
       .replace("Tuproq, ekin va ML aniqligi:", "Soil, crop & ML accuracy:")
-      .replace("Tuproq boniteti", "Soil suitability score")
+      .replace("SoilGrids model prognozi", "SoilGrids model prediction")
       .replace("dominant tavsiya etilgan ekin", "dominant recommended crop")
       .replace("davrda", "periods")
       .replace("Top-3 ML ansambl o[‘’']rtacha noaniqligi", "Top-3 ML ensemble mean uncertainty")
@@ -2951,7 +2951,7 @@ function exportAllResultsPdf() {
       ["avg_T_C", isEn ? "Mean annual temperature" : "O‘rtacha yillik harorat", "°C"],
       ["avg_P_mm", isEn ? "Annual precipitation" : "Yillik yog‘ingarchilik", " mm"],
       ["avg_River_Q", isEn ? "River discharge" : "Daryo oqimi", " m³/s"],
-      ["soil_score", isEn ? "Soil suitability score" : "Tuproq boniteti", "/100"]
+      ["soil_score", isEn ? "SoilGrids model prediction" : "SoilGrids model prognozi", "/100"]
     ];
     const comparisonFindings = comparisonMetrics.map(([key, label, unit]) => {
       const valid = lastCompareData.summary
@@ -3005,7 +3005,7 @@ function exportAllResultsPdf() {
       <table class="wide-table">
         <thead><tr>
           <th>${isEn ? "Site / coordinates" : "Yodgorlik / koordinatalar"}</th>
-          <th>${isEn ? "Soil score" : "Tuproq boniteti"}</th>
+          <th>${isEn ? "Soil score" : "SoilGrids model prognozi"}</th>
           <th>${isEn ? "Mean T" : "O‘rtacha T"}</th>
           <th>${isEn ? "Feels-like T" : "His qilinadigan T"}</th>
           <th>${isEn ? "Winter min / mean" : "Qish min / o‘rt"}</th>
@@ -4068,7 +4068,7 @@ function translateBotTextToEn(str) {
       .replace("eng qurg[‘’']oqchil:", "driest:")
       .replace("Daryo oqimi o[‘’']rtacha", "Mean river discharge")
       .replace("Tuproq, ekin va ML aniqligi:", "Soil, crop & ML accuracy:")
-      .replace("Tuproq boniteti", "Soil suitability score")
+      .replace("SoilGrids model prognozi", "SoilGrids model prediction")
       .replace("dominant tavsiya etilgan ekin", "dominant recommended crop")
       .replace("davrda", "periods")
       .replace("Top-3 ML ansambl o[‘’']rtacha noaniqligi", "Top-3 ML ensemble mean uncertainty")
@@ -4164,7 +4164,7 @@ function runFreeAiBot() {
     </div>`;
   } else if (qRaw.includes("ekin") || qRaw.includes("tuproq") || qRaw.includes("agro")) {
     focusSection = `<div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Agroekologik natija tahlili:</b> Tuproq boniteti <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>. ${n} ta davr nuqtasining <b>${topCrop[1]}</b> tasida eng mos ekin <b>${topCrop[0]}</b> bo‘lib chiqdi.
+      <b>Agroekologik natija tahlili:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>. ${n} ta davr nuqtasining <b>${topCrop[1]}</b> tasida eng mos ekin <b>${topCrop[0]}</b> bo‘lib chiqdi.
     </div>`;
   }
 
@@ -4178,7 +4178,7 @@ function runFreeAiBot() {
         <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${wetRow.year_CE} CE, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${dryRow.year_CE} CE, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
       </div>
       <div style="margin-top:6px;">
-        <b>3. Tuproq, ekin va ML aniqligi:</b> Tuproq boniteti <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
+        <b>3. Tuproq, ekin va ML aniqligi:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
       </div>
     </div>
     ${focusSection}
