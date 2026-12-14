@@ -1,4 +1,6 @@
 import unittest
+
+# ruff: noqa: E701, E702
 from uzpac.science.chronology_evidence import DatedHorizon, assess_sample_depth, build_horizons
 
 class ChronologyEvidenceResolutionTests(unittest.TestCase):
