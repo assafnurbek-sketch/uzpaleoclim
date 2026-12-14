@@ -14,7 +14,7 @@ class TalismanF11ImportTests(unittest.TestCase):
     def test_parses_noaa_multiline_variables_and_rows(self):
         raw = (
             b"# Talisman F11\n"
-            b"# F11-1 4 637.9 0.8 304 7 421 10 605.3 1.9 0.0122 0.0001 2016 830 6 821 9 607 2 755 9\n"
+            b"# F11-1 4 637.9 0.8 304 7 421 10 605.3 1.9 0.0122 0.0001 830 6 821 9 607 2 755 9 yes\n"
             b"## depth\tdepth,,,millimeter,,speleothems,,,N,\n"
             b"## age\tage,,,calendar year before present,,speleothems,,,N,\n"
             b"## d18O\tdelta 18O,calcite,,per mil VPDB,,speleothems,,,N,\n"
@@ -30,7 +30,7 @@ class TalismanF11ImportTests(unittest.TestCase):
         self.assertEqual(len(horizons), 1)
         self.assertEqual(horizons[0]["age_corr_BP1950"], 755.0)
         self.assertEqual(horizons[0]["age_corr_2s_yr"], 9.0)
-        self.assertNotIn("date_used", horizons[0])
+        self.assertTrue(horizons[0]["date_used"])
 
     def test_gzip_round_trip_preserves_exact_source_bytes(self):
         source = b"# source\n## age\tage,,,calendar year before present\nage\n1000\n"

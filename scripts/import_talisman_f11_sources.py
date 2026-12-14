@@ -114,11 +114,20 @@ def parse_chronology_horizons(lines: list[str]) -> list[dict[str, Any]]:
             raise ValueError(
                 f"Unexpected F11 chronology row width for {match.group(1)}: {len(values)}"
             )
+        # NOAA 2024 removed the measurement-year column and adds date_used;
+        # the 2021 legacy file retains measurement year and has no date_used.
+        if values[-1].lower() in {"yes", "no"}:
+            age_index, sigma_index = 17, 18
+            date_used = values[-1].lower() == "yes"
+        else:
+            age_index, sigma_index = 18, 19
+            date_used = None
         horizons.append({
             "sample_id": match.group(1),
             "depth_top_mm": float(values[0]),
-            "age_corr_BP1950": float(values[18]),
-            "age_corr_2s_yr": float(values[19]),
+            "age_corr_BP1950": float(values[age_index]),
+            "age_corr_2s_yr": float(values[sigma_index]),
+            "date_used": date_used,
         })
     return horizons
 
@@ -257,11 +266,13 @@ def main() -> None:
     iso_horizons = parsed_by_id["TALISMAN_F11_ISO_2024"][2]
     if len(iso_horizons) != 33:
         raise ValueError(f"Expected 33 F11 U-Th horizons, found {len(iso_horizons)}")
+    if not all(item["date_used"] is True for item in iso_horizons):
+        raise ValueError("The NOAA 2024 F11 chronology table does not mark all 33 dates as used.")
     horizon_path = output_dir / "talisman_f11_u_th_horizons.csv"
     with horizon_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(
             handle,
-            fieldnames=["sample_id", "depth_top_mm", "age_corr_BP1950", "age_corr_2s_yr"],
+            fieldnames=["sample_id", "depth_top_mm", "age_corr_BP1950", "age_corr_2s_yr", "date_used"],
         )
         writer.writeheader()
         writer.writerows(iso_horizons)
