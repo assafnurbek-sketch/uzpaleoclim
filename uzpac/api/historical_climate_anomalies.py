@@ -37,7 +37,14 @@ class HistoricalClimateUnavailable(RuntimeError):
 
 
 def _finite(value: Any) -> float | None:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, str):
+        try:
+            value = float(value.strip())
+        except (TypeError, ValueError, OverflowError):
+            return None
+    if not isinstance(value, (int, float)):
         return None
     number = float(value)
     return number if math.isfinite(number) else None
