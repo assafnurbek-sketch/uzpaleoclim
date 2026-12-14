@@ -13,6 +13,7 @@ from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.science.exploratory_execution import EXPLORATORY_ALLOWLIST, IMPLEMENTED_FORMULAS
 from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.api.result_synthesis import synthesize_data_analysis
+from uzpac.science.regional_proxy_calculation import build_regional_proxy_calculation
 from scripts.build_speleothem_proxy_evidence import build_proxy_records
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -186,6 +187,43 @@ def build_speleothem_proxy_evidence(
             "each core/isotope separately and are not direct °C or mm values."
         ),
     }
+
+def build_regional_proxy_analysis(region_id: str, start_ce: int, end_ce: int) -> dict[str, Any]:
+    """Run period-scoped independent proxy calculations for a selected region."""
+    geography = _load_json("data/oasis_geography_registry.json")
+    regions = geography.get("regions", [])
+    region_ids = {
+        item.get("id") for item in regions
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+    assignment_registry = _load_json("data/regional_proxy_assignments.json")
+    assignments = assignment_registry.get("assignments")
+    if not isinstance(assignments, list):
+        raise ValueError("Regional proxy assignment registry is invalid.")
+    evidence = build_speleothem_proxy_evidence(start_ce, end_ce)
+    result = build_regional_proxy_calculation(
+        region_id=region_id,
+        start_ce=start_ce,
+        end_ce=end_ce,
+        proxy_records=evidence["records"],
+        assignments=assignments,
+        available_region_ids=region_ids,
+    )
+    result["source_manifest"] = {
+        "product_id": evidence["manifest"]["product_id"],
+        "source_publication": evidence["manifest"]["source_publication"],
+        "total_source_observations": evidence["total_source_observations"],
+        "series_count": evidence["total_core_isotope_series"],
+        "source_files": sorted({
+            row.get("source_file") for row in evidence["records"] if row.get("source_file")
+        }),
+    }
+    result["assignment_registry_status"] = (
+        "NO_CONFIRMED_ASSIGNMENTS_REGISTERED"
+        if not assignments else "ASSIGNMENTS_REQUIRE_STATUS_AND_REGION_VALIDATION"
+    )
+    return result
+
 
 def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     """Return descriptive dataset statistics and formula diagnostics only."""
