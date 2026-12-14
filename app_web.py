@@ -16,7 +16,7 @@ from compare_sites import run_multi_site_comparison
 from ml_paleo_ensemble import run_ml_reconstruction
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
-from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence
+from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
 from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
@@ -1192,6 +1192,14 @@ initUzpSidebarAndInfo();
       </div>
     </div>
     <p id="cmpFilterStatus" role="status" style="margin:0 0 8px;color:#92400e;font-size:12px;"></p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;">
+      <button type="button" id="regionalProxyCalcBtn" onclick="runRegionalProxyCalculation()" style="width:auto;background:#1d4ed8;">Tanlangan hudud proksilarini hisoblash</button>
+      <span style="font-size:12px;color:#64748b;">Har bir arxiv va izotop alohida hisoblanadi; tasdiqlanmagan hududiy bog‘lanishlar kompozitga qo‘shilmaydi.</span>
+    </div>
+    <div id="regionalProxyCalcArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;">
+      <b>Hududiy proksi hisoblash natijasi</b>
+      <pre id="regionalProxyCalcOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
+    </div>
     <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Hudud ro‘yxati milliy geografik reyestrdan olinadi. Yodgorliklar faqat manbada tasdiqlangan bo‘lsa biriktiriladi; koordinata bo‘yicha moslik nomzod bo‘lib qoladi. Yetarli dalil bo‘lmasa sonli voha reytingi chiqarilmaydi.</p>
     <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
       <b>Tanlangan hududlar: tarixiy-geografik va arxeologik dalillar qiyosi</b>
@@ -3449,6 +3457,65 @@ function renderCompareData(data) {
   redrawCompareCharts();
 }
 
+async function runRegionalProxyCalculation() {
+  const button = document.getElementById("regionalProxyCalcBtn");
+  const area = document.getElementById("regionalProxyCalcArea");
+  const output = document.getElementById("regionalProxyCalcOutput");
+  const status = document.getElementById("cmpFilterStatus");
+  const region = document.getElementById("cmpRegionFilter");
+  if (!button || !area || !output || !region || !region.value) {
+    if (status) status.textContent = currentLang === "en"
+      ? "Select a region first." : "Avval hududni tanlang.";
+    return;
+  }
+  let query;
+  try {
+    query = speleothemPeriodQuery();
+  } catch (error) {
+    if (status) status.textContent = error.message || String(error);
+    return;
+  }
+  query.set("region_id", region.value);
+  button.disabled = true;
+  button.textContent = currentLang === "en" ? "Calculating proxy series..." : "Proksi qatorlari hisoblanmoqda...";
+  if (status) status.textContent = "";
+  try {
+    const response = await fetch("/api/regional_proxy_calculation?" + query.toString(), {cache:"no-store"});
+    const data = await readApiJson(response);
+    const regional = data.regional_series || [];
+    const context = data.unassigned_comparison_series || [];
+    const lines = [
+      "Status: " + data.status,
+      "Region: " + data.region_id,
+      "Period CE: " + data.requested_period_ce.start + "–" + data.requested_period_ce.end,
+      "Source observations: " + data.counts.source_observations_in_period,
+      "Independent series: " + data.counts.independent_series_in_period,
+      "Confirmed region-assigned series: " + data.counts.region_assigned_series,
+      "",
+      "Regional series (confirmed assignments only):",
+      ...(regional.length ? regional.map(s => s.site_id + " / " + s.core_id + " / " + s.proxy_id +
+        " | n=" + s.n + " | mean=" + s.mean + " " + s.measurement_unit +
+        " | SD=" + s.population_sd) : ["None: no confirmed archive-to-region assignments are registered."]),
+      "",
+      "Unassigned comparison series (not attributed to this region):",
+      ...(context.length ? context.map(s => s.site_id + " / " + s.core_id + " / " + s.proxy_id +
+        " | n=" + s.n + " | mean=" + s.mean + " " + s.measurement_unit +
+        " | SD=" + s.population_sd) : ["No proxy records in selected period."]),
+      "",
+      "Temperature/precipitation: " + data.temperature_precipitation.status,
+      "Method: " + JSON.stringify(data.method),
+      "Limitations: " + data.limitations.join(" ")
+    ];
+    output.textContent = lines.join("\n");
+    area.style.display = "block";
+  } catch (error) {
+    if (status) status.textContent = (currentLang === "en" ? "Proxy calculation unavailable: " : "Proksi hisoblash bajarilmadi: ") + (error.message || String(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = currentLang === "en" ? "Calculate selected-region proxies" : "Tanlangan hudud proksilarini hisoblash";
+  }
+}
+
 async function runCompare() {
   const btn = document.getElementById("cmpBtn");
   const status = document.getElementById("cmpFilterStatus");
@@ -4134,6 +4201,30 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self._send_api_error(RequestValidationError(str(exc)))
             except Exception as exc:
                 self._log_analysis_failure(parsed.path, exc)
+
+        elif parsed.path == "/api/regional_proxy_calculation":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                region_id = qs.get("region_id", [""])[0].strip()
+                start_raw = qs.get("start", [""])[0].strip()
+                end_raw = qs.get("end", [""])[0].strip()
+                if not region_id:
+                    raise ValueError("A region_id is required; no default region is assumed.")
+                if not start_raw or not end_raw:
+                    raise ValueError("Both start and end CE years are required; no default period is assumed.")
+                result = build_regional_proxy_analysis(region_id, int(start_raw), int(end_raw))
+                payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/regional_proxy_calculation", exc)
 
         elif parsed.path == "/api/data_analysis":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
