@@ -57,11 +57,15 @@ class TalismanSourceAccessAuditTests(unittest.TestCase):
         self.assertEqual(result["chronology_horizon_rows"], 2)
 
 
-    def _write_archive_fixture(self, root: Path, *, tamper_archive=False, include_archive=True):
+    def _write_archive_fixture(
+        self, root: Path, *, tamper_archive=False, include_archive=True
+    ):
         raw = b"depth\\tage\\td18O\\n1\\t100\\t-8.2\\n"
         archive = gzip.compress(raw, mtime=0)
         stored = gzip.compress(b"changed", mtime=0) if tamper_archive else archive
-        archive_path = root / "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz"
+        archive_path = (
+            root / "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz"
+        )
         archive_path.parent.mkdir(parents=True, exist_ok=True)
         if include_archive:
             archive_path.write_bytes(stored)
@@ -74,7 +78,9 @@ class TalismanSourceAccessAuditTests(unittest.TestCase):
             "repository_byte_count": len(archive),
             "raw_byte_count": len(raw),
         }]}
-        manifest_path = root / "data/external_sources/talisman2024/source_manifest.json"
+        manifest_path = (
+            root / "data/external_sources/talisman2024/source_manifest.json"
+        )
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     def test_archived_source_is_verified_independently_of_network_access(self):
