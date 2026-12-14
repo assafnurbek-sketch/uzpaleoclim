@@ -3650,7 +3650,7 @@ async function runAll() {
     const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
     renderDataAnalysisReport(data);
-    await analyzeSpeleothemProxyEvidence();
+    renderSpeleothemProxySummary(data.speleothem_proxy_evidence || {});
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
     errorBox.style.display = "block";
