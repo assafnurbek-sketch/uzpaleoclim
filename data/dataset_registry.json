@@ -1,7 +1,7 @@
 {
   "registry_version": "0.1.0",
   "updated_at": "2026-12-14",
-  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete. Source remediation 2026-12-14: SoilGrids modelled properties separated from unvalidated bonitet; NOAA TSI source rows preserved at 22-year resolution; Ton δ13C audit classification expanded; tree-ring and volcanic limitations explicitly retained. KS08-6 is registered as separate δ18O and δ13C series from the same NOAA source file; the published four-date linear chronology is recorded without inventing per-row age uncertainty. Consolidated KS08-6 evidence branch: raw NOAA transcription remains the primary source; paired clean CSV derivatives are separately identified and value-matched only to the local transcription. δ13C age-unit verification remains partial; no per-row 2σ uncertainty or chronology posterior is inferred.",
+  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete. Source remediation 2026-12-14: SoilGrids modelled properties separated from unvalidated bonitet; NOAA TSI source rows preserved at 22-year resolution; Ton δ13C audit classification expanded; tree-ring and volcanic limitations explicitly retained. KS08-6 is registered as separate δ18O and δ13C series from the same NOAA source file; the published four-date linear chronology is recorded without inventing per-row age uncertainty. Consolidated KS08-6 evidence branch: raw NOAA transcription remains the primary source; paired clean CSV derivatives are separately identified and value-matched only to the local transcription. δ13C age-unit verification remains partial; no per-row 2σ uncertainty or chronology posterior is inferred. Talisman F11 regional proxy archive registered separately from archaeological sites; raw-file ingestion, native variable/unit review, chronology assumptions and calibration remain pending.",
   "provenance_classes": [
     "OBSERVED",
     "PROXY",
@@ -1105,6 +1105,33 @@
       ],
       "source_id": "amudarya_syrdarya_spatial_inventory.json",
       "citation": "Krivonogov et al. (2014), Table 4 and Fig. 12–15; Deom & Sala (2022), Figs. 1 and 3."
+    },
+    {
+      "dataset_id": "UZPAC-TALISMAN-F11-2024",
+      "path": "data/talisman_f11_archive_registry.json",
+      "provenance_class": "PROXY",
+      "domain": "speleothem_multi_proxy_regional_context",
+      "status": "SOURCE_METADATA_REGISTERED_RAW_FILE_INGESTION_AND_VARIABLE_REVIEW_PENDING",
+      "source_id": "talisman_f11_archive_registry.json",
+      "site": "Talisman Cave, Kyrgyzstan",
+      "latitude": 40.39,
+      "longitude": 72.35,
+      "elevation_m": 1486,
+      "regional_context": "Fergana Valley; regional cave proxy in Kyrgyzstan, not an archaeological site",
+      "noaa_study_id": "39720",
+      "noaa_landing_page": "https://www.ncei.noaa.gov/access/paleo-search/study/39720",
+      "noaa_dataset_doi": "10.25921/wasd-k028",
+      "publication_doi": "10.1073/pnas.2321645121",
+      "bp_reference_year": 1950,
+      "known_issues": [
+        "Registration is based on NOAA source metadata; original raw files must still be downloaded and SHA-256 verified by Case 21.",
+        "Variable definitions and units must be read from the preserved original NOAA files before parsing or numerical analysis.",
+        "F11_iso, F11_trace, and F11_drought have different temporal coverage and must remain separate series.",
+        "The 33 U-Th dated-horizon age_corr_2s_yr values are marginal 2σ values, not per-observation age uncertainties or a full age-model posterior.",
+        "No age-depth model, age assignment, proxy-to-temperature conversion, or proxy-to-precipitation conversion is approved.",
+        "The drought/PCA index is a published derived series, not an independent fourth proxy.",
+        "Talisman Cave is a regional proxy archive in Kyrgyzstan; no direct archaeological-site association is established by this registry."
+      ]
     }
   ]
 }
