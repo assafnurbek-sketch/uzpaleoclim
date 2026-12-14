@@ -2,8 +2,8 @@
 """Build a provenance-preserving speleothem proxy evidence product.
 
 This is a proxy interpretation product, not a transfer-function calibration.
-It retains each cave/core and isotope independently, records source units and
-age conventions, and computes within-core standardized values only. It never
+It retains each cave/core and proxy variable independently, records source
+units and age conventions, and computes within-core standardized values only. It never
 converts isotope values to temperature or precipitation and never interpolates
 or averages records across caves/cores.
 """
@@ -369,6 +369,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                     "bracketing_depth_gap_mm": chronology.depth_gap_mm if chronology else None,
                     "age_units_verified": age_units_verified,
                     "source_file": source["path"],
+                    "source_id": source.get("source_id"),
                     "source_doi": source["source_doi"],
                     "source_publication_doi": source["publication_doi"],
                     "interpretation": metadata["interpretation"],
@@ -382,6 +383,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                 "core_id": source["core_id"],
                 "proxy_id": metadata["proxy_id"],
                 "source_file": source["path"],
+                "source_id": source.get("source_id"),
                 "source_doi": source["source_doi"],
                 "publication_doi": source["publication_doi"],
                 "n": len(present),
@@ -418,9 +420,9 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         ],
         "method": {
             "age_unit": "cal yr BP, present = 1950 CE",
-            "standardization": "z-score within each individual core and isotope series",
+            "standardization": "z-score within each individual core and proxy series",
             "chronology": "Uses published NOAA age_calBP values as supplied; no age interpolation or uncertainty reconstruction is performed.",
-            "record_handling": "Each core and isotope is retained independently; no spatial weighting, cross-core averaging, or synthetic composite is generated.",
+            "record_handling": "Each core and proxy variable is retained independently; no spatial weighting, cross-core averaging, or synthetic composite is generated.",
             "climate_conversion": "No conversion to degrees Celsius, millimetres of precipitation, or absolute ecological quantities.",
         },
         "proxy_interpretations": PROXY_METADATA,
@@ -429,6 +431,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
             "Marginal 2σ horizon widths do not provide cross-depth covariance or a complete age-depth posterior; they are not sufficient by themselves for a chronology Monte Carlo ensemble.",
             "Talisman F11 isotope and Sr/Ca source files have different time grids; no interpolation or cross-file alignment is performed.",
             "The Talisman published drought index is stored separately as a derived PCA product and is not included as an independent raw proxy series.",
+            "The 2021 and 2024 Talisman F11 source versions differ at 106 of 1458 matching age points; values are not blended across versions.",
             "A within-core z-score is a relative standardized proxy value, not a physical climate variable and not directly comparable in absolute magnitude between cores.",
             "δ18O is interpreted as a precipitation-isotope/moisture-source and circulation signal; it is not a universal monotonic rainfall or temperature gauge.",
             "δ13C is interpreted as a local hydroecological signal affected by vegetation/soil, infiltration, drip rate, CO2 degassing and PCP; the same sign need not imply the same mechanism at every cave or interval.",

@@ -108,8 +108,8 @@ def build_speleothem_proxy_evidence(
     """Return descriptive proxy evidence for an optional inclusive astronomical-year window.
 
     With no period supplied, all published observations are included. Each
-    core/isotope series remains independent; this is not a climate
-    reconstruction or a proxy-to-climate transfer function.
+    core/proxy series (isotopes and trace elements) remains independent; this
+    is not a climate reconstruction or a proxy-to-climate transfer function.
     """
     if (start_ce is None) != (end_ce is None):
         raise ValueError("Provide both calendar-year bounds, or leave both empty for the full archive.")
@@ -216,8 +216,9 @@ def build_speleothem_proxy_evidence(
         "manifest": manifest,
         "interpretation_note": (
             "δ18O is precipitation-isotope/moisture-source and circulation evidence; "
-            "δ13C is local hydroecological evidence. Descriptive statistics retain "
-            "each core/isotope separately and are not direct °C or mm values."
+            "δ13C is local hydroecological evidence; Sr/Ca is a trace-element ratio "
+            "affected by cave-water chemistry and PCP. Descriptive statistics retain "
+            "each core/proxy separately and are not direct °C or mm values."
         ),
     }
 
