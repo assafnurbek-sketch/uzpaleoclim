@@ -25,7 +25,10 @@ def _load(relative: str) -> dict[str, Any]:
     return value
 
 
-def _dataset_review(item: dict[str, Any]) -> dict[str, Any]:
+def _dataset_review(
+    item: dict[str, Any],
+    file_audits: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
     declared = str(item.get("status", "STATUS_NOT_RECORDED"))
     raw_path = str(item.get("path", "")).strip()
     if not raw_path:
@@ -66,6 +69,32 @@ def _dataset_review(item: dict[str, Any]) -> dict[str, Any]:
     else:
         regional_link = {"status": "NOT_ESTABLISHED"}
 
+    audit_rows = [
+        file_audits[Path(path).relative_to(ROOT).as_posix()]
+        for path in matches
+        if Path(path).relative_to(ROOT).as_posix() in file_audits
+    ]
+    file_quality = {
+        "audited_file_count": len(audit_rows),
+        "not_verified_file_count": sum(1 for row in audit_rows if row.get("audit_status") == "NOT_VERIFIED"),
+        "parse_failure_count": sum(1 for row in audit_rows if row.get("parse_status") == "FAIL"),
+        "flags": sorted({flag for row in audit_rows for flag in row.get("flags", [])}),
+        "examples": [
+            {
+                "path": row.get("path"),
+                "audit_status": row.get("audit_status"),
+                "parse_status": row.get("parse_status"),
+                "flags": row.get("flags", []),
+            }
+            for row in audit_rows[:8]
+        ],
+    }
+    if not audit_rows:
+        file_quality["note"] = (
+            "No file-level data/ scan applies to this registry path; use its source-specific audit fields."
+            if matches else "No matching repository file; this may be an external CI artifact or an un-ingested candidate."
+        )
+
     source_fields = {
         key: item[key] for key in (
             "provider", "source_url", "noaa_landing_page", "noaa_dataset_doi",
@@ -95,6 +124,7 @@ def _dataset_review(item: dict[str, Any]) -> dict[str, Any]:
         "period": period_fields,
         "regional_link": regional_link,
         "quality_notes": item.get("known_issues", []),
+        "file_quality": file_quality,
         "limitations": item.get("limitations", []),
     }
 
@@ -140,8 +170,17 @@ def build_scientific_status_report() -> dict[str, Any]:
     if not isinstance(dataset_entries, list) or not isinstance(formula_entries, list):
         raise ValueError("Dataset or formula registry has an invalid collection.")
 
+    # Reuse the repository's read-only Phase-1 audit so the status panel exposes
+    # actual file parsing, cadence, low-cardinality and provenance-sidecar checks.
+    from scripts.audit_phase1_data import build_report as build_phase1_data_audit
+
+    phase1_audit = build_phase1_data_audit(ROOT)
+    file_audits = {
+        row.get("path"): row for row in phase1_audit.get("files", [])
+        if isinstance(row, dict) and row.get("path")
+    }
     datasets = [
-        _dataset_review(item) for item in dataset_entries
+        _dataset_review(item, file_audits) for item in dataset_entries
         if isinstance(item, dict)
     ]
     formulas = []
@@ -172,7 +211,7 @@ def build_scientific_status_report() -> dict[str, Any]:
         "handler": getattr(_HANDLERS.get(formula_id), "__name__", None),
         "handler_registered": formula_id in _HANDLERS,
         "exploratory_allowlisted": formula_id in EXPLORATORY_ALLOWLIST,
-        "unit_regression_suite": "PASSED_IN_LAST_CI_RUN",
+        "unit_regression_suite": "TESTS_PRESENT; CURRENT_BRANCH_CI_STATUS_REPORTED_SEPARATELY",
         "scientific_validation": "NOT_APPROVED_BY_IMPLEMENTATION",
         "result_label": "EXPERIMENTAL / NOT SCIENTIFICALLY VALIDATED",
     } for formula_id in runtime_ids]
@@ -198,6 +237,16 @@ def build_scientific_status_report() -> dict[str, Any]:
             ),
         },
         "datasets": datasets,
+        "phase1_data_audit": {
+            "data_file_count": phase1_audit.get("data_file_count"),
+            "parse_failure_count": phase1_audit.get("parse_failure_count"),
+            "not_verified_file_count": phase1_audit.get("not_verified_file_count"),
+            "dataset_registry": phase1_audit.get("dataset_registry"),
+            "d18o_source_audit": phase1_audit.get("d18o_source_audit"),
+            "d13c_source_audit": phase1_audit.get("d13c_source_audit"),
+            "tree_ring_sources": phase1_audit.get("tree_ring_sources"),
+            "era5_findings": phase1_audit.get("era5_findings"),
+        },
         "formula_summary": {
             "registered_count": len(formulas),
             "review_category_counts": {
