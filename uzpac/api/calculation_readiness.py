@@ -48,8 +48,11 @@ def _year(query: Mapping[str, Sequence[str]], key: str, default: int) -> int:
         value = int(raw)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{key} must be an integer CE year.") from exc
-    if value < -10000 or value > 3000:
-        raise ValueError(f"{key} is outside the supported CE year range.")
+    if value < -200000 or value > 3000:
+        raise ValueError(
+            f"{key} is outside the supported calendar-year range "
+            "(200001 BCE to 3000 CE; data coverage is source-dependent)."
+        )
     return value
 
 
