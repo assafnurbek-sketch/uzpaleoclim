@@ -3567,16 +3567,16 @@ async function runScientificStatusAudit() {
     );
     const ml = data.ml || {};
     document.getElementById("scientificMLAudit").textContent =
-      "Holat: " + ml.status + "\n" +
-      "Training matrix yaratilgan: " + ml.training_matrix_created + "\n" +
-      "Ilmiy kalibrlangan modellar: " + ml.scientifically_calibrated_models + "\n\n" +
-      "To‘siqlar:\n- " + (ml.blockers || []).join("\n- ");
+      "Holat: " + ml.status + "\\n" +
+      "Training matrix yaratilgan: " + ml.training_matrix_created + "\\n" +
+      "Ilmiy kalibrlangan modellar: " + ml.scientifically_calibrated_models + "\\n\\n" +
+      "To‘siqlar:\\n- " + (ml.blockers || []).join("\\n- ");
     const bayes = data.bayesian || {};
     document.getElementById("scientificBayesianAudit").textContent =
-      "Holat: " + bayes.status + "\n" +
-      "Faollashtirilgan: " + bayes.activated + "\n" +
-      "Xronologiya inventari: " + bayes.chronology_inventory + "\n\n" +
-      "To‘siqlar:\n- " + (bayes.blockers || []).join("\n- ");
+      "Holat: " + bayes.status + "\\n" +
+      "Faollashtirilgan: " + bayes.activated + "\\n" +
+      "Xronologiya inventari: " + bayes.chronology_inventory + "\\n\\n" +
+      "To‘siqlar:\\n- " + (bayes.blockers || []).join("\\n- ");
     area.style.display = "block";
   } catch (error) {
     summary.textContent = "Audit xatosi: " + (error.message || String(error));
