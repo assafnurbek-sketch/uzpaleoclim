@@ -207,19 +207,27 @@ def _seasonal(months: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _extremes(rows: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dict[str, Any]]:
     years: dict[int, list[dict[str, Any]]] = {}
-    wet_baseline = []
     for row in rows:
         year = int(row["date"][:4])
         years.setdefault(year, []).append(row)
-        if baseline[0] <= year <= baseline[1] and row["precipitation_sum"] >= 1.0:
-            wet_baseline.append(row["precipitation_sum"])
+    complete_years = {
+        year for year, values in years.items()
+        if len(values) == (366 if calendar.isleap(year) else 365)
+    }
+    wet_baseline = [
+        row["precipitation_sum"]
+        for year in complete_years
+        if baseline[0] <= year <= baseline[1]
+        for row in years[year]
+        if row["precipitation_sum"] >= 1.0
+    ]
     if not wet_baseline:
         return []
     ordered = sorted(wet_baseline)
     threshold = ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)]
     output = []
     for year, values in sorted(years.items()):
-        if len(values) not in (365, 366):
+        if year not in complete_years:
             continue
         rain = [x["precipitation_sum"] for x in values]
         tmax = [x["temperature_2m_max"] for x in values]
