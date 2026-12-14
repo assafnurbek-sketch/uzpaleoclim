@@ -1588,8 +1588,11 @@ const I18N = {
     lbl_name: "Joy nomi",
     lbl_lat: "Kenglik (Lat °N)",
     lbl_lon: "Uzunlik (Lon °E)",
-    lbl_start: "Boshlanish (CE)",
-    lbl_end: "Tugash (CE)",
+    lbl_start: "Boshlanish yili",
+    lbl_end: "Tugash yili",
+    lbl_start_era: "Davr",
+    lbl_end_era: "Davr",
+    calendar_period_hint: "BCE va CE alohida tanlanadi. 1 BCE dan keyin 1 CE keladi; 0-yil mavjud emas.",
     lbl_step: "Qadam (yil)",
     btn_run: "Barchasini Hisoblash",
     weather_title: "7 kunlik ob-havo prognozi",
@@ -1707,8 +1710,11 @@ const I18N = {
     lbl_name: "Site Name",
     lbl_lat: "Latitude (Lat °N)",
     lbl_lon: "Longitude (Lon °E)",
-    lbl_start: "Start Year (CE)",
-    lbl_end: "End Year (CE)",
+    lbl_start: "Start year",
+    lbl_end: "End year",
+    lbl_start_era: "Era",
+    lbl_end_era: "Era",
+    calendar_period_hint: "Choose BCE or CE separately. 1 BCE is followed by 1 CE; there is no year zero.",
     lbl_step: "Step (years)",
     btn_run: "Run Full Analysis",
     weather_title: "7-day weather forecast",
@@ -3219,7 +3225,7 @@ function renderDataAnalysisReport(data) {
   const tr = (uz, en) => isEn ? en : uz;
   const periodObj = inventory.requested_period_ce || proxy.requested_period_ce || {};
   const period = periodObj.start != null && periodObj.end != null
-    ? periodObj.start + "–" + periodObj.end + " CE" : "—";
+    ? formatCalendarYear(periodObj.start) + "–" + formatCalendarYear(periodObj.end) : "—";
   const counts = datasets.reduce((out, item) => {
     const key = item.coverage_for_requested_period || "NOT_REPORTED";
     out[key] = (out[key] || 0) + 1;
@@ -3329,7 +3335,7 @@ function renderOasisEvidenceReport(data) {
   const tr = (uz, en) => isEn ? en : uz;
   const period = data.requested_period_ce || {};
   const periodLabel = period.start != null && period.end != null
-    ? period.start + "–" + period.end + " CE" : "—";
+    ? formatCalendarYear(period.start) + "–" + formatCalendarYear(period.end) : "—";
   const statusLabels = {
     EVIDENCE_INVENTORY_ONLY: tr("Dalillar mavjudligi reyestri", "Evidence availability inventory"),
     NOT_SCIENTIFICALLY_VALIDATED: tr("Ilmiy validatsiya yakunlanmagan", "Not scientifically validated"),
@@ -3525,7 +3531,7 @@ function renderSpeleothemProxySummary(data) {
     "&":"&amp;", "<":"&lt;", ">":"&gt;", [String.fromCharCode(34)]:"&quot;", "'":"&#39;"
   })[char]);
   const period = data.requested_period_ce
-    ? data.requested_period_ce.start + "–" + data.requested_period_ce.end + " CE"
+    ? formatCalendarYear(data.requested_period_ce.start) + "–" + formatCalendarYear(data.requested_period_ce.end)
     : "barcha mavjud nashr qilingan davrlar";
   const coverage = data.archive_coverage_ce_envelope;
   const number = value => value == null ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:3});
@@ -3534,15 +3540,15 @@ function renderSpeleothemProxySummary(data) {
     <td>${escapeHtml(item.core_id)}</td>
     <td>${escapeHtml(item.proxy_id)}</td>
     <td style="text-align:right">${number(item.selected_observations)} / ${number(item.available_observations)}</td>
-    <td>${escapeHtml(number(item.available_period_ce.start) + "–" + number(item.available_period_ce.end))}</td>
-    <td>${item.selected_period_ce ? escapeHtml(number(item.selected_period_ce.start) + "–" + number(item.selected_period_ce.end)) : "—"}</td>
+    <td>${escapeHtml(formatCalendarYear(item.available_period_ce.start) + "–" + formatCalendarYear(item.available_period_ce.end))}</td>
+    <td>${item.selected_period_ce ? escapeHtml(formatCalendarYear(item.selected_period_ce.start) + "–" + formatCalendarYear(item.selected_period_ce.end)) : "—"}</td>
     <td>${item.mean_value == null ? "—" : number(item.mean_value) + " " + escapeHtml(item.measurement_unit)}</td>
     <td>${item.population_sd == null ? "—" : number(item.population_sd)}</td>
     <td>${item.minimum_value == null ? "—" : number(item.minimum_value) + " … " + number(item.maximum_value)}</td>
   </tr>`).join("");
   target.innerHTML = `
     <p><strong>Tanlangan qamrov:</strong> ${escapeHtml(period)} · <strong>qatorlar:</strong> ${number(data.requested_period_observations)} / ${number(data.total_source_observations)} · <strong>mustaqil qatorlar:</strong> ${number(data.total_core_isotope_series)}</p>
-    <p><strong>Arxiv qamrovi:</strong> ${number(coverage.start)}–${number(coverage.end)} (manfiy yillar CE dan oldingi davr; umumiy tashqi chegaralar, uzluksiz qamrov emas).</p>
+    <p><strong>Arxiv qamrovi:</strong> ${formatCalendarYear(coverage.start)}–${formatCalendarYear(coverage.end)} (umumiy tashqi chegaralar; uzluksiz qamrovni anglatmaydi).</p>
     <p>${escapeHtml(data.interpretation_note)} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
     <table style="width:100%;border-collapse:collapse;font-size:11px;">
       <thead><tr style="text-align:left;border-bottom:1px solid #cbd5e1;">
@@ -3585,7 +3591,7 @@ async function downloadSpeleothemProxyEvidence() {
     const link = document.createElement("a");
     link.href = url;
     link.download = "speleothem_proxy_evidence_" +
-      (query.get("start") ?? "all") + "_" + (query.get("end") ?? "all") + "_CE.csv";
+      (query.get("start") ?? "all") + "_" + (query.get("end") ?? "all") + "_calendar_years.csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -3607,17 +3613,16 @@ async function runAll() {
   const btn = document.getElementById("runBtn");
   const errorBox = document.getElementById("analysisErrorBox");
   const panel = document.getElementById("calculationReadinessPanel");
-  const startRaw = document.getElementById("start").value.trim();
-  const endRaw = document.getElementById("end").value.trim();
-  const startYear = Number(startRaw);
-  const endYear = Number(endRaw);
-  if (!startRaw || !endRaw || !Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
-    errorBox.textContent = currentLang === "en"
-      ? "Enter a valid start and end year. No default historical period is assumed."
-      : "Boshlanish va tugash yilini to‘liq va to‘g‘ri kiriting. Standart tarixiy davr avtomatik tanlanmaydi.";
+  let selectedPeriod;
+  try {
+    selectedPeriod = selectedCalendarPeriod();
+  } catch (error) {
+    errorBox.textContent = error.message || String(error);
     errorBox.style.display = "block";
     return;
   }
+  const startYear = selectedPeriod.start;
+  const endYear = selectedPeriod.end;
   btn.disabled = true;
   btn.innerText = currentLang === "en" ? "Analyzing registered data..." : "Mavjud ma’lumotlar tahlil qilinmoqda...";
   errorBox.style.display = "none";
