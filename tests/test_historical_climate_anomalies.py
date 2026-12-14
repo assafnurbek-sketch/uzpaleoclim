@@ -59,7 +59,7 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
         for month in range(1, 13):
             rows.append({
                 "year": 2000, "month": month, "days": 30,
-                "temperature_mean_c": 10.0, "temperature_mean_normal_c": 8.0,
+                "temperature_mean_c": 10.0, "temperature_normal_c": 8.0,
                 "precipitation_sum_mm": 10.0, "precipitation_normal_mm": 8.0,
                 "et0_sum_mm": 5.0, "et0_normal_mm": 4.0,
             })
@@ -72,7 +72,7 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
             for month in range(1, 13):
                 months.append({
                     "year": year, "month": month, "days": 30,
-                    "temperature_mean_c": 10.0, "temperature_mean_normal_c": 8.0,
+                    "temperature_mean_c": 10.0, "temperature_normal_c": 8.0,
                     "precipitation_sum_mm": 20.0, "precipitation_normal_mm": 18.0,
                     "et0_sum_mm": 10.0, "et0_normal_mm": 9.0,
                 })
