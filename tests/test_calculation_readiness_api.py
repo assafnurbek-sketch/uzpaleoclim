@@ -10,7 +10,7 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertEqual(result["request_scope"]["formula_count"], 48)
         self.assertEqual(len(result["formula_diagnostics"]), 48)
         self.assertEqual(result["request_scope"]["input_verification"], "NOT_PERFORMED")
-        self.assertEqual(result["data_analysis"]["dataset_count"], 27)
+        self.assertEqual(result["data_analysis"]["dataset_count"], 29)
         self.assertEqual(result["data_analysis"]["requested_period_ce"], {"start": 300, "end": 400})
         self.assertEqual(result["data_analysis"]["calibration"]["scientifically_calibrated_models"], 0)
         ks06a = next(item for item in result["data_analysis"]["datasets"] if item["dataset_id"] == "UZPAC-KS06A-D18O")
@@ -27,6 +27,33 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertFalse(result["execution_allowed"])
         self.assertFalse(result["ready_to_execute"])
         self.assertEqual(result["execution_integration"], "NOT_CONNECTED")
+
+    def test_ks08_6_registry_exposes_both_isotopes_and_interpolated_age_limits(self):
+        result = assess_calculation_readiness({"start": ["600"], "end": ["1100"]})
+        d18o = next(
+            item for item in result["data_analysis"]["datasets"]
+            if item["dataset_id"] == "UZPAC-KS08-6-D18O"
+        )
+        d13c = next(
+            item for item in result["data_analysis"]["datasets"]
+            if item["dataset_id"] == "UZPAC-KS08-6-D13C"
+        )
+        for item, column in ((d18o, "d18OcarbVPDB"), (d13c, "d13CcarbVPDB")):
+            stats = item["proxy_statistics"]
+            self.assertEqual(stats["full_series_statistics"]["n"], 46)
+            self.assertEqual(stats["requested_period_rows_nominal"], 46)
+            self.assertEqual(stats["age_column_used"], "age_calBP")
+            self.assertEqual(stats["age_column_metadata_status"], "MATCH_OR_NOT_RECORDED")
+            self.assertEqual(stats["value_column_used"], column)
+            self.assertEqual(stats["isotope_column_metadata_status"], "MATCH_OR_NOT_RECORDED")
+            self.assertEqual(stats["nominal_calendar_coverage"], {"start": "632 CE", "end": "1098 CE"})
+            self.assertEqual(stats["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
+            self.assertIn("linear interpolation", stats["age_model_method"])
+            self.assertEqual(item["coverage_for_requested_period"], "OVERLAP")
+        self.assertNotEqual(
+            d18o["proxy_statistics"]["full_series_statistics"]["mean"],
+            d13c["proxy_statistics"]["full_series_statistics"]["mean"],
+        )
 
     def test_data_analysis_marks_unknown_coverage_as_not_documented(self):
         result = assess_calculation_readiness({"start": ["300"], "end": ["400"]})
