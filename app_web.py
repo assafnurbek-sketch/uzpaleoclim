@@ -18,6 +18,11 @@ from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
 from uzpac.api.scientific_status import build_scientific_status_report
+from uzpac.api.historical_climate_anomalies import (
+    build_historical_climate_anomalies,
+    historical_anomalies_csv,
+    HistoricalClimateUnavailable,
+)
 from uzpac.api.weather_forecast import (
     build_weather_forecast,
     WeatherForecastUnavailable,
@@ -1033,6 +1038,98 @@ initUzpSidebarAndInfo();
       </div>
     </div>
   </div>
+
+  <section id="historicalClimateCard" class="card" style="border:1px solid #99b4d8;">
+    <h3 style="margin:0 0 6px;color:#0f172a;">Tarixiy iqlim va anomaliyalar — ERA5-Land</h3>
+    <p style="margin:0 0 12px;color:#64748b;font-size:12.5px;">1950-yildan mavjud reanalysis ma'lumotlari. Stansiya kuzatuvi yoki qadimgi paleoiqlim rekonstruksiyasi emas. Bazaviy davr har bir kalendar oy uchun alohida hisoblanadi.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
+      <label>Yil boshidan <input id="histStartYear" type="number" min="1950" max="2026" value="1950"></label>
+      <label>Yil oxirigacha <input id="histEndYear" type="number" min="1950" max="2026" value="2025"></label>
+      <label>Bazaviy davr boshi <input id="histBaselineStart" type="number" min="1950" max="2026" value="1991"></label>
+      <label>Bazaviy davr oxiri <input id="histBaselineEnd" type="number" min="1950" max="2026" value="2020"></label>
+      <button type="button" id="historicalClimateRun" onclick="runHistoricalClimateAnomalies()">Tarixiy anomaliyalarni hisoblash</button>
+    </div>
+    <div id="historicalClimateStatus" role="status" style="margin-top:10px;font-size:12.5px;color:#475569;"></div>
+    <div id="historicalClimateSummary" style="margin-top:12px;"></div>
+    <div id="historicalClimateMap" style="height:260px;margin-top:12px;border:1px solid #e2e8f0;border-radius:10px;"></div>
+    <div id="historicalClimateChart" style="margin-top:14px;overflow-x:auto;"></div>
+    <div id="historicalClimateTable" style="margin-top:14px;overflow-x:auto;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+      <button type="button" id="historicalClimateCsv" disabled style="width:auto;background:#0f766e;" onclick="downloadHistoricalClimateCsv()">CSV eksport</button>
+    </div>
+    <p style="margin:10px 0 0;color:#64748b;font-size:11px;">SPI/SPEI bu versiyada hisoblanmaydi. G‘or proksilari va daraxt halqalari instrumental qatorga faqat alohida kalibrlash hamda mustaqil validatsiyadan so‘ng bog‘lanadi.</p>
+  </section>
+  <script>
+  let historicalClimateLastQuery = null;
+  let historicalClimateMap = null;
+  async function runHistoricalClimateAnomalies() {
+    const status = document.getElementById("historicalClimateStatus");
+    const button = document.getElementById("historicalClimateRun");
+    const lat = document.getElementById("lat")?.value;
+    const lon = document.getElementById("lon")?.value;
+    const name = document.getElementById("siteName")?.value || "Tanlangan yodgorlik";
+    if (!lat || !lon) { status.textContent = "Avval xarita yoki ro‘yxatdan yodgorlikni tanlang."; return; }
+    const query = new URLSearchParams({
+      latitude: lat, longitude: lon, location_name: name,
+      start_year: document.getElementById("histStartYear").value,
+      end_year: document.getElementById("histEndYear").value,
+      baseline_start: document.getElementById("histBaselineStart").value,
+      baseline_end: document.getElementById("histBaselineEnd").value
+    });
+    button.disabled = true; status.textContent = "ERA5-Land tarixiy qatori olinmoqda va tekshirilmoqda...";
+    try {
+      const response = await fetch("/api/historical_climate_anomalies?" + query.toString(), {cache:"no-store"});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || data.error || ("HTTP " + response.status));
+      historicalClimateLastQuery = query;
+      const annual = data.annual || [];
+      const esc = value => String(value ?? "—").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]);
+      const fmt = value => Number.isFinite(value) ? value.toFixed(2) : "—";
+      document.getElementById("historicalClimateSummary").innerHTML =
+        "<b>" + esc(data.location.name) + "</b> · " + esc(data.source.model) +
+        " · " + esc(data.requested_period.start_year) + "–" + esc(data.requested_period.end_year) +
+        " · bazaviy davr " + esc(data.baseline_period.start_year) + "–" + esc(data.baseline_period.end_year) +
+        "<div style='font-size:11px;color:#64748b;margin-top:4px;'>" + esc(data.status) +
+        " · To‘liq kunlik yozuvlar: " + esc(data.daily_complete_records) +
+        " · Manba: Copernicus ERA5-Land / Open-Meteo Historical API</div>";
+      const maxAbs = Math.max(1, ...annual.map(r => Math.abs(r.temperature_anomaly_c || 0)));
+      const width = Math.max(680, annual.length * 8);
+      const points = annual.map((r,i) => {
+        const x = 35 + i * (width - 70) / Math.max(1, annual.length - 1);
+        const y = 105 - (r.temperature_anomaly_c / maxAbs) * 80;
+        return x.toFixed(1) + "," + y.toFixed(1);
+      }).join(" ");
+      document.getElementById("historicalClimateChart").innerHTML =
+        "<div style='font-weight:700;font-size:13px;margin-bottom:6px;'>Yillik harorat anomaliyasi (°C)</div>" +
+        "<svg viewBox='0 0 " + width + " 130' role='img' aria-label='Yillik harorat anomaliyasi grafigi' style='width:100%;min-width:680px;height:170px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;'>" +
+        "<line x1='25' y1='105' x2='" + (width-20) + "' y2='105' stroke='#64748b' stroke-dasharray='4 4'/>" +
+        "<polyline fill='none' stroke='#2563eb' stroke-width='2' points='" + points + "'/>" +
+        "<text x='8' y='16' font-size='10' fill='#475569'>+" + fmt(maxAbs) + "</text><text x='8' y='124' font-size='10' fill='#475569'>−" + fmt(maxAbs) + "</text></svg>";
+      const rows = annual.map(r => "<tr><td>"+esc(r.year)+"</td><td>"+fmt(r.temperature_mean_c)+"</td><td>"+fmt(r.temperature_anomaly_c)+"</td><td>"+fmt(r.precipitation_sum_mm)+"</td><td>"+fmt(r.precipitation_anomaly_mm)+"</td><td>"+fmt(r.precipitation_anomaly_percent)+"</td><td>"+fmt(r.et0_anomaly_mm)+"</td></tr>").join("");
+      document.getElementById("historicalClimateTable").innerHTML =
+        "<table style='min-width:760px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
+        ["Yil","T o‘rtacha °C","T anomaliya °C","Yog‘in mm","Yog‘in anomaliya mm","Yog‘in anomaliya %","ET₀ anomaliya mm"].map(x=>"<th style='padding:7px;border:1px solid #dbe3ee;background:#eff6ff;'>"+x+"</th>").join("") +
+        "</tr></thead><tbody>"+rows+"</tbody></table>";
+      document.getElementById("historicalClimateCsv").disabled = annual.length === 0;
+      status.textContent = "Hisoblash tugadi. Oylik qatorlar: " + data.monthly.length + "; to‘liq yillik qatorlar: " + annual.length + ". SPI/SPEI va paleoiqlim transferi bloklangan.";
+      if (typeof L !== "undefined") {
+        if (historicalClimateMap) historicalClimateMap.remove();
+        historicalClimateMap = L.map("historicalClimateMap").setView([data.location.latitude,data.location.longitude],7);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(historicalClimateMap);
+        L.circleMarker([data.location.latitude,data.location.longitude],{radius:8,color:"#1d4ed8",fillOpacity:.75}).addTo(historicalClimateMap)
+          .bindPopup(esc(data.location.name)+"<br>ERA5-Land grid point").openPopup();
+        setTimeout(()=>historicalClimateMap.invalidateSize(),150);
+      }
+    } catch (error) {
+      status.textContent = "Hisoblash bajarilmadi: " + (error.message || String(error));
+      document.getElementById("historicalClimateCsv").disabled = true;
+    } finally { button.disabled = false; }
+  }
+  function downloadHistoricalClimateCsv() {
+    if (!historicalClimateLastQuery) return;
+    window.location.href = "/api/historical_climate_anomalies.csv?" + historicalClimateLastQuery.toString();
+  }
+  </script>
 
   <section id="weatherForecastCard" class="card" style="margin:14px 0;border:1px solid #bfdbfe;">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
@@ -4423,6 +4520,41 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.wfile.write(payload)
             except Exception as exc:
                 self._log_analysis_failure("/api/site_registry", exc)
+            return
+
+        elif parsed.path in {"/api/historical_climate_anomalies", "/api/historical_climate_anomalies.csv"}:
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                required = ("latitude", "longitude", "start_year", "end_year")
+                if any(not qs.get(key, [""])[0].strip() for key in required):
+                    raise ValueError("Latitude, longitude, start year and end year are required.")
+                result = build_historical_climate_anomalies(
+                    qs["latitude"][0], qs["longitude"][0],
+                    qs["start_year"][0], qs["end_year"][0],
+                    qs.get("baseline_start", ["1991"])[0],
+                    qs.get("baseline_end", ["2020"])[0],
+                    qs.get("location_name", [""])[0],
+                )
+                if parsed.path.endswith(".csv"):
+                    payload = historical_anomalies_csv(result).encode("utf-8-sig")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Disposition", 'attachment; filename="uzpac_historical_climate_anomalies.csv"')
+                else:
+                    payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except ValueError as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except HistoricalClimateUnavailable as exc:
+                self._send_api_error(UpstreamDataUnavailable(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/historical_climate_anomalies", exc)
             return
 
         elif parsed.path == "/api/weather_forecast":
