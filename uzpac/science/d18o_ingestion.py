@@ -28,6 +28,12 @@ class CaveSource:
     isotope_column: str
     uncertainty_column: str
     uncertainty_unit: str
+    age_model_method_status: str | None = None
+    age_model_method_source: str | None = None
+    reported_u_th_horizon_count: int | None = None
+    noaa_age_model_method_field_status: str | None = None
+    age_uncertainty_status: str | None = None
+    chronology_ensemble_status: str | None = None
 
 
 SOURCES = (
@@ -55,6 +61,15 @@ SOURCES = (
         "age_calBP", "cal yr BP", 1.0, "d18OcarbVPDB",
         "age_corr_uncert_yr", "yr (2σ)",
     ),
+    CaveSource(
+        "KESANG_KS08_6_D18O", "Kesang Cave",
+        "data/kesang2016ks08-6iso-noaa.txt", "",
+        "age_calBP", "cal yr BP", 1.0, "d18OcarbVPDB", "", "",
+        "PUBLISHED_LINEAR_INTERPOLATION_BETWEEN_FOUR_230TH_HORIZONS",
+        "Cheng et al. (2016), DOI 10.1038/srep36975",
+        4, "EMPTY_IN_NOAA_EXPORT", "NOT_AVAILABLE_PER_OBSERVATION",
+        "BLOCKED_NO_PER_OBSERVATION_2SIGMA_OR_CROSS_DEPTH_COVARIANCE",
+    ),
 )
 
 D13C_SOURCES = (
@@ -81,6 +96,15 @@ D13C_SOURCES = (
         "data/tonnelnaya2016ton2iso-noaa.txt", "clean_d13c_ton2.csv",
         "age_calBP", "cal yr BP", 1.0, "d13CcarbVPDB",
         "age_corr_uncert_yr", "yr (2σ)",
+    ),
+    CaveSource(
+        "KESANG_KS08_6_D13C", "Kesang Cave",
+        "data/kesang2016ks08-6iso-noaa.txt", "",
+        "age_calBP", "cal yr BP", 1.0, "d13CcarbVPDB", "", "",
+        "PUBLISHED_LINEAR_INTERPOLATION_BETWEEN_FOUR_230TH_HORIZONS",
+        "Cheng et al. (2016), DOI 10.1038/srep36975",
+        4, "EMPTY_IN_NOAA_EXPORT", "NOT_AVAILABLE_PER_OBSERVATION",
+        "BLOCKED_NO_PER_OBSERVATION_2SIGMA_OR_CROSS_DEPTH_COVARIANCE",
     ),
 )
 
@@ -311,11 +335,94 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
     return observations, checks
 
 
+def audit_raw_source(
+    root: str | Path, spec: CaveSource
+) -> tuple[list[IngestedObservation], list[Check]]:
+    """Audit a NOAA source that has no separate cleaned derivative.
+
+    Raw measurements are retained as source-only observations. This does not
+    claim a clean-file match or create any age uncertainty.
+    """
+    root = Path(root)
+    noaa_path = root / spec.noaa_path
+    if not noaa_path.is_file():
+        return [], [Check("source_files", "FAIL", f"Missing: {noaa_path}")]
+
+    source_file_sha256 = hashlib.sha256(noaa_path.read_bytes()).hexdigest()
+    raw_rows, chronology, age_units_verified = _read_noaa(noaa_path, spec)
+    observations: list[IngestedObservation] = []
+    invalid_rows = 0
+    for row_number, row in enumerate(raw_rows, start=1):
+        age = _finite_number(row.get(spec.age_column))
+        value = _finite_number(row.get(spec.isotope_column))
+        if age is None or value is None:
+            invalid_rows += 1
+            continue
+        observations.append(IngestedObservation(
+            source_id=spec.source_id,
+            site=spec.site,
+            age_value=age,
+            age_unit=spec.age_unit,
+            age_years_bp=age * spec.years_per_age_unit,
+            isotope_value=value,
+            isotope_unit="‰ VPDB",
+            depth_mm=_finite_number(row.get("depth_mm")),
+            age_uncertainty=None,
+            age_uncertainty_unit=None,
+            uncertainty_link_status="not_linked",
+            source_file=spec.noaa_path,
+            source_file_sha256=source_file_sha256,
+            clean_file="",
+            clean_file_sha256="",
+            clean_row=0,
+            source_row=row_number,
+            source_match_status="RAW_SOURCE_ONLY_NO_CLEAN_DERIVATIVE",
+            source_age_column=spec.age_column,
+            source_isotope_column=spec.isotope_column,
+        ))
+
+    required_columns = {"depth_mm", spec.age_column, spec.isotope_column}
+    header_line = next(
+        (line for line in noaa_path.read_text(encoding="utf-8-sig").splitlines()
+         if line.split("\t")[0].strip() == "depth_mm"),
+        "",
+    )
+    header_columns = set(header_line.split("\t"))
+    schema_ok = required_columns.issubset(header_columns)
+    expected_rows = 46
+    checks = [
+        Check("source_files", "PASS", "Original NOAA source file present; no clean derivative is registered."),
+        Check("noaa_schema", "PASS" if schema_ok else "FAIL",
+              "Required source columns present." if schema_ok else f"Missing required columns: {sorted(required_columns - header_columns)}"),
+        Check("age_units", "PASS" if age_units_verified else "FAIL",
+              f"Source age unit is {spec.age_unit}; BP reference year is 1950."),
+        Check("raw_observation_rows", "PASS" if len(raw_rows) == expected_rows and invalid_rows == 0 else "FAIL",
+              f"Parsed {len(raw_rows)} rows; {len(observations)} valid; {invalid_rows} invalid."),
+        Check("source_value_preservation", "NOT APPLICABLE",
+              "No cleaned derivative exists; raw source values are read without modification or source-match claims."),
+        Check("age_model_method", "PARTIALLY VERIFIED",
+              spec.age_model_method_status or "No publication method recorded."),
+        Check("noaa_age_model_method_field", "NOT VERIFIED",
+              "Age_Model_Method field is empty in the inspected NOAA export; publication method is recorded separately."),
+        Check("age_uncertainty", "NOT VERIFIED",
+              "No per-observation 2σ uncertainty column or structured U-Th horizon table is present in this NOAA isotope export."),
+    ]
+    if chronology:
+        checks.append(Check("chronology_table", "PRESENT", f"{len(chronology)} source chronology rows parsed."))
+    else:
+        checks.append(Check("chronology_table", "NOT VERIFIED", "No structured dated-horizon table parsed from this NOAA export."))
+
+    return observations, checks
+
+
 def audit_all(root: str | Path = ".") -> dict[str, Any]:
     """Return a machine-readable audit; no files are changed."""
     datasets = []
     for spec in SOURCES:
-        observations, checks = ingest_source(root, spec)
+        observations, checks = (
+            ingest_source(root, spec) if spec.clean_path
+            else audit_raw_source(root, spec)
+        )
         datasets.append({
             "source": asdict(spec),
             "observation_count": len(observations),
@@ -344,7 +451,10 @@ def audit_d13c_all(root: str | Path = ".") -> dict[str, Any]:
     """Run the same read-only source-preservation checks for cave δ13C series."""
     datasets = []
     for spec in D13C_SOURCES:
-        observations, checks = ingest_source(root, spec)
+        observations, checks = (
+            ingest_source(root, spec) if spec.clean_path
+            else audit_raw_source(root, spec)
+        )
         datasets.append({
             "source": asdict(spec),
             "observation_count": len(observations),
