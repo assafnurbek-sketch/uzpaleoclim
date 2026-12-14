@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Explicitly verified archive-to-region assignments only. Empty assignments are intentional until primary geographic evidence supports a link.",
+  "assignments": []
+}
