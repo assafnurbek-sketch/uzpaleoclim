@@ -1199,6 +1199,8 @@ initUzpSidebarAndInfo();
     <div id="regionalProxyCalcArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;">
       <b>Hududiy proksi hisoblash natijasi</b>
       <pre id="regionalProxyCalcOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
+      <div id="regionalProxyTable" style="overflow-x:auto;margin-top:12px;"></div>
+      <div id="regionalProxyCharts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px;"></div>
     </div>
     <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Hudud ro‘yxati milliy geografik reyestrdan olinadi. Yodgorliklar faqat manbada tasdiqlangan bo‘lsa biriktiriladi; koordinata bo‘yicha moslik nomzod bo‘lib qoladi. Yetarli dalil bo‘lmasa sonli voha reytingi chiqarilmaydi.</p>
     <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
@@ -3507,6 +3509,71 @@ async function runRegionalProxyCalculation() {
       "Limitations: " + data.limitations.join(" ")
     ];
     output.textContent = lines.join("\n");
+    const tableHost = document.getElementById("regionalProxyTable");
+    const chartHost = document.getElementById("regionalProxyCharts");
+    if (tableHost) {
+      tableHost.replaceChildren();
+      const table = document.createElement("table");
+      const head = document.createElement("tr");
+      ["Site", "Core", "Proxy", "n", "Mean", "SD", "Unit", "Regional status"].forEach(label => {
+        const cell = document.createElement("th"); cell.textContent = label; head.appendChild(cell);
+      });
+      table.appendChild(head);
+      [...regional, ...context].forEach(series => {
+        const row = document.createElement("tr");
+        const assigned = regional.indexOf(series) !== -1;
+        [
+          series.site_id, series.core_id, series.proxy_id, series.n,
+          series.mean, series.population_sd, series.measurement_unit,
+          assigned ? "CONFIRMED REGION ASSIGNMENT" : "UNASSIGNED COMPARISON ONLY"
+        ].forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value == null ? "—" : String(value);
+          row.appendChild(cell);
+        });
+        table.appendChild(row);
+      });
+      tableHost.appendChild(table);
+    }
+    if (chartHost) {
+      chartHost.replaceChildren();
+      context.forEach(series => {
+        const points = (series.records || []).filter(item => Number.isFinite(item.z_score));
+        if (points.length < 2) return;
+        const years = points.map(item => Number(item.year_ce));
+        const zs = points.map(item => Number(item.z_score));
+        const minYear = Math.min(...years), maxYear = Math.max(...years);
+        const minZ = Math.min(...zs), maxZ = Math.max(...zs);
+        const spanYear = maxYear - minYear || 1;
+        const spanZ = maxZ - minZ || 1;
+        const coords = points.map(item => {
+          const x = 42 + ((Number(item.year_ce) - minYear) / spanYear) * 570;
+          const y = 176 - ((Number(item.z_score) - minZ) / spanZ) * 140;
+          return x.toFixed(2) + "," + y.toFixed(2);
+        }).join(" ");
+        const card = document.createElement("div");
+        card.className = "chart-box";
+        const title = document.createElement("div");
+        title.className = "chart-title";
+        title.textContent = series.site_id + " / " + series.core_id + " / " + series.proxy_id +
+          " — " + (regional.indexOf(series) !== -1 ? "regional assignment confirmed" : "unassigned comparison series");
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 640 220");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "Within-series standardized proxy values through selected CE period");
+        svg.innerHTML = '<line x1="42" y1="176" x2="612" y2="176" stroke="#94a3b8"/>' +
+          '<line x1="42" y1="26" x2="42" y2="176" stroke="#94a3b8"/>' +
+          '<polyline points="' + coords + '" fill="none" stroke="#2563eb" stroke-width="2.5"/>' +
+          '<text x="42" y="202" font-size="11" fill="#475569">' + minYear.toFixed(0) + ' CE</text>' +
+          '<text x="612" y="202" text-anchor="end" font-size="11" fill="#475569">' + maxYear.toFixed(0) + ' CE</text>' +
+          '<text x="8" y="32" font-size="11" fill="#475569">z</text>';
+        svg.style.width = "100%";
+        svg.style.height = "auto";
+        card.appendChild(title);
+        card.appendChild(svg);
+        chartHost.appendChild(card);
+      });
+    }
     area.style.display = "block";
   } catch (error) {
     if (status) status.textContent = (currentLang === "en" ? "Proxy calculation unavailable: " : "Proksi hisoblash bajarilmadi: ") + (error.message || String(error));
