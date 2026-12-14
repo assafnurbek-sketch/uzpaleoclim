@@ -172,7 +172,7 @@ def _dataset_review(
     period_fields = {
         key: item[key] for key in (
             "temporal_coverage", "time_coverage", "nominal_coverage",
-            "coverage", "time_unit", "bp_reference_year", "temporal_resolution",
+            "coverage", "temporal_resolution",
         ) if item.get(key) is not None
     }
     if not period_fields:
