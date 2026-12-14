@@ -34,64 +34,20 @@ def interp_forcing(year):
 
 
 def get_soil_profile(lat, lon, provenance=None):
-    os.makedirs("data", exist_ok=True)
-    cache_soil = f"data/soilgrids_{lat:.2f}_{lon:.2f}.json"
-    if not os.path.exists(cache_soil):
-        url = (
-            f"https://rest.isric.org/soilgrids/v2.0/properties/query?"
-            f"lon={lon}&lat={lat}&property=soc&property=clay&property=phh2o"
-            f"&depth=0-5cm&depth=5-15cm&depth=15-30cm&value=mean"
+    """Return only source-specific modern SoilGrids properties; no bonitet score."""
+    from soil_self_healing import get_soilgrids_properties
+
+    profile = get_soilgrids_properties(lat, lon, provenance=provenance)
+    if profile is None:
+        raise RuntimeError(
+            "SoilGrids model prediction unavailable or metadata incomplete; "
+            "no IDW, elevation heuristic, default or ancient-soil substitution is allowed."
         )
-        try:
-            raw = json.loads(urllib.request.urlopen(url, timeout=20).read().decode("utf-8"))
-            parsed = {}
-            for layer in raw.get("properties", {}).get("layers", []):
-                vals = [d["values"]["mean"] for d in layer.get("depths", []) if d["values"].get("mean") is not None]
-                if vals:
-                    parsed[layer["name"]] = sum(vals) / len(vals)
-            required = {"soc", "clay", "phh2o"}
-            missing = sorted(required - set(parsed))
-            if missing:
-                raise RuntimeError("SoilGrids response lacks required properties: " + ", ".join(missing))
-            prof = {
-                "soc_g_kg": round(parsed["soc"] / 10.0, 2),
-                "clay_pct": round(parsed["clay"] / 10.0, 1),
-                "ph": round(parsed["phh2o"] / 10.0, 2),
-                "provenance_class": "MODELLED",
-                "source_url": url,
-                "latitude": float(lat),
-                "longitude": float(lon),
-            }
-            if provenance is not None:
-                provenance.record_source(
-                    "SOILGRIDS_PROFILE",
-                    provenance_class="MODELLED",
-                    source_kind="remote_api",
-                    source_ref="ISRIC SoilGrids v2.0 properties/query",
-                    temporal_coverage="Soil property layers; depth intervals 0-5, 5-15, 15-30 cm",
-                    file_path=cache_soil,
-                    parameters={"latitude": lat, "longitude": lon, "available_layers": sorted(parsed)},
-                    units="SOC and clay: g/kg and g/kg-derived; pH: SoilGrids scale",
-                    note="SoilGrids is a spatial prediction product, not an in-situ observation.",
-                )
-        except Exception as exc:
-            if provenance is not None:
-                provenance.record_missing("SOILGRIDS_PROFILE", reason=f"Verified SoilGrids profile unavailable: {type(exc).__name__}.")
-            raise RuntimeError("Soil profile unavailable; synthetic defaults are disabled.") from exc
-        with open(cache_soil, "w", encoding="utf-8") as f:
-            json.dump(prof, f, indent=2)
-    with open(cache_soil, "r", encoding="utf-8") as f:
-        prof = json.load(f)
-    if prof.get("provenance_class") != "MODELLED" or not prof.get("source_url"):
-        if provenance is not None:
-            provenance.record_missing("SOILGRIDS_PROFILE", reason="Legacy soil cache has no verifiable source metadata.")
-        raise RuntimeError("Unverified legacy soil cache rejected; refresh SoilGrids data.")
-    # SoilGrids values remain modern model predictions. The legacy bonitet
-    # heuristic is deliberately not calculated without local calibration.
-    prof["bonitet"] = None
-    prof["bonitet_status"] = "BLOCKED_UNVALIDATED_HEURISTIC"
-    prof["ancient_soil_interpretation"] = "NOT_SUPPORTED"
-    return prof
+    profile["bonitet"] = None
+    profile["bonitet_status"] = "BLOCKED_UNVALIDATED_HEURISTIC"
+    profile["ancient_soil_interpretation"] = "NOT_SUPPORTED"
+    return profile
+
 
 def _read_verified_era5_master(cache_file, sidecar, expected_url, lat, lon):
     """Return matching provenance metadata, or None for any unverified cache."""
