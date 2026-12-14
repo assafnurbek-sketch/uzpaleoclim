@@ -7,6 +7,7 @@ implementation and complete monthly inputs are available.
 """
 from __future__ import annotations
 
+import calendar
 import csv
 import datetime as dt
 import io
@@ -21,7 +22,7 @@ ARCHIVE_ENDPOINT = "https://archive-api.open-meteo.com/v1/archive"
 SOURCE_MODEL = "era5"
 SOURCE_NAME = "Copernicus ERA5 via Open-Meteo Historical Weather API"
 SOURCE_URL = "https://open-meteo.com/en/docs/historical-weather-api"
-COPERNICUS_URL = "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land"
+COPERNICUS_URL = "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels"
 DEFAULT_BASELINE = (1991, 2020)
 VARIABLES = (
     "temperature_2m_mean",
@@ -100,7 +101,7 @@ def _monthly(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         groups.setdefault((day.year, day.month), []).append(row)
     result = []
     for (year, month), values in sorted(groups.items()):
-        expected_days = __import__("calendar").monthrange(year, month)[1]
+        expected_days = calendar.monthrange(year, month)[1]
         if len(values) != expected_days:
             continue
         result.append({
@@ -144,8 +145,6 @@ def _add_anomalies(months: list[dict[str, Any]], baseline: tuple[int, int]) -> N
                 row["precipitation_anomaly_percent"] = (
                     round(100 * (row[field] - normal) / normal, 2) if normal > 0 else None
                 )
-            else:
-                row["et0_anomaly_mm"] = round(row[field] - normal, 4)
 
 
 def _annual(months: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dict[str, Any]]:
@@ -158,7 +157,6 @@ def _annual(months: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dic
             continue
         temp = sum(x["temperature_mean_c"] * x["days"] for x in values) / sum(x["days"] for x in values)
         rain = sum(x["precipitation_sum_mm"] for x in values)
-        et0 = sum(x["et0_sum_mm"] for x in values)
         temp_normal = sum(x["temperature_normal_c"] * x["days"] for x in values) / sum(x["days"] for x in values)
         rain_normal = sum(x["precipitation_normal_mm"] for x in values)
         complete.append({
@@ -293,7 +291,7 @@ def build_historical_climate_anomalies(
         "location": {"name": str(location_name or "Tanlangan koordinata")[:120], "latitude": lat, "longitude": lon},
         "source": {"name": SOURCE_NAME, "model": SOURCE_MODEL, "url": SOURCE_URL,
                    "copernicus_dataset": COPERNICUS_URL, "doi": "10.24381/cds.adbb2d47",
-                   "spatial_resolution": "0.1 degree (~9 km native grid)", "temporal_resolution": "daily aggregation from hourly reanalysis"},
+                   "spatial_resolution": "0.25 degree (~25 km)", "temporal_resolution": "daily aggregation from hourly reanalysis"},
         "requested_period": {"start_year": start, "end_year": end},
         "baseline_period": {"start_year": base_start, "end_year": base_end},
         "daily_complete_records": len(rows),
@@ -303,7 +301,7 @@ def build_historical_climate_anomalies(
         "calibration": {"speleothem": "BLOCKED_NO_SITE_MODERN_MONITORING_AND_INDEPENDENT_HOLDOUT_VALIDATION",
                         "tree_rings": "BLOCKED_PENDING_SITE_SPECIES_CHRONOLOGY_AND_INDEPENDENT_VALIDATION"},
         "limitations": [
-            "ERA5 is a land-surface reanalysis estimate, not a station observation.",
+            "ERA5 is an atmospheric reanalysis estimate, not a station observation.",
             "Monthly anomalies compare each calendar month with that month's baseline climatology.",
             "Annual rows are emitted only when all 12 months are complete.",
             "Extremes are descriptive ETCCDI-style indices; R95p threshold is computed from baseline wet days at this grid point.",
