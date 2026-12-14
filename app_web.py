@@ -826,13 +826,20 @@ initUzpSidebarAndInfo();
         <input id="lon" type="number" step="0.01" value="" placeholder="Uzunlik">
       </div>
       <div>
-        <label data-t="lbl_start">Boshlanish (CE)</label>
-        <input id="start" type="number" required placeholder="Boshlanish yili">
+        <label data-t="lbl_start">Boshlanish yili</label>
+        <div style="display:flex;gap:6px;">
+          <input id="start" type="number" min="1" max="10001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
+          <select id="startEra" aria-label="Start era" data-t="lbl_start_era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+        </div>
       </div>
       <div>
-        <label data-t="lbl_end">Tugash (CE)</label>
-        <input id="end" type="number" required placeholder="Tugash yili">
+        <label data-t="lbl_end">Tugash yili</label>
+        <div style="display:flex;gap:6px;">
+          <input id="end" type="number" min="1" max="10001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
+          <select id="endEra" aria-label="End era" data-t="lbl_end_era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+        </div>
       </div>
+      <div style="grid-column:1 / -1;font-size:11px;color:#64748b;" data-t="calendar_period_hint">BCE va CE alohida tanlanadi. 1 BCE dan keyin 1 CE keladi; 0-yil mavjud emas.</div>
       <div>
         <label data-t="lbl_step">Qadam (yil)</label>
         <input id="step" type="number" value="10" min="1">
@@ -3470,18 +3477,46 @@ async function runExploratoryCalculation() {
   }
 }
 
+function selectedCalendarPeriod() {
+  const parseYear = (inputId, eraId) => {
+    const raw = document.getElementById(inputId).value.trim();
+    const era = document.getElementById(eraId).value;
+    const year = Number(raw);
+    if (!raw || !Number.isSafeInteger(year) || year < 1 || year > 10001) {
+      throw new Error(currentLang === "en"
+        ? "Enter a whole calendar year from 1 to 10001; year zero is not used."
+        : "Yilni 1 dan 10001 gacha butun son bilan kiriting; 0-yil ishlatilmaydi.");
+    }
+    return era === "BCE" ? 1 - year : year;
+  };
+  const start = parseYear("start", "startEra");
+  const end = parseYear("end", "endEra");
+  if (start < -10000 || start > 3000 || end < -10000 || end > 3000) {
+    throw new Error(currentLang === "en"
+      ? "The currently supported analysis range is 10001 BCE to 3000 CE."
+      : "Hozirgi tahlil oralig‘i 10001 BCE dan 3000 CE gacha.");
+  }
+  if (start > end) {
+    throw new Error(currentLang === "en"
+      ? "The start date must be earlier than or equal to the end date."
+      : "Boshlanish sanasi tugash sanasidan oldin yoki unga teng bo‘lishi kerak.");
+  }
+  return {start, end};
+}
+
+function formatCalendarYear(value) {
+  const year = Number(value);
+  if (!Number.isFinite(year)) return "—";
+  const calendarYear = year <= 0 ? 1 - year : year;
+  const formatted = calendarYear.toLocaleString(currentLang === "en" ? "en-US" : "uz-UZ", {
+    maximumFractionDigits: 3
+  });
+  return formatted + (year <= 0 ? " BCE" : " CE");
+}
+
 function speleothemPeriodQuery() {
-  const start = document.getElementById("start").value.trim();
-  const end = document.getElementById("end").value.trim();
-  if (!start || !end) {
-    throw new Error("Avval asosiy tahlil bo‘limida boshlanish va tugash yilini kiriting.");
-  }
-  const startYear = Number(start);
-  const endYear = Number(end);
-  if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear > endYear) {
-    throw new Error("CE davri butun sonlardan iborat bo‘lishi va boshlanish yili tugash yilidan katta bo‘lmasligi kerak.");
-  }
-  return new URLSearchParams({start: String(startYear), end: String(endYear)});
+  const period = selectedCalendarPeriod();
+  return new URLSearchParams({start: String(period.start), end: String(period.end)});
 }
 
 function renderSpeleothemProxySummary(data) {
