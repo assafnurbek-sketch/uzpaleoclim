@@ -7,13 +7,15 @@ Base commit: `86a9b34eff3220d0a93a9d27d51e2f6a6aa7e618`
 
 ## Governing workflow
 
-All work for the post-Case-26 scientific validation programme is kept on this single branch. Work is committed in small, reviewable checkpoints. Do not merge this branch into `main` until the agreed programme is complete and the final checks have been reviewed. Do not deploy to Render without separate explicit authorization.
+All work for the post-Case-26 scientific validation programme is kept on this single long-running branch. Work is committed in small, reviewable checkpoints. When a checkpoint is explicitly approved and its required checks pass, it may be merged into `main`; then realign this same working branch to the updated `main` before continuing. Do not create additional feature branches. Do not deploy to Render without separate explicit authorization.
 
 Do not rewrite or delete original source data. Preserve missingness. Keep measured proxies, archaeological observations, regional comparators, instrumental/reanalysis data, derived values and model outputs distinct. No proxy-to-temperature/precipitation conversion without archive-specific calibration and independent validation. A passing software test is not scientific acceptance.
 
 ## Main-branch baseline and merge ledger
 
 - `main` at start: `86a9b34eff3220d0a93a9d27d51e2f6a6aa7e618`.
+- PR #96 (Cases 17–21 evidence closure and F11 integration) was merged to `main` on 2026-12-14 at `8a81251afd91a8f00289b1dfc17ca867b62764f5`; final head `cf4a8bc7127eb34611eee9188a849da3a66f8274` had successful checks: 469/469 unit/regression tests, Case 17–19, Case 12–13 and F11 source-access audit. The scientific release gate remains BLOCKED with 0 scientifically calibrated models.
+- After PR #96 merge, the existing working branch was realigned to the new `main` commit using a guarded force update; no new branch was created.
 - PR #95 (Cases 22–26 consolidated) is merged to `main` at the base commit above.
 - PR #57 (user-selected analysis period and removal of hidden site/period defaults) is merged to `main`; do not reimplement it.
 - PR #86 (Case 21 Talisman F11 source audit/archive) is still OPEN, draft, and not mergeable at start. Its head is `6b98f50ecbd9bc25dfa3dfb9c8257af6a1a7fc7d`; it diverges from current main (15 commits ahead, 5 behind). It contains source archive/manifest and import/audit tooling.
@@ -25,7 +27,7 @@ Do not rewrite or delete original source data. Preserve missingness. Keep measur
 | ID | Workstream | Status | Evidence / next action |
 |---|---|---|---|
 | W00 | Main/PR inventory and branch ledger | COMPLETED | 1,356 tracked paths inventoried at baseline; 35 script paths and 75 test paths; PR #86/#88 dependency and CI failure causes recorded. |
-| W01 | Dataset, chronology, units and provenance audit | IN_PROGRESS | Full Phase-1 inventory reviewed; F11 raw archive verified. Phase-6 and Case19 now being extended to include F11’s three raw series and exact/bracketed/outside horizon classes. Broader source-sidecar and chronology posterior gaps remain. |
+| W01 | Dataset, chronology, units and provenance audit | IN_PROGRESS | Phase-6 and Case19 include F11’s three raw series and exact/bracketed/outside horizon classes. Repository contains all three gzip archives with manifest hashes; full COPRA posterior remains unavailable. Current live NOAA fetch can fail even while local archives are intact; audit is being updated to report these states separately. Broader source-sidecar and chronology posterior gaps remain. |
 | W02 | Formula, physical assumptions and method audit | IN_PROGRESS | 48 formula/method families and execution policies reviewed; scientific reconstruction remains fail-closed. Literature comparison and active runtime trace still pending. |
 | W03 | Analysis/readiness/calculation-mode integrity | IN_PROGRESS | PR #57 period controls and Case 8/9 modes are in main; full UI/API end-to-end check remains. |
 | W04 | Instrumental calibration readiness | IN_PROGRESS | Phase-3 run completed: 16 raw-RWL model attempts (2 provisional, 10 no holdout skill, 4 insufficient overlap); 13 PAGES2k records/26 models (4 weak, 0 provisional). No model accepted. |
@@ -75,3 +77,13 @@ Update this file after every checkpoint with commit SHA, files changed, tests ru
 - Case11 report: selected period 300–400 CE; Axsikent/Qanqa sample-level archaeobotanical records are absent and no plant samples, counts or dates were invented. Modern climate context is separate from ancient evidence.
 - Case17–19 report: 4 regional comparators, numerical comparison not performed; 8 archaeobotanical literature records and 3 regional archaeobotanical sites; two site-level sample-count discrepancies remain unresolved.
 - Next checkpoint: integrate F11 exact/bracketed/outside chronology accounting into Phase-6 and Case19, generate the Case26 PDF/release-gate artifact from actual CI report inputs, then rerun the complete workflow.
+
+
+### 2026-12-14 — PR #96 merged; W01 source-access audit resumed
+- PR #96 merged into `main` at `8a81251afd91a8f00289b1dfc17ca867b62764f5`; merge state and main ref were independently verified.
+- Final PR head `cf4a8bc7127eb34611eee9188a849da3a66f8274`: 469/469 tests passed; Case 17–19, Case 12–13, and F11 source-access checks succeeded. Case 2 integration was skipped. Scientific release remains BLOCKED; 0 calibrated models.
+- The three F11 gzip archives and source manifest are present in `main`. Manifest records compressed and original NOAA SHA-256 values and byte counts. Full COPRA posterior remains not imported; no age interpolation or climate conversion is authorized.
+- CI's live NOAA retrieval report recorded `FETCH_FAILED`, which is an upstream access result, not evidence that the committed local archives are missing. The existing Case 21 audit did not separately verify the local archive during that live-fetch report.
+- Next bounded change: extend Case 21 audit to verify each committed gzip archive against both repository and decompressed raw SHA-256/byte counts, while retaining live HTTP retrieval as a separate status. Add tests for verified, missing, and tampered archives. Do not alter source data or proxy interpretation.
+- Working branch retained: `feature/uzpac-scientific-validation-2026-12-14`, realigned to merge commit `8a81251afd91a8f00289b1dfc17ca867b62764f5`; no additional branch created.
+- Current code checkpoint commits: `bde64a2` (archive/live separation), `d43fce5` (archive integrity tests), `90d1623` (compressed byte-count verification), `76bf944` (test formatting). These are software-only changes awaiting CI; no new scientific evidence has been added.
