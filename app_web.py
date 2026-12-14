@@ -948,8 +948,9 @@ initUzpSidebarAndInfo();
           if (badge) badge.textContent = validSites.length + " ta yodgorlik";
 
           validSites.forEach(s => {
-            const s1 = parseFloat(s.s1 || 0);
-            const color = s1 >= 2.0 ? "#dc2626" : (s1 >= 1.2 ? "#f59e0b" : "#2563eb");
+            // Legacy S1/S2/S3 fields had no traceable scientific definition or provenance.
+            // Keep archaeological-site markers neutral until a validated anomaly layer is supplied.
+            const color = "#2563eb";
             const marker = L.circleMarker([s.lat, s.lon], {
               radius: 5.5,
               fillColor: color,
@@ -958,9 +959,7 @@ initUzpSidebarAndInfo();
               opacity: 1,
               fillOpacity: 0.9
             });
-            const anomHtml = (s.s1 || s.s2 || s.s3)
-              ? "<div style='margin-top:4px;font-size:11px;color:#334155;'>Anomaliya: <b>S1=" + (s.s1 || "-") + "</b> | <b>S2=" + (s.s2 || "-") + "</b> | <b>S3=" + (s.s3 || "-") + "</b></div>"
-              : "";
+            const anomHtml = "<div style='margin-top:4px;font-size:11px;color:#92400e;'>Legacy S1/S2/S3 anomaliya qatlamlari ilmiy manbasi va formulasi tasdiqlanmagani uchun o‘chirilgan.</div>";
             const geographyStatus = popupSafe(s.geography?.status || "unassigned");
             const candidateLabels = (s.geography?.candidate_regions || [])
               .map(r => regionLabel(r.region_id) + " (" + r.level + "; " +
