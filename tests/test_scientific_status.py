@@ -64,8 +64,19 @@ class ScientificStatusReportTests(unittest.TestCase):
                 period.get("period_basis"),
                 "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
             )
-            self.assertIn("calendar_year_ce_min", period)
-            self.assertIn("calendar_year_ce_max", period)
+            self.assertIn("historical_calendar_range", period)
+            self.assertEqual(period["calendar_convention"], "Historical BCE/CE numbering; no year zero.")
+            self.assertNotIn("calendar_year_ce_min", period)
+            self.assertNotIn("calendar_year_ce_max", period)
+
+        self.assertEqual(
+            rows["UZPAC-KS06A-D18O"]["period"]["historical_calendar_range"]["older"],
+            "7941 BCE",
+        )
+        self.assertEqual(
+            rows["UZPAC-TON2-PROXY"]["period"]["historical_calendar_range"]["younger"],
+            "2008 CE",
+        )
 
     def test_formula_categories_are_explicitly_labelled_as_rule_based_triage(self) -> None:
         self.assertIn("rule-based triage", self.report["formula_summary"]["classification_basis"])
