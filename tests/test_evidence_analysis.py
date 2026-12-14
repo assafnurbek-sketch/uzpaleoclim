@@ -16,7 +16,7 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["mode"], "data_analysis")
         self.assertEqual(result["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
         self.assertEqual(result["data_analysis"]["formula_registry"]["formula_count"], 48)
-        self.assertEqual(result["data_analysis"]["dataset_count"], 27)
+        self.assertEqual(result["data_analysis"]["dataset_count"], 29)
         # SOIL-001 is intentionally excluded because its legacy reconstruction is blocked.
         self.assertEqual(result["data_analysis"]["formula_registry"]["exploratory_allowlisted_count"], 9)
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_implemented_count"], 6)
