@@ -325,10 +325,12 @@ def get_soilgrids_properties(lat, lon, provenance=None):
 
 
 def get_soilgrids_profile(lat, lon, provenance=None):
-    """Deprecated compatibility shim: scalar bonitet is disabled pending local calibration."""
-    profile = get_soilgrids_properties(lat, lon, provenance=provenance)
-    if profile is not None and provenance is not None:
-        provenance.record_missing("UZPAC-SOIL-BONITET", reason="SoilGrids properties are model predictions; no validated local bonitet model exists. Raw properties are available through get_soilgrids_properties().")
+    """Deprecated scalar API: bonitet is blocked; use get_soilgrids_properties for raw predictions."""
+    if provenance is not None:
+        provenance.record_missing(
+            "UZPAC-SOIL-BONITET",
+            reason="No locally calibrated bonitet model exists. Scalar score output is disabled; use get_soilgrids_properties() for source-labelled modern MODELLED properties.",
+        )
     return None
 
 if __name__ == "__main__":
