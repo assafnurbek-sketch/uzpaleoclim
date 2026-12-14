@@ -1,6 +1,7 @@
 """Evidence-led dataset, formula, runtime, ML and Bayesian status report."""
 from __future__ import annotations
 
+import csv
 import glob
 import json
 from pathlib import Path
@@ -25,6 +26,73 @@ def _load(relative: str) -> dict[str, Any]:
     return value
 
 
+def _numeric_csv_range(path: Path, column: str) -> tuple[float, float] | None:
+    """Read a finite numeric extent from an existing CSV column without editing it."""
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if column not in (reader.fieldnames or []):
+                return None
+            values: list[float] = []
+            for row in reader:
+                try:
+                    value = float(row.get(column, ""))
+                except (TypeError, ValueError):
+                    continue
+                if value == value and abs(value) != float("inf"):
+                    values.append(value)
+            return (min(values), max(values)) if values else None
+    except OSError:
+        return None
+
+
+def _historical_year_label(astronomical_year: float) -> str:
+    """Format astronomical year numbers as historical BCE/CE labels without year zero."""
+    if astronomical_year <= 0:
+        return f"{1 - astronomical_year:g} BCE"
+    return f"{astronomical_year:g} CE"
+
+
+def _period_from_file_audits(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Expose declared file time axes as observed extents, never as validation."""
+    extents: list[tuple[str, str, str]] = []
+    cadences: list[float] = []
+    for row in rows:
+        for axis_name, axis in row.get("time_axes", {}).items():
+            first, last = axis.get("first"), axis.get("last")
+            if first is not None and last is not None:
+                extents.append((str(first), str(last), str(axis_name)))
+                cadence = axis.get("median_step_days")
+                if isinstance(cadence, (int, float)):
+                    cadences.append(float(cadence))
+        header = row.get("header", [])
+        first_row, last_row = row.get("first_row"), row.get("last_row")
+        if not isinstance(header, list) or not isinstance(first_row, list) or not isinstance(last_row, list):
+            continue
+        lowered = [str(value).strip().casefold() for value in header]
+        for candidate in ("year_ce", "calendar_year", "year", "date", "datetime", "time"):
+            if candidate in lowered:
+                index = lowered.index(candidate)
+                if index < len(first_row) and index < len(last_row):
+                    first, last = str(first_row[index]).strip(), str(last_row[index]).strip()
+                    if first and last:
+                        extents.append((min(first, last), max(first, last), candidate))
+                break
+    if not extents:
+        return None
+    starts = [item[0] for item in extents]
+    ends = [item[1] for item in extents]
+    result: dict[str, Any] = {
+        "observed_file_start": min(starts),
+        "observed_file_end": max(ends),
+        "time_axis_fields": sorted({item[2] for item in extents}),
+        "period_status": "FILE_TIME_AXIS_EXPOSED_NOT_SOURCE_VALIDATED",
+    }
+    if cadences:
+        result["median_step_days_range"] = [min(cadences), max(cadences)]
+    return result
+
+
 def _dataset_review(
     item: dict[str, Any],
     file_audits: dict[str, dict[str, Any]],
@@ -37,6 +105,12 @@ def _dataset_review(
         matches = []
     else:
         matches = sorted(glob.glob(str(ROOT / raw_path), recursive=True))
+    source_path = str(item.get("source_file", "")).strip()
+    if source_path and ":" not in source_path:
+        source_matches = sorted(glob.glob(str(ROOT / source_path), recursive=True))
+    else:
+        source_matches = []
+    matches = sorted(set(matches + source_matches))
 
     lowered = declared.casefold()
     if any(token in lowered for token in (
@@ -105,17 +179,57 @@ def _dataset_review(
     period_fields = {
         key: item[key] for key in (
             "temporal_coverage", "time_coverage", "nominal_coverage",
-            "coverage", "time_unit", "bp_reference_year", "temporal_resolution",
+            "coverage", "temporal_resolution",
         ) if item.get(key) is not None
     }
     if not period_fields:
-        period_fields = {"status": "PERIOD_NOT_DOCUMENTED_IN_DATASET_REGISTRY"}
+        age_column = item.get("age_column")
+        years_per_unit = item.get("years_per_unit")
+        clean_csv = next((Path(path) for path in matches if Path(path).suffix.casefold() == ".csv" and Path(path).name == Path(raw_path).name), None)
+        if age_column and clean_csv is not None:
+            age_range = _numeric_csv_range(clean_csv, "age_bp")
+            try:
+                if years_per_unit is not None:
+                    scale = float(years_per_unit)
+                else:
+                    declared_unit = str(item.get("time_unit", "")).casefold()
+                    scale = 1000.0 if "ka" in declared_unit else (1.0 if "yr" in declared_unit or "year" in declared_unit else 0.0)
+                bp_reference = int(item.get("bp_reference_year", 1950))
+            except (TypeError, ValueError):
+                scale = 0.0
+                bp_reference = 1950
+            if age_range is not None and scale > 0:
+                min_age, max_age = age_range
+                astronomical_min = bp_reference - max_age * scale
+                astronomical_max = bp_reference - min_age * scale
+                period_fields = {
+                    "observed_age_min": min_age,
+                    "observed_age_max": max_age,
+                    "time_unit": item.get("time_unit", "NOT_RECORDED"),
+                    "bp_reference_year": bp_reference,
+                    "astronomical_year_min": astronomical_min,
+                    "astronomical_year_max": astronomical_max,
+                    "historical_calendar_range": {
+                        "older": _historical_year_label(astronomical_min),
+                        "younger": _historical_year_label(astronomical_max),
+                    },
+                    "calendar_convention": "Historical BCE/CE numbering; no year zero.",
+                    "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
+                    "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION",
+                }
+        if not period_fields:
+            period_fields = _period_from_file_audits(audit_rows) or {
+                "status": "PERIOD_NOT_DOCUMENTED_OR_DERIVABLE_FROM_INSPECTED_FILE"
+            }
 
     return {
         "dataset_id": item.get("dataset_id"),
         "path": raw_path or None,
         "matched_file_count": len(matches),
         "matched_files_preview": [str(Path(p).relative_to(ROOT)) for p in matches[:8]],
+        "registered_data_path": raw_path or None,
+        "registered_source_file": source_path or None,
+        "source_file_match_count": len(source_matches),
         "declared_status": declared,
         "review_status": review_status,
         "provenance_class": item.get("provenance_class", "NOT_RECORDED"),
@@ -205,13 +319,24 @@ def build_scientific_status_report() -> dict[str, Any]:
         })
 
     runtime_ids = sorted(IMPLEMENTED_FORMULAS)
+    runtime_test_methods = {
+        "ISO-005": ["test_iso005_preserves_archive_identity_and_raw_values"],
+        "ISO-006": ["test_iso006_interpolates_only_inside_verified_anchor_range"],
+        "AGRO-001": ["test_agro001_requires_matching_units_and_time_support"],
+        "HOL-001": ["test_hol001_keeps_archive_centering_separate"],
+        "AGRO-003": ["test_agro003_requires_actual_daily_input_not_synthetic_cycle"],
+        "TR-004": ["test_tr004_requires_complete_1959_1980_calibration_period"],
+    }
     runtime = [{
         "formula_id": formula_id,
         "formula_name": next((item.get("symbol") for item in formula_entries if item.get("id") == formula_id), None),
         "handler": getattr(_HANDLERS.get(formula_id), "__name__", None),
         "handler_registered": formula_id in _HANDLERS,
         "exploratory_allowlisted": formula_id in EXPLORATORY_ALLOWLIST,
-        "unit_regression_suite": "TESTS_PRESENT; CURRENT_BRANCH_CI_STATUS_REPORTED_SEPARATELY",
+        "test_file": "tests/test_exploratory_execution.py",
+        "test_methods": runtime_test_methods.get(formula_id, []),
+        "test_mapping_status": "MAPPED_TO_FORMULA_SPECIFIC_UNIT_TEST" if runtime_test_methods.get(formula_id) else "TEST_MAPPING_MISSING",
+        "unit_regression_suite": "FORMULA_SPECIFIC_TESTS_MAPPED; CI_EXECUTION_STATUS_REPORTED_SEPARATELY",
         "scientific_validation": "NOT_APPROVED_BY_IMPLEMENTATION",
         "result_label": "EXPERIMENTAL / NOT SCIENTIFICALLY VALIDATED",
     } for formula_id in runtime_ids]
@@ -249,6 +374,8 @@ def build_scientific_status_report() -> dict[str, Any]:
         },
         "formula_summary": {
             "registered_count": len(formulas),
+            "classification_basis": "Registry status, execution_policy and case2_gate rule-based triage; not independent peer review.",
+            "scientific_review_note": "TASDIQLANGAN requires explicit SCIENTIFICALLY_VERIFIED status and APPROVED_AFTER_INDEPENDENT_REVIEW gate. Software tests alone cannot promote a formula.",
             "review_category_counts": {
                 key: sum(1 for item in formulas if item["review_category"] == key)
                 for key in ("TASDIQLANGAN", "SHARTLI", "EKSPERIMENTAL", "BLOKLANGAN")
@@ -260,11 +387,15 @@ def build_scientific_status_report() -> dict[str, Any]:
             "implemented_count": len(runtime),
             "allowlisted_count": len(EXPLORATORY_ALLOWLIST),
             "implementation_handler_mismatch": sorted(set(runtime_ids) ^ set(_HANDLERS)),
+            "test_mapping_missing": [item["formula_id"] for item in runtime if item["test_mapping_status"] != "MAPPED_TO_FORMULA_SPECIFIC_UNIT_TEST"],
+            "test_execution_status": "See the linked GitHub Actions workflow for the commit; report does not infer a CI pass from test-file presence.",
         },
         "runtime_implementations": runtime,
         "ml": {
             "status": "BLOCKED_NO_VERIFIED_TRAINING_MATRIX",
             "training_matrix_created": False,
+            "training_matrix_artifact": None,
+            "matrix_readiness": "BLOCKED_NO_VERIFIED_TARGET_FEATURE_ALIGNMENT",
             "scientifically_calibrated_models": calibration_policy.get("scientifically_calibrated_models", 0),
             "blockers": [
                 "No verified target-plus-feature matrix with source provenance and common temporal/spatial support is registered.",
@@ -278,6 +409,7 @@ def build_scientific_status_report() -> dict[str, Any]:
         "bayesian": {
             "status": "BLOCKED_INCOMPLETE_CHRONOLOGY_POSTERIOR",
             "activated": False,
+            "posterior_artifact_created": False,
             "chronology_inventory": chronology_text,
             "blockers": [
                 "The chronology audit links unique age-uncertainty records for only a minority of the δ18O observations (85 of 6,443 in the inspected inventory).",
