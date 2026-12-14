@@ -3521,9 +3521,12 @@ async function runScientificStatusAudit() {
     const ds = data.dataset_summary || {};
     const fs = data.formula_summary || {};
     const rs = data.runtime_summary || {};
+    const phase1 = data.phase1_data_audit || {};
     summary.textContent =
       "Datasetlar: " + ds.registered_count + " | Hududga tasdiqlangan bog‘lanish: " +
-      ds.regional_assignment_confirmed_count + " | Formulalar: " + fs.registered_count +
+      ds.regional_assignment_confirmed_count + " | Fayl auditi: " + phase1.data_file_count +
+      " ta | Parse xatosi: " + phase1.parse_failure_count + " | NOT_VERIFIED fayl: " +
+      phase1.not_verified_file_count + " | Formulalar: " + fs.registered_count +
       " (tasdiqlangan: " + fs.scientifically_confirmed_count + ") | Runtime: " +
       rs.implemented_count + " | ML: " + data.ml.status + " | Bayesian: " + data.bayesian.status;
 
@@ -3536,6 +3539,7 @@ async function runScientificStatusAudit() {
         {label:"Hududiy aloqa",value:x=>x.regional_link},
         {label:"Sifat holati",value:x=>x.review_status + " / " + x.declared_status},
         {label:"Fayl mosligi",value:x=>x.matched_file_count},
+        {label:"Fayl auditi",value:x=>x.file_quality},
         {label:"Izohlar",value:x=>(x.quality_notes || []).join(" | ")}
       ],
       data.datasets || []
