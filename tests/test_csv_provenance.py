@@ -13,6 +13,8 @@ class SiteCsvCoordinateProvenanceTests(unittest.TestCase):
         self.assertEqual(row["canonical_site_id"], "uzpac_site_026")
         self.assertEqual(row["site_latitude"], "40.13823")
         self.assertEqual(row["site_longitude"], "65.39405")
+        self.assertEqual(row["coordinate_crs"], "EPSG:4326")
+        self.assertEqual(row["coordinate_units"], "decimal_degrees")
         self.assertEqual(
             row["coordinate_status"],
             "registry_recorded_source_not_independently_verified",
