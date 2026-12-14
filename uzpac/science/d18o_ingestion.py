@@ -393,7 +393,8 @@ def audit_raw_source(
     ages = [item.age_years_bp for item in observations]
     depths = [item.depth_mm for item in observations if item.depth_mm is not None]
     ages_ordered = all(left <= right for left, right in zip(ages, ages[1:]))
-    depths_ordered = all(left <= right for left, right in zip(depths, depths[1:]))
+    depths_complete = len(depths) == len(observations)
+    depths_ordered = depths_complete and all(left <= right for left, right in zip(depths, depths[1:]))
     duplicate_age_count = len(ages) - len(set(ages))
     checks = [
         Check("source_files", "PASS", "Original NOAA source file present; no clean derivative is registered."),
@@ -405,6 +406,8 @@ def audit_raw_source(
               f"Parsed {len(raw_rows)} rows; {len(observations)} valid; {invalid_rows} invalid."),
         Check("age_order", "PASS" if ages_ordered else "FAIL",
               "Published age_calBP values are monotonic with source row order."),
+        Check("depth_completeness", "PASS" if depths_complete else "FAIL",
+              f"Depth values present for {len(depths)} of {len(observations)} valid observations."),
         Check("depth_order", "PASS" if depths_ordered else "FAIL",
               "Published depth_mm values are monotonic with source row order."),
         Check("duplicate_ages", "PASS" if duplicate_age_count == 0 else "FAIL",
