@@ -105,18 +105,18 @@ def build_speleothem_proxy_evidence(
     start_ce: int | None = None,
     end_ce: int | None = None,
 ) -> dict[str, Any]:
-    """Return descriptive proxy evidence for an optional inclusive CE window.
+    """Return descriptive proxy evidence for an optional inclusive astronomical-year window.
 
     With no period supplied, all published observations are included. Each
     core/isotope series remains independent; this is not a climate
     reconstruction or a proxy-to-climate transfer function.
     """
     if (start_ce is None) != (end_ce is None):
-        raise ValueError("Provide both CE bounds, or leave both empty for the full archive.")
+        raise ValueError("Provide both calendar-year bounds, or leave both empty for the full archive.")
     if start_ce is not None and (
         type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce
     ):
-        raise ValueError("A valid inclusive CE interval is required.")
+        raise ValueError("A valid inclusive calendar-year interval is required (astronomical year numbering).")
 
     records, manifest = build_proxy_records(ROOT)
     selected = []
@@ -257,7 +257,7 @@ def build_regional_proxy_analysis(region_id: str, start_ce: int, end_ce: int) ->
 def build_data_analysis(start_ce: int, end_ce: int) -> dict[str, Any]:
     """Return descriptive dataset statistics and formula diagnostics only."""
     if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
-        raise ValueError("A valid inclusive CE interval is required.")
+        raise ValueError("A valid inclusive calendar-year interval is required (astronomical year numbering).")
     query = {
         "mode": ["data_analysis"],
         "start": [str(start_ce)],
@@ -300,7 +300,7 @@ def build_oasis_comparison(start_ce: int, end_ce: int) -> dict[str, Any]:
     This is an evidence/readiness comparison, not a numerical climate ranking.
     """
     if type(start_ce) is not int or type(end_ce) is not int or start_ce > end_ce:
-        raise ValueError("A valid inclusive CE interval is required.")
+        raise ValueError("A valid inclusive calendar-year interval is required (astronomical year numbering).")
 
     registry = _load_json("data/oasis_comparison_registry.json")
     geography_registry = _load_json("data/oasis_geography_registry.json")
