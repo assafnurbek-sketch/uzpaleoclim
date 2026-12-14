@@ -30,7 +30,7 @@ def calendar_year_fields(year_astronomical: float) -> dict[str, Any]:
     if not (value == value and abs(value) != float("inf")):
         raise ValueError("Calendar year must be finite.")
     rounded_axis = round(value, 3)
-    nearest_calendar_axis_year = math.floor(value + 0.5)
+    nearest_calendar_axis_year = math.floor(rounded_axis + 0.5)
     era = "BCE" if nearest_calendar_axis_year <= 0 else "CE"
     calendar_year = 1 - nearest_calendar_axis_year if nearest_calendar_axis_year <= 0 else nearest_calendar_axis_year
     return {
