@@ -70,9 +70,10 @@ def run(root: Path) -> dict[str, Any]:
                 "source_copy_integrity_status": spec.source_copy_integrity_status,
                 "note": (
                     "The publication reports four 230Th dates and linear interpolation. "
-                    "The repository copy has a simplified header and has not been byte-compared "
-                    "with the NOAA-hosted file; the parent NOAA study metadata reports cal yr BP "
-                    "with BP = 1950 CE. The inspected repository copy has no structured "
+                    "The repository copy has a simplified header whose Time unit comment reports "
+                    "cal yr BP with BP = 1950 CE; this agrees with NOAA parent-study metadata. "
+                    "The copy has not been byte-compared with the NOAA-hosted file. The inspected "
+                    "repository copy has no structured "
                     "dated-horizon table or per-observation 2σ column; the 46 isotope rows are "
                     "therefore not matched to dated horizons and receive no imputed age uncertainty."
                 ),
