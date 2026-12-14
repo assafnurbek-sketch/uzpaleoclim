@@ -61,6 +61,8 @@ def assess_sample_depth(depth_mm: float, horizons: Iterable[DatedHorizon],
         return DepthAssessment(depth, "AMBIGUOUS_DUPLICATE_HORIZON", None, None, 0.0, hiatuses)
     if any(abs(depth-v) <= exact_tolerance_mm for v in hiatuses):
         return DepthAssessment(depth, "AT_HIATUS_BOUNDARY", None, None, None, hiatuses)
+    if not ordered:
+        return DepthAssessment(depth, "NO_DATED_HORIZON_TABLE_AVAILABLE", None, None, None, hiatuses)
     lower = [h for h in ordered if h.depth_mm < depth]
     upper = [h for h in ordered if h.depth_mm > depth]
     lo = asdict(lower[-1]) if lower else None
