@@ -312,7 +312,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
     def test_weather_forecast_route_rejects_missing_coordinates(self):
         handler = FakeHandler("/api/weather_forecast?location_name=Axsikent")
         UnifiedPaleoHandler.do_GET(handler)
-        self.assertEqual(handler.status, 422)
+        self.assertEqual(handler.status, 400)
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertIn("Latitude and longitude are required", payload["message"])
 
