@@ -48,6 +48,9 @@ class CalculationReadinessApiTests(unittest.TestCase):
             self.assertEqual(stats["isotope_column_metadata_status"], "MATCH_OR_NOT_RECORDED")
             self.assertEqual(stats["nominal_calendar_coverage"], {"start": "632 CE", "end": "1098 CE"})
             self.assertEqual(stats["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
+            self.assertEqual(stats["age_unit_verification_status"], "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA")
+            self.assertEqual(stats["source_copy_integrity_status"], "NOT_VERIFIED")
+            self.assertEqual(stats["repository_file_header_status"], "SIMPLIFIED_HEADER_MISSING_VARIABLE_LEVEL_AGE_DEFINITION")
             self.assertIn("linear interpolation", stats["age_model_method"].casefold())
             self.assertEqual(item["coverage_for_requested_period"], "OVERLAP")
         self.assertNotEqual(
