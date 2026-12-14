@@ -175,6 +175,45 @@ def _annual(months: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dic
     return complete
 
 
+def _seasonal(months: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Aggregate complete DJF/MAM/JJA/SON seasons; DJF is labelled by Jan/Feb year."""
+    seasons = {
+        "DJF": ((12, -1), (1, 0), (2, 0)),
+        "MAM": ((3, 0), (4, 0), (5, 0)),
+        "JJA": ((6, 0), (7, 0), (8, 0)),
+        "SON": ((9, 0), (10, 0), (11, 0)),
+    }
+    by_key = {(row["year"], row["month"]): row for row in months}
+    output = []
+    years = sorted({row["year"] for row in months})
+    for year in years:
+        for season, offsets in seasons.items():
+            selected = []
+            for month, year_offset in offsets:
+                row = by_key.get((year + year_offset, month))
+                if row is not None:
+                    selected.append(row)
+            if len(selected) != 3:
+                continue
+            days = sum(row["days"] for row in selected)
+            temp = sum(row["temperature_mean_c"] * row["days"] for row in selected) / days
+            temp_normal = sum(row["temperature_mean_normal_c"] * row["days"] for row in selected) / days
+            rain = sum(row["precipitation_sum_mm"] for row in selected)
+            rain_normal = sum(row["precipitation_normal_mm"] for row in selected)
+            et0 = sum(row["et0_sum_mm"] for row in selected)
+            et0_normal = sum(row["et0_normal_mm"] for row in selected)
+            output.append({
+                "season_year": year, "season": season,
+                "temperature_mean_c": round(temp, 4),
+                "temperature_anomaly_c": round(temp - temp_normal, 4),
+                "precipitation_sum_mm": round(rain, 3),
+                "precipitation_anomaly_mm": round(rain - rain_normal, 3),
+                "precipitation_anomaly_percent": round(100 * (rain - rain_normal) / rain_normal, 2) if rain_normal > 0 else None,
+                "et0_anomaly_mm": round(et0 - et0_normal, 3),
+            })
+    return output
+
+
 def _extremes(rows: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dict[str, Any]]:
     years: dict[int, list[dict[str, Any]]] = {}
     wet_baseline = []
@@ -252,6 +291,7 @@ def build_historical_climate_anomalies(
     months = _monthly(rows)
     baseline = (base_start, base_end)
     _add_anomalies(months, baseline)
+    seasonal = _seasonal(months)
     annual = _annual(months, baseline)
     extremes = _extremes(rows, baseline)
     return {
@@ -264,7 +304,7 @@ def build_historical_climate_anomalies(
         "requested_period": {"start_year": start, "end_year": end},
         "baseline_period": {"start_year": base_start, "end_year": base_end},
         "daily_complete_records": len(rows),
-        "monthly": months, "annual": annual, "extremes": extremes,
+        "monthly": months, "seasonal": seasonal, "annual": annual, "extremes": extremes,
         "drought_indices": {"SPI": "NOT_COMPUTED_REQUIRES_REVIEWED_GAMMA_FIT_AND_MONTHLY_PRECIPITATION_VALIDATION",
                             "SPEI": "NOT_COMPUTED_REQUIRES_REVIEWED_WATER_BALANCE_AND_DISTRIBUTION_FIT"},
         "calibration": {"speleothem": "BLOCKED_NO_SITE_MODERN_MONITORING_AND_INDEPENDENT_HOLDOUT_VALIDATION",
