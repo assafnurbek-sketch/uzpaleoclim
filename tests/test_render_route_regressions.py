@@ -370,8 +370,11 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn("function reportPeriodLabel(start, end)", app_web.HTML_PAGE)
         self.assertNotIn("const reportCalendarYear", pdf)
         self.assertNotIn("const reportPeriodLabel", pdf)
-        self.assertNotIn("${wetRow.year_CE} CE", app_web.HTML_PAGE)
-        self.assertNotIn("${minWinter.year_CE} CE", app_web.HTML_PAGE)
+        for row_name in ("minWRow", "maxYRow", "dryRow", "wetRow", "lowQRow", "uncRow"):
+            self.assertNotIn(f"${{{row_name}.year_CE}} CE", app_web.HTML_PAGE)
+        for row_name in ("minWinter", "maxSummer", "wetRow", "dryRow"):
+            self.assertNotIn(f"${{{row_name}.year_CE}} CE", app_web.HTML_PAGE)
+        self.assertNotIn("function reportPeriodLabel", pdf)
         self.assertIn(
             "reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)", pdf
         )
