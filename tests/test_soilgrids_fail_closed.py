@@ -39,9 +39,14 @@ class SoilGridsSeparationTests(unittest.TestCase):
         import time
         cached = {
             "soc_g_kg": 12.0, "clay_pct": 22.0, "sand_pct": 38.0, "ph": 7.5,
-            "source": "ISRIC_SoilGrids_v2", "provenance_class": "MODELLED",
-            "depth": "0-30cm", "statistic": "mean", "updated_at": int(time.time()),
-            "is_fallback": False,
+            "source": "ISRIC_SoilGrids_v2",
+            "source_url": "https://rest.isric.org/soilgrids/v2.0/properties/query",
+            "product_version": "SoilGrids v2.0",
+            "provenance_class": "MODELLED",
+            "depth": "0-30cm", "statistic": "mean",
+            "units": {"soc_g_kg": "g/kg", "clay_pct": "%", "sand_pct": "%", "ph": "pH"},
+            "latitude": 40.88, "longitude": 71.45, "retrieved_utc": "2026-12-14T00:00:00+00:00",
+            "updated_at": int(time.time()), "is_fallback": False,
         }
         with patch.object(soil, "_load_cache", return_value={"40.880_71.450": cached}), \
              patch.object(soil, "_fetch_isric_soilgrids") as fetch:
