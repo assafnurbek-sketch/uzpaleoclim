@@ -4789,7 +4789,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                     self.wfile.write(payload)
                 else:
                     fields = [
-                        "site_id", "site_name", "core_id", "proxy_id", "age_calBP", "year_CE",
+                        "site_id", "site_name", "core_id", "proxy_id", "age_calBP", "year_astronomical", "calendar_year", "calendar_era", "calendar_year_label",
                         "age_reference", "depth_mm", "measurement_value", "measurement_unit",
                         "within_core_z", "standardization", "age_uncertainty_status", "source_file",
                         "source_doi", "interpretation", "not_a_direct_measure",
