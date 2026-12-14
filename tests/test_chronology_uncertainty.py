@@ -74,7 +74,7 @@ class ChronologyUncertaintyTests(unittest.TestCase):
                 "PUBLISHED_LINEAR_INTERPOLATION_BETWEEN_FOUR_230TH_HORIZONS",
             )
             self.assertEqual(item["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
-            self.assertEqual(item["age_unit_verification_status"], "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA")
+            self.assertEqual(item["age_unit_verification_status"], "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA")
             self.assertEqual(item["source_copy_integrity_status"], "NOT_VERIFIED")
             self.assertEqual(
                 item["chronology_ensemble_status"],
