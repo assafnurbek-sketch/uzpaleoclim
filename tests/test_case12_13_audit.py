@@ -65,6 +65,18 @@ def test_tree_ring_remains_unverified() -> None:
     assert status == "NOT_VERIFIED"
 
 
+def test_tree_ring_registry_has_per_file_noaa_metadata_but_keeps_climate_gate_closed() -> None:
+    root = Path(__file__).resolve().parents[1]
+    registry = json.loads((root / "data" / "dataset_registry.json").read_text(encoding="utf-8"))
+    row = next(item for item in registry["datasets"] if item["dataset_id"] == "UZPAC-TREE-RING-KYRG")
+    metadata = row["source_metadata"]
+    assert metadata["raw_chronology_count"] == 14
+    assert len(metadata["chronologies"]) == 14
+    assert all(item["site_name"] and item["species_name"] and item["publication_doi"] for item in metadata["chronologies"])
+    assert row["runtime_policy"] == "RAW_SOURCE_DIAGNOSTICS_ONLY_NO_CLIMATE_TRANSFER"
+    assert any(item["elevation_m"] is None for item in metadata["chronologies"])
+
+
 def test_reanalysis_is_not_station_observation() -> None:
     status, findings = classify_dataset(
         {"dataset_id": "ERA5-AXSIKENT-ANNUAL", "known_issues": []}
