@@ -3650,7 +3650,7 @@ async function runAll() {
     const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
     renderDataAnalysisReport(data);
-    await analyzeSpeleothemProxyEvidence();
+    renderSpeleothemProxySummary(data.speleothem_proxy_evidence || {});
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
     errorBox.style.display = "block";
@@ -4488,7 +4488,33 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    ANALYSIS_ROUTES = frozenset({
+        "/api/data_analysis",
+        "/api/oasis_comparison",
+        "/api/regional_proxy_calculation",
+        "/api/exploratory_calculate",
+        "/api/speleothem_proxy_evidence.csv",
+        "/api/speleothem_proxy_evidence.json",
+        "/api/historical_climate_anomalies",
+        "/api/historical_climate_anomalies.csv",
+        "/api/scientific_status_audit",
+        "/api/calibration_validation",
+        "/api/ml_readiness",
+        "/api/calculation_readiness",
+    })
+
     def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path not in UnifiedPaleoHandler.ANALYSIS_ROUTES:
+            return UnifiedPaleoHandler._do_GET_impl(self)
+        if not self._acquire_analysis_lock():
+            return
+        try:
+            return UnifiedPaleoHandler._do_GET_impl(self)
+        finally:
+            ANALYSIS_LOCK.release()
+
+    def _do_GET_impl(self):
         # UZP_SIDEBAR_ROUTE_START
         _uzp_path = self.path.split("?", 1)[0]
         if _uzp_path == "/favicon.ico":
