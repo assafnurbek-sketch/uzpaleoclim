@@ -1,4 +1,5 @@
 """Read-only classification of proxy sample depths against reported U-Th horizons."""
+# ruff: noqa: E701, E702
 from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass

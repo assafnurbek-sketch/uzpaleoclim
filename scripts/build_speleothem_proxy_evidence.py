@@ -13,11 +13,10 @@ import argparse
 import csv
 import json
 import math
-from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES, _read_noaa
+from uzpac.science.d18o_ingestion import SOURCES, _read_noaa
 from uzpac.science.chronology_evidence import assess_sample_depth, build_horizons
 
 
