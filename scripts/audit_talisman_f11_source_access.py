@@ -8,6 +8,7 @@ a proxy series is present: metadata-only NOAA exports are explicitly flagged.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -174,6 +175,75 @@ def fetch_source(source: dict, output_dir: Path) -> dict:
         result["error"] = f"{type(exc).__name__}: {exc}"
     return result
 
+
+def verify_archived_sources(repository_root: Path) -> list[dict]:
+    """Verify repository archives against the committed NOAA source manifest.
+
+    This is deliberately separate from live HTTP retrieval: an unavailable
+    upstream endpoint must not make an already archived source appear absent.
+    """
+    manifest_path = repository_root / "data/external_sources/talisman2024/source_manifest.json"
+    if not manifest_path.is_file():
+        return [{
+            "status": "MANIFEST_MISSING",
+            "manifest_path": str(manifest_path),
+        }]
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    results = []
+    for source in manifest.get("source_files", []):
+        relative_path = source.get("repository_path")
+        record = {
+            "source_id": source.get("source_id"),
+            "repository_path": relative_path,
+            "status": "ARCHIVE_MISSING",
+        }
+        if not relative_path:
+            record["status"] = "MANIFEST_PATH_MISSING"
+            results.append(record)
+            continue
+
+        archive_path = repository_root / relative_path
+        if not archive_path.is_file():
+            results.append(record)
+            continue
+
+        payload = archive_path.read_bytes()
+        archive_sha = hashlib.sha256(payload).hexdigest()
+        record.update({
+            "archive_byte_count": len(payload),
+            "archive_sha256": archive_sha,
+            "archive_sha256_matches": archive_sha == source.get("repository_sha256"),
+        })
+        try:
+            if source.get("repository_compression", "").lower().startswith("gzip"):
+                raw_payload = gzip.decompress(payload)
+            else:
+                raw_payload = payload
+        except (OSError, EOFError) as exc:
+            record.update({
+                "status": "ARCHIVE_DECOMPRESSION_FAILED",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+            results.append(record)
+            continue
+
+        raw_sha = hashlib.sha256(raw_payload).hexdigest()
+        record.update({
+            "raw_byte_count": len(raw_payload),
+            "raw_sha256": raw_sha,
+            "raw_byte_count_matches": len(raw_payload) == source.get("raw_byte_count"),
+            "raw_sha256_matches": raw_sha == source.get("raw_sha256"),
+        })
+        checks = (
+            record["archive_sha256_matches"]
+            and record["raw_byte_count_matches"]
+            and record["raw_sha256_matches"]
+        )
+        record["status"] = "ARCHIVED_HASH_VERIFIED" if checks else "ARCHIVE_INTEGRITY_MISMATCH"
+        results.append(record)
+    return results
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default="artifacts/case21_source_access")
@@ -181,18 +251,42 @@ def main() -> None:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     records = [fetch_source(source, output_dir) for source in SOURCES]
-    statuses = [item["download_status"] for item in records]
-    if any(status in {"RAW_DATA_PRESENT", "SUPPLEMENTARY_WORKBOOK_PRESENT"} for status in statuses):
-        overall = "SOURCE_MATERIAL_RETRIEVED_REQUIRES_CONTENT_REVIEW"
-    elif any(status == "METADATA_OR_CHRONOLOGY_ONLY" for status in statuses):
+    live_statuses = [item["download_status"] for item in records]
+    repository_root = Path(__file__).resolve().parents[1]
+    archived_sources = verify_archived_sources(repository_root)
+    archive_verified = bool(archived_sources) and all(
+        item.get("status") == "ARCHIVED_HASH_VERIFIED" for item in archived_sources
+    )
+    live_material_retrieved = any(
+        status in {"RAW_DATA_PRESENT", "SUPPLEMENTARY_WORKBOOK_PRESENT"}
+        for status in live_statuses
+    )
+    if live_material_retrieved:
+        overall = "LIVE_SOURCE_MATERIAL_RETRIEVED_REQUIRES_CONTENT_REVIEW"
+    elif archive_verified:
+        overall = "ARCHIVED_SOURCE_VERIFIED_LIVE_ACCESS_UNAVAILABLE"
+    elif any(status == "METADATA_OR_CHRONOLOGY_ONLY" for status in live_statuses):
         overall = "NO_COMPLETE_PROXY_SERIES_RETRIEVED"
     else:
-        overall = "SOURCE_ACCESS_BLOCKED"
+        overall = "SOURCE_ACCESS_BLOCKED_AND_ARCHIVE_NOT_VERIFIED"
     report = {
         "audit_id": "UZPAC-CASE21-TALISMAN-F11-SOURCE-ACCESS",
         "status": overall,
-        "policy": "No proxy values, chronology values, uncertainty intervals or derived indices are created by this access audit.",
+        "live_access_status": (
+            "LIVE_SOURCE_MATERIAL_RETRIEVED" if live_material_retrieved
+            else "LIVE_SOURCE_ACCESS_UNAVAILABLE"
+        ),
+        "archive_status": (
+            "ALL_ARCHIVED_SOURCES_HASH_VERIFIED" if archive_verified
+            else "ARCHIVE_VERIFICATION_INCOMPLETE_OR_FAILED"
+        ),
+        "policy": (
+            "Live HTTP retrieval and committed archive integrity are assessed separately. "
+            "No proxy values, chronology values, uncertainty intervals or derived indices "
+            "are created by this access audit."
+        ),
         "sources": records,
+        "archived_sources": archived_sources,
     }
     (output_dir / "case21_source_access_report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n",
@@ -200,6 +294,16 @@ def main() -> None:
     )
     print(json.dumps({
         "status": overall,
+        "archive_status": report["archive_status"],
+        "archived_sources": [
+            {
+                "source_id": item.get("source_id"),
+                "status": item.get("status"),
+                "archive_sha256_matches": item.get("archive_sha256_matches"),
+                "raw_sha256_matches": item.get("raw_sha256_matches"),
+            }
+            for item in archived_sources
+        ],
         "sources": [
             {
                 "source_id": item["source_id"],
