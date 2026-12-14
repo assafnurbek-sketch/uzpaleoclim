@@ -28,16 +28,15 @@ def calendar_year_fields(year_astronomical: float) -> dict[str, Any]:
     value = float(year_astronomical)
     if not (value == value and abs(value) != float("inf")):
         raise ValueError("Calendar year must be finite.")
-    era = "BCE" if value <= 0 else "CE"
-    calendar_year = 1.0 - value if value <= 0 else value
     rounded_axis = round(value, 3)
-    rounded_calendar_year = round(calendar_year, 3)
-    label_number = f"{rounded_calendar_year:.3f}".rstrip("0").rstrip(".")
+    nearest_calendar_axis_year = int(value + 0.5)
+    era = "BCE" if nearest_calendar_axis_year <= 0 else "CE"
+    calendar_year = 1 - nearest_calendar_axis_year if nearest_calendar_axis_year <= 0 else nearest_calendar_axis_year
     return {
         "year_astronomical": rounded_axis,
-        "calendar_year": rounded_calendar_year,
+        "calendar_year": calendar_year,
         "calendar_era": era,
-        "calendar_year_label": f"{label_number} {era}",
+        "calendar_year_label": f"{calendar_year} {era}",
     }
 
 
@@ -204,7 +203,7 @@ def build_speleothem_proxy_evidence(
         "requested_period_observations": len(selected),
         "calendar_convention": {
             "year_axis": "astronomical_year_numbering",
-            "mapping": "1 BCE = 0; 1 CE = 1; no historical year zero",
+            "mapping": "1 BCE = 0; 1 CE = 1; no historical year zero; calendar labels round to the nearest whole year",
             "legacy_field": "year_CE is retained in JSON records as a deprecated signed astronomical-year alias; CSV exports use year_astronomical and calendar_year_label.",
         },
         "series": series,
