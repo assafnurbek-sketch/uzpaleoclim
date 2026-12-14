@@ -101,6 +101,9 @@ def _monthly(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         groups.setdefault((day.year, day.month), []).append(row)
     result = []
     for (year, month), values in sorted(groups.items()):
+        expected_days = __import__("calendar").monthrange(year, month)[1]
+        if len(values) != expected_days:
+            continue
         result.append({
             "year": year,
             "month": month,
@@ -124,11 +127,12 @@ def _add_anomalies(months: list[dict[str, Any]], baseline: tuple[int, int]) -> N
         if start <= row["year"] <= end:
             for field in fields:
                 climatology.setdefault((row["month"], field), []).append(row[field])
+    minimum_years = math.ceil((end - start + 1) * 0.8)
     missing = [(month, field) for month in range(1, 13) for field in fields
-               if not climatology.get((month, field))]
+               if len(climatology.get((month, field), [])) < minimum_years]
     if missing:
         raise HistoricalClimateUnavailable(
-            "Selected baseline lacks complete monthly climatology for all 12 months."
+            "Baseline has less than 80% complete monthly coverage for at least one calendar month."
         )
     for row in months:
         for field in fields:
