@@ -71,25 +71,34 @@ class D18OIngestionTests(unittest.TestCase):
     def test_repository_clean_series_match_their_noaa_sources(self):
         repository_root = Path(__file__).resolve().parents[1]
         report = audit_all(repository_root)
-        self.assertEqual(len(report['datasets']), 4)
+        self.assertEqual(len(report['datasets']), 5)
         for dataset in report['datasets']:
             statuses = {item['name']: item['status'] for item in dataset['checks']}
             with self.subTest(source=dataset['source']['source_id']):
                 self.assertEqual(statuses['age_units'], 'PASS')
                 self.assertEqual(statuses['clean_to_noaa_match'], 'PASS')
                 self.assertGreater(dataset['observation_count'], 0)
+        ks08_6 = next(item for item in report["datasets"] if item["source"]["source_id"] == "KESANG_KS08_6_D18O")
+        self.assertEqual(ks08_6["observation_count"], 46)
+        self.assertEqual(ks08_6["source"]["source_representation"], "TRANSCRIBED_FROM_NOAA_ARCHIVE")
+        self.assertTrue(all(row["age_uncertainty"] is None for row in ks08_6["observations"]))
+        self.assertTrue(all(row["source_file_representation"] == "TRANSCRIBED_FROM_NOAA_ARCHIVE" for row in ks08_6["observations"]))
 
     def test_repository_clean_d13c_series_match_their_noaa_sources(self):
         repository_root = Path(__file__).resolve().parents[1]
         report = audit_d13c_all(repository_root)
-        self.assertEqual(len(D13C_SOURCES), 4)
-        self.assertEqual(len(report["datasets"]), 4)
+        self.assertEqual(len(D13C_SOURCES), 5)
+        self.assertEqual(len(report["datasets"]), 5)
         for dataset in report["datasets"]:
             statuses = {item["name"]: item["status"] for item in dataset["checks"]}
             with self.subTest(source=dataset["source"]["source_id"]):
                 self.assertEqual(statuses["age_units"], "PASS")
                 self.assertEqual(statuses["clean_to_noaa_match"], "PASS")
                 self.assertGreater(dataset["observation_count"], 0)
+        ks08_6 = next(item for item in report["datasets"] if item["source"]["source_id"] == "KESANG_KS08_6_D13C")
+        self.assertEqual(ks08_6["observation_count"], 46)
+        self.assertEqual(ks08_6["source"]["source_representation"], "TRANSCRIBED_FROM_NOAA_ARCHIVE")
+        self.assertTrue(all(row["age_uncertainty"] is None for row in ks08_6["observations"]))
 
     def test_audit_command_renders_a_report_from_real_repository_data(self):
         import importlib.util
