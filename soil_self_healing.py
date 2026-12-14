@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import threading
 import time
@@ -182,9 +183,15 @@ def _fetch_isric_soilgrids(lat, lon):
                     return None
                 return {
                     "soc_g_kg": soc, "clay_pct": clay, "sand_pct": sand, "ph": ph,
-                    "source": "ISRIC_SoilGrids_v2", "provenance_class": "MODELLED",
-                    "depth": "0-30cm", "statistic": "mean",
+                    "source": "ISRIC_SoilGrids_v2",
+                    "source_url": "https://rest.isric.org/soilgrids/v2.0/properties/query",
+                    "product_version": "SoilGrids v2.0",
+                    "provenance_class": "MODELLED",
+                    "depth": "0-30cm",
+                    "statistic": "mean",
+                    "units": {"soc_g_kg": "g/kg", "clay_pct": "%", "sand_pct": "%", "ph": "pH"},
                     "latitude": float(lat), "longitude": float(lon),
+                    "retrieved_utc": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
                     "updated_at": int(time.time()), "is_fallback": False,
                 }
         except Exception:
@@ -293,11 +300,18 @@ def get_soilgrids_properties(lat, lon, provenance=None):
             cached.get("source") == "ISRIC_SoilGrids_v2"
             and cached.get("provenance_class") == "MODELLED"
             and cached.get("is_fallback") is False
+            and cached.get("source_url") == "https://rest.isric.org/soilgrids/v2.0/properties/query"
+            and cached.get("product_version") == "SoilGrids v2.0"
             and cached.get("depth") == "0-30cm"
             and cached.get("statistic") == "mean"
+            and cached.get("latitude") == lat and cached.get("longitude") == lon
+            and isinstance(cached.get("retrieved_utc"), str)
             and isinstance(cached.get("updated_at"), (int, float))
             and 0 <= now - cached["updated_at"] < 30 * 86400
-            and all(isinstance(cached.get(k), (int, float)) for k in required)
+            and all(isinstance(cached.get(k), (int, float)) and math.isfinite(cached[k]) for k in required)
+            and 0 <= cached["soc_g_kg"] <= 200
+            and 0 <= cached["clay_pct"] <= 100 and 0 <= cached["sand_pct"] <= 100
+            and 3 <= cached["ph"] <= 10
         )
         if fresh:
             if provenance is not None:
