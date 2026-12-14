@@ -12,8 +12,8 @@ class ScientificStatusReportTests(unittest.TestCase):
         cls.report = build_scientific_status_report()
 
     def test_all_registered_datasets_are_included_without_promoting_unverified_sources(self) -> None:
-        self.assertEqual(self.report["dataset_summary"]["registered_count"], 27)
-        self.assertEqual(len(self.report["datasets"]), 27)
+        self.assertEqual(self.report["dataset_summary"]["registered_count"], 29)
+        self.assertEqual(len(self.report["datasets"]), 29)
         self.assertEqual(self.report["dataset_summary"]["regional_assignment_confirmed_count"], 0)
         self.assertTrue(all(item["review_status"] in {
             "TASDIQLANGAN", "PARTIALLY_VERIFIED", "NOT_VERIFIED"
@@ -76,6 +76,23 @@ class ScientificStatusReportTests(unittest.TestCase):
         self.assertEqual(
             rows["UZPAC-TON2-PROXY"]["period"]["historical_calendar_range"]["younger"],
             "2008 CE",
+        )
+        ks08_6 = rows["UZPAC-KS08-6-D18O"]
+        self.assertEqual(
+            ks08_6["period"]["historical_calendar_range"],
+            {"older": "632 CE", "younger": "1098 CE"},
+        )
+        self.assertEqual(
+            ks08_6["period"]["period_basis"],
+            "SOURCE_REGISTERED_NOMINAL_AGE_EXTENT",
+        )
+        self.assertEqual(
+            ks08_6["period"]["age_model_method_status"],
+            "PUBLISHED_LINEAR_INTERPOLATION_BETWEEN_FOUR_230TH_HORIZONS",
+        )
+        self.assertEqual(
+            ks08_6["period"]["age_uncertainty_status"],
+            "NOT_AVAILABLE_PER_OBSERVATION",
         )
 
     def test_formula_categories_are_explicitly_labelled_as_rule_based_triage(self) -> None:
