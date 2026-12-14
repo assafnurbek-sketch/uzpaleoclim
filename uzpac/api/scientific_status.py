@@ -182,7 +182,11 @@ def _dataset_review(
         if age_column and clean_csv is not None:
             age_range = _numeric_csv_range(clean_csv, "age_bp")
             try:
-                scale = float(years_per_unit)
+                if years_per_unit is not None:
+                    scale = float(years_per_unit)
+                else:
+                    declared_unit = str(item.get("time_unit", "")).casefold()
+                    scale = 1000.0 if "ka" in declared_unit else (1.0 if "yr" in declared_unit or "year" in declared_unit else 0.0)
                 bp_reference = int(item.get("bp_reference_year", 1950))
             except (TypeError, ValueError):
                 scale = 0.0
