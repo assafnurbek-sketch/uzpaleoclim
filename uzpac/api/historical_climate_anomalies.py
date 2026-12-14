@@ -161,7 +161,7 @@ def _annual(months: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dic
         temp = sum(x["temperature_mean_c"] * x["days"] for x in values) / sum(x["days"] for x in values)
         rain = sum(x["precipitation_sum_mm"] for x in values)
         et0 = sum(x["et0_sum_mm"] for x in values)
-        temp_normal = sum(x["temperature_mean_normal_c"] * x["days"] for x in values) / sum(x["days"] for x in values)
+        temp_normal = sum(x["temperature_normal_c"] * x["days"] for x in values) / sum(x["days"] for x in values)
         rain_normal = sum(x["precipitation_normal_mm"] for x in values)
         et0_normal = sum(x["et0_normal_mm"] for x in values)
         complete.append({
@@ -197,7 +197,7 @@ def _seasonal(months: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 continue
             days = sum(row["days"] for row in selected)
             temp = sum(row["temperature_mean_c"] * row["days"] for row in selected) / days
-            temp_normal = sum(row["temperature_mean_normal_c"] * row["days"] for row in selected) / days
+            temp_normal = sum(row["temperature_normal_c"] * row["days"] for row in selected) / days
             rain = sum(row["precipitation_sum_mm"] for row in selected)
             rain_normal = sum(row["precipitation_normal_mm"] for row in selected)
             et0 = sum(row["et0_sum_mm"] for row in selected)
@@ -228,7 +228,7 @@ def _extremes(rows: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dic
     threshold = ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)]
     output = []
     for year, values in sorted(years.items()):
-        if len(values) < 350:
+        if len(values) not in (365, 366):
             continue
         rain = [x["precipitation_sum"] for x in values]
         tmax = [x["temperature_2m_max"] for x in values]
