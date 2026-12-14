@@ -320,10 +320,21 @@ def build_historical_climate_anomalies(
 
 
 def historical_anomalies_csv(result: dict[str, Any]) -> str:
-    fields = ["year", "temperature_mean_c", "temperature_anomaly_c", "precipitation_sum_mm",
-              "precipitation_anomaly_mm", "precipitation_anomaly_percent"]
+    fields = [
+        "record_type", "year", "month", "season", "temperature_mean_c",
+        "temperature_anomaly_c", "precipitation_sum_mm",
+        "precipitation_anomaly_mm", "precipitation_anomaly_percent",
+        "TXx_c", "TNn_c", "Rx1day_mm", "Rx5day_mm", "CDD_days", "CWD_days",
+        "R95p_mm", "R95p_wetday_threshold_mm",
+    ]
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
-    writer.writerows(result.get("annual", []))
+    for category in ("monthly", "seasonal", "annual", "extremes"):
+        for record in result.get(category, []):
+            row = dict(record)
+            row["record_type"] = category
+            if "season_year" in row:
+                row["year"] = row.pop("season_year")
+            writer.writerow(row)
     return stream.getvalue()
