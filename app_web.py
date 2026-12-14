@@ -18,6 +18,11 @@ from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
 from uzpac.api.scientific_status import build_scientific_status_report
+from uzpac.api.weather_forecast import (
+    build_weather_forecast,
+    WeatherForecastUnavailable,
+    WeatherForecastValidationError,
+)
 from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
@@ -1029,6 +1034,97 @@ initUzpSidebarAndInfo();
     </div>
   </div>
 
+  <section id="weatherForecastCard" class="card" style="margin:14px 0;border:1px solid #bfdbfe;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:240px;">
+        <h3 data-t="weather_title" style="margin:0 0 6px 0;color:#0f172a;">7 kunlik ob-havo prognozi</h3>
+        <p data-t="weather_desc" style="margin:0;color:#64748b;font-size:12.5px;">Tanlangan yodgorlik yoki O‘zbekiston koordinatasi uchun joriy ob-havo va 7 kunlik prognoz. Bu paleoiqlim rekonstruksiyasi emas.</p>
+      </div>
+      <button type="button" id="weatherForecastBtn" onclick="loadWeatherForecast()" data-t="weather_btn" style="width:auto;min-width:190px;">Ob-havo prognozini olish</button>
+    </div>
+    <div id="weatherForecastStatus" role="status" aria-live="polite" style="margin-top:12px;font-size:12.5px;color:#475569;"></div>
+    <div id="weatherCurrent" style="display:none;margin-top:12px;"></div>
+    <div id="weatherDaily" style="display:none;margin-top:14px;overflow-x:auto;"></div>
+    <p data-t="weather_note" style="margin:12px 0 0 0;font-size:11px;color:#64748b;">Manba: Open-Meteo. Prognoz avtomatik yangilanadi; mahalliy rasmiy ogohlantirishlar o‘rnini bosmaydi.</p>
+  </section>
+  <script>
+  async function loadWeatherForecast() {
+    const button = document.getElementById("weatherForecastBtn");
+    const status = document.getElementById("weatherForecastStatus");
+    const currentBox = document.getElementById("weatherCurrent");
+    const dailyBox = document.getElementById("weatherDaily");
+    const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
+    const text = (key) => (I18N[lang] && I18N[lang][key]) || key;
+    const escapeHtml = (value) => String(value ?? "—").replace(/[&<>"']/g, ch =>
+      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]
+    );
+    const number = (value, digits=1) =>
+      (typeof value === "number" && Number.isFinite(value)) ? value.toFixed(digits) : "—";
+    const lat = document.getElementById("lat")?.value;
+    const lon = document.getElementById("lon")?.value;
+    const locationName = document.getElementById("siteName")?.value || "";
+    if (!lat || !lon) {
+      status.textContent = lang === "en"
+        ? "Select an archaeological site or enter Uzbekistan coordinates first."
+        : "Avval yodgorlikni tanlang yoki O‘zbekiston koordinatalarini kiriting.";
+      return;
+    }
+    button.disabled = true;
+    button.style.opacity = "0.65";
+    status.textContent = text("weather_loading");
+    currentBox.style.display = "none";
+    dailyBox.style.display = "none";
+    try {
+      const query = new URLSearchParams({latitude: lat, longitude: lon, location_name: locationName});
+      const response = await fetch("/api/weather_forecast?" + query.toString(), {cache:"no-store"});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || result.error || ("HTTP " + response.status));
+      const c = result.current || {};
+      const description = lang === "en" ? c.weather_description_en : c.weather_description_uz;
+      currentBox.innerHTML =
+        "<div style='font-weight:700;color:#0f172a;margin-bottom:8px;'>" + text("weather_current") +
+        " — " + escapeHtml(result.location?.name) + "</div>" +
+        "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;'>" +
+        [
+          ["🌡️", number(c.temperature_c) + " °C"],
+          ["🤚", number(c.apparent_temperature_c) + " °C"],
+          ["💧", number(c.relative_humidity_percent, 0) + " %"],
+          ["🌧️", number(c.precipitation_mm) + " mm"],
+          ["💨", number(c.wind_speed_kmh) + " km/h"],
+          ["☁️", escapeHtml(description)]
+        ].map(item => "<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:10px;font-size:13px;'>" +
+          "<span style='margin-right:5px;'>" + item[0] + "</span><b>" + item[1] + "</b></div>").join("") +
+        "</div>";
+      const headers = [text("weather_date"),text("weather_condition"),text("weather_min"),text("weather_max"),
+        text("weather_rain"),text("weather_rain_prob"),text("weather_wind")];
+      const rows = (result.daily || []).map(day => {
+        const condition = lang === "en" ? day.weather_description_en : day.weather_description_uz;
+        return "<tr><td>" + escapeHtml(day.date) + "</td><td>" + escapeHtml(condition) + "</td><td>" +
+          number(day.temperature_min_c) + "</td><td>" + number(day.temperature_max_c) + "</td><td>" +
+          number(day.precipitation_sum_mm) + "</td><td>" + number(day.precipitation_probability_max_percent, 0) +
+          "</td><td>" + number(day.wind_speed_max_kmh) + "</td></tr>";
+      }).join("");
+      dailyBox.innerHTML = "<div style='font-weight:700;color:#0f172a;margin-bottom:8px;'>" +
+        text("weather_daily") + " (" + escapeHtml(result.timezone || "") + ")</div>" +
+        "<table style='min-width:720px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
+        headers.map(h => "<th style='background:#eff6ff;padding:8px;border:1px solid #dbeafe;'>" +
+          escapeHtml(h) + "</th>").join("") +
+        "</tr></thead><tbody>" + rows + "</tbody></table>" +
+        "<div style='font-size:10.5px;color:#64748b;margin-top:6px;'>" +
+        (lang === "en" ? "Updated: " : "Yangilangan: ") + escapeHtml(result.retrieved_at_utc) +
+        " UTC · <a href='https://open-meteo.com/' target='_blank' rel='noopener noreferrer'>Open-Meteo</a></div>";
+      currentBox.style.display = "block";
+      dailyBox.style.display = "block";
+      status.textContent = result.scientific_note;
+    } catch (error) {
+      status.textContent = (lang === "en" ? "Forecast unavailable: " : "Prognozni olib bo‘lmadi: ") +
+        String(error.message || error);
+    } finally {
+      button.disabled = false;
+      button.style.opacity = "1";
+    }
+  }
+  </script>
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
@@ -1380,6 +1476,20 @@ const I18N = {
     lbl_end: "Tugash (CE)",
     lbl_step: "Qadam (yil)",
     btn_run: "Barchasini Hisoblash",
+    weather_title: "7 kunlik ob-havo prognozi",
+    weather_desc: "Tanlangan yodgorlik yoki O‘zbekiston koordinatasi uchun joriy ob-havo va 7 kunlik prognoz. Bu paleoiqlim rekonstruksiyasi emas.",
+    weather_btn: "Ob-havo prognozini olish",
+    weather_loading: "Prognoz yuklanmoqda…",
+    weather_current: "Hozirgi ob-havo",
+    weather_daily: "Kunlik prognoz",
+    weather_date: "Sana",
+    weather_condition: "Holat",
+    weather_min: "Min °C",
+    weather_max: "Max °C",
+    weather_rain: "Yog‘in mm",
+    weather_rain_prob: "Yog‘in ehtimoli %",
+    weather_wind: "Shamol km/soat",
+    weather_note: "Manba: Open-Meteo. Prognoz avtomatik yangilanadi; mahalliy rasmiy ogohlantirishlar o‘rnini bosmaydi.",
     ch1_t: "1. Havo T (°C) va Real his qilinadigan T (°C)",
     ch2_t: "2. Yog'ingarchilik (mm) va Daryo oqimi (m³/s)",
     ch3_t: "3. Fasllar: Yoz Max (°C) va Qish Min (°C)",
@@ -1485,6 +1595,20 @@ const I18N = {
     lbl_end: "End Year (CE)",
     lbl_step: "Step (years)",
     btn_run: "Run Full Analysis",
+    weather_title: "7-day weather forecast",
+    weather_desc: "Current conditions and a 7-day forecast for the selected archaeological site or Uzbekistan coordinate. This is not a paleoclimate reconstruction.",
+    weather_btn: "Get weather forecast",
+    weather_loading: "Loading forecast…",
+    weather_current: "Current weather",
+    weather_daily: "Daily forecast",
+    weather_date: "Date",
+    weather_condition: "Conditions",
+    weather_min: "Min °C",
+    weather_max: "Max °C",
+    weather_rain: "Precip. mm",
+    weather_rain_prob: "Precip. chance %",
+    weather_wind: "Wind km/h",
+    weather_note: "Source: Open-Meteo. Forecasts update automatically and do not replace official local warnings.",
     ch1_t: "1. Air Temp (°C) & Apparent Feels-Like Temp (°C)",
     ch2_t: "2. Precipitation (mm) & River Discharge (m³/s)",
     ch3_t: "3. Seasons: Summer Max (°C) & Winter Min (°C)",
@@ -4299,6 +4423,33 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.wfile.write(payload)
             except Exception as exc:
                 self._log_analysis_failure("/api/site_registry", exc)
+            return
+
+        elif parsed.path == "/api/weather_forecast":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                latitude = qs.get("latitude", [""])[0].strip()
+                longitude = qs.get("longitude", [""])[0].strip()
+                location_name = qs.get("location_name", [""])[0].strip()
+                if not latitude or not longitude:
+                    raise WeatherForecastValidationError(
+                        "Latitude and longitude are required; select a site or enter coordinates."
+                    )
+                result = build_weather_forecast(latitude, longitude, location_name)
+                payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except WeatherForecastValidationError as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except WeatherForecastUnavailable as exc:
+                self._send_api_error(UpstreamDataUnavailable(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/weather_forecast", exc)
             return
 
         elif parsed.path == "/api/sites_map":
