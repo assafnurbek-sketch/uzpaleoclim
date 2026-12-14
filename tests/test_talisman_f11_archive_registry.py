@@ -31,7 +31,12 @@ class TalismanF11RegistryTests(unittest.TestCase):
             (7760, 716),
         )
         self.assertEqual(series["F11_drought"]["evidence_class"], "DERIVED")
-        self.assertIn("NOT_VERIFIED", series["F11_iso"]["native_units"])
+        self.assertIn("per mil VPDB", series["F11_iso"]["native_units"])
+        self.assertEqual(registry["source"]["retrieval_status"], "RAW_FILES_RETRIEVED_HASH_VERIFIED_AND_ARCHIVED")
+        self.assertEqual(registry["source"]["source_manifest_path"], "data/external_sources/talisman2024/source_manifest.json")
+        self.assertEqual(series["F11_iso"]["observation_count"], 2001)
+        self.assertEqual(series["F11_trace"]["observation_count"], 1984)
+        self.assertEqual(series["F11_drought"]["observation_count"], 1762)
 
     def test_dataset_registry_points_to_archive_registry(self) -> None:
         path = Path("data/dataset_registry.json")

@@ -24,8 +24,8 @@ Do not rewrite or delete original source data. Preserve missingness. Keep measur
 
 | ID | Workstream | Status | Evidence / next action |
 |---|---|---|---|
-| W00 | Main/PR inventory and branch ledger | IN_PROGRESS | Baseline commit and PR states recorded above; finish branch/file/workflow inventory. |
-| W01 | Dataset, chronology, units and provenance audit | NOT_STARTED | Audit registries and active source loaders; distinguish verified, partial, unknown and unavailable. |
+| W00 | Main/PR inventory and branch ledger | COMPLETED | 1,356 tracked paths inventoried at baseline; 35 script paths and 75 test paths; PR #86/#88 dependency and CI failure causes recorded. |
+| W01 | Dataset, chronology, units and provenance audit | IN_PROGRESS | Reconciled F11 archive source manifest, 3 NOAA components, native units, checksums and 33 exact-depth horizon links; broader site/proxy/ERA5 inventory still pending. |
 | W02 | Formula, physical assumptions and method audit | NOT_STARTED | Validate formula registry and active runtime entry points; do not activate unsupported methods. |
 | W03 | Analysis/readiness/calculation-mode integrity | NOT_STARTED | Verify period scoping, readiness API, descriptive vs conditional vs reconstruction modes. |
 | W04 | Instrumental calibration readiness | NOT_STARTED | Audit actual ERA5/ERA5-Land/station lineage, overlap and calibration targets. |
@@ -43,8 +43,17 @@ Do not rewrite or delete original source data. Preserve missingness. Keep measur
 - Confirmed current `main` SHA and the merged status of PR #95 and PR #57.
 - Identified open dependency chain PR #86 → PR #88; neither is in `main` at the baseline.
 - Compared both open PR heads with current `main`: both are diverged and each is 5 commits behind.
-- No source files or scientific datasets changed in this checkpoint.
-- Next: complete inventory of active registries, data directories, test/workflow configuration and pending PR changes; then reconcile the F11 dependency chain into this branch without losing the main-branch Cases 23–26 work.
+- Inventory: 1,356 tracked paths, including 35 files under `scripts/` and 75 under `tests/`; root `__pycache__` artifacts remain tracked on `main` (not removed in this pass).
+- Main scientific-validation CI for the Case 26 merge was still running during this inspection; it is not assumed passed.
+
+### 2026-12-14 — F11 dependency reconciliation checkpoint
+- Reconciled the Case 21 source archive and Case 22 proxy integration into this single branch, preserving Case 23–26 files already on `main`.
+- Preserved the existing F11 archive umbrella dataset record and added the three separate component dataset records (isotopes, Sr/Ca trace, published derived drought index); registry inventory will contain 33 records.
+- Updated the archive registry from “raw ingestion pending” to hash-verified raw files archived; native units are recorded from the NOAA source-file variable definitions.
+- Retained 33 U-Th dated horizons and marginal 2σ values only at exact depth matches; the full COPRA posterior remains unavailable (HTTP 403), and no age interpolation or climate conversion is authorized.
+- Kept 2021/2024 F11 versions separate; source manifest records 106 isotope value differences at matching age points.
+- Prior PR CI evidence: PR #86 had 3 stale hardcoded dataset-count assertions (447 tests, 3 failures); PR #88 unit/regression tests passed but Ruff failed on one unused import. Dedicated Case 21 source-access audit and Case 12–13 audit passed on PR #86; Case 14–16 scientific analysis stages passed on PR #88, but final job failed at lint.
+- These are CI observations from prior PR heads, not a validation result for this combined branch. Next: run the complete workflow on this branch and address any new failures.
 
 ## Completion rule
 

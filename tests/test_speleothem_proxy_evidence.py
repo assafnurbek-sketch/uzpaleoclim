@@ -4,6 +4,8 @@ from pathlib import Path
 
 from scripts.build_speleothem_proxy_evidence import (
     SOURCE_SERIES,
+    EXPECTED_PROXY_SERIES_COUNT,
+    EXPECTED_ISOTOPE_SERIES_COUNT,
     build_proxy_records,
     parse_noaa_speleothem_file,
     write_proxy_product,
@@ -20,8 +22,8 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
             with self.subTest(core=source["core_id"]):
                 rows = parse_noaa_speleothem_file(ROOT / source["path"])
                 self.assertGreater(len(rows), 1)
-                self.assertTrue(any(row["d18OcarbVPDB"] is not None for row in rows))
-                self.assertTrue(any(row["d13CcarbVPDB"] is not None for row in rows))
+                for variable in source["proxy_variables"]:
+                    self.assertTrue(any(row[variable] is not None for row in rows))
                 self.assertTrue(all(row["age_calBP"] is not None for row in rows))
 
     def test_kesang_ka_bp_source_ages_are_normalized_to_cal_yr_bp(self):
@@ -46,7 +48,9 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
     def test_proxy_product_keeps_cores_and_isotopes_separate(self):
         records, manifest = build_proxy_records(ROOT)
         keys = {(row["site_id"], row["core_id"], row["proxy_id"]) for row in records}
-        self.assertEqual(len(keys), len(SOURCE_SERIES) * 2)
+        self.assertEqual(len(keys), EXPECTED_PROXY_SERIES_COUNT)
+        self.assertEqual(len(manifest["series"]), EXPECTED_PROXY_SERIES_COUNT)
+        self.assertEqual(len(manifest["source_publications"]), 2)
         self.assertEqual(manifest["status"], "PUBLISHED_PROXY_DATA_USABLE_FOR_PALEO_INTERPRETATION")
         self.assertEqual(manifest["calibration_status"], "INSTRUMENTAL_TRANSFER_FUNCTION_PENDING")
         self.assertFalse(manifest["synthetic_observations_created"])
@@ -64,6 +68,37 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
             and row["age_uncertainty_2sigma_years"] is None
             for row in records if row["core_id"] == "KS08-6"
         ))
+
+
+    def test_talisman_f11_isotope_and_trace_series_have_exact_horizon_links_only(self):
+        records, manifest = build_proxy_records(ROOT)
+        f11 = [row for row in records if row["core_id"] == "F11"]
+        by_proxy = {}
+        for row in f11:
+            by_proxy.setdefault(row["proxy_id"], []).append(row)
+        self.assertEqual(len(by_proxy["SPELEOTHEM_DELTA18O"]), 2001)
+        self.assertEqual(len(by_proxy["SPELEOTHEM_DELTA13C"]), 2001)
+        self.assertEqual(len(by_proxy["SPELEOTHEM_SR_CA"]), 1984)
+        for proxy_id, rows in by_proxy.items():
+            exact = [
+                row for row in rows
+                if row["age_uncertainty_status"] == "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH"
+            ]
+            self.assertEqual(len(exact), 33)
+            self.assertTrue(all(row["age_uncertainty_2sigma_years"] is not None for row in exact))
+            self.assertTrue(all(
+                row["age_uncertainty_2sigma_years"] is None
+                for row in rows if row not in exact
+            ))
+            self.assertTrue(all(row["climate_variable_conversion"] == "NONE" for row in rows))
+            self.assertTrue(all(row["interpolation"] == "NONE" for row in rows))
+        f11_series = [item for item in manifest["series"] if item["core_id"] == "F11"]
+        self.assertEqual(len(f11_series), 3)
+        isotope = next(item for item in f11_series if item["proxy_id"] == "SPELEOTHEM_DELTA18O")
+        trace = next(item for item in f11_series if item["proxy_id"] == "SPELEOTHEM_SR_CA")
+        self.assertEqual((isotope["age_min_calBP"], isotope["age_max_calBP"]), (656, 7774))
+        self.assertEqual((trace["age_min_calBP"], trace["age_max_calBP"]), (717, 7763))
+        self.assertEqual(trace["measurement_unit"], "dimensionless Sr/Ca ratio")
 
     def test_source_reported_chronology_is_attached_only_at_exact_depths(self):
         records, _manifest = build_proxy_records(ROOT)
@@ -101,8 +136,9 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
             evidence["requested_period_observations"],
             evidence["total_source_observations"],
         )
-        self.assertEqual(evidence["total_core_isotope_series"], len(SOURCE_SERIES) * 2)
-        self.assertEqual(len(evidence["series"]), len(SOURCE_SERIES) * 2)
+        self.assertEqual(evidence["total_core_proxy_series"], EXPECTED_PROXY_SERIES_COUNT)
+        self.assertEqual(evidence["total_core_isotope_series"], EXPECTED_ISOTOPE_SERIES_COUNT)
+        self.assertEqual(len(evidence["series"]), EXPECTED_PROXY_SERIES_COUNT)
         self.assertTrue(all(item["selected_observations"] > 0 for item in evidence["series"]))
         self.assertIsNotNone(evidence["archive_coverage_ce_envelope"]["start"])
         self.assertIsNotNone(evidence["archive_coverage_ce_envelope"]["end"])
@@ -112,13 +148,22 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         selected = build_speleothem_proxy_evidence(300, 400)
         self.assertEqual(selected["requested_period_ce"], {"start": 300, "end": 400})
         self.assertEqual(selected["total_source_observations"], full["total_source_observations"])
-        self.assertEqual(selected["requested_period_observations"], 4)
+        self.assertEqual(selected["requested_period_observations"], 52)
         populated = [
             (item["core_id"], item["proxy_id"], item["selected_observations"])
             for item in selected["series"] if item["selected_observations"]
         ]
-        self.assertEqual(len(populated), 2)
-        self.assertTrue(all(core == "TON-2" and count == 2 for core, _proxy, count in populated))
+        self.assertEqual(len(populated), 5)
+        self.assertEqual(
+            set(populated),
+            {
+                ("TON-2", "SPELEOTHEM_DELTA18O", 2),
+                ("TON-2", "SPELEOTHEM_DELTA13C", 2),
+                ("F11", "SPELEOTHEM_DELTA18O", 16),
+                ("F11", "SPELEOTHEM_DELTA13C", 16),
+                ("F11", "SPELEOTHEM_SR_CA", 16),
+            },
+        )
         self.assertEqual(len(selected["series"]), len(full["series"]))
 
     def test_api_rejects_a_single_period_bound(self):
@@ -132,7 +177,7 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         groups = {}
         for row in records:
             groups.setdefault((row["site_id"], row["core_id"], row["proxy_id"]), []).append(row["within_core_z"])
-        self.assertEqual(len(groups), len(SOURCE_SERIES) * 2)
+        self.assertEqual(len(groups), EXPECTED_PROXY_SERIES_COUNT)
         for values in groups.values():
             self.assertAlmostEqual(sum(values) / len(values), 0.0, places=6)
 
@@ -142,7 +187,7 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
             self.assertTrue(Path(result["csv_path"]).is_file())
             self.assertTrue(Path(result["manifest_path"]).is_file())
             self.assertGreater(result["observation_count"], 0)
-            self.assertEqual(result["series_count"], len(SOURCE_SERIES) * 2)
+            self.assertEqual(result["series_count"], EXPECTED_PROXY_SERIES_COUNT)
 
 
 if __name__ == "__main__":
