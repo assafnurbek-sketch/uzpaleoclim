@@ -1835,7 +1835,7 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Astronomik & Vulqon • Sigl et al.",
       title: "4. Quyosh Radiatsiyasi (TSI) va Vulqon Aerozollari",
-      short: "TSI 22 yillik manba o‘rtachasi va PMOD 1986 minimumiga nisbatan farq sifatida saqlanadi; legacy vulqon jadvali manba va birliklar tekshirilmaguncha bloklangan.",
+      short: "TSI 22 yillik o‘rtacha farq bo‘lib, PMOD 1986 minimumiga (1365.57 W/m²) nisbatan berilgan; cal yr BP va 1950 referens yili saqlanadi. Legacy vulqon jadvali manba va birliklar tasdiqlanmaguncha bloklangan.",
       desc: "TSI 1365.57 W/m² PMOD 1986 minimumiga nisbatan farq; 22 yillik o‘rtacha qator. cal yr BP va 1950 referens yili saqlanadi. Vulqon jadvali manba, birlik va noaniqlik tasdiqlanmaguncha bloklangan.",
       role: "Vulqon forcing qiymatlari hisoblashga kiritilmaydi; haroratga javob modeli yo‘q."
     },
