@@ -1,4 +1,4 @@
-"""Source-preserving ingestion and validation for the four NOAA cave isotope series.
+"""Source-preserving ingestion and validation for the five NOAA cave isotope series.
 
 This module reads the repository's NOAA text exports and cleaned CSVs without
 modifying either file. Raw isotope values are retained; age conversion is explicit.
@@ -28,6 +28,8 @@ class CaveSource:
     isotope_column: str
     uncertainty_column: str
     uncertainty_unit: str
+    source_representation: str = "NOAA_ARCHIVE_EXPORT"
+    source_representation_note: str = ""
 
 
 SOURCES = (
@@ -42,6 +44,13 @@ SOURCES = (
         "data/kesang2016ks08-2-hiso-noaa.txt", "clean_ks08.csv",
         "age_calkaBP", "cal ka BP", 1000.0, "d18OcarbVPDB",
         "age_corr_2s_ka", "ka (2σ)",
+    ),
+    CaveSource(
+        "KESANG_KS08_6_D18O", "Kesang Cave",
+        "data/kesang2016ks08-6iso-noaa.txt", "clean_ks08_6_d18o.csv",
+        "age_calBP", "cal yr BP", 1.0, "d18OcarbVPDB", "", "",
+        "TRANSCRIBED_FROM_NOAA_ARCHIVE",
+        "Repository file is a transcription; its SHA-256 identifies this local transcription, not NOAA's original file bytes. Cheng et al. (2016) report four 230Th dates and linear interpolation, but this repository copy contains no dated-horizon table or per-observation 2σ uncertainty.",
     ),
     CaveSource(
         "TONNELNAYA_TON1_D18O", "Tonnel'naya Cave",
@@ -69,6 +78,13 @@ D13C_SOURCES = (
         "data/kesang2016ks08-2-hiso-noaa.txt", "clean_d13c_ks08.csv",
         "age_calkaBP", "cal ka BP", 1000.0, "d13CcarbVPDB",
         "age_corr_2s_ka", "ka (2σ)",
+    ),
+    CaveSource(
+        "KESANG_KS08_6_D13C", "Kesang Cave",
+        "data/kesang2016ks08-6iso-noaa.txt", "clean_ks08_6_d13c.csv",
+        "age_calBP", "cal yr BP", 1.0, "d13CcarbVPDB", "", "",
+        "TRANSCRIBED_FROM_NOAA_ARCHIVE",
+        "Repository file is a transcription; its SHA-256 identifies this local transcription, not NOAA's original file bytes. Cheng et al. (2016) report four 230Th dates and linear interpolation, but this repository copy contains no dated-horizon table or per-observation 2σ uncertainty.",
     ),
     CaveSource(
         "TONNELNAYA_TON1_D13C", "Tonnel'naya Cave",
@@ -100,6 +116,8 @@ class IngestedObservation:
     uncertainty_link_status: str
     source_file: str
     source_file_sha256: str
+    source_file_representation: str
+    source_file_representation_note: str
     clean_file: str
     clean_file_sha256: str
     clean_row: int
@@ -164,10 +182,17 @@ def _read_noaa(path: Path, spec: CaveSource) -> tuple[list[dict[str, Any]], list
         (line.lower() for line in lines if line.startswith("## " + spec.age_column + "\t")),
         "",
     )
+    time_unit_declaration = next(
+        (line.lower() for line in lines if line.lower().startswith("# time unit:")),
+        "",
+    )
     if spec.age_unit == "cal ka BP":
         age_units_verified = "calendar kiloyear before present" in age_definition
     elif spec.age_unit == "cal yr BP":
-        age_units_verified = "calendar year before present" in age_definition
+        age_units_verified = (
+            "calendar year before present" in age_definition
+            or spec.age_unit.lower() in time_unit_declaration
+        )
     else:
         age_units_verified = False
     return observations, chronology, age_units_verified
@@ -272,6 +297,8 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
             uncertainty_link_status="linked_by_exact_depth" if uncertainty is not None else "not_linked",
             source_file=spec.noaa_path,
             source_file_sha256=source_file_sha256,
+            source_file_representation=spec.source_representation,
+            source_file_representation_note=spec.source_representation_note,
             clean_file=spec.clean_path,
             clean_file_sha256=clean_file_sha256,
             clean_row=row_number,
@@ -285,13 +312,13 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
         Check("noaa_schema", "PASS", f"Found {spec.age_column} and {spec.isotope_column}; {valid_raw} usable rows."),
         Check("age_units",
               "PASS" if age_units_verified else "NOT VERIFIED",
-              f"Configured unit={spec.age_unit}; checked NOAA variable definition for {spec.age_column}."),
+              f"Configured unit={spec.age_unit}; checked the source metadata declaration for {spec.age_column}."),
 
         Check("clean_csv_schema", "PASS", f"Found age_bp,proxy_val; {len(clean_rows)} rows."),
         Check("clean_to_noaa_match",
               "PASS" if matched == len(clean_rows) and not unmatched and not invalid_clean
               else "FAIL",
-              f"{matched}/{len(clean_rows)} rows matched exactly; unmatched={unmatched}; invalid_clean={invalid_clean}."),
+              f"{matched}/{len(clean_rows)} rows matched exactly to the repository source export; unmatched={unmatched}; invalid_clean={invalid_clean}."),
         Check("ambiguous_noaa_matches",
               "PASS" if ambiguous_matches == 0 else "NOT VERIFIED",
               f"{ambiguous_matches} cleaned rows have duplicate exact NOAA age/value matches; isotope values match, but a unique source row/depth cannot be assigned."),
@@ -304,7 +331,7 @@ def ingest_source(root: str | Path, spec: CaveSource) -> tuple[list[IngestedObse
         Check("age_uncertainty",
               "PASS" if uncertainty_linked == len(observations) and observations
               else "NOT VERIFIED",
-              f"{uncertainty_linked}/{len(observations)} matched observations linked to a unique NOAA chronology uncertainty; column_present={uncertainty_column_found}."),
+              f"{uncertainty_linked}/{len(observations)} matched observations linked to a unique source chronology uncertainty; column_present={uncertainty_column_found}."),
         Check("raw_value_preservation", "PASS" if matched == len(clean_rows) and matched == len(observations) else "FAIL",
               "Matched isotope values are retained unchanged; no centering or normalization is applied."),
     ]
