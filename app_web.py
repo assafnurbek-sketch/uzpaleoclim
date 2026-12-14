@@ -17,6 +17,7 @@ from ml_paleo_ensemble import run_ml_reconstruction
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
+from uzpac.api.scientific_status import build_scientific_status_report
 from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
@@ -1147,6 +1148,20 @@ initUzpSidebarAndInfo();
     </div>
     <div id="botOutputBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; font-size:13px; color:#1e293b; line-height:1.6;">
       <em>Tahlil natijasi chiqqach, ushbu tugmani bosing yoki avtomatik tahlil va maqolalar ro‘yxatini ko‘ring.</em>
+    </div>
+  </div>
+
+<div class="card" id="scientificStatusAuditCard" style="border-top:4px solid #0f766e;">
+    <h3 style="margin:0 0 6px;font-size:16px;">Ilmiy holat auditi — datasetlar, formulalar va hisoblashlar</h3>
+    <p style="margin:0 0 12px;color:#475569;font-size:12.5px;">Barcha reyestr yozuvlarini ochiq ko‘rsatadi. Hisoblash diagnostikasi bloklanmaydi; ilmiy jihatdan tasdiqlanmagan natijalar alohida belgilanadi. Bu panel paleoiqlim rekonstruksiyasiga avtomatik ruxsat bermaydi.</p>
+    <button type="button" id="scientificStatusAuditBtn" onclick="runScientificStatusAudit()" style="width:auto;background:#0f766e;">Ilmiy holatni tekshirish</button>
+    <div id="scientificStatusAuditArea" style="display:none;margin-top:12px;">
+      <p id="scientificStatusAuditSummary" role="status" style="font-size:13px;font-weight:600;"></p>
+      <details open><summary><b>Datasetlar — manba, sifat, davr va hududiy bog‘liqlik</b></summary><div id="scientificDatasetAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
+      <details><summary><b>48 ta formula — ilmiy maqom va cheklovlar</b></summary><div id="scientificFormulaAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
+      <details><summary><b>Runtime implementatsiyalar</b></summary><div id="scientificRuntimeAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
+      <details><summary><b>ML training matrix</b></summary><pre id="scientificMLAudit" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre></details>
+      <details><summary><b>Bayesian / xronologik noaniqlik</b></summary><pre id="scientificBayesianAudit" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre></details>
     </div>
   </div>
 
@@ -3459,6 +3474,123 @@ function renderCompareData(data) {
   redrawCompareCharts();
 }
 
+function renderScientificAuditTable(host, columns, rows) {
+  if (!host) return;
+  host.replaceChildren();
+  const table = document.createElement("table");
+  table.style.width = "100%";
+  table.style.borderCollapse = "collapse";
+  const head = document.createElement("tr");
+  columns.forEach(column => {
+    const cell = document.createElement("th");
+    cell.textContent = column.label;
+    cell.style.textAlign = "left";
+    cell.style.padding = "7px";
+    cell.style.borderBottom = "1px solid #cbd5e1";
+    head.appendChild(cell);
+  });
+  table.appendChild(head);
+  rows.forEach(item => {
+    const row = document.createElement("tr");
+    columns.forEach(column => {
+      const cell = document.createElement("td");
+      const value = column.value(item);
+      cell.textContent = value == null || value === "" ? "—" :
+        (typeof value === "string" ? value : JSON.stringify(value));
+      cell.style.padding = "7px";
+      cell.style.verticalAlign = "top";
+      cell.style.borderBottom = "1px solid #e2e8f0";
+      cell.style.fontSize = "12px";
+      row.appendChild(cell);
+    });
+    table.appendChild(row);
+  });
+  host.appendChild(table);
+}
+
+async function runScientificStatusAudit() {
+  const button = document.getElementById("scientificStatusAuditBtn");
+  const area = document.getElementById("scientificStatusAuditArea");
+  const summary = document.getElementById("scientificStatusAuditSummary");
+  if (!button || !area || !summary) return;
+  button.disabled = true;
+  button.textContent = "Audit bajarilmoqda...";
+  try {
+    const response = await fetch("/api/scientific_status_audit", {cache:"no-store"});
+    const data = await readApiJson(response);
+    const ds = data.dataset_summary || {};
+    const fs = data.formula_summary || {};
+    const rs = data.runtime_summary || {};
+    const phase1 = data.phase1_data_audit || {};
+    summary.textContent =
+      "Datasetlar: " + ds.registered_count + " | Hududga tasdiqlangan bog‘lanish: " +
+      ds.regional_assignment_confirmed_count + " | Fayl auditi: " + phase1.data_file_count +
+      " ta | Parse xatosi: " + phase1.parse_failure_count + " | NOT_VERIFIED fayl: " +
+      phase1.not_verified_file_count + " | Formulalar: " + fs.registered_count +
+      " (tasdiqlangan: " + fs.scientifically_confirmed_count + ") | Runtime: " +
+      rs.implemented_count + " | ML: " + data.ml.status + " | Bayesian: " + data.bayesian.status;
+
+    renderScientificAuditTable(
+      document.getElementById("scientificDatasetAuditTable"),
+      [
+        {label:"Dataset ID",value:x=>x.dataset_id},
+        {label:"Manba",value:x=>x.source},
+        {label:"Davr",value:x=>x.period},
+        {label:"Hududiy aloqa",value:x=>x.regional_link},
+        {label:"Sifat holati",value:x=>x.review_status + " / " + x.declared_status},
+        {label:"Fayl mosligi",value:x=>x.matched_file_count},
+        {label:"Fayl auditi",value:x=>x.file_quality},
+        {label:"Izohlar",value:x=>(x.quality_notes || []).join(" | ")}
+      ],
+      data.datasets || []
+    );
+    renderScientificAuditTable(
+      document.getElementById("scientificFormulaAuditTable"),
+      [
+        {label:"ID",value:x=>x.id},
+        {label:"Formula / metod",value:x=>x.symbol},
+        {label:"Maqom",value:x=>x.review_category},
+        {label:"Reyestr statusi",value:x=>x.registry_status},
+        {label:"Ijro siyosati",value:x=>x.execution_policy},
+        {label:"Ilmiy izoh",value:x=>x.finding},
+        {label:"Talablar",value:x=>(x.requirements || []).join(" | ")}
+      ],
+      data.formulas || []
+    );
+    renderScientificAuditTable(
+      document.getElementById("scientificRuntimeAuditTable"),
+      [
+        {label:"Formula ID",value:x=>x.formula_id},
+        {label:"Handler",value:x=>x.handler},
+        {label:"Handler mavjud",value:x=>x.handler_registered ? "HA" : "YO‘Q"},
+        {label:"Allowlist",value:x=>x.exploratory_allowlisted ? "HA" : "YO‘Q"},
+        {label:"Unit/regression",value:x=>x.unit_regression_suite},
+        {label:"Ilmiy maqom",value:x=>x.scientific_validation}
+      ],
+      data.runtime_implementations || []
+    );
+    const ml = data.ml || {};
+    document.getElementById("scientificMLAudit").textContent =
+      "Holat: " + ml.status + "\\n" +
+      "Training matrix yaratilgan: " + ml.training_matrix_created + "\\n" +
+      "Ilmiy kalibrlangan modellar: " + ml.scientifically_calibrated_models + "\\n\\n" +
+      "To‘siqlar:\\n- " + (ml.blockers || []).join("\\n- ");
+    const bayes = data.bayesian || {};
+    document.getElementById("scientificBayesianAudit").textContent =
+      "Holat: " + bayes.status + "\\n" +
+      "Faollashtirilgan: " + bayes.activated + "\\n" +
+      "Xronologiya inventari: " + bayes.chronology_inventory + "\\n\\n" +
+      "To‘siqlar:\\n- " + (bayes.blockers || []).join("\\n- ");
+    area.style.display = "block";
+  } catch (error) {
+    summary.textContent = "Audit xatosi: " + (error.message || String(error));
+    area.style.display = "block";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Ilmiy holatni tekshirish";
+  }
+}
+
 async function runRegionalProxyCalculation() {
   const button = document.getElementById("regionalProxyCalcBtn");
   const area = document.getElementById("regionalProxyCalcArea");
@@ -3508,7 +3640,7 @@ async function runRegionalProxyCalculation() {
       "Method: " + JSON.stringify(data.method),
       "Limitations: " + data.limitations.join(" ")
     ];
-    output.textContent = lines.join("\n");
+    output.textContent = lines.join("\\n");
     const tableHost = document.getElementById("regionalProxyTable");
     const chartHost = document.getElementById("regionalProxyCharts");
     if (tableHost) {
@@ -4292,6 +4424,22 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self._send_api_error(RequestValidationError(str(exc)))
             except Exception as exc:
                 self._log_analysis_failure("/api/regional_proxy_calculation", exc)
+
+        elif parsed.path == "/api/scientific_status_audit":
+            try:
+                result = build_scientific_status_report()
+                payload = json.dumps(result, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, TypeError) as exc:
+                self._send_api_error(RequestValidationError(str(exc)))
+            except Exception as exc:
+                self._log_analysis_failure("/api/scientific_status_audit", exc)
 
         elif parsed.path == "/api/data_analysis":
             qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
