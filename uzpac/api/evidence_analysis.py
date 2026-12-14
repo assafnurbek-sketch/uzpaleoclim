@@ -27,7 +27,7 @@ def calendar_year_fields(year_astronomical: float) -> dict[str, Any]:
     has no year zero. The numeric astronomical axis is retained explicitly.
     """
     value = float(year_astronomical)
-    if not (value == value and abs(value) != float("inf")):
+    if not math.isfinite(value):
         raise ValueError("Calendar year must be finite.")
     rounded_axis = round(value, 3)
     nearest_calendar_axis_year = math.floor(rounded_axis + 0.5)
