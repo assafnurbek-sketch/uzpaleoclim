@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+
+from scripts.audit_phase6_chronology_uncertainty import build_report
 
 from uzpac.science.chronology_uncertainty import (
     age_interval_from_reported_uncertainty,
@@ -52,6 +55,32 @@ class ChronologyUncertaintyTests(unittest.TestCase):
         self.assertEqual(result["observations_with_reported_2sigma_interval"], 1)
         self.assertEqual(result["observations_without_usable_interval"], 1)
         self.assertEqual(result["by_source"]["A"]["unlinked"], 1)
+
+    def test_repository_phase6_audit_includes_ks08_6_raw_only_rows(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        report = build_report(repository_root)
+        self.assertEqual(report["summary"]["dataset_count"], 10)
+        self.assertEqual(report["summary"]["total_observations"], 12978)
+        self.assertEqual(report["summary"]["observations_with_reported_2sigma_interval"], 169)
+        self.assertEqual(report["summary"]["observations_without_usable_interval"], 12809)
+        self.assertAlmostEqual(report["summary"]["coverage_fraction"], 169 / 12978)
+        for source_id in ("KESANG_KS08_6_D18O", "KESANG_KS08_6_D13C"):
+            item = next(row for row in report["datasets"] if row["source_id"] == source_id)
+            self.assertEqual(item["total_observations"], 46)
+            self.assertEqual(item["observations_with_reported_2sigma_interval"], 0)
+            self.assertEqual(item["observations_without_usable_interval"], 46)
+            self.assertEqual(
+                item["age_model_method_status"],
+                "PUBLISHED_LINEAR_INTERPOLATION_BETWEEN_FOUR_230TH_HORIZONS",
+            )
+            self.assertEqual(item["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
+            expected_age_unit_status = ("PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA" if source_id.endswith("_D13C") else "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA")
+            self.assertEqual(item["age_unit_verification_status"], expected_age_unit_status)
+            self.assertEqual(item["source_copy_integrity_status"], "NOT_BYTE_COMPARED_TO_NOAA_ORIGINAL")
+            self.assertEqual(
+                item["chronology_ensemble_status"],
+                "BLOCKED_NO_PER_OBSERVATION_2SIGMA_OR_CROSS_DEPTH_COVARIANCE",
+            )
 
     def test_bayesian_model_is_blocked_without_required_evidence(self):
         result = assess_bayesian_hierarchical_readiness({})

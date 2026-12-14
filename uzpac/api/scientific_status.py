@@ -179,9 +179,33 @@ def _dataset_review(
     period_fields = {
         key: item[key] for key in (
             "temporal_coverage", "time_coverage", "nominal_coverage",
-            "coverage", "temporal_resolution",
+            "coverage", "temporal_resolution", "coverage_start_ce",
+            "coverage_end_ce", "age_model_method", "chronology_status",
+            "age_uncertainty_status", "age_unit_verification_status",
+            "age_unit_source_url", "repository_file_header_status",
+            "source_copy_integrity_status",
         ) if item.get(key) is not None
     }
+    coverage_start = item.get("coverage_start_ce")
+    coverage_end = item.get("coverage_end_ce")
+    if (
+        isinstance(coverage_start, (int, float))
+        and isinstance(coverage_end, (int, float))
+        and coverage_start <= coverage_end
+    ):
+        period_fields.update({
+            "historical_calendar_range": {
+                "older": _historical_year_label(float(coverage_start)),
+                "younger": _historical_year_label(float(coverage_end)),
+            },
+            "calendar_convention": "Historical BCE/CE numbering; no year zero.",
+            "period_basis": "SOURCE_REGISTERED_NOMINAL_AGE_EXTENT",
+            "period_status": "NOMINAL_SOURCE_AGE_EXTENT_NOT_UNCERTAINTY_VALIDATED",
+            "age_model_method_status": (
+                "PUBLISHED_LINEAR_INTERPOLATION_BETWEEN_FOUR_230TH_HORIZONS"
+                if item.get("age_model_method") else "NOT_DOCUMENTED"
+            ),
+        })
     age_column = item.get("age_column")
     years_per_unit = item.get("years_per_unit")
     clean_csv = next((

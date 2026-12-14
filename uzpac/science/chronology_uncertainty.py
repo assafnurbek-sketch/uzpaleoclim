@@ -165,6 +165,30 @@ def summarize_dataset(dataset: Mapping[str, Any]) -> dict[str, Any]:
     summary["site"] = dataset.get("source", {}).get("site", "UNKNOWN")
     summary["source_file"] = dataset.get("source", {}).get("noaa_path")
     summary["clean_file"] = dataset.get("source", {}).get("clean_path")
-    summary["age_model_method_status"] = "NOT_DOCUMENTED_IN_INSPECTED_NOAA_EXPORT"
-    summary["chronology_ensemble_status"] = "BLOCKED_COVARIANCE_NOT_AVAILABLE"
+    source = dataset.get("source", {})
+    summary["age_model_method_status"] = (
+        source.get("age_model_method_status")
+        or "NOT_DOCUMENTED_IN_INSPECTED_NOAA_EXPORT"
+    )
+    summary["age_model_method_source"] = source.get("age_model_method_source")
+    summary["reported_u_th_horizon_count"] = source.get("reported_u_th_horizon_count")
+    summary["age_unit_verification_status"] = (
+        source.get("age_unit_verification_status")
+        or source.get("age_unit_source_status")
+    )
+    summary["age_unit_source_url"] = source.get("age_unit_source_url")
+    summary["repository_file_header_status"] = source.get("repository_file_header_status")
+    summary["source_copy_integrity_status"] = source.get("source_copy_integrity_status")
+    summary["noaa_age_model_method_field_status"] = (
+        source.get("noaa_age_model_method_field_status")
+        or "NOT_RECORDED"
+    )
+    summary["age_uncertainty_status"] = (
+        source.get("age_uncertainty_status")
+        or "SOURCE_REPORTED_INTERVALS_ONLY_WHERE_EXACTLY_LINKED"
+    )
+    summary["chronology_ensemble_status"] = (
+        source.get("chronology_ensemble_status")
+        or "BLOCKED_COVARIANCE_NOT_AVAILABLE"
+    )
     return summary
