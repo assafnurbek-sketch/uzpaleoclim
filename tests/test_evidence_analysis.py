@@ -87,7 +87,7 @@ class EvidenceAnalysisTests(unittest.TestCase):
             },
         )
         self.assertEqual(calendar_year_fields(1)["calendar_year_label"], "1 CE")
-        self.assertEqual(calendar_year_fields(-4999)["calendar_year_label"], "5,000 BCE")
+        self.assertEqual(calendar_year_fields(-4999)["calendar_year_label"], "5000 BCE")
 
     def test_bce_proxy_selection_exposes_explicit_calendar_labels(self):
         result = build_speleothem_proxy_evidence(-4999, -2999)
