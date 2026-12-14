@@ -15,9 +15,10 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
         self.assertEqual(result["data_analysis"]["formula_registry"]["formula_count"], 48)
         self.assertEqual(result["data_analysis"]["dataset_count"], 27)
-        self.assertEqual(result["data_analysis"]["formula_registry"]["exploratory_allowlisted_count"], 10)
+        # SOIL-001 is intentionally excluded because its legacy reconstruction is blocked.
+        self.assertEqual(result["data_analysis"]["formula_registry"]["exploratory_allowlisted_count"], 9)
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_implemented_count"], 6)
-        self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_unimplemented_count"], 4)
+        self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_unimplemented_count"], 3)
         self.assertEqual(result["ml_readiness"]["status"], "BLOCKED_NO_VERIFIED_TRAINING_MATRIX")
         self.assertEqual(result["calibration_validation"]["scientifically_calibrated_models"], 0)
         self.assertEqual(result["calibration_validation"]["scientific_status"], "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED")
