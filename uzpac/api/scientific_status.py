@@ -393,8 +393,13 @@ def build_scientific_status_report() -> dict[str, Any]:
         "datasets": datasets,
         "phase1_data_audit": {
             "data_file_count": phase1_audit.get("data_file_count"),
+            "total_bytes": phase1_audit.get("total_bytes"),
+            "format_counts": phase1_audit.get("format_counts", {}),
             "parse_failure_count": phase1_audit.get("parse_failure_count"),
+            "parse_failures": phase1_audit.get("parse_failures", []),
             "not_verified_file_count": phase1_audit.get("not_verified_file_count"),
+            "files": phase1_audit.get("files", []),
+            "archaeological_site_registry": phase1_audit.get("archaeological_site_registry"),
             "dataset_registry": phase1_audit.get("dataset_registry"),
             "d18o_source_audit": phase1_audit.get("d18o_source_audit"),
             "d13c_source_audit": phase1_audit.get("d13c_source_audit"),

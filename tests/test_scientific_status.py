@@ -116,5 +116,13 @@ class ScientificStatusReportTests(unittest.TestCase):
         self.assertEqual(self.report["status"], "DIAGNOSTIC_REVIEW_AVAILABLE")
 
 
+    def test_phase1_file_level_audit_is_exposed_without_scientific_promotion(self):
+        phase1 = self.report["phase1_data_audit"]
+        self.assertGreater(phase1["data_file_count"], 0)
+        self.assertGreater(phase1["total_bytes"], 0)
+        self.assertIsInstance(phase1["files"], list)
+        self.assertEqual(len(phase1["files"]), phase1["data_file_count"])
+        self.assertTrue(all(item["audit_status"] != "VERIFIED" for item in phase1["files"]))
+
 if __name__ == "__main__":
     unittest.main()

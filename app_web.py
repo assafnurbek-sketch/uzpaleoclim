@@ -182,7 +182,12 @@ HTML_PAGE = """<!doctype html>
   .header h1 { margin: 0 0 6px 0; font-size: 21px; }
   .header p { margin: 0; color: #cbd5e1; font-size: 13px; }
   .card { background: #fff; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(15,23,42,.06); margin-bottom: 16px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 11px; align-items: end; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 11px; align-items: end; }
+  .grid > div { min-width: 0; }
+  .calendar-period-field { min-width: 0; }
+  .calendar-year-controls { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .calendar-year-controls input { flex: 1 1 0; min-width: 8rem; width: auto; }
+  .calendar-year-controls select { flex: 0 0 76px; width: 76px; }
   label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; }
   select, input, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; box-sizing: border-box; font-family: inherit; }
   button { background: #1d4ed8; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; width: 100%; }
@@ -825,18 +830,18 @@ initUzpSidebarAndInfo();
         <label data-t="lbl_lon">Uzunlik (Lon °E)</label>
         <input id="lon" type="number" step="0.01" value="" placeholder="Uzunlik">
       </div>
-      <div>
-        <label data-t="lbl_start">Boshlanish yili</label>
-        <div style="display:flex;gap:6px;">
-          <input id="start" type="number" min="1" max="200001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
-          <span data-t="lbl_start_era">Davr</span><select id="startEra" aria-label="Start era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+      <div class="calendar-period-field">
+        <label data-t="lbl_start" for="start">Boshlanish yili</label>
+        <div class="calendar-year-controls">
+          <input id="start" type="number" min="1" max="200001" step="1" required placeholder="Yil" aria-label="Boshlanish yili">
+          <select id="startEra" aria-label="Start era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
         </div>
       </div>
-      <div>
-        <label data-t="lbl_end">Tugash yili</label>
-        <div style="display:flex;gap:6px;">
-          <input id="end" type="number" min="1" max="200001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
-          <span data-t="lbl_end_era">Davr</span><select id="endEra" aria-label="End era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
+      <div class="calendar-period-field">
+        <label data-t="lbl_end" for="end">Tugash yili</label>
+        <div class="calendar-year-controls">
+          <input id="end" type="number" min="1" max="200001" step="1" required placeholder="Yil" aria-label="Tugash yili">
+          <select id="endEra" aria-label="End era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
         </div>
       </div>
       <div style="grid-column:1 / -1;font-size:11px;color:#64748b;" data-t="calendar_period_hint">BCE va CE alohida tanlanadi. 1 BCE dan keyin 1 CE keladi; 0-yil mavjud emas.</div>
@@ -1078,12 +1083,38 @@ initUzpSidebarAndInfo();
     const lon = document.getElementById("lon")?.value;
     const name = document.getElementById("siteName")?.value || "Tanlangan yodgorlik";
     if (!lat || !lon) { status.textContent = "Avval xarita yoki ro‘yxatdan yodgorlikni tanlang."; return; }
+    const readYear = (id, label) => {
+      const raw = document.getElementById(id)?.value?.trim() || "";
+      const year = Number(raw);
+      if (!raw || !Number.isSafeInteger(year)) throw new Error(label + " butun kalendar yili bo‘lishi kerak.");
+      return year;
+    };
+    let startYear, endYear, baselineStart, baselineEnd;
+    try {
+      startYear = readYear("histStartYear", "Boshlanish yili");
+      endYear = readYear("histEndYear", "Tugash yili");
+      baselineStart = readYear("histBaselineStart", "Bazaviy davr boshi");
+      baselineEnd = readYear("histBaselineEnd", "Bazaviy davr oxiri");
+      const currentYear = new Date().getFullYear();
+      if (startYear < 1950 || endYear < 1950 || baselineStart < 1950 || baselineEnd < 1950) {
+        throw new Error("ERA5 reanalysis qatori 1950-yildan boshlanadi. 1950-yilgacha bo‘lgan davr uchun bu bo‘lim hisoblamaydi; qadimgi proksi dalillari alohida ko‘rsatiladi va °C/mm ga aylantirilmaydi.");
+      }
+      if ([startYear, endYear, baselineStart, baselineEnd].some(year => year > currentYear)) {
+        throw new Error("Yil joriy kalendar yilidan katta bo‘lishi mumkin emas.");
+      }
+      if (startYear > endYear || baselineStart > baselineEnd || baselineStart < startYear || baselineEnd > endYear) {
+        throw new Error("Bazaviy davr tanlangan ERA5 davri ichida to‘liq joylashishi va yil oralig‘i to‘g‘ri bo‘lishi kerak.");
+      }
+      if (endYear - startYear > 100) throw new Error("Bir so‘rovda ko‘pi bilan 101 yillik ERA5 qatori olinadi.");
+    } catch (error) {
+      status.textContent = "Hisoblash bajarilmadi: " + (error.message || String(error));
+      button.disabled = false;
+      return;
+    }
     const query = new URLSearchParams({
       latitude: lat, longitude: lon, location_name: name,
-      start_year: document.getElementById("histStartYear").value,
-      end_year: document.getElementById("histEndYear").value,
-      baseline_start: document.getElementById("histBaselineStart").value,
-      baseline_end: document.getElementById("histBaselineEnd").value
+      start_year: String(startYear), end_year: String(endYear),
+      baseline_start: String(baselineStart), baseline_end: String(baselineEnd)
     });
     button.disabled = true; status.textContent = "ERA5 tarixiy qatori olinmoqda va tekshirilmoqda...";
     try {
@@ -1374,12 +1405,16 @@ initUzpSidebarAndInfo();
       <details><summary><b>Runtime implementatsiyalar</b></summary><div id="scientificRuntimeAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
       <details><summary><b>ML training matrix</b></summary><pre id="scientificMLAudit" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre></details>
       <details><summary><b>Bayesian / xronologik noaniqlik</b></summary><pre id="scientificBayesianAudit" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre></details>
+      <details><summary><b>Fayl darajasidagi to‘liq audit</b></summary><div id="scientificFileAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
+      <details><summary><b>Manba guruhlari va Phase-1 audit tafsilotlari</b></summary><pre id="scientificPhase1AuditDetails" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre></details>
+      <p id="scientificAuditInterpretation" style="font-size:12px;color:#64748b;line-height:1.5;"></p>
     </div>
   </div>
 
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Milliy geografik reyestrdagi barcha voha, vodiy va tarixiy hududlar bo‘yicha manbalar, yodgorlik nomzodlari, proksi qamrovi, gidrologiya va vaqt oralig‘i dalillarini ko‘rsatadi. Farg‘ona va Choch–Iloq alohida misollar, yagona yoki majburiy tanlov emas. Tasdiqlanmagan chegaralar taxmin qilinmaydi.</p>
+    <p role="note" style="margin:0 0 10px;color:#64748b;font-size:12px;">Taqqoslash yuqoridagi asosiy tahlil oynasida tanlangan BCE/CE davridan foydalanadi. Avval boshlanish va tugash yilini kiriting.</p>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
@@ -3541,15 +3576,18 @@ function speleothemPeriodQuery() {
 
 function renderSpeleothemProxySummary(data) {
   const target = document.getElementById("speleothemProxySummary");
+  if (!target) return;
+  data = data && typeof data === "object" ? data : {};
+  const series = Array.isArray(data.series) ? data.series : [];
+  const coverage = data.archive_coverage_ce_envelope || null;
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", [String.fromCharCode(34)]:"&quot;", "'":"&#39;"
   })[char]);
   const period = data.requested_period_ce
     ? formatCalendarYear(data.requested_period_ce.start) + "–" + formatCalendarYear(data.requested_period_ce.end)
     : "barcha mavjud nashr qilingan davrlar";
-  const coverage = data.archive_coverage_ce_envelope;
   const number = value => value == null ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:3});
-  const rows = data.series.map(item => `<tr>
+  const rows = series.map(item => `<tr>
     <td>${escapeHtml(item.site_id)}</td>
     <td>${escapeHtml(item.core_id)}</td>
     <td>${escapeHtml(item.proxy_id)}</td>
@@ -3562,8 +3600,8 @@ function renderSpeleothemProxySummary(data) {
   </tr>`).join("");
   target.innerHTML = `
     <p><strong>Tanlangan qamrov:</strong> ${escapeHtml(period)} · <strong>qatorlar:</strong> ${number(data.requested_period_observations)} / ${number(data.total_source_observations)} · <strong>mustaqil qatorlar:</strong> ${number(data.total_core_isotope_series)}</p>
-    <p><strong>Arxiv qamrovi:</strong> ${formatCalendarYear(coverage.start)}–${formatCalendarYear(coverage.end)} (umumiy tashqi chegaralar; uzluksiz qamrovni anglatmaydi).</p>
-    <p>${escapeHtml(data.interpretation_note)} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
+    <p><strong>Arxiv qamrovi:</strong> ${coverage && coverage.start != null && coverage.end != null ? formatCalendarYear(coverage.start) + "–" + formatCalendarYear(coverage.end) : "manbada ko‘rsatilmagan"} (umumiy tashqi chegaralar; uzluksiz qamrovni anglatmaydi).</p>
+    <p>${escapeHtml(data.interpretation_note || "Har bir proksi qatori alohida saqlanadi; iqlim o‘zgaruvchilariga transfer-kalibrlash mavjud emas.")} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
     <table style="width:100%;border-collapse:collapse;font-size:11px;">
       <thead><tr style="text-align:left;border-bottom:1px solid #cbd5e1;">
         <th>G‘or</th><th>Yadro</th><th>Proksi</th><th style="text-align:right">Tanlangan / jami</th><th>Mavjud qamrov</th><th>Tanlangan qamrov</th><th>O‘rtacha</th><th>SD</th><th>Min–max</th>
@@ -3581,8 +3619,9 @@ async function analyzeSpeleothemProxyEvidence() {
     const query = speleothemPeriodQuery();
     const suffix = query.toString() ? "?" + query.toString() : "";
     const response = await fetch("/api/speleothem_proxy_evidence.json" + suffix, {cache:"no-store"});
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    renderSpeleothemProxySummary(await response.json());
+    const data = await readApiJson(response);
+    if (!Array.isArray(data.series)) throw new Error("Speleothem API returned no series inventory.");
+    renderSpeleothemProxySummary(data);
   } catch (error) {
     target.textContent = error.message || String(error);
   } finally {
@@ -3826,12 +3865,16 @@ async function runScientificStatusAudit() {
       document.getElementById("scientificDatasetAuditTable"),
       [
         {label:"Dataset ID",value:x=>x.dataset_id},
+        {label:"Yo‘l",value:x=>x.path},
         {label:"Manba",value:x=>x.source},
-        {label:"Davr",value:x=>x.period},
+        {label:"Provenance sinfi",value:x=>x.provenance_class},
+        {label:"Domen",value:x=>x.domain},
+        {label:"Davr va xronologiya",value:x=>x.period},
         {label:"Hududiy aloqa",value:x=>x.regional_link},
         {label:"Sifat holati",value:x=>x.review_status + " / " + x.declared_status},
         {label:"Fayl mosligi",value:x=>x.matched_file_count},
         {label:"Fayl auditi",value:x=>x.file_quality},
+        {label:"Cheklovlar",value:x=>(x.limitations || []).join(" | ")},
         {label:"Izohlar",value:x=>(x.quality_notes || []).join(" | ")}
       ],
       data.datasets || []
@@ -3841,9 +3884,13 @@ async function runScientificStatusAudit() {
       [
         {label:"ID",value:x=>x.id},
         {label:"Formula / metod",value:x=>x.symbol},
-        {label:"Maqom",value:x=>x.review_category},
+        {label:"Ifoda",value:x=>x.expression},
+        {label:"Birliklar",value:x=>x.units},
+        {label:"Maqom",value:x=>x.review_category + " / " + x.review_explanation},
         {label:"Reyestr statusi",value:x=>x.registry_status},
         {label:"Ijro siyosati",value:x=>x.execution_policy},
+        {label:"Mode permissions",value:x=>x.mode_permissions},
+        {label:"Case-2 gate",value:x=>x.case2_gate},
         {label:"Ilmiy izoh",value:x=>x.finding},
         {label:"Talablar",value:x=>(x.requirements || []).join(" | ")}
       ],
@@ -3856,8 +3903,11 @@ async function runScientificStatusAudit() {
         {label:"Handler",value:x=>x.handler},
         {label:"Handler mavjud",value:x=>x.handler_registered ? "HA" : "YO‘Q"},
         {label:"Allowlist",value:x=>x.exploratory_allowlisted ? "HA" : "YO‘Q"},
+        {label:"Test fayli",value:x=>x.test_file},
+        {label:"Test metodlari",value:x=>(x.test_methods || []).join(" | ")},
         {label:"Unit/regression",value:x=>x.unit_regression_suite},
-        {label:"Ilmiy maqom",value:x=>x.scientific_validation}
+        {label:"Ilmiy maqom",value:x=>x.scientific_validation},
+        {label:"Natija yorlig‘i",value:x=>x.result_label}
       ],
       data.runtime_implementations || []
     );
@@ -3873,6 +3923,24 @@ async function runScientificStatusAudit() {
       "Faollashtirilgan: " + bayes.activated + "\\n" +
       "Xronologiya inventari: " + bayes.chronology_inventory + "\\n\\n" +
       "To‘siqlar:\\n- " + (bayes.blockers || []).join("\\n- ");
+    renderScientificAuditTable(
+      document.getElementById("scientificFileAuditTable"),
+      [
+        {label:"Fayl",value:x=>x.path}, {label:"Format",value:x=>x.format},
+        {label:"Hajm (B)",value:x=>x.size_bytes}, {label:"SHA-256",value:x=>x.sha256},
+        {label:"Audit",value:x=>x.audit_status}, {label:"Parse",value:x=>x.parse_status},
+        {label:"Qatorlar",value:x=>x.row_count}, {label:"Belgilar",value:x=>(x.flags || []).join(" | ")}
+      ], phase1.files || []
+    );
+    document.getElementById("scientificPhase1AuditDetails").textContent = JSON.stringify({
+      total_bytes: phase1.total_bytes, format_counts: phase1.format_counts,
+      parse_failures: phase1.parse_failures, dataset_registry: phase1.dataset_registry,
+      archaeological_site_registry: phase1.archaeological_site_registry,
+      d18o_source_audit: phase1.d18o_source_audit, d13c_source_audit: phase1.d13c_source_audit,
+      tree_ring_sources: phase1.tree_ring_sources, era5_findings: phase1.era5_findings,
+      required_dataset_fields: ml.required_dataset_fields, required_method_fields: ml.required_method_fields
+    }, null, 2);
+    document.getElementById("scientificAuditInterpretation").textContent = data.interpretation || "";
     area.style.display = "block";
   } catch (error) {
     summary.textContent = "Audit xatosi: " + (error.message || String(error));
