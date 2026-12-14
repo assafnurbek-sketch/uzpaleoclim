@@ -501,8 +501,8 @@ function initUzpSidebarAndInfo() {
         items: [
           "<strong>1. NOAA Paleoclimate Arxivlari:</strong> Markaziy Osiyo g'or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o'zagi hamda quyosh/vulqon faolligi; tahlil qamrovi tanlangan davr va manba mavjudligiga bog'liq.",
           "<strong>2. Copernicus ERA5-Land:</strong> Qish, Bahor, Yoz va Kuz fasllari bo'yicha T_min, T_o'rt, T_max hamda issiq/sovuq to'lqin ekstremumlari.",
-          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va tuproq unumdorligi boniteti (0–100 ball) ko'rsatkichlari.",
-          "<strong>4. FAO EcoCrop:</strong> Tarixiy harorat, namlik va tuproq sharoitiga ko'ra Bug'doy, Arpa, Tariq, Sholi va Paxta mosligi.",
+          "<strong>3. GloFAS &amp; ISRIC SoilGrids 2.0:</strong> Daryo oqimi sarfi (m³/s) va SoilGrids zamonaviy tuproq xususiyatlari model prognozlari (SOC, loy/qum, pH); qadimgi tuproq kuzatuvi yoki bonitet balli emas.",
+          "<strong>4. FAO EcoCrop:</strong> Ekin mosligi bo‘yicha hisoblar alohida metodik tekshiruv talab qiladi; SoilGrids boniteti qadimgi tuproq sifatida ishlatilmaydi.",
           "<strong>5. PRIMAP-hist v2.8 (GHG):</strong> Inson tomonidan chiqarilayotgan issiqxona gazlari (CO₂, CH₄, N₂O) emissiyasi va iqlimiy siljishlar tahlili.",
           "<strong>6. OpenStreetMap &amp; Wikidata:</strong> O'zbekiston hududidagi 220 ta arxeologik yodgorlik koordinatalari va voha pasportlari."
         ]
@@ -1836,14 +1836,14 @@ const OPEN_SOURCES_DATA = [
       tag: "Astronomik & Vulqon • Sigl et al.",
       title: "4. Quyosh Radiatsiyasi (TSI) va Vulqon Aerozollari",
       short: "TSI 22 yillik manba o‘rtachasi va PMOD 1986 minimumiga nisbatan farq sifatida saqlanadi; legacy vulqon jadvali manba va birliklar tekshirilmaguncha bloklangan.",
-      desc: "TSI qatori mahalliy harorat emas; vulqon jadvalining source-row, birlik va noaniqlik metama’lumotlari tasdiqlanmagan, interpolatsiya qilinmaydi.",
+      desc: "TSI 1365.57 W/m² PMOD 1986 minimumiga nisbatan farq; 22 yillik o‘rtacha qator. cal yr BP va 1950 referens yili saqlanadi. Vulqon jadvali manba, birlik va noaniqlik tasdiqlanmaguncha bloklangan.",
       role: "Vulqon forcing qiymatlari hisoblashga kiritilmaydi; haroratga javob modeli yo‘q."
     },
     en: {
       tag: "Solar & Volcanic • Sigl et al.",
       title: "4. Total Solar Irradiance (TSI) & Volcanic Aerosols",
       short: "Displays NOAA 22-year TSI source means; legacy volcanic points are disabled pending source, units and chronology verification.",
-      desc: "The NOAA TSI series is a difference relative to the PMOD 1986 minimum, not absolute irradiance. The legacy volcanic table has no verified source-row lineage or units and is not interpolated.",
+      desc: "The NOAA TSI series is a 22-year difference relative to the PMOD 1986 minimum (1365.57 W/m²), not absolute irradiance. Preserve cal yr BP with reference epoch 1950; the legacy volcanic table has no verified source-row lineage or units and is not interpolated.",
       role: "No volcanic forcing values enter the model; no forcing-to-local-temperature response is calculated."
     },
     links: [
@@ -1878,13 +1878,13 @@ const OPEN_SOURCES_DATA = [
       tag: "Tuproq & Gidrologiya • ISRIC / GloFAS",
       title: "6. SoilGrids 2.0 va GloFAS Daryo Oqimi API",
       short: "SoilGrids zamonaviy tuproq xususiyatlarining model prognozlarini beradi; bonitet balli va qadimgi tuproq xulosasi chiqarilmaydi.",
-      desc: "ISRIC SoilGrids 2.0 tuproq qatlamlarini (0–30 sm), Copernicus GloFAS esa daryo havzalari suv sarfini (m³/s) hisoblaydi.",
+      desc: "SoilGrids 0–30 sm zamonaviy tuproq xususiyatlarining fazoviy model prognozini beradi; Copernicus GloFAS daryo oqimini model qiladi. Ikkalasi qadimgi bevosita kuzatuv emas.",
       role: "Faqat source-specific metadata bilan SoilGrids model prognozlari; IDW va balandlik evristikasi alohida, bonitet hisoblanmaydi."
     },
     en: {
       tag: "Soil & Hydrology • ISRIC / GloFAS",
       title: "6. ISRIC SoilGrids 2.0 & Copernicus GloFAS River API",
-      short: "Evaluates soil organic carbon (SOC), clay/sand texture, and pH at 250 m resolution alongside 3×3 snapped river discharge (m³/s).",
+      short: "Displays SoilGrids 0–30 cm model predictions for modern soil separately from GloFAS river discharge; no calibrated bonitet score is produced.",
       desc: "ISRIC SoilGrids 2.0 maps global soil properties at 0–30 cm depth, while Copernicus GloFAS simulates river basin discharge.",
       role: "Computes self-healing modelled modern-soil properties (SOC, clay/sand, pH); not a validated fertility score and snaps to the nearest river channel across a 3×3 grid."
     },
@@ -3086,9 +3086,9 @@ function exportAllResultsPdf() {
         <tr><td>ERA5 / Open-Meteo archive API; <code>data/era5_master_*.csv</code></td><td>1950–2025 annual calibration/training baseline: T, apparent T, precipitation, ET₀.</td><td>Reanalysis and derived aggregates, not direct measurements at the archaeological site.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land">Copernicus ERA5-Land</a></td></tr>
         <tr><td>Seasonal cache: <code>data/era5_local_seasonal_*.json</code></td><td>Four-season temperature baseline.</td><td><b>Critical:</b> if cache is absent, current code creates a synthetic monthly 1951–1980 series. It must not be described as ERA5 observations.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">API documentation</a> (does not validate synthetic fallback).</td></tr>
         <tr><td>GloFAS / Open-Meteo Flood API; <code>data/external_sources/glofas_*.json</code></td><td>Baseline river discharge used to scale modelled annual flow.</td><td>API/cache when available; on retrieval failure or empty data, code may substitute fixed 45.0 m³/s. Not a site measurement.</td><td><a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Flood API</a>; <a href="https://www.globalfloods.eu/">Copernicus GloFAS</a></td></tr>
-        <tr><td>ISRIC SoilGrids API; <code>data/soilgrids_*.json</code></td><td>SOC, clay and pH inputs for derived soil score.</td><td>Remote profile/cache when available; fixed SOC/clay/pH defaults are substituted on API failure.</td><td><a href="https://rest.isric.org/">ISRIC SoilGrids REST API</a>; <a href="https://soilgrids.org/">SoilGrids</a></td></tr>
+        <tr><td>ISRIC SoilGrids API; <code>data/soilgrids_*.json</code></td><td>Modern soil property model predictions (SOC, clay, sand, pH).</td><td>Only source-specific MODELLED predictions are accepted. Legacy fallback and regional-standard caches are rejected; bonitet is disabled. Not ancient-soil evidence.</td><td><a href="https://rest.isric.org/">ISRIC SoilGrids REST API</a>; <a href="https://soilgrids.org/">SoilGrids</a></td></tr>
         <tr><td>Optional files: <code>data/kyrg_treering_master.csv</code>, <code>data/external_sources/guliya_ice_*.txt</code>, <code>data/external_sources/solar_tsi_*.txt</code></td><td>Tree-ring, Guliya ice-core and solar inputs, if files exist.</td><td>Optional local inputs; runtime presence and exact versions are not captured.</td><td><a href="https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring">NOAA ITRDB</a>; <a href="https://www.ncei.noaa.gov/access/paleo-search/study/14116">Guliya study record</a>; <a href="https://www.ncei.noaa.gov/products/paleoclimatology/solar-variability">NOAA Solar Variability</a></td></tr>
-        <tr><td><code>NATURAL_FORCING</code> in <code>paleo_master_cli.py</code></td><td>Interpolated volcanic-aerosol and solar-forcing values.</td><td>Hard-coded model table, not a downloaded observational dataset; no independently traceable dataset citation is attached in code.</td><td>Underlying source metadata not specified in repository.</td></tr>
+        <tr><td><code>NATURAL_FORCING</code> in <code>paleo_master_cli.py</code></td><td>Legacy 21-point forcing table retained for audit only.</td><td>Source rows, variable identity, units, chronology and uncertainty are unverified; runtime interpolation and temperature response are blocked.</td><td>Underlying source metadata not specified in repository.</td></tr>
       </tbody>
     </table>
     <h3>${isEn ? "Processing and interpretation notes" : "Qayta ishlash va talqin qaydlari"}</h3>
