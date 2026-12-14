@@ -15,6 +15,7 @@ import re
 import urllib.error
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -221,7 +222,7 @@ def verify_archived_sources(repository_root: Path) -> list[dict]:
                 raw_payload = gzip.decompress(payload)
             else:
                 raw_payload = payload
-        except (OSError, EOFError) as exc:
+        except (OSError, EOFError, zlib.error) as exc:
             record.update({
                 "status": "ARCHIVE_DECOMPRESSION_FAILED",
                 "error": f"{type(exc).__name__}: {exc}",
