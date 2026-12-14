@@ -143,6 +143,7 @@ def _save_cache(cache, provenance=None):
         raise
 
 def _calc_bonitet(soc, clay, sand, ph):
+    """Legacy heuristic only; not calibrated and never used by runtime APIs."""
     # O'zbekiston voha va tog'oldi tuproqlari uchun agro-bonitet (0-100)
     soc_score = min(35.0, soc * 1.4)
     # Loamy (qumoq: clay ~20-28%, sand ~35-45%) eng qulay mexanik tarkib
@@ -179,10 +180,12 @@ def _fetch_isric_soilgrids(lat, lon):
                 if not (0 <= soc <= 200 and 0 <= clay <= 100 and
                         0 <= sand <= 100 and 3 <= ph <= 10):
                     return None
-                score = _calc_bonitet(soc, clay, sand, ph)
                 return {
-                    "score": score, "soc": soc, "clay": clay, "sand": sand, "ph": ph,
-                    "source": "ISRIC_SoilGrids_v2", "updated_at": int(time.time()), "is_fallback": False
+                    "soc_g_kg": soc, "clay_pct": clay, "sand_pct": sand, "ph": ph,
+                    "source": "ISRIC_SoilGrids_v2", "provenance_class": "MODELLED",
+                    "depth": "0-30cm", "statistic": "mean",
+                    "latitude": float(lat), "longitude": float(lon),
+                    "updated_at": int(time.time()), "is_fallback": False,
                 }
         except Exception:
             time.sleep(1.2 * (attempt + 1))
@@ -214,7 +217,7 @@ def _background_heal(key, lat, lon, provenance=None):
 
         audit.record_source(
             "soilgrids_bonitet",
-            provenance_class="OBSERVED" if (
+            provenance_class="MODELLED" if (
                 res.get("source") == "ISRIC_SoilGrids_v2" and not res.get("is_fallback")
             ) else "UNKNOWN",
             source_kind="remote_api",
@@ -228,7 +231,7 @@ def _background_heal(key, lat, lon, provenance=None):
                 "longitude": lon,
                 "returned_source": res.get("source"),
                 "is_fallback": bool(res.get("is_fallback")),
-                "score": res.get("score"),
+                "properties": {k: res.get(k) for k in ("soc_g_kg", "clay_pct", "sand_pct", "ph")},
             },
             note="Fon rejimidagi SoilGrids qayta so'rovi natijasi.",
         )
@@ -241,7 +244,7 @@ def _background_heal(key, lat, lon, provenance=None):
     audit.record(
         "cache_update",
         dataset_id="soilgrids_bonitet",
-        provenance_class="OBSERVED" if cache_updated else "UNAVAILABLE",
+        provenance_class="MODELLED" if cache_updated else "UNAVAILABLE",
         source_kind="local_cache",
         file_path=CACHE_FILE if cache_updated else None,
         status="updated" if cache_updated else "not_updated",
@@ -275,74 +278,57 @@ def _background_heal(key, lat, lon, provenance=None):
         # Audit persistence must not crash the daemon thread.
         pass
 
-def get_soilgrids_profile(lat, lon, provenance=None):
-    """Return a SoilGrids-derived score, or None when no verified profile exists.
-
-    Cached fallback/interpolated/default values are deliberately not returned as
-    SoilGrids observations. A failed remote request is represented as unavailable.
-    """
-    if not (-90 <= float(lat) <= 90 and -180 <= float(lon) <= 180):
+def get_soilgrids_properties(lat, lon, provenance=None):
+    """Return source-backed SoilGrids predictions, never ancient-soil observations."""
+    lat, lon = float(lat), float(lon)
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError("Invalid latitude/longitude.")
-
-    key = f"{float(lat):.3f}_{float(lon):.3f}"
+    key = "{:.3f}_{:.3f}".format(lat, lon)
     cache = _load_cache(provenance)
     now = int(time.time())
+    required = ("soc_g_kg", "clay_pct", "sand_pct", "ph")
     cached = cache.get(key)
-
     if isinstance(cached, dict):
-        is_verified_soilgrids = (
+        fresh = (
             cached.get("source") == "ISRIC_SoilGrids_v2"
+            and cached.get("provenance_class") == "MODELLED"
             and cached.get("is_fallback") is False
+            and cached.get("depth") == "0-30cm"
+            and cached.get("statistic") == "mean"
             and isinstance(cached.get("updated_at"), (int, float))
             and 0 <= now - cached["updated_at"] < 30 * 86400
-            and isinstance(cached.get("score"), (int, float))
+            and all(isinstance(cached.get(k), (int, float)) for k in required)
         )
-        if is_verified_soilgrids:
+        if fresh:
             if provenance is not None:
-                provenance.record(
-                    "soilgrids_cache",
-                    dataset_id="soilgrids_bonitet",
-                    provenance_class="EXTERNAL_DATA",
-                    source_kind="local_cache",
-                    file_path=CACHE_FILE,
-                    status="fresh_verified_cache_used",
+                provenance.record("soilgrids_cache", dataset_id="UZPAC-SOIL", provenance_class="MODELLED",
+                    source_kind="local_cache", file_path=CACHE_FILE, status="fresh_model_prediction_used",
                     method="soilgrids_v2_cached_profile",
-                    parameters={"cache_key": key, "age_seconds": now - cached["updated_at"]},
-                    note="Faqat ISRIC SoilGrids manbasi aniq ko'rsatilgan va muddati o'tmagan kesh ishlatildi.",
-                )
-            return cached["score"]
-
-    live = _fetch_isric_soilgrids(float(lat), float(lon))
+                    parameters={"cache_key": key, "age_seconds": now - cached["updated_at"], "depth": "0-30cm"},
+                    note="SoilGrids spatial model prediction; not a measured profile or ancient-soil observation.")
+            return dict(cached)
+    live = _fetch_isric_soilgrids(lat, lon)
     if live is not None:
         cache[key] = live
         _save_cache(cache, provenance)
         if provenance is not None:
-            provenance.record(
-                "soilgrids_live",
-                dataset_id="soilgrids_bonitet",
-                provenance_class="EXTERNAL_DATA",
-                source_kind="remote_api",
-                source_ref="https://rest.isric.org/soilgrids/v2.0/properties/query",
-                status="retrieved",
-                method="soilgrids_v2_properties_query",
-                parameters={
-                    "latitude": float(lat), "longitude": float(lon),
-                    "depth": "0-30cm", "value": "mean",
-                    "properties": ["soc", "clay", "sand", "phh2o"],
-                    "score_method": "legacy_empirical_bonitet_heuristic",
-                },
-                note="Barcha to'rtta SoilGrids xususiyati tekshirildi; bu bonitet formulasi mustaqil validatsiyadan o'tmagan.",
-            )
-        return live["score"]
-
+            provenance.record("soilgrids_live", dataset_id="UZPAC-SOIL", provenance_class="MODELLED",
+                source_kind="remote_api", source_ref="https://rest.isric.org/soilgrids/v2.0/properties/query",
+                status="retrieved", method="soilgrids_v2_properties_query",
+                parameters={"latitude": lat, "longitude": lon, "depth": "0-30cm", "statistic": "mean",
+                    "properties": list(required), "score": "not calculated; empirical bonitet heuristic disabled"},
+                note="SoilGrids modelled surface-soil properties are retained separately from archaeological soil evidence.")
+        return live
     if provenance is not None:
-        provenance.record_missing(
-            "soilgrids_bonitet",
-            reason=(
-                "ISRIC SoilGrids so'rovi muvaffaqiyatsiz yoki javob to'liq/yaroqli emas. "
-                "Fallback, IDW va standart qiymatlar ilmiy natija sifatida qaytarilmadi."
-            ),
-        )
+        provenance.record_missing("UZPAC-SOIL", reason="SoilGrids source-specific metadata or live response unavailable; no IDW, elevation heuristic, default, or ancient-soil substitution is applied.")
+    return None
+
+
+def get_soilgrids_profile(lat, lon, provenance=None):
+    """Deprecated compatibility shim: scalar bonitet is disabled pending local calibration."""
+    profile = get_soilgrids_properties(lat, lon, provenance=provenance)
+    if profile is not None and provenance is not None:
+        provenance.record_missing("UZPAC-SOIL-BONITET", reason="SoilGrids properties are model predictions; no validated local bonitet model exists. Raw properties are available through get_soilgrids_properties().")
     return None
 
 if __name__ == "__main__":
