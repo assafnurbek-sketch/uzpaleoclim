@@ -75,7 +75,7 @@ class ChronologyUncertaintyTests(unittest.TestCase):
             )
             self.assertEqual(item["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
             self.assertEqual(item["age_unit_verification_status"], "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA")
-            self.assertEqual(item["source_copy_integrity_status"], "NOT_VERIFIED")
+            self.assertEqual(item["source_copy_integrity_status"], "NOT_BYTE_COMPARED_TO_NOAA_ORIGINAL")
             self.assertEqual(
                 item["chronology_ensemble_status"],
                 "BLOCKED_NO_PER_OBSERVATION_2SIGMA_OR_CROSS_DEPTH_COVARIANCE",
