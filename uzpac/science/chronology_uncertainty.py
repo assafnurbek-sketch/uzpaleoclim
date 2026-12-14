@@ -172,6 +172,10 @@ def summarize_dataset(dataset: Mapping[str, Any]) -> dict[str, Any]:
     )
     summary["age_model_method_source"] = source.get("age_model_method_source")
     summary["reported_u_th_horizon_count"] = source.get("reported_u_th_horizon_count")
+    summary["age_unit_verification_status"] = source.get("age_unit_verification_status")
+    summary["age_unit_source_url"] = source.get("age_unit_source_url")
+    summary["repository_file_header_status"] = source.get("repository_file_header_status")
+    summary["source_copy_integrity_status"] = source.get("source_copy_integrity_status")
     summary["noaa_age_model_method_field_status"] = (
         source.get("noaa_age_model_method_field_status")
         or "NOT_RECORDED"
