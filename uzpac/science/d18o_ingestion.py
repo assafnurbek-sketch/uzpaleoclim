@@ -73,9 +73,9 @@ SOURCES = (
         "Cheng et al. (2016), DOI 10.1038/srep36975",
         4, "EMPTY_IN_NOAA_EXPORT", "NOT_AVAILABLE_PER_OBSERVATION",
         "BLOCKED_NO_PER_OBSERVATION_2SIGMA_OR_CROSS_DEPTH_COVARIANCE",
-        "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA",
+        "VERIFIED_FROM_LOCAL_HEADER_COMMENT_AND_NOAA_PARENT_METADATA",
         "https://www.ncei.noaa.gov/access/paleo-search/study/21350",
-        "SIMPLIFIED_HEADER_MISSING_VARIABLE_LEVEL_AGE_DEFINITION",
+        "SIMPLIFIED_HEADER_WITH_AGE_UNIT_COMMENT",
         "NOT_BYTE_COMPARED_TO_NOAA_ORIGINAL",
     ),
 )
@@ -200,10 +200,20 @@ def _read_noaa(path: Path, spec: CaveSource) -> tuple[list[dict[str, Any]], list
         (line.lower() for line in lines if line.startswith("## " + spec.age_column + "\t")),
         "",
     )
+    time_unit_comment = next(
+        (line.lower() for line in lines if line.lower().startswith("# time unit:")),
+        "",
+    )
     if spec.age_unit == "cal ka BP":
-        age_units_verified = "calendar kiloyear before present" in age_definition
+        age_units_verified = (
+            "calendar kiloyear before present" in age_definition
+            or ("time unit:" in time_unit_comment and "cal ka bp" in time_unit_comment and "1950 ce" in time_unit_comment)
+        )
     elif spec.age_unit == "cal yr BP":
-        age_units_verified = "calendar year before present" in age_definition
+        age_units_verified = (
+            "calendar year before present" in age_definition
+            or ("time unit:" in time_unit_comment and "cal yr bp" in time_unit_comment and "1950 ce" in time_unit_comment)
+        )
     else:
         age_units_verified = False
     return observations, chronology, age_units_verified
