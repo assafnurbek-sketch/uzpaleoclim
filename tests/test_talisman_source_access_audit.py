@@ -1,7 +1,4 @@
-import tempfile
 import unittest
-from pathlib import Path
-
 from scripts.audit_talisman_f11_source_access import parse_noaa_structure
 
 
@@ -29,11 +26,11 @@ class TalismanSourceAccessAuditTests(unittest.TestCase):
 
     def test_skips_plain_header_repeated_after_noaa_variable_definitions(self):
         content = (
-            "## depth\\tdepth,,,millimeter,,speleothems,,,N,\\n"
-            "## age\\tage,,,calendar year before present,,speleothems,,,N,\\n"
-            "## d18O\\tdelta 18O,calcite,,per mil VPDB,,speleothems,,,N,\\n"
-            "depth\\tage\\td18O\\n"
-            "4\\t755\\t-10.2\\n"
+            "## depth\tdepth,,,millimeter,,speleothems,,,N,\n"
+            "## age\tage,,,calendar year before present,,speleothems,,,N,\n"
+            "## d18O\tdelta 18O,calcite,,per mil VPDB,,speleothems,,,N,\n"
+            "depth\tage\td18O\n"
+            "4\t755\t-10.2\n"
         )
         result = parse_noaa_structure(content)
         self.assertEqual(result["data_row_count"], 1)
