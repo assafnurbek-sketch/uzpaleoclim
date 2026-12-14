@@ -26,7 +26,11 @@ from uzpac.science.shared_proxy_methods import (
 
 
 def interp_forcing(year):
-    return interpolate_forcing(year, NATURAL_FORCING)
+    raise RuntimeError(
+        "Legacy NATURAL_FORCING is disabled: source identity, units, chronology, "
+        "uncertainty and interpolation justification are unverified. "
+        "No solar/volcanic forcing value may be generated from this table."
+    )
 
 
 def get_soil_profile(lat, lon, provenance=None):
@@ -82,10 +86,11 @@ def get_soil_profile(lat, lon, provenance=None):
         if provenance is not None:
             provenance.record_missing("SOILGRIDS_PROFILE", reason="Legacy soil cache has no verifiable source metadata.")
         raise RuntimeError("Unverified legacy soil cache rejected; refresh SoilGrids data.")
-    soc_s = min(prof["soc_g_kg"] / 25.0, 1.0) * 45.0
-    clay_s = max(0.0, (1.0 - abs(prof["clay_pct"] - 25.0) / 35.0) * 30.0)
-    ph_s = max(0.0, 1.0 - abs(prof["ph"] - 7.3) / 2.5) * 25.0
-    prof["bonitet"] = round(max(15.0, min(100.0, soc_s + clay_s + ph_s)), 1)
+    # SoilGrids values remain modern model predictions. The legacy bonitet
+    # heuristic is deliberately not calculated without local calibration.
+    prof["bonitet"] = None
+    prof["bonitet_status"] = "BLOCKED_UNVALIDATED_HEURISTIC"
+    prof["ancient_soil_interpretation"] = "NOT_SUPPORTED"
     return prof
 
 def _read_verified_era5_master(cache_file, sidecar, expected_url, lat, lon):
