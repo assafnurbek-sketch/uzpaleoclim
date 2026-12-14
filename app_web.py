@@ -4505,7 +4505,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
-        if path not in self.ANALYSIS_ROUTES:
+        if path not in UnifiedPaleoHandler.ANALYSIS_ROUTES:
             return UnifiedPaleoHandler._do_GET_impl(self)
         if not self._acquire_analysis_lock():
             return
