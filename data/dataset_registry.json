@@ -1,7 +1,7 @@
 {
   "registry_version": "0.1.0",
-  "updated_at": "2026-12-13",
-  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete.",
+  "updated_at": "2026-12-14",
+  "note": "Initial inventory from repository inspection. Pending entries are not scientifically validated. Cave isotope metadata enriched from NOAA study 21350 and Cheng et al. (2016), including exact sample IDs, age units, BP reference year, isotope units, site coordinates, elevation, source/publication DOIs and correction notice. Source values are preserved; chronology and proxy calibration remain incomplete. Source remediation 2026-12-14: SoilGrids modelled properties separated from unvalidated bonitet; NOAA TSI source rows preserved at 22-year resolution; Ton δ13C audit classification expanded; tree-ring and volcanic limitations explicitly retained.",
   "provenance_classes": [
     "OBSERVED",
     "PROXY",
@@ -182,14 +182,38 @@
       "path": "data/kyrg_treering_master.csv",
       "provenance_class": "PROXY",
       "domain": "dendroclimatology",
-      "status": "source_metadata_review_required",
+      "status": "SOURCE_FILES_PRESENT_CHRONOLOGY_AND_STANDARDIZATION_NOT_VERIFIED",
       "variables": [
         "year_CE",
         "treering_z"
       ],
       "known_issues": [
-        "species, site, chronology, detrending and source citation need verification"
-      ]
+        "Four site records lack elevation metadata; six source records share one coordinate and require site-identity verification.",
+        "Species, site identity, chronology crossdating/measurement QC, detrending method and source citation must be verified per raw chronology.",
+        "The existing 1313-row master composite uses full-record Z-scores and simple annual means; it is not a standard validated chronology or climate reconstruction.",
+        "EPS/Rbar, replication depth, standardization sensitivity and site/species/season-specific climate calibration remain unavailable.",
+        "Tree-ring climate transfer and scientific reconstruction remain blocked; preserve the 14 raw NOAA files."
+      ],
+      "source_metadata": {
+        "repository_files": 14,
+        "source_archive": "NOAA International Tree-Ring Data Bank",
+        "raw_measurements": "RWL files",
+        "species_reported_in_phase1_audit": [
+          "Juniperus",
+          "Picea schrenkiana"
+        ],
+        "source_publications": [
+          "10.1007/s00468-006-0104-0",
+          "10.1038/ngeo1797"
+        ],
+        "master_series_rows": 1313,
+        "master_series_coverage_ce": [
+          694,
+          2006
+        ],
+        "site_years_with_single_site": 326
+      },
+      "runtime_policy": "RAW_SOURCE_DIAGNOSTICS_ONLY_NO_CLIMATE_TRANSFER"
     },
     {
       "dataset_id": "UZPAC-GULIYA-ICE",
@@ -211,12 +235,13 @@
       "path": "data/external_sources/solar_tsi_steinhilber2012-noaa.txt",
       "provenance_class": "PROXY",
       "domain": "solar_forcing",
-      "status": "NOAA_named_column_and_cal_BP_parser_added",
+      "status": "SOURCE_MATCH_AND_22_YEAR_PARSER_VERIFIED_FOR_DESCRIPTIVE_FORCING_ONLY",
       "known_issues": [
-        "Use the named sixth TSI column, not 1.PC",
-        "TSI is a difference relative to PMOD 1986 minimum (1365.57 W/m2), not absolute irradiance",
-        "22-year temporal averages; do not treat as annual observations",
-        "Chronology uses cal yr BP and BP reference epoch must be retained as 1950"
+        "Use the named sixth TSI column, not 1.PC.",
+        "TSI values are differences relative to PMOD 1986 minimum (1365.57 W/m2), not absolute irradiance.",
+        "Rows are 22-year temporal averages; preserve each source row and do not treat as annual observations.",
+        "Chronology uses cal yr BP; retain BP reference epoch 1950 and exact fractional year conversion.",
+        "Solar forcing is not a local temperature observation; forcing-response calibration and uncertainty remain separate."
       ],
       "temporal_coverage": "9389 to -27 cal yr BP; approximately 7439 BCE to 1977 CE; 22-year means",
       "source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/12894",
@@ -226,17 +251,32 @@
         "TSI_anomaly_W_m2",
         "TSI_uncertainty_W_m2"
       ],
-      "citation": "Steinhilber, F. et al. (2012). 9,400 years of cosmic radiation and solar activity from ice cores and tree rings. PNAS 109(16), 5967-5971. DOI: 10.1073/pnas.1118965109. NOAA dataset DOI: 10.25921/ytyh-f437."
+      "citation": "Steinhilber, F. et al. (2012). 9,400 years of cosmic radiation and solar activity from ice cores and tree rings. PNAS 109(16), 5967-5971. DOI: 10.1073/pnas.1118965109. NOAA dataset DOI: 10.25921/ytyh-f437.",
+      "bp_reference_year": 1950,
+      "temporal_resolution_years": 22,
+      "measurement_type": "TSI difference relative to PMOD 1986 solar minimum",
+      "reference_tsi_w_m2": 1365.57,
+      "source_columns": {
+        "age": "age_calBP",
+        "tsi": "TSI (sixth named column)",
+        "uncertainty": "TSIErr (seventh named column)",
+        "rejected_column": "1.PC"
+      },
+      "runtime_policy": "SOURCE_ROWS_ONLY_NO_ANNUALIZATION_NO_ABSOLUTE_TSI_NO_LOCAL_TEMPERATURE_CONVERSION"
     },
     {
       "dataset_id": "UZPAC-VOLCANIC-FORCING",
       "path": "paleo_master_cli.py:NATURAL_FORCING",
       "provenance_class": "MODELLED",
       "domain": "volcanic_forcing",
-      "status": "reference_and_units_required",
+      "status": "BLOCKED_LEGACY_POINTS_SOURCE_UNITS_AND_INTERPOLATION_UNVERIFIED",
       "known_issues": [
-        "sparse curated points need source citations, units and interpolation justification"
-      ]
+        "The legacy NATURAL_FORCING table contains 21 curated points but no traceable primary dataset row mapping.",
+        "Forcing variable identity, physical units, sign convention, chronology and uncertainty are not established.",
+        "Interpolation between sparse points is not justified and must not enter scientific output.",
+        "The legacy table is retained for audit/history but is disabled from scientific calculations pending source-specific evidence."
+      ],
+      "runtime_policy": "BLOCKED_NO_INTERPOLATION_NO_TEMPERATURE_RESPONSE"
     },
     {
       "dataset_id": "UZPAC-CLIMATE-DAILY",
@@ -287,11 +327,21 @@
       "dataset_id": "UZPAC-SOIL",
       "path": "data/soil_cache.json",
       "provenance_class": "MODELLED",
-      "status": "source_specific_metadata_required",
+      "status": "MODELLED_PROPERTIES_ONLY_BONITET_BLOCKED",
       "known_issues": [
-        "SoilGrids, IDW and elevation heuristic must not be conflated",
-        "modern soil is not a direct ancient-soil observation"
-      ]
+        "SoilGrids values are spatial model predictions for modern soil, not direct in-situ observations and not ancient-soil observations.",
+        "Legacy AutoFallback_GeoModel cache entries and regional serozem-standard JSON files lack source-specific prediction metadata and are not accepted as SoilGrids values.",
+        "IDW interpolation, elevation heuristics and SoilGrids predictions are distinct methods and must never be merged into one profile.",
+        "The 0-100 bonitet formula is an unvalidated heuristic; runtime score output is disabled pending local measured-profile calibration and independent spatial validation.",
+        "Source-specific coordinates, depth interval, property units, statistic, retrieval time, product version and prediction uncertainty must be retained."
+      ],
+      "policy": {
+        "soilgrids": "MODELLED_CONTEXT_ONLY",
+        "idw": "SEPARATE_METHOD_DISABLED_UNLESS_EXPLICITLY_VALIDATED",
+        "elevation_heuristic": "SEPARATE_CONTEXT_ONLY",
+        "ancient_soil_inference": "BLOCKED",
+        "bonitet_score": "BLOCKED_PENDING_LOCAL_CALIBRATION"
+      }
     },
     {
       "dataset_id": "UZPAC-ANOMALIES-220",
