@@ -828,14 +828,14 @@ initUzpSidebarAndInfo();
       <div>
         <label data-t="lbl_start">Boshlanish yili</label>
         <div style="display:flex;gap:6px;">
-          <input id="start" type="number" min="1" max="10001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
+          <input id="start" type="number" min="1" max="200001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
           <span data-t="lbl_start_era">Davr</span><select id="startEra" aria-label="Start era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
         </div>
       </div>
       <div>
         <label data-t="lbl_end">Tugash yili</label>
         <div style="display:flex;gap:6px;">
-          <input id="end" type="number" min="1" max="10001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
+          <input id="end" type="number" min="1" max="200001" step="1" required placeholder="Yil" style="min-width:0;flex:1;">
           <span data-t="lbl_end_era">Davr</span><select id="endEra" aria-label="End era"><option value="BCE">BCE</option><option value="CE" selected>CE</option></select>
         </div>
       </div>
@@ -3488,7 +3488,7 @@ function selectedCalendarPeriod() {
     const raw = document.getElementById(inputId).value.trim();
     const era = document.getElementById(eraId).value;
     const year = Number(raw);
-    if (!raw || !Number.isSafeInteger(year) || year < 1 || year > 10001) {
+    if (!raw || !Number.isSafeInteger(year) || year < 1 || year > 200001) {
       throw new Error(currentLang === "en"
         ? "Enter a whole calendar year from 1 to 10001; year zero is not used."
         : "Yilni 1 dan 10001 gacha butun son bilan kiriting; 0-yil ishlatilmaydi.");
@@ -3497,10 +3497,10 @@ function selectedCalendarPeriod() {
   };
   const start = parseYear("start", "startEra");
   const end = parseYear("end", "endEra");
-  if (start < -10000 || start > 3000 || end < -10000 || end > 3000) {
+  if (start < -200000 || start > 3000 || end < -200000 || end > 3000) {
     throw new Error(currentLang === "en"
-      ? "The currently supported analysis range is 10001 BCE to 3000 CE."
-      : "Hozirgi tahlil oralig‘i 10001 BCE dan 3000 CE gacha.");
+      ? "The currently supported analysis range is 200001 BCE to 3000 CE."
+      : "Hozirgi tahlil oralig‘i 200001 BCE dan 3000 CE gacha.");
   }
   if (start > end) {
     throw new Error(currentLang === "en"
