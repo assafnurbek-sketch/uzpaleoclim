@@ -9,6 +9,7 @@ from uzpac.api.historical_climate_anomalies import (
     _monthly,
     _parse_daily,
     _seasonal,
+    historical_anomalies_csv,
 )
 
 
@@ -80,6 +81,18 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
         djf_1992 = next(x for x in seasons if x["season"] == "DJF" and x["season_year"] == 1992)
         self.assertEqual(djf_1992["temperature_anomaly_c"], 2.0)
         self.assertEqual(djf_1992["precipitation_anomaly_mm"], 6.0)
+
+    def test_csv_export_contains_all_period_resolutions_and_extremes(self):
+        csv_text = historical_anomalies_csv({
+            "monthly": [{"year": 2000, "month": 1, "temperature_anomaly_c": 1.0}],
+            "seasonal": [{"season_year": 2000, "season": "DJF", "precipitation_anomaly_mm": 4.0}],
+            "annual": [{"year": 2000, "temperature_anomaly_c": 0.5}],
+            "extremes": [{"year": 2000, "TXx_c": 39.0}],
+        })
+        self.assertIn("monthly,2000,1", csv_text)
+        self.assertIn("seasonal,2000,,DJF", csv_text)
+        self.assertIn("annual,2000", csv_text)
+        self.assertIn("extremes,2000", csv_text)
 
     def test_extreme_indices_require_complete_year_and_report_dry_spell(self):
         rows = []
