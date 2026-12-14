@@ -64,11 +64,17 @@ def run(root: Path) -> dict[str, Any]:
                 "age_model_method_source": spec.age_model_method_source,
                 "noaa_age_model_method_field_status": spec.noaa_age_model_method_field_status,
                 "age_uncertainty_status": spec.age_uncertainty_status,
+                "age_unit_verification_status": spec.age_unit_source_status,
+                "age_unit_source_url": spec.age_unit_source_url,
+                "repository_file_header_status": spec.repository_file_header_status,
+                "source_copy_integrity_status": spec.source_copy_integrity_status,
                 "note": (
                     "The publication reports four 230Th dates and linear interpolation. "
-                    "The inspected NOAA isotope export has no structured dated-horizon table "
-                    "or per-observation 2σ column; the 46 isotope rows are therefore not "
-                    "matched to dated horizons and receive no imputed age uncertainty."
+                    "The repository copy has a simplified header and has not been byte-compared "
+                    "with the NOAA-hosted file; the parent NOAA study metadata reports cal yr BP "
+                    "with BP = 1950 CE. The inspected repository copy has no structured "
+                    "dated-horizon table or per-observation 2σ column; the 46 isotope rows are "
+                    "therefore not matched to dated horizons and receive no imputed age uncertainty."
                 ),
             })
             continue
