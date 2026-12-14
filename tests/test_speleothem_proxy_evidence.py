@@ -148,13 +148,22 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         selected = build_speleothem_proxy_evidence(300, 400)
         self.assertEqual(selected["requested_period_ce"], {"start": 300, "end": 400})
         self.assertEqual(selected["total_source_observations"], full["total_source_observations"])
-        self.assertEqual(selected["requested_period_observations"], 4)
+        self.assertEqual(selected["requested_period_observations"], 52)
         populated = [
             (item["core_id"], item["proxy_id"], item["selected_observations"])
             for item in selected["series"] if item["selected_observations"]
         ]
-        self.assertEqual(len(populated), 2)
-        self.assertTrue(all(core == "TON-2" and count == 2 for core, _proxy, count in populated))
+        self.assertEqual(len(populated), 5)
+        self.assertEqual(
+            set(populated),
+            {
+                ("TON-2", "SPELEOTHEM_DELTA18O", 2),
+                ("TON-2", "SPELEOTHEM_DELTA13C", 2),
+                ("F11", "SPELEOTHEM_DELTA18O", 16),
+                ("F11", "SPELEOTHEM_DELTA13C", 16),
+                ("F11", "SPELEOTHEM_SR_CA", 16),
+            },
+        )
         self.assertEqual(len(selected["series"]), len(full["series"]))
 
     def test_api_rejects_a_single_period_bound(self):

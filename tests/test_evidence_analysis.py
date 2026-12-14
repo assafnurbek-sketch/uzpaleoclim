@@ -16,7 +16,7 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["mode"], "data_analysis")
         self.assertEqual(result["analysis_kind"], "DESCRIPTIVE_DATA_INVENTORY")
         self.assertEqual(result["data_analysis"]["formula_registry"]["formula_count"], 48)
-        self.assertEqual(result["data_analysis"]["dataset_count"], 29)
+        self.assertEqual(result["data_analysis"]["dataset_count"], 32)
         # SOIL-001 is intentionally excluded because its legacy reconstruction is blocked.
         self.assertEqual(result["data_analysis"]["formula_registry"]["exploratory_allowlisted_count"], 9)
         self.assertEqual(result["data_analysis"]["formula_registry"]["runtime_implemented_count"], 6)
@@ -37,8 +37,9 @@ class EvidenceAnalysisTests(unittest.TestCase):
         self.assertEqual(result["status"], "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION")
         self.assertEqual(result["proxy_use_status"], "ALLOWED_WITH_EXPLICIT_PROXY_INTERPRETATION_AND_CHRONOLOGY_LIMITS")
         self.assertEqual(result["instrumental_transfer_calibration"], "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION")
-        self.assertEqual(result["total_source_observations"], 12978)
-        self.assertEqual(result["total_core_isotope_series"], 10)
+        self.assertEqual(result["total_source_observations"], 18964)
+        self.assertEqual(result["total_core_isotope_series"], 12)
+        self.assertEqual(result["total_core_proxy_series"], 13)
         self.assertGreater(result["requested_period_observations"], 0)
         self.assertTrue(all(632 <= row["year_CE"] <= 1098 for row in result["records"]))
         self.assertTrue(all(row["climate_variable_conversion"] == "NONE" for row in result["records"]))
@@ -50,8 +51,9 @@ class EvidenceAnalysisTests(unittest.TestCase):
         result = build_data_analysis(632, 1098)
         proxy = result["speleothem_proxy_evidence"]
         self.assertEqual(proxy["status"], "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION")
-        self.assertEqual(proxy["total_source_observations"], 12978)
-        self.assertEqual(proxy["total_core_isotope_series"], 10)
+        self.assertEqual(proxy["total_source_observations"], 18964)
+        self.assertEqual(proxy["total_core_isotope_series"], 12)
+        self.assertEqual(proxy["total_core_proxy_series"], 13)
         self.assertEqual(proxy["requested_period_ce"], {"start": 632, "end": 1098})
         self.assertGreater(proxy["requested_period_observations"], 0)
         self.assertEqual(
@@ -63,9 +65,9 @@ class EvidenceAnalysisTests(unittest.TestCase):
         result = build_data_analysis(300, 400)
         proxy = result["speleothem_proxy_evidence"]
         self.assertEqual(proxy["requested_period_ce"], {"start": 300, "end": 400})
-        self.assertEqual(proxy["requested_period_observations"], 4)
+        self.assertEqual(proxy["requested_period_observations"], 52)
         selected_series = [item for item in proxy["series"] if item["selected_observations"]]
-        self.assertEqual(len(selected_series), 2)
+        self.assertEqual(len(selected_series), 5)
         self.assertEqual(
             {
                 (item["core_id"], item["proxy_id"], item["selected_observations"])
@@ -74,6 +76,9 @@ class EvidenceAnalysisTests(unittest.TestCase):
             {
                 ("TON-2", "SPELEOTHEM_DELTA18O", 2),
                 ("TON-2", "SPELEOTHEM_DELTA13C", 2),
+                ("F11", "SPELEOTHEM_DELTA18O", 16),
+                ("F11", "SPELEOTHEM_DELTA13C", 16),
+                ("F11", "SPELEOTHEM_SR_CA", 16),
             },
         )
 
