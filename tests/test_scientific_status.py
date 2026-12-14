@@ -12,8 +12,8 @@ class ScientificStatusReportTests(unittest.TestCase):
         cls.report = build_scientific_status_report()
 
     def test_all_registered_datasets_are_included_without_promoting_unverified_sources(self) -> None:
-        self.assertEqual(self.report["dataset_summary"]["registered_count"], 27)
-        self.assertEqual(len(self.report["datasets"]), 27)
+        self.assertEqual(self.report["dataset_summary"]["registered_count"], 29)
+        self.assertEqual(len(self.report["datasets"]), 29)
         self.assertEqual(self.report["dataset_summary"]["regional_assignment_confirmed_count"], 0)
         self.assertTrue(all(item["review_status"] in {
             "TASDIQLANGAN", "PARTIALLY_VERIFIED", "NOT_VERIFIED"
