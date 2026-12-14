@@ -4618,7 +4618,10 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
                                 lat_v, lon_v = lon_v, lat_v
 
-                            sites_out.append({"name": nm, "lat": lat_v, "lon": lon_v, "s1": am.get("Stage1", ""), "s2": am.get("Stage2", ""), "s3": am.get("Stage3", "")})
+                            sites_out.append({
+                                "name": nm, "lat": lat_v, "lon": lon_v,
+                                "legacy_anomaly_status": "DISABLED_UNVERIFIED_S1_S2_S3",
+                            })
 
                         except Exception:
 
