@@ -2652,7 +2652,7 @@ function detectAndRenderAnomalies(data) {
       const mRow = findMlByYear(minWRow.year_CE);
       anomalies.push({
         type: isEn ? "Unexpected Cold Winter" : "Kutilmagan Sovuq Qish",
-        year: `${minWRow.year_CE} CE`,
+        year: reportCalendarYear(minWRow),
         detail: isEn
           ? `Winter min reached ${minWRow.Qish_min}°C (season mean ${wM.toFixed(1)}°C).`
           : `Qish minimal harorati ${minWRow.Qish_min}°C ga tushgan (davr o‘rtachasi ${wM.toFixed(1)}°C).`,
@@ -2671,7 +2671,7 @@ function detectAndRenderAnomalies(data) {
       const mRow = findMlByYear(maxYRow.year_CE);
       anomalies.push({
         type: isEn ? "Extreme Hot Summer" : "Anomal Issiq Yoz",
-        year: `${maxYRow.year_CE} CE`,
+        year: reportCalendarYear(maxYRow),
         detail: isEn
           ? `Summer max reached ${maxYRow.Yoz_max}°C (season mean ${yM.toFixed(1)}°C).`
           : `Yoz maksimal harorati ${maxYRow.Yoz_max}°C ga yetgan (davr o‘rtachasi ${yM.toFixed(1)}°C).`,
@@ -2692,7 +2692,7 @@ function detectAndRenderAnomalies(data) {
   if (pS > 0.2 && dryRow.Ensemble_P_mm <= pM - 0.9 * pS) {
     anomalies.push({
       type: isEn ? "Dry Precipitation Anomaly" : "Qurg‘oqchil Yog‘in Anomaliyasi",
-      year: `${dryRow.year_CE} CE`,
+      year: reportCalendarYear(dryRow),
       detail: isEn
         ? `Precipitation dropped to ${dryRow.Ensemble_P_mm.toFixed(1)} mm vs ${pM.toFixed(1)} mm mean.`
         : `Yog‘ingarchilik ${dryRow.Ensemble_P_mm.toFixed(1)} mm gacha pasaygan (o‘rtacha ${pM.toFixed(1)} mm).`,
@@ -2706,7 +2706,7 @@ function detectAndRenderAnomalies(data) {
   if (pS > 0.2 && wetRow.Ensemble_P_mm >= pM + 0.9 * pS) {
     anomalies.push({
       type: isEn ? "High Moisture Anomaly" : "Yuqori Namlik Anomaliyasi",
-      year: `${wetRow.year_CE} CE`,
+      year: reportCalendarYear(wetRow),
       detail: isEn
         ? `Precipitation rose to ${wetRow.Ensemble_P_mm.toFixed(1)} mm vs ${pM.toFixed(1)} mm mean.`
         : `Yog‘ingarchilik ${wetRow.Ensemble_P_mm.toFixed(1)} mm gacha ko‘tarilgan (o‘rtacha ${pM.toFixed(1)} mm).`,
@@ -2724,7 +2724,7 @@ function detectAndRenderAnomalies(data) {
   if (qS > 0.5 && lowQRow.River_Q_m3s <= qM - 0.9 * qS) {
     anomalies.push({
       type: isEn ? "Low River Discharge" : "Daryo Oqimining Keskin Kamayishi",
-      year: `${lowQRow.year_CE} CE`,
+      year: reportCalendarYear(lowQRow),
       detail: isEn
         ? `River flow fell to ${lowQRow.River_Q_m3s.toFixed(1)} m³/s vs ${qM.toFixed(1)} m³/s mean.`
         : `Daryo oqimi ${lowQRow.River_Q_m3s.toFixed(1)} m³/s gacha kamaygan (o‘rtacha ${qM.toFixed(1)} m³/s).`,
@@ -2740,7 +2740,7 @@ function detectAndRenderAnomalies(data) {
   if (uncRow.Uncertainty_C > 0.35) {
     anomalies.push({
       type: isEn ? "High ML Spread (±σ)" : "ML Ansamblda Yuqori Noaniqlik (±σ)",
-      year: `${uncRow.year_CE} CE`,
+      year: reportCalendarYear(uncRow),
       detail: isEn
         ? `Ensemble spread reached ±${uncRow.Uncertainty_C.toFixed(2)}°C (RF/GBR/GPR dispersion).`
         : `Model tafovuti ±${uncRow.Uncertainty_C.toFixed(2)}°C ga yetgan (RF, GBR va GPR algoritmlari farqi).`,
@@ -2816,17 +2816,6 @@ function refreshExportPanel() {
 
 function exportAllResultsPdf() {
   const isEn = currentLang === "en";
-  const reportCalendarYear = (value) => {
-    if (value && typeof value === "object") {
-      const explicitLabel = value.calendar_year_label;
-      if (typeof explicitLabel === "string" && explicitLabel.trim()) return explicitLabel;
-      const axisYear = value.year_astronomical ?? value.year_CE ?? value.year;
-      return formatCalendarYear(axisYear);
-    }
-    return formatCalendarYear(value);
-  };
-  const reportPeriodLabel = (start, end) =>
-    reportCalendarYear(start) + "–" + reportCalendarYear(end);
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
   if (!hasSite && !hasCmp) {
@@ -3531,6 +3520,20 @@ function formatCalendarYear(value) {
   return formatted + (nearestCalendarAxisYear <= 0 ? " BCE" : " CE");
 }
 
+function reportCalendarYear(value) {
+  if (value && typeof value === "object") {
+    const explicitLabel = value.calendar_year_label;
+    if (typeof explicitLabel === "string" && explicitLabel.trim()) return explicitLabel;
+    const axisYear = value.year_astronomical ?? value.year_CE ?? value.year;
+    return formatCalendarYear(axisYear);
+  }
+  return formatCalendarYear(value);
+}
+
+function reportPeriodLabel(start, end) {
+  return reportCalendarYear(start) + "–" + reportCalendarYear(end);
+}
+
 function speleothemPeriodQuery() {
   const period = selectedCalendarPeriod();
   return new URLSearchParams({start: String(period.start), end: String(period.end)});
@@ -4194,9 +4197,9 @@ function runFreeAiBot() {
       <div>
         <b>1. Fasllik harorat rejimi (Min / O‘rt / Max):</b>
         <ul style="margin:5px 0 6px 18px; padding:0;">
-          <li><b>Qish:</b> o‘rtacha <b>${wMeanAvg}°C</b> (diapazon: <b>${wMinAvg}°C .. ${wMaxAvg}°C</b>; eng sovuq qish: <b>${minWinter.year_CE} CE</b> da <b>${minWinter.Qish_min}°C</b>, davr oxirida qish min o‘zgarishi: <b>${Number(dWinter) >= 0 ? "+" : ""}${dWinter}°C</b>).</li>
+          <li><b>Qish:</b> o‘rtacha <b>${wMeanAvg}°C</b> (diapazon: <b>${wMinAvg}°C .. ${wMaxAvg}°C</b>; eng sovuq qish: <b>${reportCalendarYear(minWinter)}</b> da <b>${minWinter.Qish_min}°C</b>, davr oxirida qish min o‘zgarishi: <b>${Number(dWinter) >= 0 ? "+" : ""}${dWinter}°C</b>).</li>
           <li><b>Bahor:</b> o‘rtacha <b>${spMeanAvg}°C</b> (diapazon: <b>${spMinAvg}°C .. ${spMaxAvg}°C</b>).</li>
-          <li><b>Yoz:</b> o‘rtacha <b>${suMeanAvg}°C</b>, maksimal o‘rtacha <b>${suMaxAvg}°C</b> (diapazon: <b>${suMinAvg}°C .. ${suMaxAvg}°C</b>; eng issiq yoz: <b>${maxSummer.year_CE} CE</b> da <b>${maxSummer.Yoz_max}°C</b>, davr oxirida yoz max o‘zgarishi: <b>${Number(dSummer) >= 0 ? "+" : ""}${dSummer}°C</b>).</li>
+          <li><b>Yoz:</b> o‘rtacha <b>${suMeanAvg}°C</b>, maksimal o‘rtacha <b>${suMaxAvg}°C</b> (diapazon: <b>${suMinAvg}°C .. ${suMaxAvg}°C</b>; eng issiq yoz: <b>${reportCalendarYear(maxSummer)}</b> da <b>${maxSummer.Yoz_max}°C</b>, davr oxirida yoz max o‘zgarishi: <b>${Number(dSummer) >= 0 ? "+" : ""}${dSummer}°C</b>).</li>
           <li><b>Kuz:</b> o‘rtacha <b>${auMeanAvg}°C</b> (diapazon: <b>${auMinAvg}°C .. ${auMaxAvg}°C</b>).</li>
         </ul>
       </div>
@@ -4213,11 +4216,11 @@ function runFreeAiBot() {
   let focusSection = "";
   if (sn.length && (qRaw.includes("harorat") || qRaw.includes("issiq") || qRaw.includes("sovuq") || qRaw.includes("fasl") || qRaw.includes("qish") || qRaw.includes("yoz") || qRaw.includes("temp"))) {
     focusSection = `<div style="background:#fff7ed; border-left:4px solid #ea580c; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Fasllik harorat bo‘yicha maxsus tahlil:</b> Eng sovuq qish <b>${minWinter.year_CE} CE</b> (<b>${minWinter.Qish_min}°C</b>), eng issiq yoz <b>${maxSummer.year_CE} CE</b> (<b>${maxSummer.Yoz_max}°C</b>). Yillik bitta o‘rtacha o‘rniga fasllar kesimida baholash yozgi issiq va qishki sovuq ekstremumlarini aniq ajratadi.
+      <b>Fasllik harorat bo‘yicha maxsus tahlil:</b> Eng sovuq qish <b>${reportCalendarYear(minWinter)}</b> (<b>${minWinter.Qish_min}°C</b>), eng issiq yoz <b>${reportCalendarYear(maxSummer)}</b> (<b>${maxSummer.Yoz_max}°C</b>). Yillik bitta o‘rtacha o‘rniga fasllar kesimida baholash yozgi issiq va qishki sovuq ekstremumlarini aniq ajratadi.
     </div>`;
   } else if (qRaw.includes("yog") || qRaw.includes("daryo") || qRaw.includes("suv") || qRaw.includes("qurg")) {
     focusSection = `<div style="background:#eff6ff; border-left:4px solid #2563eb; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Namlik va gidrologiya tahlili:</b> Yog‘ingarchilik davr davomida <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b> ga o‘zgardi (eng nam yil: <b>${wetRow.year_CE} CE</b> — <b>${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil yil: <b>${dryRow.year_CE} CE</b> — <b>${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (o‘zgarish: <b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
+      <b>Namlik va gidrologiya tahlili:</b> Yog‘ingarchilik davr davomida <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b> ga o‘zgardi (eng nam yil: <b>${reportCalendarYear(wetRow)}</b> — <b>${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil yil: <b>${reportCalendarYear(dryRow)}</b> — <b>${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (o‘zgarish: <b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
     </div>`;
   } else if (qRaw.includes("ekin") || qRaw.includes("tuproq") || qRaw.includes("agro")) {
     focusSection = `<div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
@@ -4232,7 +4235,7 @@ function runFreeAiBot() {
       </div>
       ${seasonalTempHtml}
       <div style="margin-top:6px;">
-        <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${wetRow.year_CE} CE, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${dryRow.year_CE} CE, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
+        <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${reportCalendarYear(wetRow)}, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${reportCalendarYear(dryRow)}, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
       </div>
       <div style="margin-top:6px;">
         <b>3. Tuproq, ekin va ML aniqligi:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
