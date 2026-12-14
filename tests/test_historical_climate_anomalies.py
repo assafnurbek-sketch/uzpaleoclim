@@ -10,10 +10,16 @@ from uzpac.api.historical_climate_anomalies import (
     _parse_daily,
     _seasonal,
     historical_anomalies_csv,
+    _validate_coordinate,
 )
 
 
 class HistoricalClimateAnomalyTests(unittest.TestCase):
+    def test_http_coordinate_strings_are_validated_as_numbers(self):
+        self.assertEqual(_validate_coordinate("41.2", "Latitude", 34.0, 48.0), 41.2)
+        with self.assertRaises(ValueError):
+            _validate_coordinate("nan", "Latitude", 34.0, 48.0)
+
     def test_daily_parser_rejects_non_daily_axis(self):
         dates = ["2000-01-01", "2000-01-03"]
         daily = {"time": dates}
