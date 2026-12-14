@@ -181,7 +181,9 @@ def _dataset_review(
             "temporal_coverage", "time_coverage", "nominal_coverage",
             "coverage", "temporal_resolution", "coverage_start_ce",
             "coverage_end_ce", "age_model_method", "chronology_status",
-            "age_uncertainty_status",
+            "age_uncertainty_status", "age_unit_verification_status",
+            "age_unit_source_url", "repository_file_header_status",
+            "source_copy_integrity_status",
         ) if item.get(key) is not None
     }
     coverage_start = item.get("coverage_start_ce")
