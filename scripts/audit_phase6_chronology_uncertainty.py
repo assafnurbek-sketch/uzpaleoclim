@@ -12,6 +12,7 @@ from uzpac.science.chronology_uncertainty import (
     summarize_dataset,
 )
 from uzpac.science.d18o_ingestion import audit_all, audit_d13c_all
+from scripts.build_speleothem_proxy_evidence import build_proxy_records
 
 
 def build_report(root: Path) -> dict[str, Any]:
@@ -22,6 +23,73 @@ def build_report(root: Path) -> dict[str, Any]:
         for audit in (d18o, d13c)
         for dataset in audit["datasets"]
     ]
+
+    # Include the three raw Talisman F11 proxy series in chronology coverage.
+    # The published derived drought/PCA index is deliberately excluded.
+    proxy_records, proxy_manifest = build_proxy_records(root)
+    f11_specs = (
+        ("SPELEOTHEM_DELTA18O", "TALISMAN_F11_ISO_2024_D18O", "δ18O",
+         "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz"),
+        ("SPELEOTHEM_DELTA13C", "TALISMAN_F11_ISO_2024_D13C", "δ13C",
+         "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz"),
+        ("SPELEOTHEM_SR_CA", "TALISMAN_F11_TRACE_2024_SR_CA", "Sr/Ca",
+         "data/external_sources/talisman2024/tan2024-f11_trace.txt.gz"),
+    )
+    for proxy_id, source_id, proxy_label, source_file in f11_specs:
+        rows = [
+            row for row in proxy_records
+            if row["core_id"] == "F11" and row["proxy_id"] == proxy_id
+        ]
+        if not rows:
+            continue
+        observations = [
+            {
+                "source_id": source_id,
+                "age_years_bp": row["age_calBP"],
+                "age_uncertainty": row["age_uncertainty_2sigma_years"],
+                "age_uncertainty_unit": (
+                    "yr (2σ)" if row["age_uncertainty_2sigma_years"] is not None else None
+                ),
+            }
+            for row in rows
+        ]
+        datasets.append(summarize_dataset({
+            "source": {
+                "source_id": source_id,
+                "site": "Talisman Cave, Kyrgyzstan",
+                "noaa_path": source_file,
+                "clean_path": None,
+                "age_model_method_status": "PUBLISHED_COPRA_AGE_MODEL_REPORTED_NOT_IMPORTED",
+                "age_model_method_source": "https://doi.org/10.1073/pnas.2321645121",
+                "reported_u_th_horizon_count": 33,
+                "age_unit_verification_status": "VERIFIED_FROM_NOAA_SOURCE_HEADER_AND_STUDY_METADATA",
+                "age_unit_source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/39720",
+                "repository_file_header_status": "NOAA_TEMPLATE_HEADER_VERIFIED",
+                "source_copy_integrity_status": "RAW_BYTES_AND_GZIP_ROUNDTRIP_SHA256_VERIFIED",
+                "noaa_age_model_method_field_status": (
+                    "NOT_RECORDED_IN_NOAA_EXPORT; PUBLICATION_REPORTS_COPRA_5000_MONTE_CARLO"
+                ),
+                "age_uncertainty_status": (
+                    "SOURCE_REPORTED_MARGINAL_2SIGMA_AT_33_EXACT_DEPTH_MATCHES_ONLY"
+                ),
+                "chronology_ensemble_status": (
+                    "BLOCKED_FULL_COPRA_POSTERIOR_NOT_IMPORTED; "
+                    "CROSS_DEPTH_COVARIANCE_UNAVAILABLE"
+                ),
+                "proxy_variable": proxy_label,
+            },
+            "observations": observations,
+        }))
+
+    f11_source_manifest = json.loads(
+        (root / "data/external_sources/talisman2024/source_manifest.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    drought_source = next(
+        item for item in f11_source_manifest["source_files"]
+        if item["source_id"] == "TALISMAN_F11_DROUGHT_2024"
+    )
     evidence = {
         "proxy_response_function_documented": False,
         "instrumental_calibration_available": False,
@@ -34,6 +102,7 @@ def build_report(root: Path) -> dict[str, Any]:
     readiness = {
         "SPELEOTHEM_D18O": assess_bayesian_hierarchical_readiness(evidence).as_dict(),
         "SPELEOTHEM_D13C": assess_bayesian_hierarchical_readiness(evidence).as_dict(),
+        "SPELEOTHEM_SR_CA": assess_bayesian_hierarchical_readiness(evidence).as_dict(),
     }
     total = sum(item["total_observations"] for item in datasets)
     linked = sum(item["observations_with_reported_2sigma_interval"] for item in datasets)
@@ -43,6 +112,7 @@ def build_report(root: Path) -> dict[str, Any]:
         "source_audits": {
             "d18o": d18o["overall_status"],
             "d13c": d13c["overall_status"],
+            "talisman_f11": "RAW_FILES_HASH_VERIFIED; MARGINAL_HORIZON_LINKS_ONLY; FULL_COPRA_POSTERIOR_NOT_IMPORTED",
         },
         "summary": {
             "dataset_count": len(datasets),
@@ -52,6 +122,12 @@ def build_report(root: Path) -> dict[str, Any]:
             "coverage_fraction": linked / total if total else None,
         },
         "datasets": datasets,
+        "derived_series_exclusions": [{
+            "source_id": "TALISMAN_F11_DROUGHT_2024",
+            "observation_count": drought_source["observation_count"],
+            "status": "DERIVED_PCA_INDEX_NO_DEPTH_COLUMN_NOT_AN_INDEPENDENT_RAW_PROXY",
+        }],
+        "proxy_evidence_series_count": len(proxy_manifest["series"]),
         "bayesian_hierarchical_readiness": readiness,
         "scientific_limits": [
             "The NOAA exports provide marginal dated-horizon uncertainty, not a documented cross-depth age covariance matrix.",
@@ -59,6 +135,9 @@ def build_report(root: Path) -> dict[str, Any]:
             "Uncertainty is linked only to unique exact-depth matches; it is not interpolated to undated depths.",
             "Reported 2-sigma widths are retained as bounds; no Gaussian probability interpretation is assumed.",
             "No Monte Carlo chronology ensemble or Bayesian proxy fit is run while required chronology and calibration evidence is absent.",
+            "Talisman F11 has 33 exact-depth marginal 2σ links per raw series; bracketed and outside-range observations receive no age uncertainty.",
+            "The published Talisman F11 drought/PCA index is derived and has no depth column; it is excluded from independent raw proxy chronology counts.",
+            "The full Talisman F11 COPRA posterior and cross-depth covariance were not imported; no chronology Monte Carlo ensemble is justified.",
             "No source observations or existing result files are modified.",
         ],
     }

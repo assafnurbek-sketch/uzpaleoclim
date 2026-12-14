@@ -73,8 +73,9 @@ def build_release_gate(
     f11_status = f11_registry.get("status", "UNKNOWN")
     if f11_status != "SCIENTIFICALLY_VALIDATED":
         blockers.append(
-            "Talisman F11 is registered as proxy evidence only; raw-source review, "
-            "chronology assumptions and archive-specific validation remain pending."
+            "Talisman F11 raw files and source metadata are hash-verified and archived; "
+            "the full COPRA posterior, cross-depth covariance, archive-specific calibration "
+            "and independent numerical comparison remain pending."
         )
 
     unique_blockers = list(dict.fromkeys(str(item) for item in blockers))
@@ -263,6 +264,14 @@ def build_pdf(
         ["LOSO status", case15.get("leave_one_site_out", {}).get("status", "NOT_REPORTED")],
         ["LOPO status", case15.get("leave_one_proxy_out", {}).get("status", "NOT_REPORTED")],
         ["Bayesian readiness", case16.get("bayesian_readiness", "NOT_REPORTED")],
+        ["Chronology datasets", case16.get("chronology_summary", {}).get("dataset_count", "NOT_REPORTED")],
+        ["Chronology proxy observations", case16.get("chronology_summary", {}).get("total_observations", "NOT_REPORTED")],
+        ["Source-reported marginal 2σ links", case16.get("chronology_summary", {}).get("observations_with_reported_2sigma_interval", "NOT_REPORTED")],
+        ["Marginal 2σ interval coverage", (
+            f"{case16.get('chronology_summary', {}).get('coverage_fraction'):.2%}"
+            if case16.get("chronology_summary", {}).get("coverage_fraction") is not None
+            else "NOT_REPORTED"
+        )],
         ["PPE scenarios", case16.get("pseudoproxy_scenario_count", "NOT_REPORTED")],
         ["PPE 90% interval coverage range",
          case16.get("pseudoproxy_interval_coverage_90_range", "NOT_REPORTED")],
@@ -316,13 +325,21 @@ def build_pdf(
         ])
     story.extend(_table("6. Axsikent and Qanqa sample-level evidence", archaeology_rows, styles))
 
-    f11_rows = [["NOAA series", "Coverage (cal yr BP)", "Evidence class", "Unit status"]]
+    f11_rows = [[
+        "NOAA series", "Coverage (cal yr BP)", "Observations",
+        "Exact U-Th depth matches", "Native units / evidence type",
+    ]]
     for series in f11_registry.get("series", []):
+        coverage = series.get("age_range_cal_yr_BP") or (
+            f"{series.get('first_year_bp')}–{series.get('last_year_bp')}"
+        )
+        exact_matches = series.get("exact_depth_matches_to_reported_u_th_horizons")
         f11_rows.append([
             series.get("series_id"),
-            f"{series.get('first_year_bp')}–{series.get('last_year_bp')}",
-            series.get("evidence_class"),
-            series.get("native_units"),
+            coverage,
+            series.get("observation_count", "NOT_REPORTED"),
+            exact_matches if exact_matches is not None else "No depth column",
+            series.get("native_units") or series.get("evidence_class"),
         ])
     story.extend(_table("7. Talisman F11 regional proxy archive", f11_rows, styles))
     story.append(_p(

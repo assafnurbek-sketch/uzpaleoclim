@@ -28,6 +28,16 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(case19["scientific_release_status"], "BLOCKED")
         self.assertEqual(case19["scientifically_calibrated_model_count"], 0)
         self.assertEqual(case19["case_status_count"], 19)
+        chronology = case19["chronology_evidence"]
+        self.assertEqual(chronology["d18o_total_observations"], 8444)
+        self.assertEqual(chronology["d13c_total_observations"], 8444)
+        self.assertEqual(chronology["sr_ca_total_observations"], 1984)
+        self.assertEqual(chronology["sr_ca_unique_exact_depth_2sigma_links"], 33)
+        self.assertEqual(chronology["total_proxy_observations"], 18964)
+        self.assertEqual(chronology["observations_with_reported_2sigma_interval"], 268)
+        self.assertEqual(chronology["talisman_f11"]["delta18o"]["bracketed_only"], 1893)
+        self.assertEqual(chronology["talisman_f11"]["delta18o"]["outside_range"], 75)
+        self.assertEqual(chronology["talisman_f11"]["derived_drought_index"]["observation_count"], 1762)
         self.assertEqual(
             case19["chronology_evidence"]["d18o_unique_exact_depth_2sigma_links"],
             85,
@@ -121,7 +131,7 @@ class Case1719Tests(unittest.TestCase):
             manifest = json.loads(
                 (output / "sha256_manifest.json").read_text(encoding="utf-8")
             )
-            self.assertEqual(len(manifest["source_sha256"]), 13)
+            self.assertEqual(len(manifest["source_sha256"]), 20)
             self.assertEqual(len(manifest["output_sha256"]), 6)
             self.assertTrue(
                 (output / "case19_final_scientific_status.md").is_file()

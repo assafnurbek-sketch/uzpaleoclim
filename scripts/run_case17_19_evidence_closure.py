@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from scripts.build_speleothem_proxy_evidence import build_proxy_records
+
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = (
     "data/independent_reconstruction_registry.json",
@@ -23,6 +25,13 @@ INPUTS = (
     "scripts/run_case17_19_evidence_closure.py",
     "tests/test_case17_19_evidence_closure.py",
     "docs/case17_19_independent_comparison_archaeology_closure_2026-12-13.md",
+    "scripts/build_speleothem_proxy_evidence.py",
+    "data/talisman_f11_archive_registry.json",
+    "data/external_sources/talisman2024/source_manifest.json",
+    "data/external_sources/talisman2024/talisman_f11_u_th_horizons.csv",
+    "data/external_sources/talisman2024/tan2024-f11_drought.txt.gz",
+    "data/external_sources/talisman2024/tan2024-f11_iso.txt.gz",
+    "data/external_sources/talisman2024/tan2024-f11_trace.txt.gz",
 )
 CASE_DOCS = {
     1: "docs/case1_formula_audit_closure_2026-12-13.md",
@@ -325,13 +334,40 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
             "sample_record_count"
         ) is None
     ]
+    proxy_records, proxy_manifest = build_proxy_records(root)
+    proxy_groups = {}
+    for row in proxy_records:
+        proxy_groups.setdefault(row["proxy_id"], []).append(row)
+    d18o_rows = proxy_groups.get("SPELEOTHEM_DELTA18O", [])
+    d13c_rows = proxy_groups.get("SPELEOTHEM_DELTA13C", [])
+    sr_ca_rows = proxy_groups.get("SPELEOTHEM_SR_CA", [])
+    linked = sum(row.get("age_uncertainty_2sigma_years") is not None for row in proxy_records)
+    total_proxy_observations = len(proxy_records)
+    f11_groups = {
+        "delta18o": [row for row in d18o_rows if row["core_id"] == "F11"],
+        "delta13c": [row for row in d13c_rows if row["core_id"] == "F11"],
+        "sr_ca": [row for row in sr_ca_rows if row["core_id"] == "F11"],
+    }
+    source_manifest = read_json(root, "data/external_sources/talisman2024/source_manifest.json")
+    drought_source = next(item for item in source_manifest["source_files"] if item["source_id"] == "TALISMAN_F11_DROUGHT_2024")
+    def status_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
+        statuses = [row["age_uncertainty_status"] for row in rows]
+        return {
+            "direct_horizon": statuses.count("SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH"),
+            "bracketed_only": statuses.count("BRACKETED_NO_UNCERTAINTY_PROPAGATION"),
+            "outside_range": statuses.count("OUTSIDE_DATED_HORIZON_RANGE"),
+        }
+
     blockers = []
     if calibrated == 0:
         blockers.append("No scientifically calibrated model is registered.")
     blockers.append(
-        "Chronology uncertainty is incomplete: only 85/6,443 δ18O and "
-        "84/6,443 δ13C observations have unique exact-depth 2σ links; "
-        "a coherent cross-depth age-depth posterior/covariance is unavailable."
+        f"Chronology uncertainty is incomplete: only {linked}/{total_proxy_observations} "
+        f"raw proxy observations have source-reported marginal 2σ intervals; "
+        f"δ18O {sum(row.get('age_uncertainty_2sigma_years') is not None for row in d18o_rows)}/{len(d18o_rows)}, "
+        f"δ13C {sum(row.get('age_uncertainty_2sigma_years') is not None for row in d13c_rows)}/{len(d13c_rows)}, "
+        f"Sr/Ca {sum(row.get('age_uncertainty_2sigma_years') is not None for row in sr_ca_rows)}/{len(sr_ca_rows)}. "
+        "A coherent cross-depth age-depth posterior/covariance is unavailable."
     )
     blockers.append(
         "Legacy ERA5 site series are modelled context with unverified extraction "
@@ -358,7 +394,7 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
     return {
         "case_id": 19,
         "status": "SCIENTIFIC_RELEASE_BLOCKED",
-        "report_date": "2026-12-13",
+        "report_date": "2026-12-14",
         "engineering_closure": "CASE_17_19_IMPLEMENTATION_AND_REPORTING_COMPLETE",
         "scientific_release_status": "BLOCKED",
         "scientifically_calibrated_model_count": calibrated,
@@ -368,16 +404,36 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
         "case_status": case_rows,
         "chronology_evidence": {
             "d18o_source_value_matches": "6443/6443",
-            "d18o_unique_exact_depth_2sigma_links": 85,
+            "d18o_total_observations": len(d18o_rows),
+            "d18o_unique_exact_depth_2sigma_links": sum(row.get("age_uncertainty_2sigma_years") is not None for row in d18o_rows),
             "d13c_source_value_matches": "6443/6443",
-            "d13c_unique_exact_depth_2sigma_links": 84,
+            "d13c_total_observations": len(d13c_rows),
+            "d13c_unique_exact_depth_2sigma_links": sum(row.get("age_uncertainty_2sigma_years") is not None for row in d13c_rows),
+            "sr_ca_total_observations": len(sr_ca_rows),
+            "sr_ca_unique_exact_depth_2sigma_links": sum(row.get("age_uncertainty_2sigma_years") is not None for row in sr_ca_rows),
+            "raw_proxy_series_count": len(proxy_manifest["series"]),
+            "total_proxy_observations": total_proxy_observations,
+            "observations_with_reported_2sigma_interval": linked,
+            "observations_without_usable_interval": total_proxy_observations - linked,
+            "coverage_fraction": linked / total_proxy_observations if total_proxy_observations else None,
+            "talisman_f11": {
+                "delta18o": {"observations": len(f11_groups["delta18o"]), **status_counts(f11_groups["delta18o"])},
+                "delta13c": {"observations": len(f11_groups["delta13c"]), **status_counts(f11_groups["delta13c"])},
+                "sr_ca": {"observations": len(f11_groups["sr_ca"]), **status_counts(f11_groups["sr_ca"])},
+                "full_copra_posterior_status": "NOT_IMPORTED; supplementary workbook access returned HTTP 403",
+                "derived_drought_index": {
+                    "source_id": "TALISMAN_F11_DROUGHT_2024",
+                    "observation_count": drought_source["observation_count"],
+                    "status": "DERIVED_PCA_INDEX_NOT_COUNTED_AS_INDEPENDENT_RAW_PROXY",
+                },
+            },
             "tree_ring_annual_rows": 1313,
             "tree_ring_year_span": "694–2006 CE",
             "tree_ring_years_with_single_site": 326,
             "tree_ring_site_records_missing_elevation": 4,
             "uncertainty_model": "MARGINAL_REPORTED_2SIGMA_ONLY_NO_CROSS_DEPTH_COVARIANCE",
             "bayesian_hierarchical_readiness": "BLOCKED",
-            "source_document": "docs/case12_13_proxy_chronology_formula_audit_2026-12-13.md",
+            "source_document": "scripts/audit_phase6_chronology_uncertainty.py",
         },
         "case17_summary": {
             "status": case17["status"],
@@ -518,8 +574,9 @@ def render_case19(report: dict[str, Any]) -> str:
         f"- Scientifically calibrated models: **{report['scientifically_calibrated_model_count']}**",
         f"- Formula/method families: **{report['formula_family_count']}**",
         f"- Dataset registry records: **{report['dataset_registry_count']}**",
-        f"- δ18O unique chronology links: **{report['chronology_evidence']['d18o_unique_exact_depth_2sigma_links']}/6,443**",
-        f"- δ13C unique chronology links: **{report['chronology_evidence']['d13c_unique_exact_depth_2sigma_links']}/6,443**",
+        f"- δ18O unique chronology links: **{report['chronology_evidence']['d18o_unique_exact_depth_2sigma_links']}/{report['chronology_evidence']['d18o_total_observations']:,}**",
+        f"- δ13C unique chronology links: **{report['chronology_evidence']['d13c_unique_exact_depth_2sigma_links']}/{report['chronology_evidence']['d13c_total_observations']:,}**",
+        f"- Sr/Ca unique chronology links: **{report['chronology_evidence']['sr_ca_unique_exact_depth_2sigma_links']}/{report['chronology_evidence']['sr_ca_total_observations']:,}**",
         "",
         "## Case-by-case status (1–19)",
         "",
@@ -535,10 +592,13 @@ def render_case19(report: dict[str, Any]) -> str:
         "",
         "## Chronology evidence",
         "",
-        f"- δ18O: {report['chronology_evidence']['d18o_source_value_matches']} source matches; "
-        f"{report['chronology_evidence']['d18o_unique_exact_depth_2sigma_links']}/6,443 unique exact-depth 2σ links.",
-        f"- δ13C: {report['chronology_evidence']['d13c_source_value_matches']} source matches; "
-        f"{report['chronology_evidence']['d13c_unique_exact_depth_2sigma_links']}/6,443 unique exact-depth 2σ links.",
+        f"- δ18O: {report['chronology_evidence']['d18o_source_value_matches']} legacy clean-source matches; "
+        f"{report['chronology_evidence']['d18o_unique_exact_depth_2sigma_links']}/{report['chronology_evidence']['d18o_total_observations']:,} unique exact-depth 2σ links.",
+        f"- δ13C: {report['chronology_evidence']['d13c_source_value_matches']} legacy clean-source matches; "
+        f"{report['chronology_evidence']['d13c_unique_exact_depth_2sigma_links']}/{report['chronology_evidence']['d13c_total_observations']:,} unique exact-depth 2σ links.",
+        f"- Sr/Ca: {report['chronology_evidence']['sr_ca_unique_exact_depth_2sigma_links']}/{report['chronology_evidence']['sr_ca_total_observations']:,} unique exact-depth 2σ links.",
+        f"- Overall raw-proxy chronology coverage: {report['chronology_evidence']['observations_with_reported_2sigma_interval']}/{report['chronology_evidence']['total_proxy_observations']:,} ({report['chronology_evidence']['coverage_fraction']:.2%}).",
+        f"- Talisman F11: δ18O {report['chronology_evidence']['talisman_f11']['delta18o']['direct_horizon']}/2001 direct, {report['chronology_evidence']['talisman_f11']['delta18o']['bracketed_only']} bracketed, {report['chronology_evidence']['talisman_f11']['delta18o']['outside_range']} outside; δ13C has the same depth coverage; Sr/Ca {report['chronology_evidence']['talisman_f11']['sr_ca']['direct_horizon']}/1984 direct.",
         f"- Tree rings: {report['chronology_evidence']['tree_ring_annual_rows']} annual rows "
         f"({report['chronology_evidence']['tree_ring_year_span']}); "
         f"{report['chronology_evidence']['tree_ring_years_with_single_site']} years have one site; "

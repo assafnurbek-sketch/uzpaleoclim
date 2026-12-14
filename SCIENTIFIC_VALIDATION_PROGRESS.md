@@ -25,17 +25,17 @@ Do not rewrite or delete original source data. Preserve missingness. Keep measur
 | ID | Workstream | Status | Evidence / next action |
 |---|---|---|---|
 | W00 | Main/PR inventory and branch ledger | COMPLETED | 1,356 tracked paths inventoried at baseline; 35 script paths and 75 test paths; PR #86/#88 dependency and CI failure causes recorded. |
-| W01 | Dataset, chronology, units and provenance audit | IN_PROGRESS | Reconciled F11 archive source manifest, 3 NOAA components, native units, checksums and 33 exact-depth horizon links; broader site/proxy/ERA5 inventory still pending. |
-| W02 | Formula, physical assumptions and method audit | NOT_STARTED | Validate formula registry and active runtime entry points; do not activate unsupported methods. |
-| W03 | Analysis/readiness/calculation-mode integrity | NOT_STARTED | Verify period scoping, readiness API, descriptive vs conditional vs reconstruction modes. |
-| W04 | Instrumental calibration readiness | NOT_STARTED | Audit actual ERA5/ERA5-Land/station lineage, overlap and calibration targets. |
-| W05 | Independent back-testing and leakage controls | NOT_STARTED | Review chronological, site/proxy holdouts and leakage barriers. |
-| W06 | Metrics and baseline skill | NOT_STARTED | Verify metrics, climatology/persistence baselines and uncertainty coverage. |
-| W07 | Bayesian/Monte Carlo uncertainty | NOT_STARTED | Audit assumptions and readiness; do not invent distributions or chronology posteriors. |
-| W08 | Pseudoproxy and external comparison | NOT_STARTED | Verify experimental design and comparability of independent reconstructions. |
-| W09 | Archaeological evidence integration | NOT_STARTED | Preserve context, chronology and evidence class; no archaeology-as-climate-calibration shortcut. |
-| W10 | Bilingual UI, provenance display and Scientific Report | NOT_STARTED | Verify report inputs and actual reproducible PDF/JSON generation. |
-| W11 | Scientific acceptance and release gate | NOT_STARTED | Keep blocked until every acceptance criterion is explicitly evidenced. |
+| W01 | Dataset, chronology, units and provenance audit | IN_PROGRESS | Full Phase-1 inventory reviewed; F11 raw archive verified. Phase-6 and Case19 now being extended to include F11’s three raw series and exact/bracketed/outside horizon classes. Broader source-sidecar and chronology posterior gaps remain. |
+| W02 | Formula, physical assumptions and method audit | IN_PROGRESS | 48 formula/method families and execution policies reviewed; scientific reconstruction remains fail-closed. Literature comparison and active runtime trace still pending. |
+| W03 | Analysis/readiness/calculation-mode integrity | IN_PROGRESS | PR #57 period controls and Case 8/9 modes are in main; full UI/API end-to-end check remains. |
+| W04 | Instrumental calibration readiness | IN_PROGRESS | Phase-3 run completed: 16 raw-RWL model attempts (2 provisional, 10 no holdout skill, 4 insufficient overlap); 13 PAGES2k records/26 models (4 weak, 0 provisional). No model accepted. |
+| W05 | Independent back-testing and leakage controls | IN_PROGRESS | Phase-4 completed: 42 model reports, 192 folds (93 positive and 99 non-positive climatology-skill folds); LOSO/LOPO executed. No scientifically validated model. |
+| W06 | Metrics and baseline skill | IN_PROGRESS | Climatology/persistence baselines and RE/CE diagnostics are present; Phase-7 uncertainty intervals substantially under-cover. |
+| W07 | Bayesian/Monte Carlo uncertainty | BLOCKED | Full COPRA posterior/cross-depth covariance unavailable; Phase-7 90% interval coverage is only 5.8–57.2% (mean 30.3%) across 54 synthetic scenarios. |
+| W08 | Pseudoproxy and external comparison | IN_PROGRESS | 54 controlled synthetic scenarios completed; 4 regional comparators registered, but no eligible like-for-like numerical comparison completed. |
+| W09 | Archaeological evidence integration | IN_PROGRESS | Case11/18 inventories preserve target-site gaps; 8 literature records include 3 separate regional archaeobotanical sites. No Axsikent/Qanqa sample data are inferred. |
+| W10 | Bilingual UI, provenance display and Scientific Report | IN_PROGRESS | Case26 PDF and release-gate generation are now added to the scientific-validation workflow; awaiting fresh CI execution. |
+| W11 | Scientific acceptance and release gate | BLOCKED | Case14–16 reports 0 scientifically validated models; scientific release remains BLOCKED. |
 
 ## Checkpoint log
 
@@ -58,3 +58,20 @@ Do not rewrite or delete original source data. Preserve missingness. Keep measur
 ## Completion rule
 
 Update this file after every checkpoint with commit SHA, files changed, tests run and outcomes, unresolved blockers, and whether the change is software-only or has scientific evidence. The final PR must target `main` and contain the entire validated workstream history.
+
+### 2026-12-14 — Full scientific-validation workflow completed on integration checkpoint
+- Branch commit tested: `17835c3985b0eefa420ec7734fb56542d567a747`.
+- Full GitHub Actions scientific-validation workflow succeeded: https://github.com/assafnurbek-sketch/uzpaleoclim/actions/runs/49406782812
+- Unit/regression suite: 469 tests passed; Ruff/lint and all workflow stages succeeded.
+- Phase-1 data audit artifact: 122 tracked data files, approximately 201 MB; 0 parse errors and 0 structurally unverified files, but 7 dataset-registry paths have no matching file. Six ERA5 annual CSVs each contain 76 rows (1950–2025); no safe daily ERA5 cache was found by the audit.
+- Site inventory: 220 legacy site records lack region, geo_unit and period bounds; canonical site records retain candidate regions but membership remains unverified. Five duplicate-name groups require identity review. Runtime loader blocks unverified region assignments; no region was inferred from site names.
+- Tree-ring inventory: 14 raw RWL files; 4 lack elevation metadata and 6 share coordinates. These are not treated as independent spatial sites without further identity review.
+- Existing speleothem chronology audit before the F11 extension: 10 datasets, 12,978 observations, 169 observations with reported marginal 2σ intervals (1.30%); F11 was not included in that Phase-6 aggregate. The current checkpoint extends the Phase-6 and chronology reports to include 3 F11 raw proxy series, expected aggregate 13 series / 18,964 observations / 268 exact-horizon marginal 2σ links. This extension must pass fresh CI before being accepted.
+- Formula registry: 48 formula/method families; 27 block scientific claims, 9 allow exploratory-only execution, 11 allow validation-only execution, 1 baseline-only. No formula status is promoted by this audit.
+- Calibration registry: 14 datasets remain blocked; scientifically calibrated model count remains 0.
+- Phase-3: raw-RWL sensitivity yielded 16 model attempts (2 provisional holdout-skill candidates, 10 without holdout skill, 4 insufficient overlap). PAGES2k yielded 13 proxy records / 26 models; 4 weak non-robust results and 0 provisional candidates. PAGES2k inputs are pre-standardized published TRSGI; the full-record standardization recipe is not reproducible from available metadata.
+- Phase-4: 42 model reports and 192 validation folds; 93 folds had positive climatology skill and 99 were non-positive. LOSO and LOPO were executed, but no model passed scientific acceptance.
+- Phase-7: 54 synthetic pseudoproxy scenarios; nominal 90% interval coverage ranged 5.8–57.2%, mean 30.3%; no scenario achieved nominal coverage. Current site-bootstrap intervals are not total reconstruction uncertainty.
+- Case11 report: selected period 300–400 CE; Axsikent/Qanqa sample-level archaeobotanical records are absent and no plant samples, counts or dates were invented. Modern climate context is separate from ancient evidence.
+- Case17–19 report: 4 regional comparators, numerical comparison not performed; 8 archaeobotanical literature records and 3 regional archaeobotanical sites; two site-level sample-count discrepancies remain unresolved.
+- Next checkpoint: integrate F11 exact/bracketed/outside chronology accounting into Phase-6 and Case19, generate the Case26 PDF/release-gate artifact from actual CI report inputs, then rerun the complete workflow.

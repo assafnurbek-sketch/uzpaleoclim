@@ -224,7 +224,7 @@ jobs:
             uzpac/api/calibration_validation.py uzpac/science/monte_carlo_uncertainty.py \
             tests/test_calibration_validation_report.py tests/test_monte_carlo_uncertainty.py \
             scripts/run_case11_archaeological_reporting.py tests/test_case11_archaeological_reporting.py \
-            scripts/run_case14_16_scientific_validation.py tests/test_case14_16_scientific_validation.py tests/test_speleothem_proxy_evidence.py scripts/build_speleothem_proxy_evidence.py tests/test_talisman_source_access_audit.py tests/test_talisman_f11_import.py scripts/audit_talisman_f11_source_access.py scripts/import_talisman_f11_sources.py
+            scripts/run_case14_16_scientific_validation.py tests/test_case14_16_scientific_validation.py tests/test_speleothem_proxy_evidence.py scripts/build_speleothem_proxy_evidence.py tests/test_talisman_source_access_audit.py tests/test_talisman_f11_import.py scripts/audit_talisman_f11_source_access.py scripts/import_talisman_f11_sources.py scripts/run_case17_19_evidence_closure.py tests/test_case17_19_evidence_closure.py scripts/build_uzpac_scientific_report_pdf.py tests/test_uzpac_scientific_report_pdf.py
 
       - name: Build Case 8 final integration manifest
         run: |
@@ -241,6 +241,28 @@ jobs:
         with:
           name: case11-archaeological-reproducible-report
           path: ${{ runner.temp }}/case11-archaeological-report
+          if-no-files-found: error
+          retention-days: 90
+      - name: Build Case 17–19 evidence closure for the Scientific Report
+        run: |
+          python scripts/run_case17_19_evidence_closure.py \
+            --output-dir "$RUNNER_TEMP/case17-19-evidence-closure"
+      - name: Build Case 26 UzPaC Scientific Report PDF and release gate
+        run: |
+          mkdir -p "$RUNNER_TEMP/case26-scientific-report"
+          python scripts/build_uzpac_scientific_report_pdf.py \
+            --case11-json "$RUNNER_TEMP/case11-archaeological-report/uzpac_analysis_report.json" \
+            --case14-16-json "$RUNNER_TEMP/case14-16-integrated-validation/case14_16_integrated_validation.json" \
+            --case17-json "$RUNNER_TEMP/case17-19-evidence-closure/case17_independent_comparison.json" \
+            --case18-json "$RUNNER_TEMP/case17-19-evidence-closure/case18_archaeological_evidence.json" \
+            --case19-json "$RUNNER_TEMP/case17-19-evidence-closure/case19_final_scientific_status.json" \
+            --f11-registry data/talisman_f11_archive_registry.json \
+            --output-pdf "$RUNNER_TEMP/case26-scientific-report/uzpac_scientific_report.pdf"
+      - name: Upload Case 26 scientific report and release gate
+        uses: actions/upload-artifact@v4
+        with:
+          name: case26-uzpac-scientific-report
+          path: ${{ runner.temp }}/case26-scientific-report
           if-no-files-found: error
           retention-days: 90
       - name: Upload Case 8 integration report and manifest
