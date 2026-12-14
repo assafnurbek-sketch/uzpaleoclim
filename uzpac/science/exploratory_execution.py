@@ -15,7 +15,7 @@ from typing import Any
 from uzpac.science.formula_policy import REGISTRY_PATH
 
 EXPLORATORY_ALLOWLIST = frozenset({
-    "ISO-005", "ISO-006", "SOIL-001", "AGRO-001", "AGRO-002",
+    "ISO-005", "ISO-006", "AGRO-001", "AGRO-002",
     "ML-001", "ML-002", "HOL-001", "AGRO-003", "TR-004",
 })
 IMPLEMENTED_FORMULAS = frozenset({

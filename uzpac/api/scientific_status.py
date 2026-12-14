@@ -182,45 +182,50 @@ def _dataset_review(
             "coverage", "temporal_resolution",
         ) if item.get(key) is not None
     }
+    age_column = item.get("age_column")
+    years_per_unit = item.get("years_per_unit")
+    clean_csv = next((
+        Path(path) for path in matches
+        if Path(path).suffix.casefold() == ".csv"
+        and Path(path).name == Path(raw_path).name
+    ), None)
+    if age_column and clean_csv is not None:
+        # The cleaned repository series standardizes its time column as age_bp;
+        # age_column records the corresponding column name in the published source.
+        age_range = _numeric_csv_range(clean_csv, "age_bp")
+        try:
+            if years_per_unit is not None:
+                scale = float(years_per_unit)
+            else:
+                declared_unit = str(item.get("time_unit", "")).casefold()
+                scale = 1000.0 if "ka" in declared_unit else (1.0 if "yr" in declared_unit or "year" in declared_unit else 0.0)
+            bp_reference = int(item.get("bp_reference_year", 1950))
+        except (TypeError, ValueError):
+            scale = 0.0
+            bp_reference = 1950
+        if age_range is not None and scale > 0:
+            min_age, max_age = age_range
+            astronomical_min = bp_reference - max_age * scale
+            astronomical_max = bp_reference - min_age * scale
+            period_fields.update({
+                "observed_age_min": min_age,
+                "observed_age_max": max_age,
+                "time_unit": item.get("time_unit", "NOT_RECORDED"),
+                "bp_reference_year": bp_reference,
+                "astronomical_year_min": astronomical_min,
+                "astronomical_year_max": astronomical_max,
+                "historical_calendar_range": {
+                    "older": _historical_year_label(astronomical_min),
+                    "younger": _historical_year_label(astronomical_max),
+                },
+                "calendar_convention": "Historical BCE/CE numbering; no year zero.",
+                "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
+                "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION",
+            })
     if not period_fields:
-        age_column = item.get("age_column")
-        years_per_unit = item.get("years_per_unit")
-        clean_csv = next((Path(path) for path in matches if Path(path).suffix.casefold() == ".csv" and Path(path).name == Path(raw_path).name), None)
-        if age_column and clean_csv is not None:
-            age_range = _numeric_csv_range(clean_csv, "age_bp")
-            try:
-                if years_per_unit is not None:
-                    scale = float(years_per_unit)
-                else:
-                    declared_unit = str(item.get("time_unit", "")).casefold()
-                    scale = 1000.0 if "ka" in declared_unit else (1.0 if "yr" in declared_unit or "year" in declared_unit else 0.0)
-                bp_reference = int(item.get("bp_reference_year", 1950))
-            except (TypeError, ValueError):
-                scale = 0.0
-                bp_reference = 1950
-            if age_range is not None and scale > 0:
-                min_age, max_age = age_range
-                astronomical_min = bp_reference - max_age * scale
-                astronomical_max = bp_reference - min_age * scale
-                period_fields = {
-                    "observed_age_min": min_age,
-                    "observed_age_max": max_age,
-                    "time_unit": item.get("time_unit", "NOT_RECORDED"),
-                    "bp_reference_year": bp_reference,
-                    "astronomical_year_min": astronomical_min,
-                    "astronomical_year_max": astronomical_max,
-                    "historical_calendar_range": {
-                        "older": _historical_year_label(astronomical_min),
-                        "younger": _historical_year_label(astronomical_max),
-                    },
-                    "calendar_convention": "Historical BCE/CE numbering; no year zero.",
-                    "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
-                    "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION",
-                }
-        if not period_fields:
-            period_fields = _period_from_file_audits(audit_rows) or {
-                "status": "PERIOD_NOT_DOCUMENTED_OR_DERIVABLE_FROM_INSPECTED_FILE"
-            }
+        period_fields = _period_from_file_audits(audit_rows) or {
+            "status": "PERIOD_NOT_DOCUMENTED_OR_DERIVABLE_FROM_INSPECTED_FILE"
+        }
 
     return {
         "dataset_id": item.get("dataset_id"),
