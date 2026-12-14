@@ -20,6 +20,26 @@ class DataAuditTests(unittest.TestCase):
         self.assertTrue(report["dataset_file_audit"])
         self.assertTrue(report["warnings"])
 
+    def test_ks08_6_registry_records_transcription_and_missing_chronology_evidence(self):
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root / "data" / "dataset_registry.json").read_text(encoding="utf-8"))
+        records = {item["dataset_id"]: item for item in registry["datasets"]}
+        for dataset_id, isotope_column in (
+            ("UZPAC-KS08-6-D18O", "d18OcarbVPDB"),
+            ("UZPAC-KS08-6-D13C", "d13CcarbVPDB"),
+        ):
+            with self.subTest(dataset=dataset_id):
+                item = records[dataset_id]
+                self.assertEqual(item["rows"], 46)
+                self.assertEqual(item["isotope_column"], isotope_column)
+                self.assertEqual(item["source_representation"], "TRANSCRIBED_FROM_NOAA_ARCHIVE")
+                self.assertEqual(item["source_value_match_status"], "EXACT_MATCH_TO_LOCAL_TRANSCRIPTION_NOT_INDEPENDENT_NOAA_BYTE_MATCH")
+                self.assertIsNone(item["age_uncertainty_column"])
+                self.assertTrue(any("dated-horizon table" in issue for issue in item["known_issues"]))
+
     def test_scientific_data_schemas_are_valid_json_and_define_required_fields(self):
         import json
         from pathlib import Path
