@@ -39,7 +39,7 @@ class TalismanF11RegistryTests(unittest.TestCase):
         entry = next(item for item in registry["datasets"]
                      if item["dataset_id"] == "UZPAC-TALISMAN-F11-2024")
         self.assertEqual(entry["path"], "data/talisman_f11_archive_registry.json")
-        self.assertIn("NOT_ESTABLISHED", " ".join(entry["known_issues"]))
+        self.assertTrue(any("no direct archaeological-site association is established" in issue for issue in entry["known_issues"]))
 
 
 if __name__ == "__main__":
