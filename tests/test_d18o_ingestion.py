@@ -71,25 +71,57 @@ class D18OIngestionTests(unittest.TestCase):
     def test_repository_clean_series_match_their_noaa_sources(self):
         repository_root = Path(__file__).resolve().parents[1]
         report = audit_all(repository_root)
-        self.assertEqual(len(report['datasets']), 4)
+        self.assertEqual(len(report['datasets']), 5)
         for dataset in report['datasets']:
             statuses = {item['name']: item['status'] for item in dataset['checks']}
             with self.subTest(source=dataset['source']['source_id']):
                 self.assertEqual(statuses['age_units'], 'PASS')
-                self.assertEqual(statuses['clean_to_noaa_match'], 'PASS')
                 self.assertGreater(dataset['observation_count'], 0)
+                if dataset['source']['clean_path']:
+                    self.assertEqual(statuses['clean_to_noaa_match'], 'PASS')
+                else:
+                    self.assertEqual(statuses['raw_observation_rows'], 'PASS')
+                    self.assertEqual(statuses['age_uncertainty'], 'NOT VERIFIED')
 
     def test_repository_clean_d13c_series_match_their_noaa_sources(self):
         repository_root = Path(__file__).resolve().parents[1]
         report = audit_d13c_all(repository_root)
-        self.assertEqual(len(D13C_SOURCES), 4)
-        self.assertEqual(len(report["datasets"]), 4)
+        self.assertEqual(len(D13C_SOURCES), 5)
+        self.assertEqual(len(report["datasets"]), 5)
         for dataset in report["datasets"]:
             statuses = {item["name"]: item["status"] for item in dataset["checks"]}
             with self.subTest(source=dataset["source"]["source_id"]):
                 self.assertEqual(statuses["age_units"], "PASS")
-                self.assertEqual(statuses["clean_to_noaa_match"], "PASS")
                 self.assertGreater(dataset["observation_count"], 0)
+                if dataset["source"]["clean_path"]:
+                    self.assertEqual(statuses["clean_to_noaa_match"], "PASS")
+                else:
+                    self.assertEqual(statuses["raw_observation_rows"], "PASS")
+                    self.assertEqual(statuses["age_uncertainty"], "NOT VERIFIED")
+
+    def test_ks08_6_raw_only_series_are_included_without_invented_uncertainty(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        d18o = next(
+            item for item in audit_all(repository_root)["datasets"]
+            if item["source"]["source_id"] == "KESANG_KS08_6_D18O"
+        )
+        d13c = next(
+            item for item in audit_d13c_all(repository_root)["datasets"]
+            if item["source"]["source_id"] == "KESANG_KS08_6_D13C"
+        )
+        for dataset in (d18o, d13c):
+            self.assertEqual(dataset["observation_count"], 46)
+            self.assertEqual(dataset["source"]["reported_u_th_horizon_count"], 4)
+            self.assertEqual(
+                dataset["source"]["age_model_method_status"],
+                "PUBLISHED_LINEAR_INTERPOLATION_BETWEEN_FOUR_230TH_HORIZONS",
+            )
+            self.assertEqual(dataset["source"]["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
+            self.assertTrue(all(item["age_uncertainty"] is None for item in dataset["observations"]))
+            self.assertTrue(all(
+                item["source_match_status"] == "RAW_SOURCE_ONLY_NO_CLEAN_DERIVATIVE"
+                for item in dataset["observations"]
+            ))
 
     def test_audit_command_renders_a_report_from_real_repository_data(self):
         import importlib.util
