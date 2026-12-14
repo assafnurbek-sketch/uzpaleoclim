@@ -2652,7 +2652,7 @@ function detectAndRenderAnomalies(data) {
       const mRow = findMlByYear(minWRow.year_CE);
       anomalies.push({
         type: isEn ? "Unexpected Cold Winter" : "Kutilmagan Sovuq Qish",
-        year: `${minWRow.year_CE} CE`,
+        year: reportCalendarYear(minWRow),
         detail: isEn
           ? `Winter min reached ${minWRow.Qish_min}°C (season mean ${wM.toFixed(1)}°C).`
           : `Qish minimal harorati ${minWRow.Qish_min}°C ga tushgan (davr o‘rtachasi ${wM.toFixed(1)}°C).`,
@@ -2671,7 +2671,7 @@ function detectAndRenderAnomalies(data) {
       const mRow = findMlByYear(maxYRow.year_CE);
       anomalies.push({
         type: isEn ? "Extreme Hot Summer" : "Anomal Issiq Yoz",
-        year: `${maxYRow.year_CE} CE`,
+        year: reportCalendarYear(maxYRow),
         detail: isEn
           ? `Summer max reached ${maxYRow.Yoz_max}°C (season mean ${yM.toFixed(1)}°C).`
           : `Yoz maksimal harorati ${maxYRow.Yoz_max}°C ga yetgan (davr o‘rtachasi ${yM.toFixed(1)}°C).`,
@@ -2692,7 +2692,7 @@ function detectAndRenderAnomalies(data) {
   if (pS > 0.2 && dryRow.Ensemble_P_mm <= pM - 0.9 * pS) {
     anomalies.push({
       type: isEn ? "Dry Precipitation Anomaly" : "Qurg‘oqchil Yog‘in Anomaliyasi",
-      year: `${dryRow.year_CE} CE`,
+      year: reportCalendarYear(dryRow),
       detail: isEn
         ? `Precipitation dropped to ${dryRow.Ensemble_P_mm.toFixed(1)} mm vs ${pM.toFixed(1)} mm mean.`
         : `Yog‘ingarchilik ${dryRow.Ensemble_P_mm.toFixed(1)} mm gacha pasaygan (o‘rtacha ${pM.toFixed(1)} mm).`,
@@ -2706,7 +2706,7 @@ function detectAndRenderAnomalies(data) {
   if (pS > 0.2 && wetRow.Ensemble_P_mm >= pM + 0.9 * pS) {
     anomalies.push({
       type: isEn ? "High Moisture Anomaly" : "Yuqori Namlik Anomaliyasi",
-      year: `${wetRow.year_CE} CE`,
+      year: reportCalendarYear(wetRow),
       detail: isEn
         ? `Precipitation rose to ${wetRow.Ensemble_P_mm.toFixed(1)} mm vs ${pM.toFixed(1)} mm mean.`
         : `Yog‘ingarchilik ${wetRow.Ensemble_P_mm.toFixed(1)} mm gacha ko‘tarilgan (o‘rtacha ${pM.toFixed(1)} mm).`,
@@ -2724,7 +2724,7 @@ function detectAndRenderAnomalies(data) {
   if (qS > 0.5 && lowQRow.River_Q_m3s <= qM - 0.9 * qS) {
     anomalies.push({
       type: isEn ? "Low River Discharge" : "Daryo Oqimining Keskin Kamayishi",
-      year: `${lowQRow.year_CE} CE`,
+      year: reportCalendarYear(lowQRow),
       detail: isEn
         ? `River flow fell to ${lowQRow.River_Q_m3s.toFixed(1)} m³/s vs ${qM.toFixed(1)} m³/s mean.`
         : `Daryo oqimi ${lowQRow.River_Q_m3s.toFixed(1)} m³/s gacha kamaygan (o‘rtacha ${qM.toFixed(1)} m³/s).`,
@@ -2740,7 +2740,7 @@ function detectAndRenderAnomalies(data) {
   if (uncRow.Uncertainty_C > 0.35) {
     anomalies.push({
       type: isEn ? "High ML Spread (±σ)" : "ML Ansamblda Yuqori Noaniqlik (±σ)",
-      year: `${uncRow.year_CE} CE`,
+      year: reportCalendarYear(uncRow),
       detail: isEn
         ? `Ensemble spread reached ±${uncRow.Uncertainty_C.toFixed(2)}°C (RF/GBR/GPR dispersion).`
         : `Model tafovuti ±${uncRow.Uncertainty_C.toFixed(2)}°C ga yetgan (RF, GBR va GPR algoritmlari farqi).`,
@@ -2787,7 +2787,7 @@ function refreshExportPanel() {
   const hasBot = !!(hasSite && botText && !botText.includes("Avval tahlil natijalarini hisoblang"));
 
   const st1 = hasSite
-    ? (isEn ? `Site Analysis: Ready (${lastAnalysisData.label}, ${lastAnalysisData.start}–${lastAnalysisData.end} CE)` : `Yakka yodgorlik tahlili: Tayyor (${lastAnalysisData.label}, ${lastAnalysisData.start}–${lastAnalysisData.end} CE)`)
+    ? (isEn ? `Site Analysis: Ready (${lastAnalysisData.label}, ${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})` : `Yakka yodgorlik tahlili: Tayyor (${lastAnalysisData.label}, ${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})`)
     : (isEn ? "Site Analysis: Not run yet" : "Yakka yodgorlik tahlili: Hali bajarilmagan");
 
   const st2 = hasCmp
@@ -2885,7 +2885,7 @@ function exportAllResultsPdf() {
 
     const mlRows = ml.map(r => `
       <tr>
-        <td>${r.year_CE} CE</td>
+        <td>${reportCalendarYear(r)}</td>
         <td>${r.RF_T_C.toFixed(2)}°C</td>
         <td>${r.GBR_T_C.toFixed(2)}°C</td>
         <td>${r.GPR_T_C.toFixed(2)}°C</td>
@@ -2899,7 +2899,7 @@ function exportAllResultsPdf() {
 
     const snRows = sn.map(r => `
       <tr>
-        <td>${r.year_CE} CE</td>
+        <td>${reportCalendarYear(r)}</td>
         <td>${r.Qish_min}° / ${r.Qish_mean}° / ${r.Qish_max}°</td>
         <td>${r.Bahor_min}° / ${r.Bahor_mean}° / ${r.Bahor_max}°</td>
         <td>${r.Yoz_min}° / ${r.Yoz_mean}° / ${r.Yoz_max}°</td>
@@ -2908,17 +2908,17 @@ function exportAllResultsPdf() {
     `).join("");
 
     siteBlock = `
-      <h2>1. ${translateSiteName(lastAnalysisData.label)} (${lastAnalysisData.start}–${lastAnalysisData.end} CE)</h2>
+      <h2>1. ${translateSiteName(lastAnalysisData.label)} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})</h2>
       <p><b>${isEn ? "Coordinates:" : "Koordinatalar:"}</b> ${lastAnalysisData.lat}°N, ${lastAnalysisData.lon}°E |
       <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
       <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
       <table>
-        <thead><tr><th>CE</th><th>Random Forest T</th><th>Gradient Boosting T</th><th>Gaussian Process T</th><th>Ensemble T (±σ)</th><th>Feels-Like T</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
+        <thead><tr><th>${isEn ? "Calendar year" : "Kalendar yil"}</th><th>Random Forest T</th><th>Gradient Boosting T</th><th>Gaussian Process T</th><th>Ensemble T (±σ)</th><th>Feels-Like T</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
         <tbody>${mlRows}</tbody>
       </table>
       <h3>${isEn ? "4-Season Extremes (Min / Mean / Max °C)" : "4 Fasl Ekstremumlari (Min / O‘rt / Max °C)"}</h3>
       <table>
-        <thead><tr><th>CE</th><th>${isEn ? "Winter" : "Qish"}</th><th>${isEn ? "Spring" : "Bahor"}</th><th>${isEn ? "Summer" : "Yoz"}</th><th>${isEn ? "Autumn" : "Kuz"}</th></tr></thead>
+        <thead><tr><th>${isEn ? "Calendar year" : "Kalendar yil"}</th><th>${isEn ? "Winter" : "Qish"}</th><th>${isEn ? "Spring" : "Bahor"}</th><th>${isEn ? "Summer" : "Yoz"}</th><th>${isEn ? "Autumn" : "Kuz"}</th></tr></thead>
         <tbody>${snRows}</tbody>
       </table>
     `;
@@ -2946,7 +2946,7 @@ function exportAllResultsPdf() {
     const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteId, series]) =>
       (series.years || []).map((year, i) => `
         <tr>
-          <td>${translateSiteName(series.name || siteId)}</td><td>${year} CE</td>
+          <td>${translateSiteName(series.name || siteId)}</td><td>${reportCalendarYear(year)}</td>
           <td>${series.T?.[i] ?? "—"}°C</td>
           <td>${series.Feels?.[i] ?? "—"}°C</td>
           <td>${series.P?.[i] ?? "—"} mm</td>
@@ -3010,7 +3010,7 @@ function exportAllResultsPdf() {
       : `<p>${isEn ? "No comparative chart data were available at export time." : "Eksport vaqtida solishtirma diagramma ma’lumotlari mavjud emas edi."}</p>`;
 
     cmpBlock = `
-      <h2>2. ${isEn ? "Cross-Oasis Comparison" : "Vohalararo Qiyosiy Tahlil"} (${lastCompareData.start}–${lastCompareData.end} CE)</h2>
+      <h2>2. ${isEn ? "Cross-Oasis Comparison" : "Vohalararo Qiyosiy Tahlil"} (${reportPeriodLabel(lastCompareData.start, lastCompareData.end)})</h2>
       <p>${isEn ? "Source files:" : "Natijalarning manba fayllari:"}
         <a href="/download?file=${encodeURIComponent(lastCompareData.csv || "")}">${isEn ? "Download comparison CSV" : "Solishtirma CSV faylini yuklab olish"}</a> |
         <a href="/download?file=${encodeURIComponent(lastCompareData.html || "")}" target="_blank">${isEn ? "Open comparison HTML report" : "Solishtirma HTML hisobotini ochish"}</a>
@@ -3038,7 +3038,7 @@ function exportAllResultsPdf() {
       <p>${isEn ? "Values are the same annual series used to draw the two selected comparison charts." : "Qiymatlar tanlangan ikkita solishtirma diagrammani chizishda ishlatilgan yillik qatorlarning o‘zidir."}</p>
       <table class="wide-table">
         <thead><tr>
-          <th>${isEn ? "Site" : "Yodgorlik"}</th><th>CE</th><th>T (°C)</th><th>${isEn ? "Feels-like T (°C)" : "His T (°C)"}</th>
+          <th>${isEn ? "Site" : "Yodgorlik"}</th><th>${isEn ? "Calendar year" : "Kalendar yil"}</th><th>T (°C)</th><th>${isEn ? "Feels-like T (°C)" : "His T (°C)"}</th>
           <th>${isEn ? "Precip. (mm)" : "Yog‘in (mm)"}</th><th>Q (m³/s)</th><th>${isEn ? "Winter min (°C)" : "Qish min (°C)"}</th>
           <th>${isEn ? "Spring mean (°C)" : "Bahor o‘rt (°C)"}</th><th>${isEn ? "Summer max (°C)" : "Yoz max (°C)"}</th>
           <th>${isEn ? "Autumn mean (°C)" : "Kuz o‘rt (°C)"}</th>
@@ -3098,11 +3098,12 @@ function exportAllResultsPdf() {
       <tbody>
         <tr><td>NOAA cave archives: TON-1, TON-2, KS06A-H, KS08-2-H, KS08-6; <code>scripts/build_speleothem_proxy_evidence.py</code></td><td>Published δ¹⁸O / δ¹³C proxy evidence for paleo interpretation; separate core/isotope series.</td><td>δ¹⁸O: precipitation-isotope, moisture-source and circulation signal. δ¹³C: local hydroecological signal. Neither is a direct °C or mm value; modern instrumental transfer calibration remains pending. The legacy cleaned CSV route is not used by the new proxy-evidence API.</td><td><a href="https://doi.org/10.1038/srep36975">Cheng et al. (2016)</a>; NOAA DOI <a href="https://doi.org/10.25921/73x9-kn53">10.25921/73x9-kn53</a></td></tr>
         <tr><td>ERA5 / Open-Meteo archive API; <code>data/era5_master_*.csv</code></td><td>1950–2025 annual calibration/training baseline: T, apparent T, precipitation, ET₀.</td><td>Reanalysis and derived aggregates, not direct measurements at the archaeological site.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land">Copernicus ERA5-Land</a></td></tr>
-        <tr><td>Seasonal cache: <code>data/era5_local_seasonal_*.json</code></td><td>Four-season temperature baseline.</td><td><b>Critical:</b> if cache is absent, current code creates a synthetic monthly 1951–1980 series. It must not be described as ERA5 observations.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">API documentation</a> (does not validate synthetic fallback).</td></tr>
-        <tr><td>GloFAS / Open-Meteo Flood API; <code>data/external_sources/glofas_*.json</code></td><td>Baseline river discharge used to scale modelled annual flow.</td><td>API/cache when available; on retrieval failure or empty data, code may substitute fixed 45.0 m³/s. Not a site measurement.</td><td><a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Flood API</a>; <a href="https://www.globalfloods.eu/">Copernicus GloFAS</a></td></tr>
+        <tr><td>Seasonal cache: <code>data/era5_local_seasonal_*.json</code></td><td>Four-season temperature context.</td><td>Current retrieval rejects cache files without a validated sidecar and propagates network failure; the tested retrieval path does not create a synthetic series. Legacy cached files are not verified observations and are under separate quarantine review.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <code>tests/test_seasonal_fallback.py</code>.</td></tr>
+        <tr><td>GloFAS / Open-Meteo Flood API; <code>data/external_sources/glofas_*.json</code></td><td>Modelled basin discharge context.</td><td>Current scientific input gates reject unverified legacy caches; missing verified data returns unavailable. The fixed 45.0 m³/s legacy substitution is not accepted. This is not a site gauge measurement.</td><td><a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Flood API</a>; <a href="https://www.globalfloods.eu/">Copernicus GloFAS</a>; <code>tests/test_scientific_fail_closed.py</code>.</td></tr>
         <tr><td>ISRIC SoilGrids API; <code>data/soilgrids_*.json</code></td><td>Modern soil property model predictions (SOC, clay, sand, pH).</td><td>Only source-specific MODELLED predictions are accepted. Legacy fallback and regional-standard caches are rejected; bonitet is disabled. Not ancient-soil evidence.</td><td><a href="https://rest.isric.org/">ISRIC SoilGrids REST API</a>; <a href="https://soilgrids.org/">SoilGrids</a></td></tr>
         <tr><td>Optional files: <code>data/kyrg_treering_master.csv</code>, <code>data/external_sources/guliya_ice_*.txt</code>, <code>data/external_sources/solar_tsi_*.txt</code></td><td>Tree-ring, Guliya ice-core and solar inputs, if files exist.</td><td>Optional local inputs; runtime presence and exact versions are not captured.</td><td><a href="https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring">NOAA ITRDB</a>; <a href="https://www.ncei.noaa.gov/access/paleo-search/study/14116">Guliya study record</a>; <a href="https://www.ncei.noaa.gov/products/paleoclimatology/solar-variability">NOAA Solar Variability</a></td></tr>
         <tr><td><code>NATURAL_FORCING</code> in <code>paleo_master_cli.py</code></td><td>Legacy 21-point forcing table retained for audit only.</td><td>Source rows, variable identity, units, chronology and uncertainty are unverified; runtime interpolation and temperature response are blocked.</td><td>Underlying source metadata not specified in repository.</td></tr>
+        <tr><td>Legacy generated files: <code>results/</code></td><td>Historical CSV/HTML/GeoJSON exports from prior pipeline versions.</td><td>Repository inventory snapshot (2026-12-14): 184 files; 92 filenames include 300–400 CE and 25 include negative-year ranges. Individual run manifests and complete input lineage were not found for this set. Treat as <b>UNVERIFIED_LEGACY_OUTPUT</b>, not as current scientific results.</td><td><code>results/README.md</code> and the dated repository inventory.</td></tr>
       </tbody>
     </table>
     <h3>${isEn ? "Processing and interpretation notes" : "Qayta ishlash va talqin qaydlari"}</h3>
@@ -3170,7 +3171,7 @@ function renderAnalysisData(data) {
 
   document.getElementById("mlTable").innerHTML = ml.map(r => `
     <tr>
-      <td><b>${r.year_CE} CE</b></td><td>${r.RF_T_C.toFixed(2)}°</td><td>${r.GBR_T_C.toFixed(2)}°</td><td>${r.GPR_T_C.toFixed(2)}°</td>
+      <td><b>${reportCalendarYear(r)}</b></td><td>${r.RF_T_C.toFixed(2)}°</td><td>${r.GBR_T_C.toFixed(2)}°</td><td>${r.GPR_T_C.toFixed(2)}°</td>
       <td style="background:#dcfce7;"><b>${r.Ensemble_T_C.toFixed(2)} ±${r.Uncertainty_C.toFixed(2)} °C</b></td>
       <td style="background:#fef3c7;"><b>${r.Ensemble_Feels_C.toFixed(2)} °C</b></td>
       <td><b>${r.Ensemble_P_mm.toFixed(1)} mm</b></td><td>${r.River_Q_m3s.toFixed(1)} m³/s</td>
@@ -3180,7 +3181,7 @@ function renderAnalysisData(data) {
 
   document.getElementById("seasonTable").innerHTML = sn.map(r => `
     <tr>
-      <td><b>${r.year_CE} CE</b></td>
+      <td><b>${reportCalendarYear(r)}</b></td>
       <td style="background:#eff6ff;">${r.Qish_min}° / <b>${r.Qish_mean}°</b> / ${r.Qish_max}° <small style="color:#64748b">(${extLbl} ${r.Qish_ext_min}°)</small></td>
       <td style="background:#f0fdf4;">${r.Bahor_min}° / <b>${r.Bahor_mean}°</b> / ${r.Bahor_max}°</td>
       <td style="background:#fef2f2;">${r.Yoz_min}° / <b>${r.Yoz_mean}°</b> / ${r.Yoz_max}° <small style="color:#64748b">(${extLbl} ${r.Yoz_ext_max}°)</small></td>
@@ -3517,6 +3518,20 @@ function formatCalendarYear(value) {
   const calendarYear = nearestCalendarAxisYear <= 0 ? 1 - nearestCalendarAxisYear : nearestCalendarAxisYear;
   const formatted = calendarYear.toLocaleString(currentLang === "en" ? "en-US" : "uz-UZ");
   return formatted + (nearestCalendarAxisYear <= 0 ? " BCE" : " CE");
+}
+
+function reportCalendarYear(value) {
+  if (value && typeof value === "object") {
+    const explicitLabel = value.calendar_year_label;
+    if (typeof explicitLabel === "string" && explicitLabel.trim()) return explicitLabel;
+    const axisYear = value.year_astronomical ?? value.year_CE ?? value.year;
+    return formatCalendarYear(axisYear);
+  }
+  return formatCalendarYear(value);
+}
+
+function reportPeriodLabel(start, end) {
+  return reportCalendarYear(start) + "–" + reportCalendarYear(end);
 }
 
 function speleothemPeriodQuery() {
@@ -4182,9 +4197,9 @@ function runFreeAiBot() {
       <div>
         <b>1. Fasllik harorat rejimi (Min / O‘rt / Max):</b>
         <ul style="margin:5px 0 6px 18px; padding:0;">
-          <li><b>Qish:</b> o‘rtacha <b>${wMeanAvg}°C</b> (diapazon: <b>${wMinAvg}°C .. ${wMaxAvg}°C</b>; eng sovuq qish: <b>${minWinter.year_CE} CE</b> da <b>${minWinter.Qish_min}°C</b>, davr oxirida qish min o‘zgarishi: <b>${Number(dWinter) >= 0 ? "+" : ""}${dWinter}°C</b>).</li>
+          <li><b>Qish:</b> o‘rtacha <b>${wMeanAvg}°C</b> (diapazon: <b>${wMinAvg}°C .. ${wMaxAvg}°C</b>; eng sovuq qish: <b>${reportCalendarYear(minWinter)}</b> da <b>${minWinter.Qish_min}°C</b>, davr oxirida qish min o‘zgarishi: <b>${Number(dWinter) >= 0 ? "+" : ""}${dWinter}°C</b>).</li>
           <li><b>Bahor:</b> o‘rtacha <b>${spMeanAvg}°C</b> (diapazon: <b>${spMinAvg}°C .. ${spMaxAvg}°C</b>).</li>
-          <li><b>Yoz:</b> o‘rtacha <b>${suMeanAvg}°C</b>, maksimal o‘rtacha <b>${suMaxAvg}°C</b> (diapazon: <b>${suMinAvg}°C .. ${suMaxAvg}°C</b>; eng issiq yoz: <b>${maxSummer.year_CE} CE</b> da <b>${maxSummer.Yoz_max}°C</b>, davr oxirida yoz max o‘zgarishi: <b>${Number(dSummer) >= 0 ? "+" : ""}${dSummer}°C</b>).</li>
+          <li><b>Yoz:</b> o‘rtacha <b>${suMeanAvg}°C</b>, maksimal o‘rtacha <b>${suMaxAvg}°C</b> (diapazon: <b>${suMinAvg}°C .. ${suMaxAvg}°C</b>; eng issiq yoz: <b>${reportCalendarYear(maxSummer)}</b> da <b>${maxSummer.Yoz_max}°C</b>, davr oxirida yoz max o‘zgarishi: <b>${Number(dSummer) >= 0 ? "+" : ""}${dSummer}°C</b>).</li>
           <li><b>Kuz:</b> o‘rtacha <b>${auMeanAvg}°C</b> (diapazon: <b>${auMinAvg}°C .. ${auMaxAvg}°C</b>).</li>
         </ul>
       </div>
@@ -4201,11 +4216,11 @@ function runFreeAiBot() {
   let focusSection = "";
   if (sn.length && (qRaw.includes("harorat") || qRaw.includes("issiq") || qRaw.includes("sovuq") || qRaw.includes("fasl") || qRaw.includes("qish") || qRaw.includes("yoz") || qRaw.includes("temp"))) {
     focusSection = `<div style="background:#fff7ed; border-left:4px solid #ea580c; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Fasllik harorat bo‘yicha maxsus tahlil:</b> Eng sovuq qish <b>${minWinter.year_CE} CE</b> (<b>${minWinter.Qish_min}°C</b>), eng issiq yoz <b>${maxSummer.year_CE} CE</b> (<b>${maxSummer.Yoz_max}°C</b>). Yillik bitta o‘rtacha o‘rniga fasllar kesimida baholash yozgi issiq va qishki sovuq ekstremumlarini aniq ajratadi.
+      <b>Fasllik harorat bo‘yicha maxsus tahlil:</b> Eng sovuq qish <b>${reportCalendarYear(minWinter)}</b> (<b>${minWinter.Qish_min}°C</b>), eng issiq yoz <b>${reportCalendarYear(maxSummer)}</b> (<b>${maxSummer.Yoz_max}°C</b>). Yillik bitta o‘rtacha o‘rniga fasllar kesimida baholash yozgi issiq va qishki sovuq ekstremumlarini aniq ajratadi.
     </div>`;
   } else if (qRaw.includes("yog") || qRaw.includes("daryo") || qRaw.includes("suv") || qRaw.includes("qurg")) {
     focusSection = `<div style="background:#eff6ff; border-left:4px solid #2563eb; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Namlik va gidrologiya tahlili:</b> Yog‘ingarchilik davr davomida <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b> ga o‘zgardi (eng nam yil: <b>${wetRow.year_CE} CE</b> — <b>${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil yil: <b>${dryRow.year_CE} CE</b> — <b>${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (o‘zgarish: <b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
+      <b>Namlik va gidrologiya tahlili:</b> Yog‘ingarchilik davr davomida <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b> ga o‘zgardi (eng nam yil: <b>${reportCalendarYear(wetRow)}</b> — <b>${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil yil: <b>${reportCalendarYear(dryRow)}</b> — <b>${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (o‘zgarish: <b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
     </div>`;
   } else if (qRaw.includes("ekin") || qRaw.includes("tuproq") || qRaw.includes("agro")) {
     focusSection = `<div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
@@ -4216,11 +4231,11 @@ function runFreeAiBot() {
   const mainAnalysisHtml = `
     <div style="background:#fff; border:1px solid #e2e8f0; border-left:4px solid #0f766e; padding:12px 14px; border-radius:8px; margin-bottom:12px;">
       <div style="font-size:14px; font-weight:700; color:#0f172a; margin-bottom:6px;">
-        ${cleanPlace} (${lastAnalysisData.start}–${lastAnalysisData.end} CE) — ${isEn ? "Seasonal Results Analysis" : "Fasllik Natijalar Tahlili"}
+        ${cleanPlace} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)}) — ${isEn ? "Seasonal Results Analysis" : "Fasllik Natijalar Tahlili"}
       </div>
       ${seasonalTempHtml}
       <div style="margin-top:6px;">
-        <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${wetRow.year_CE} CE, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${dryRow.year_CE} CE, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
+        <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${reportCalendarYear(wetRow)}, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${reportCalendarYear(dryRow)}, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
       </div>
       <div style="margin-top:6px;">
         <b>3. Tuproq, ekin va ML aniqligi:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.

@@ -1,0 +1,77 @@
+# Legacy generated results — inventory and use restrictions
+
+**Inventory snapshot:** 2026-12-14  
+**Scope:** tracked files under `results/` on the inspected `main` revision.
+
+## Inventory
+
+The directory contained 184 tracked files:
+
+| Format | Count |
+|---|---:|
+| CSV | 100 |
+| HTML | 79 |
+| GeoJSON | 4 |
+| JSON | 1 |
+
+Additional filename patterns:
+
+- 92 filenames include the period label `300_400_CE`.
+- 25 filenames include a negative-year range.
+- 10 files use the `MASTER_` prefix.
+- 64 files use the `SEASONAL_` prefix.
+- No per-file or directory-wide manifest/provenance file was found under `results/`.
+
+These counts describe filenames and file types, not scientific validity.
+
+## High-priority aggregate-series finding
+
+The tracked file `series_220_1900_2025.csv` was parsed as a quoted CSV on the inspected revision:
+
+- 16,720 rows across 220 site IDs; exactly 76 rows per site.
+- The actual year axis is **1950–2025**, despite the filename containing `1900_2025`.
+- 16,698 rows (99.87%) have `series_mode=synthesized_1900_2025`.
+- The remaining 22 rows have `series_mode=ml_top3_direct`: 8 for Axsikent, 8 for Qanqa and 6 for Siypantosh. “Direct” here identifies a legacy model-output mode, not a measured climate observation.
+- `geo_unit` is blank in all 16,720 rows.
+- The file has no row-level source ID, calibration record, uncertainty field or reproducible run manifest.
+
+**Use restriction:** do not use this file as a 1900–2025 observational climate dataset, a paleoclimate reconstruction, a calibration target, or ML training/validation data. Preserve it as an unverified legacy output pending lineage review.
+
+## Classification
+
+Unless an individual result is accompanied by a complete, independently reviewed run manifest, classify it as:
+
+`UNVERIFIED_LEGACY_OUTPUT`
+
+Examples inspected:
+
+- `MASTER_Axsikent_IV_asr_300_400_CE.csv` contains δ18O, δ13C, tree-ring, air temperature, feels-like temperature, precipitation, river discharge, aridity, crop and yield fields. The file has no row-level source, method-version, calibration, uncertainty, or run-provenance columns.
+- `SEASONAL_Axsikent_300_400_CE.csv` contains seasonal summary values but no source or run manifest.
+- `complete_uzb_climate_ai_report.html` combines instrumental-period values with 2050–2100 scenario projections. The associated projection CSV contains predicted δ18O, temperature and precipitation values without a validated proxy-specific transfer function or calibrated uncertainty.
+- `uzb_calibrated_temp_precip_2100.csv` is a legacy scenario output, not an independently validated forecast.
+
+The presence of plausible-looking numbers, a site name, or a historical period in a filename does not establish that the values are observations or validated reconstructions.
+
+## Use restrictions
+
+Until each result is reconciled to its source inputs and calculation version:
+
+1. Do not present these files as measured archaeological-site climate observations.
+2. Do not use them as calibration targets or ML training data.
+3. Do not use them as independent validation evidence.
+4. Do not cite their numerical values as paleoclimate reconstructions.
+5. Do not merge them into the current proxy evidence product.
+
+A result may be reclassified only after a reproducible manifest records at minimum:
+
+- input dataset IDs, source URLs/DOIs, local file hashes and retrieval/version metadata;
+- site ID, coordinate provenance, grid cell and spatial resolution where relevant;
+- selected calendar period and explicit BCE/CE convention;
+- formula/model IDs and versions, parameters and code commit SHA;
+- units, transformations, missing-data treatment and any interpolation;
+- uncertainty and validation results, including baseline comparisons;
+- a clear status separating observation, descriptive proxy evidence, exploratory output and validated reconstruction.
+
+## Preservation
+
+This inventory does not delete or move any result file. Existing files remain in Git history and in the repository. Any future quarantine or reactivation should be performed in a separate reviewable branch after checking references and user-facing dependencies.
