@@ -163,13 +163,6 @@ class RenderRouteRegressionTests(unittest.TestCase):
             payload["speleothem_proxy_evidence"]["total_source_observations"], 18964
         )
 
-    def test_run_all_reuses_speleothem_summary_without_duplicate_archive_request(self):
-        self.assertIn(
-            "renderSpeleothemProxySummary(data.speleothem_proxy_evidence || {});",
-            app_web.HTML_PAGE,
-        )
-        self.assertNotIn("await analyzeSpeleothemProxyEvidence();", app_web.HTML_PAGE)
-
     def test_analysis_apis_reject_missing_period_instead_of_using_a_default(self):
         for path in ("/api/data_analysis", "/api/oasis_comparison"):
             handler = FakeHandler(path)
@@ -194,7 +187,8 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn('parseYear("end", "endEra")', app_web.HTML_PAGE)
         self.assertIn("const period = selectedCalendarPeriod();", app_web.HTML_PAGE)
         self.assertIn("return new URLSearchParams({start: String(period.start), end: String(period.end)});", app_web.HTML_PAGE)
-        self.assertIn('await analyzeSpeleothemProxyEvidence();', app_web.HTML_PAGE)
+        self.assertIn("renderSpeleothemProxySummary(data.speleothem_proxy_evidence || {});", app_web.HTML_PAGE)
+        self.assertNotIn("await analyzeSpeleothemProxyEvidence();", app_web.HTML_PAGE)
 
     def test_regional_evidence_is_separated_by_requested_period(self):
         handler = FakeHandler("/api/oasis_comparison?start=1998&end=2014")
