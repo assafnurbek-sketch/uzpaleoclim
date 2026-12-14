@@ -346,21 +346,37 @@ def build_historical_climate_anomalies(
 
 
 def historical_anomalies_csv(result: dict[str, Any]) -> str:
+    """Export anomaly rows with repeatable site, coordinate, grid and source provenance."""
+    provenance_fields = [
+        "site_id", "site_name", "latitude", "longitude",
+        "coordinate_source", "coordinate_status", "coordinate_precision_m",
+        "requested_latitude", "requested_longitude",
+        "era5_grid_latitude", "era5_grid_longitude", "grid_selection",
+        "climate_source", "climate_model", "source_url", "source_doi",
+        "requested_start_year", "requested_end_year",
+        "baseline_start_year", "baseline_end_year",
+        "generated_at", "software_version",
+    ]
     fields = [
         "record_type", "year", "month", "season", "temperature_mean_c",
         "temperature_anomaly_c", "precipitation_sum_mm",
         "precipitation_anomaly_mm", "precipitation_anomaly_percent",
         "TXx_c", "TNn_c", "Rx1day_mm", "Rx5day_mm", "CDD_days", "CWD_days",
         "R95p_mm", "R95p_wetday_threshold_mm",
+        *provenance_fields,
     ]
+    metadata = dict(result.get("csv_provenance") or {})
+    metadata = {field: metadata.get(field) for field in provenance_fields}
     stream = io.StringIO(newline="")
     writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
     writer.writeheader()
+    # Keep metadata available even if a future valid query returns no aggregate rows.
+    writer.writerow({"record_type": "metadata", **metadata})
     for category in ("monthly", "seasonal", "annual", "extremes"):
         for record in result.get(category, []):
             row = dict(record)
             row["record_type"] = category
             if "season_year" in row:
                 row["year"] = row.pop("season_year")
-            writer.writerow(row)
+            writer.writerow({**row, **metadata})
     return stream.getvalue()
