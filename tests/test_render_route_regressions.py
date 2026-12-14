@@ -366,6 +366,15 @@ class RenderRouteRegressionTests(unittest.TestCase):
         pdf = app_web.HTML_PAGE[start:start + 30000]
         self.assertIn("reportCalendarYear(r)", pdf)
         self.assertIn("reportCalendarYear(year)", pdf)
+        self.assertIn("function reportCalendarYear(value)", app_web.HTML_PAGE)
+        self.assertIn("function reportPeriodLabel(start, end)", app_web.HTML_PAGE)
+        self.assertLess(
+            app_web.HTML_PAGE.index("function reportPeriodLabel(start, end)"),
+            app_web.HTML_PAGE.index("reportPeriodLabel(lastAnalysisData.start"),
+        )
+        self.assertNotIn("const reportPeriodLabel", pdf)
+        self.assertNotIn("${wetRow.year_CE} CE", app_web.HTML_PAGE)
+        self.assertNotIn("${minWinter.year_CE} CE", app_web.HTML_PAGE)
         self.assertIn(
             "reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)", pdf
         )
