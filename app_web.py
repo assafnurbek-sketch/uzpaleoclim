@@ -3490,8 +3490,8 @@ function selectedCalendarPeriod() {
     const year = Number(raw);
     if (!raw || !Number.isSafeInteger(year) || year < 1 || year > 200001) {
       throw new Error(currentLang === "en"
-        ? "Enter a whole calendar year from 1 to 10001; year zero is not used."
-        : "Yilni 1 dan 10001 gacha butun son bilan kiriting; 0-yil ishlatilmaydi.");
+        ? "Enter a whole calendar year from 1 to 200001; year zero is not used."
+        : "Yilni 1 dan 200001 gacha butun son bilan kiriting; 0-yil ishlatilmaydi.");
     }
     return era === "BCE" ? 1 - year : year;
   };
