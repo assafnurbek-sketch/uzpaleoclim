@@ -35,7 +35,7 @@ class RegionalProxyCalculationTests(unittest.TestCase):
 
     def test_calculates_selected_period_anomalies_per_independent_series(self):
         result = build_regional_proxy_calculation(
-            "fergana_valley", 900, 1100, self.records, [], {"fergana_valley"}
+            "fergana_valley", 900, 1200, self.records, [], {"fergana_valley"}
         )
         self.assertEqual(result["counts"]["source_observations_in_period"], 3)
         self.assertEqual(result["counts"]["independent_series_in_period"], 2)
@@ -72,7 +72,7 @@ class RegionalProxyCalculationTests(unittest.TestCase):
             },
         ]
         result = build_regional_proxy_calculation(
-            "fergana_valley", 900, 1100, self.records, assignments, {"fergana_valley"}
+            "fergana_valley", 900, 1200, self.records, assignments, {"fergana_valley"}
         )
         self.assertEqual(len(result["regional_series"]), 1)
         self.assertEqual(result["regional_series"][0]["site_id"], "KESANG")
