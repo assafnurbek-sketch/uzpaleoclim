@@ -15,6 +15,17 @@ def _chronology_age_column(spec: Any) -> str:
     return "age_corr_kaBP1950" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
 
 
+def _same_age_in_source_units(source_age: Any, clean_age: Any) -> bool:
+    """Match clean rows to NOAA observations before converting ka BP to years BP."""
+    source_value = _finite_number(source_age)
+    clean_value = _finite_number(clean_age)
+    return (
+        source_value is not None
+        and clean_value is not None
+        and round(source_value, 9) == round(clean_value, 9)
+    )
+
+
 def run(root: Path) -> dict[str, Any]:
     results = []
     for spec in (*SOURCES, *D13C_SOURCES):
@@ -35,9 +46,8 @@ def run(root: Path) -> dict[str, Any]:
             age, value = _finite_number(row.get("age_bp")), _finite_number(row.get("proxy_val"))
             if age is None or value is None: continue
             candidates = [r for r in raw
-                if _finite_number(r.get(spec.age_column)) is not None
+                if _same_age_in_source_units(r.get(spec.age_column), age)
                 and _finite_number(r.get(spec.isotope_column)) is not None
-                and round(_finite_number(r.get(spec.age_column))*spec.years_per_age_unit, 9) == round(age, 9)
                 and round(_finite_number(r.get(spec.isotope_column)), 9) == round(value, 9)]
             if len(candidates) == 1:
                 depth = _finite_number(candidates[0].get("depth_mm"))
