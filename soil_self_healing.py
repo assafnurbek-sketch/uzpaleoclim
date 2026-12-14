@@ -19,7 +19,7 @@ def _load_cache(provenance=None):
         if provenance is not None:
             provenance.record(
                 "cache",
-                dataset_id="soilgrids_bonitet",
+                dataset_id="UZPAC-SOIL",
                 provenance_class="UNKNOWN",
                 source_kind="local_cache",
                 file_path=CACHE_FILE,
@@ -38,7 +38,7 @@ def _load_cache(provenance=None):
             if provenance is not None:
                 provenance.record(
                     "cache",
-                    dataset_id="soilgrids_bonitet",
+                    dataset_id="UZPAC-SOIL",
                     provenance_class="UNAVAILABLE",
                     source_kind="local_cache",
                     file_path=CACHE_FILE,
@@ -52,7 +52,7 @@ def _load_cache(provenance=None):
         if provenance is not None:
             provenance.record(
                 "cache",
-                dataset_id="soilgrids_bonitet",
+                dataset_id="UZPAC-SOIL",
                 provenance_class="UNKNOWN",
                 source_kind="local_cache",
                 file_path=CACHE_FILE,
@@ -70,7 +70,7 @@ def _load_cache(provenance=None):
         if provenance is not None:
             provenance.record(
                 "cache",
-                dataset_id="soilgrids_bonitet",
+                dataset_id="UZPAC-SOIL",
                 provenance_class="UNAVAILABLE",
                 source_kind="local_cache",
                 file_path=CACHE_FILE,
@@ -89,7 +89,7 @@ def _load_cache(provenance=None):
         if provenance is not None:
             provenance.record(
                 "cache",
-                dataset_id="soilgrids_bonitet",
+                dataset_id="UZPAC-SOIL",
                 provenance_class="UNAVAILABLE",
                 source_kind="local_cache",
                 file_path=CACHE_FILE,
@@ -110,7 +110,7 @@ def _save_cache(cache, provenance=None):
         if provenance is not None:
             provenance.record(
                 "cache",
-                dataset_id="soilgrids_bonitet",
+                dataset_id="UZPAC-SOIL",
                 provenance_class="UNKNOWN",
                 source_kind="local_cache",
                 file_path=CACHE_FILE,
@@ -127,7 +127,7 @@ def _save_cache(cache, provenance=None):
         if provenance is not None:
             provenance.record(
                 "cache",
-                dataset_id="soilgrids_bonitet",
+                dataset_id="UZPAC-SOIL",
                 provenance_class="UNAVAILABLE",
                 source_kind="local_cache",
                 file_path=CACHE_FILE,
@@ -216,7 +216,7 @@ def _background_heal(key, lat, lon, provenance=None):
             failure_reason = f"SoilGrids javobi olindi, ammo keshni yozib bo'lmadi: {exc}"
 
         audit.record_source(
-            "soilgrids_bonitet",
+            "UZPAC-SOIL",
             provenance_class="MODELLED" if (
                 res.get("source") == "ISRIC_SoilGrids_v2" and not res.get("is_fallback")
             ) else "UNKNOWN",
@@ -237,13 +237,13 @@ def _background_heal(key, lat, lon, provenance=None):
         )
     else:
         audit.record_missing(
-            "soilgrids_bonitet",
+            "UZPAC-SOIL",
             reason=failure_reason,
         )
 
     audit.record(
         "cache_update",
-        dataset_id="soilgrids_bonitet",
+        dataset_id="UZPAC-SOIL",
         provenance_class="MODELLED" if cache_updated else "UNAVAILABLE",
         source_kind="local_cache",
         file_path=CACHE_FILE if cache_updated else None,
@@ -340,7 +340,6 @@ if __name__ == "__main__":
         ("Poykent", 39.58, 64.01),
     ]
     for name, la, lo in test_sites:
-        sc = get_soilgrids_profile(la, lo)
-        c = _load_cache().get(f"{la:.3f}_{lo:.3f}", {})
-        print(f"  ✓ {name:12s}: Bonitet = {sc} / 100 | Manba: {c.get('source')} | Gumus(SOC)={c.get('soc')} g/kg, Loy={c.get('clay')}%, pH={c.get('ph')}")
+        profile = get_soilgrids_properties(la, lo)
+        print(f"  {name:12s}: SoilGrids model prediction = {profile if profile else 'UNAVAILABLE'}; ancient-soil inference and bonitet score are disabled.")
 
