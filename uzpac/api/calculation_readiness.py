@@ -112,15 +112,47 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
     ages: list[float] = []
     values: list[float] = []
     period_values: list[float] = []
+    value_column_used = None
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream)
+            # NOAA text exports contain comment metadata before a tab-delimited
+            # table; cleaned repository CSVs contain ordinary comma-delimited rows.
+            data_lines = [
+                line for line in stream
+                if line.strip() and not line.lstrip().startswith("#")
+            ]
+            if not data_lines:
+                return None
+            delimiter = "\t" if "\t" in data_lines[0] else ","
+            reader = csv.DictReader(data_lines, delimiter=delimiter)
             fields = set(reader.fieldnames or [])
-            age_column = next((name for name in ("age_bp", "age_calBP", "age_calkaBP", "age") if name in fields), None)
-            value_column = next((name for name in ("proxy_val", "d18OcarbVPDB", "d13CcarbVPDB", "value") if name in fields), None)
+            age_candidates = (
+                registered_age_column,
+                "age_bp",
+                "age_calBP",
+                "age_calkaBP",
+                "age",
+            )
+            age_column = next(
+                (name for name in age_candidates if isinstance(name, str) and name in fields),
+                None,
+            )
+            registered_value_column = item.get("isotope_column")
+            value_candidates = (
+                registered_value_column,
+                "proxy_val",
+                "d18OcarbVPDB",
+                "d13CcarbVPDB",
+                "value",
+            )
+            value_column = next(
+                (name for name in value_candidates if isinstance(name, str) and name in fields),
+                None,
+            )
             if not age_column or not value_column:
                 return None
             age_column_used = age_column
+            value_column_used = value_column
             for row in reader:
                 try:
                     age = float(row[age_column])
@@ -157,6 +189,11 @@ def _proxy_statistics(item: dict, start_ce: int, end_ce: int) -> dict | None:
         "registered_age_column": registered_age_column,
         "age_column_used": age_column_used,
         "age_column_metadata_status": "REGISTRY_COLUMN_MISMATCH" if registered_age_column and registered_age_column != age_column_used else "MATCH_OR_NOT_RECORDED",
+        "registered_value_column": item.get("isotope_column"),
+        "value_column_used": value_column_used,
+        "isotope_column_metadata_status": "REGISTRY_COLUMN_MISMATCH" if item.get("isotope_column") and item.get("isotope_column") != value_column_used else "MATCH_OR_NOT_RECORDED",
+        "age_model_method": item.get("age_model_method"),
+        "age_uncertainty_status": item.get("age_uncertainty_status", "NOT_RECORDED"),
         "nominal_year_axis_coverage": {"start": round(min(years), 2), "end": round(max(years), 2)},
         "nominal_calendar_coverage": {"start": _format_calendar_year(min(years)), "end": _format_calendar_year(max(years))},
         "full_series_statistics": stats(values),
@@ -197,6 +234,15 @@ def _data_analysis_inventory(start_ce: int, end_ce: int) -> dict:
             "site": item.get("site"),
             "sample_id": item.get("sample_id"),
             "time_unit": item.get("time_unit"),
+            "age_column": item.get("age_column"),
+            "isotope_column": item.get("isotope_column"),
+            "age_uncertainty_column": item.get("age_uncertainty_column"),
+            "age_uncertainty_status": item.get("age_uncertainty_status"),
+            "age_model_method": item.get("age_model_method"),
+            "chronology_status": item.get("chronology_status"),
+            "source_doi": item.get("noaa_dataset_doi"),
+            "publication_doi": item.get("publication_doi"),
+            "noaa_landing_page": item.get("noaa_landing_page"),
             "nominal_coverage": item.get("nominal_coverage"),
             "coverage_start_ce": first,
             "coverage_end_ce": last,
