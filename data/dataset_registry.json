@@ -136,7 +136,9 @@
         "The original paper reports four 230Th dates for KS08-6 and states that chronology was established by linear interpolation between dated horizons.",
         "The NOAA isotope export contains 46 paired isotope observations and age_calBP values, but no per-observation age uncertainty column or dated-horizon table.",
         "Do not infer per-row 2σ uncertainty, age-depth covariance, or a chronology posterior from the interpolated central ages.",
-        "Published isotope values are proxy evidence only; δ18O and δ13C are not direct local temperature or precipitation measurements."
+        "Published isotope values are proxy evidence only; δ18O and δ13C are not direct local temperature or precipitation measurements.",
+        "The repository file is a simplified-header copy; its age-unit definition is not present locally. The NOAA parent-study metadata reports cal yr BP with BP = 1950 CE.",
+        "The repository copy has not been byte-compared with the NOAA-hosted file. Its local SHA-256 is not a source-origin verification."
       ],
       "dataset_id": "UZPAC-KS08-6-D18O",
       "variables": [
@@ -145,7 +147,12 @@
         "d18OcarbVPDB"
       ],
       "isotope_column": "d18OcarbVPDB",
-      "isotope_unit": "‰ VPDB"
+      "isotope_unit": "‰ VPDB",
+      "age_unit_verification_status": "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA",
+      "age_unit_source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/21350",
+      "repository_file_header_status": "SIMPLIFIED_HEADER_MISSING_VARIABLE_LEVEL_AGE_DEFINITION",
+      "source_representation_status": "REPOSITORY_COPY_NOT_BYTE_VERIFIED_AGAINST_NOAA_ORIGINAL",
+      "source_copy_integrity_status": "NOT_VERIFIED"
     },
     {
       "path": "data/kesang2016ks08-6iso-noaa.txt",
@@ -180,7 +187,9 @@
         "The original paper reports four 230Th dates for KS08-6 and states that chronology was established by linear interpolation between dated horizons.",
         "The NOAA isotope export contains 46 paired isotope observations and age_calBP values, but no per-observation age uncertainty column or dated-horizon table.",
         "Do not infer per-row 2σ uncertainty, age-depth covariance, or a chronology posterior from the interpolated central ages.",
-        "Published isotope values are proxy evidence only; δ18O and δ13C are not direct local temperature or precipitation measurements."
+        "Published isotope values are proxy evidence only; δ18O and δ13C are not direct local temperature or precipitation measurements.",
+        "The repository file is a simplified-header copy; its age-unit definition is not present locally. The NOAA parent-study metadata reports cal yr BP with BP = 1950 CE.",
+        "The repository copy has not been byte-compared with the NOAA-hosted file. Its local SHA-256 is not a source-origin verification."
       ],
       "dataset_id": "UZPAC-KS08-6-D13C",
       "variables": [
@@ -189,7 +198,12 @@
         "d13CcarbVPDB"
       ],
       "isotope_column": "d13CcarbVPDB",
-      "isotope_unit": "‰ VPDB"
+      "isotope_unit": "‰ VPDB",
+      "age_unit_verification_status": "PARTIALLY_VERIFIED_FROM_NOAA_PARENT_STUDY_METADATA",
+      "age_unit_source_url": "https://www.ncei.noaa.gov/access/paleo-search/study/21350",
+      "repository_file_header_status": "SIMPLIFIED_HEADER_MISSING_VARIABLE_LEVEL_AGE_DEFINITION",
+      "source_representation_status": "REPOSITORY_COPY_NOT_BYTE_VERIFIED_AGAINST_NOAA_ORIGINAL",
+      "source_copy_integrity_status": "NOT_VERIFIED"
     },
     {
       "dataset_id": "UZPAC-TON1-PROXY",
