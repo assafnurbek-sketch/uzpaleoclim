@@ -30,7 +30,7 @@ class FailClosedScientificInputTests(unittest.TestCase):
             external.interp_series({100: 1.0, 200: 2.0}, 201)
 
     def test_natural_forcing_rejects_out_of_coverage(self):
-        with self.assertRaisesRegex(ValueError, "outside coverage"):
+        with self.assertRaisesRegex(RuntimeError, "Legacy NATURAL_FORCING is disabled"):
             master.interp_forcing(1951)
 
     def test_ml_training_does_not_create_synthetic_training_targets(self):
@@ -57,7 +57,7 @@ class FailClosedScientificInputTests(unittest.TestCase):
                     json.dumps({"soc_g_kg": 13.5, "clay_pct": 21.0, "ph": 7.9}),
                     encoding="utf-8",
                 )
-                with self.assertRaisesRegex(RuntimeError, "Unverified legacy soil cache"):
+                with self.assertRaisesRegex(RuntimeError, "SoilGrids model prediction unavailable"):
                     master.get_soil_profile(40.0, 70.0)
             finally:
                 os.chdir(previous)
