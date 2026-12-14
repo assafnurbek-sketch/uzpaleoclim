@@ -1,0 +1,68 @@
+import gzip
+import hashlib
+import unittest
+
+from scripts.import_talisman_f11_sources import (
+    compare_legacy_rows,
+    exact_horizon_depth_count,
+    parse_chronology_horizons,
+    parse_noaa_text,
+)
+
+
+class TalismanF11ImportTests(unittest.TestCase):
+    def test_parses_noaa_multiline_variables_and_rows(self):
+        raw = (
+            b"# Talisman F11\n"
+            b"# F11-1 4 100 2 100 2 1 1 1 1 1 800 2 790 2 1 1 755 9 yes\n"
+            b"## depth\tdepth,,,millimeter,,speleothems,,,N,\n"
+            b"## age\tage,,,calendar year before present,,speleothems,,,N,\n"
+            b"## d18O\tdelta 18O,calcite,,per mil VPDB,,speleothems,,,N,\n"
+            b"depth\tage\td18O\n"
+            b"4\t755\t-10.2\n"
+            b"5\t800\t-10.3\n"
+        )
+        columns, rows, horizons = parse_noaa_text(raw)
+        self.assertEqual(columns, ["depth", "age", "d18O"])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["depth"], 4.0)
+        self.assertEqual(rows[1]["age"], 800.0)
+        self.assertEqual(len(horizons), 1)
+        self.assertEqual(horizons[0]["age_corr_BP1950"], 755.0)
+        self.assertEqual(horizons[0]["age_corr_2s_yr"], 9.0)
+
+    def test_gzip_round_trip_preserves_exact_source_bytes(self):
+        source = b"# source\n## age\tage,,,calendar year before present\nage\n1000\n"
+        packed = gzip.compress(source, compresslevel=9, mtime=0)
+        self.assertEqual(gzip.decompress(packed), source)
+        self.assertEqual(
+            hashlib.sha256(gzip.decompress(packed)).hexdigest(),
+            hashlib.sha256(source).hexdigest(),
+        )
+
+    def test_exact_horizon_link_requires_exact_depth(self):
+        rows = [{"depth": 4.0}, {"depth": 5.0}, {"depth": 6.0}]
+        horizons = [
+            {"depth_top_mm": 4.0},
+            {"depth_top_mm": 5.5},
+        ]
+        self.assertEqual(exact_horizon_depth_count(rows, horizons), 1)
+
+    def test_legacy_versions_are_compared_but_not_merged(self):
+        current = [
+            {"age": 1000.0, "d18O": -10.0, "d13C": -5.0},
+            {"age": 1100.0, "d18O": -11.0, "d13C": -6.0},
+        ]
+        legacy = [
+            {"Age": 1000.0, "d18O": -10.0, "d13C": -5.0},
+            {"Age": 1100.0, "d18O": -11.2, "d13C": -6.0},
+        ]
+        result = compare_legacy_rows(current, legacy)
+        self.assertEqual(result["matching_age_points"], 2)
+        self.assertEqual(result["both_isotopes_exact_matches"], 1)
+        self.assertEqual(result["at_least_one_isotope_value_differs"], 1)
+        self.assertEqual(result["policy"], "VERSIONS_RETAINED_SEPARATELY_NO_VALUE_MERGING")
+
+
+if __name__ == "__main__":
+    unittest.main()

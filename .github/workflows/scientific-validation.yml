@@ -15,6 +15,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+
+  case21-source-import:
+    if: \${{ github.event_name == 'pull_request' && github.event.pull_request.number == 85 && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Case 21 branch
+        uses: actions/checkout@v4
+        with:
+          ref: \${{ github.event.pull_request.head.ref }}
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test F11 source importer
+        run: python -m unittest discover -s tests -p "test_talisman_f11_import.py" -v
+      - name: Download and verify F11 source files
+        run: python scripts/import_talisman_f11_sources.py --output-dir data/external_sources/talisman2024
+      - name: Commit verified source archive to the Case 21 branch
+        env:
+          HEAD_REF: \${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/external_sources/talisman2024
+          if git diff --cached --quiet; then
+            echo "No source archive changes to commit."
+            exit 0
+          fi
+          git commit -m "Archive verified NOAA Talisman F11 source files"
+          git push origin "HEAD:$HEAD_REF"
+
   python-validation:
     if: ${{ !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
     runs-on: ubuntu-latest
