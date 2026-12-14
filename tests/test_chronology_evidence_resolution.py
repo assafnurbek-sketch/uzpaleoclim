@@ -1,6 +1,8 @@
 import unittest
 
 # ruff: noqa: E701, E702
+from scripts.audit_chronology_evidence_resolution import _chronology_age_column
+from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES
 from uzpac.science.chronology_evidence import DatedHorizon, assess_sample_depth, build_horizons
 
 class ChronologyEvidenceResolutionTests(unittest.TestCase):
@@ -21,7 +23,12 @@ class ChronologyEvidenceResolutionTests(unittest.TestCase):
         h=self.horizons+[DatedHorizon(1.0,1100.0,25.0,"A2",3)]
         self.assertEqual(assess_sample_depth(1.0,h).status,"AMBIGUOUS_DUPLICATE_HORIZON")
     def test_unit_conversion_and_hiatus(self):
-        rows=[{"samp_id":"S1","depth_top_mm":"1.5","age_corr_kaBP":"3.80","age_corr_2s_ka":"0.06"},{"samp_id":"NA","date_type":"Hiatus","depth_top_mm":"2.0"}]
-        h, hiatus=build_horizons(rows,age_column="age_corr_kaBP",uncertainty_column="age_corr_2s_ka",years_per_age_unit=1000,uncertainty_years_per_unit=1000)
+        rows=[{"samp_id":"S1","depth_top_mm":"1.5","age_corr_kaBP1950":"3.80","age_corr_2s_ka":"0.06"},{"samp_id":"NA","date_type":"Hiatus","depth_top_mm":"2.0"}]
+        h, hiatus=build_horizons(rows,age_column="age_corr_kaBP1950",uncertainty_column="age_corr_2s_ka",years_per_age_unit=1000,uncertainty_years_per_unit=1000)
         self.assertEqual(h[0].age_years_bp,3800); self.assertEqual(h[0].uncertainty_2sigma_years,60); self.assertEqual(hiatus,[2.0])
+
+    def test_source_age_column_names_match_noaa_chronology_headers(self):
+        for spec in (*SOURCES, *D13C_SOURCES):
+            expected = "age_corr_kaBP1950" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
+            self.assertEqual(_chronology_age_column(spec), expected)
 if __name__ == "__main__": unittest.main()
