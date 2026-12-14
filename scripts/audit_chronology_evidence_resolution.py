@@ -30,15 +30,52 @@ def run(root: Path) -> dict[str, Any]:
     results = []
     for spec in (*SOURCES, *D13C_SOURCES):
         noaa = root / spec.noaa_path
-        clean = root / spec.clean_path
-        if not noaa.is_file() or not clean.is_file():
-            results.append({"source_id": spec.source_id, "status": "SOURCE_OR_CLEAN_FILE_MISSING"}); continue
+        if not noaa.is_file():
+            results.append({"source_id": spec.source_id, "status": "NOAA_SOURCE_FILE_MISSING"})
+            continue
         raw, chronology, _ = _read_noaa(noaa, spec)
         age_col = _chronology_age_column(spec)
         horizons, hiatuses = build_horizons(
             chronology, age_column=age_col, uncertainty_column=spec.uncertainty_column,
             years_per_age_unit=spec.years_per_age_unit,
             uncertainty_years_per_unit=1000.0 if spec.uncertainty_unit == "ka (2σ)" else 1.0)
+        if not spec.clean_path:
+            sample_count = sum(
+                _finite_number(row.get(spec.age_column)) is not None
+                and _finite_number(row.get(spec.isotope_column)) is not None
+                for row in raw
+            )
+            results.append({
+                "source_id": spec.source_id,
+                "site": spec.site,
+                "proxy": "d13C" if "D13C" in spec.source_id else "d18O",
+                "noaa_file": spec.noaa_path,
+                "clean_file": None,
+                "sample_count": sample_count,
+                "chronology_horizon_count": len(horizons),
+                "reported_u_th_horizon_count": spec.reported_u_th_horizon_count,
+                "hiatus_boundary_count": len(hiatuses),
+                "status_counts": {
+                    "NO_STRUCTURED_HORIZON_TABLE_IN_NOAA_EXPORT": sample_count
+                },
+                "assessments": [],
+                "sample_depth_link_status": "NOT_ASSESSED_NO_STRUCTURED_HORIZON_TABLE_IN_NOAA_EXPORT",
+                "age_model_method_status": spec.age_model_method_status,
+                "age_model_method_source": spec.age_model_method_source,
+                "noaa_age_model_method_field_status": spec.noaa_age_model_method_field_status,
+                "age_uncertainty_status": spec.age_uncertainty_status,
+                "note": (
+                    "The publication reports four 230Th dates and linear interpolation. "
+                    "The inspected NOAA isotope export has no structured dated-horizon table "
+                    "or per-observation 2σ column; the 46 isotope rows are therefore not "
+                    "matched to dated horizons and receive no imputed age uncertainty."
+                ),
+            })
+            continue
+        clean = root / spec.clean_path
+        if not clean.is_file():
+            results.append({"source_id": spec.source_id, "status": "CLEAN_FILE_MISSING"})
+            continue
         with clean.open("r", encoding="utf-8-sig", newline="") as handle:
             clean_rows = list(csv.DictReader(handle))
         depths = []
@@ -65,15 +102,16 @@ def run(root: Path) -> dict[str, Any]:
             "Bracketed samples receive no interpolated age or uncertainty.",
             "Hiatus boundaries are explicit; brackets crossing hiatuses are not continuous-growth assumptions.",
             "The inspected NOAA Age_Model_Method field is blank; no posterior or cross-depth covariance is inferred.",
+        "KS08-6: the publication reports four 230Th dates and linear interpolation, but the inspected NOAA isotope export has no structured dated-horizon table or per-observation 2σ column; its 46 rows per isotope remain unlinked and receive no imputed uncertainty.",
             "Read-only: source ages, isotope values and reconstruction outputs are unchanged."]}
 
 def render(report: dict[str, Any]) -> str:
     lines = ["# Chronology evidence resolution", "", f"**Status:** {report['status']}", "",
-        "| Dataset | Samples | Direct horizon | Bracketed only | Outside range | Hiatus crossing |",
+        "| Dataset | Samples | Direct horizon | Bracketed only | Outside range | Hiatus crossing | No structured horizon table |",
         "|---|---:|---:|---:|---:|---:|"]
     for item in report["datasets"]:
         c = item.get("status_counts", {})
-        lines.append(f"| {item['source_id']} | {item.get('sample_count',0)} | {c.get('DIRECT_DATED_HORIZON',0)} | {c.get('BRACKETED_NO_UNCERTAINTY_PROPAGATION',0)} | {c.get('OUTSIDE_DATED_HORIZON_RANGE',0)} | {c.get('BRACKET_CROSSES_HIATUS',0)} |")
+        lines.append(f"| {item['source_id']} | {item.get('sample_count',0)} | {c.get('DIRECT_DATED_HORIZON',0)} | {c.get('BRACKETED_NO_UNCERTAINTY_PROPAGATION',0)} | {c.get('OUTSIDE_DATED_HORIZON_RANGE',0)} | {c.get('BRACKET_CROSSES_HIATUS',0)} | {c.get('NO_STRUCTURED_HORIZON_TABLE_IN_NOAA_EXPORT',0)} |")
     lines += ["", "## Scientific safeguards", ""]
     lines.extend("- "+x for x in report["scientific_policy"])
     lines += ["", "Bracketed observations are not assigned invented ages or uncertainty widths. A subsequent age-depth model requires complete dating evidence and an explicit model specification.", ""]
