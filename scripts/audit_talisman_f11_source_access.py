@@ -51,37 +51,65 @@ SOURCES = (
 )
 
 def parse_noaa_structure(text: str) -> dict:
+    """Parse NOAA WDS multi-line ## variable declarations and following rows."""
     lines = text.lstrip("\ufeff").splitlines()
     horizon_rows = [
         line for line in lines
         if re.match(r"^\s*#\s*F11-\S+\s", line)
     ]
-    header_index = None
-    header = None
+    definitions = []
+    definition_indexes = []
     for i, line in enumerate(lines):
-        candidate = line.strip()
-        if candidate.startswith("##"):
-            candidate = candidate.lstrip("#").strip()
-        elif candidate.startswith("#"):
-            continue
-        fields = [part.strip() for part in candidate.split("\t")]
-        if "depth_mm" in fields and ({"age_calBP", "age_calkaBP"} & set(fields)):
-            header_index, header = i, fields
-            break
-    data_rows = 0
-    if header_index is not None and header is not None:
-        for line in lines[header_index + 1:]:
+        if line.startswith("## "):
+            parts = line[3:].split("\t", 1)
+            variable = parts[0].strip()
+            definitions.append({
+                "name": variable,
+                "definition": parts[1].strip() if len(parts) > 1 else "",
+            })
+            definition_indexes.append(i)
+
+    columns = [item["name"] for item in definitions]
+    data_rows = []
+    malformed_rows = 0
+    if columns:
+        data_start = max(definition_indexes) + 1
+        for line in lines[data_start:]:
             stripped = line.strip()
             if not stripped or stripped.startswith("#"):
                 continue
-            if len(stripped.split("\t")) == len(header):
-                data_rows += 1
+            fields = [part.strip() for part in stripped.split("\t")]
+            if len(fields) == len(columns):
+                data_rows.append(fields)
+            else:
+                malformed_rows += 1
+
+    age_name = next((name for name in columns if name.lower() == "age"), None)
+    depth_name = next((name for name in columns if name.lower() == "depth"), None)
+    def numeric_range(column_name):
+        if column_name is None:
+            return None
+        index = columns.index(column_name)
+        values = []
+        for row in data_rows:
+            try:
+                value = float(row[index])
+            except (TypeError, ValueError):
+                continue
+            if value == value and abs(value) != float("inf"):
+                values.append(value)
+        return {"min": min(values), "max": max(values)} if values else None
+
     return {
         "line_count": len(lines),
-        "data_header_found": header is not None,
-        "data_columns": header or [],
-        "data_row_count": data_rows,
+        "data_header_found": bool(columns),
+        "data_columns": columns,
+        "variable_definitions": definitions,
+        "data_row_count": len(data_rows),
+        "malformed_data_row_count": malformed_rows,
         "chronology_horizon_rows": len(horizon_rows),
+        "age_range": numeric_range(age_name),
+        "depth_range": numeric_range(depth_name),
     }
 
 def inspect_xlsx(path: Path) -> dict:
@@ -124,6 +152,8 @@ def fetch_source(source: dict, output_dir: Path) -> dict:
             result.update(parse_noaa_structure(text))
             if result["data_row_count"] > 0:
                 result["download_status"] = "RAW_DATA_PRESENT"
+            elif result["data_header_found"]:
+                result["download_status"] = "VARIABLE_METADATA_WITHOUT_DATA_ROWS"
             else:
                 result["download_status"] = "METADATA_OR_CHRONOLOGY_ONLY"
         elif source["filename"].endswith(".xlsx"):
