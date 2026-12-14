@@ -62,7 +62,7 @@ CASE_STATUS = {
     14: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Instrumental calibration status integrated; no scientifically calibrated model."),
     15: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Independent validation diagnostics integrated; no full scientific release."),
     16: ("INTEGRATED_REPORT_COMPLETE", "SCIENTIFICALLY_BLOCKED", "Chronology/PPE status integrated; synthetic PPE is not a real reconstruction."),
-    17: ("COMPARATOR_REGISTRY_COMPLETE", "NUMERIC_COMPARISON_PENDING", "Two relevant western Central Asian speleothem records reviewed; no raw-series numerical comparison."),
+    17: ("COMPARATOR_REGISTRY_COMPLETE", "NUMERIC_COMPARISON_PENDING", "Three regional comparator sites represented by four archive records; Talisman F11/F2 are within-cave series, not independent sites; no raw-series numerical comparison."),
     18: ("LITERATURE_EVIDENCE_REGISTER_COMPLETE", "AXSIKENT_QANQA_SAMPLE_GAP_REMAINS", "Archaeological context and regional archaeobotanical literature captured; no Axsikent/Qanqa sample records inferred."),
     19: ("FINAL_STATUS_REPORT_COMPLETE", "SCIENTIFIC_RELEASE_BLOCKED", "Consolidated status and release blockers reported; software completion is distinct from scientific approval."),
 }
