@@ -162,7 +162,7 @@ def _annual(months: list[dict[str, Any]], baseline: tuple[int, int]) -> list[dic
         rain = sum(x["precipitation_sum_mm"] for x in values)
         et0 = sum(x["et0_sum_mm"] for x in values)
         temp_normal = sum(x["temperature_mean_normal_c"] * x["days"] for x in values) / sum(x["days"] for x in values)
-        rain_normal = sum(x["precipitation_sum_normal_mm"] for x in values)
+        rain_normal = sum(x["precipitation_normal_mm"] for x in values)
         et0_normal = sum(x["et0_normal_mm"] for x in values)
         complete.append({
             "year": year, "temperature_mean_c": round(temp, 4),
