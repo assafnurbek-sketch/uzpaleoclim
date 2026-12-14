@@ -145,7 +145,19 @@
         "calendar_year_ce_min": -132109,
         "calendar_year_ce_max": -6019,
         "bp_reference_year": 1950,
-        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP",
+        "observed_age_min": 7969,
+        "observed_age_max": 134059,
+        "time_unit": "cal yr BP",
+        "astronomical_year_min": -132109,
+        "astronomical_year_max": -6019,
+        "historical_calendar_range": {
+          "older": "132110 BCE",
+          "younger": "6020 BCE"
+        },
+        "calendar_convention": "Historical BCE/CE numbering; no year zero.",
+        "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
+        "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION"
       },
       "coverage_note": "No overlap with Common Era archaeological periods; a selected CE period should report NO_OVERLAP rather than treating this dataset as missing or corrupt."
     },
@@ -191,7 +203,19 @@
         "calendar_year_ce_min": -112872,
         "calendar_year_ce_max": 2008,
         "bp_reference_year": 1950,
-        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP",
+        "observed_age_min": -58,
+        "observed_age_max": 114822,
+        "time_unit": "cal yr BP",
+        "astronomical_year_min": -112872,
+        "astronomical_year_max": 2008,
+        "historical_calendar_range": {
+          "older": "112873 BCE",
+          "younger": "2008 CE"
+        },
+        "calendar_convention": "Historical BCE/CE numbering; no year zero.",
+        "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
+        "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION"
       },
       "coverage_note": "Includes late Holocene and Common Era coverage; actual overlap must still be calculated against the user-selected period."
     },
@@ -792,7 +816,19 @@
         "calendar_year_ce_min": -132109,
         "calendar_year_ce_max": -6019,
         "bp_reference_year": 1950,
-        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP",
+        "observed_age_min": 7969,
+        "observed_age_max": 134059,
+        "time_unit": "cal yr BP",
+        "astronomical_year_min": -132109,
+        "astronomical_year_max": -6019,
+        "historical_calendar_range": {
+          "older": "132110 BCE",
+          "younger": "6020 BCE"
+        },
+        "calendar_convention": "Historical BCE/CE numbering; no year zero.",
+        "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
+        "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION"
       },
       "coverage_note": "No overlap with Common Era archaeological periods; a selected CE period should report NO_OVERLAP rather than treating this dataset as missing or corrupt."
     },
@@ -846,7 +882,19 @@
         "calendar_year_ce_min": -112872,
         "calendar_year_ce_max": 2008,
         "bp_reference_year": 1950,
-        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP"
+        "derived_from": "cleaned CSV age_bp values; source NOAA age_calBP",
+        "observed_age_min": -58,
+        "observed_age_max": 114822,
+        "time_unit": "cal yr BP",
+        "astronomical_year_min": -112872,
+        "astronomical_year_max": 2008,
+        "historical_calendar_range": {
+          "older": "112873 BCE",
+          "younger": "2008 CE"
+        },
+        "calendar_convention": "Historical BCE/CE numbering; no year zero.",
+        "period_basis": "RANGE_DERIVED_FROM_EXISTING_CLEAN_CSV_AGE_VALUES",
+        "period_status": "OBSERVED_FILE_EXTENT_NOT_CHRONOLOGY_VALIDATION"
       },
       "coverage_note": "Includes late Holocene and Common Era coverage; actual overlap must still be calculated against the user-selected period."
     },
