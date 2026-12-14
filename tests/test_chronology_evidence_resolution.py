@@ -1,7 +1,8 @@
 import unittest
+from pathlib import Path
 
 # ruff: noqa: E701, E702
-from scripts.audit_chronology_evidence_resolution import _chronology_age_column, _same_age_in_source_units
+from scripts.audit_chronology_evidence_resolution import _chronology_age_column, _same_age_in_source_units, run, render
 from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES
 from uzpac.science.chronology_evidence import DatedHorizon, assess_sample_depth, build_horizons
 
@@ -31,6 +32,27 @@ class ChronologyEvidenceResolutionTests(unittest.TestCase):
         for spec in (*SOURCES, *D13C_SOURCES):
             expected = "age_corr_kaBP1950" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
             self.assertEqual(_chronology_age_column(spec), expected)
+
+    def test_ks08_6_is_reported_without_invented_horizon_links(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        report = run(repository_root)
+        self.assertEqual(len(report["datasets"]), 10)
+        for source_id in ("KESANG_KS08_6_D18O", "KESANG_KS08_6_D13C"):
+            item = next(row for row in report["datasets"] if row["source_id"] == source_id)
+            self.assertEqual(item["sample_count"], 46)
+            self.assertEqual(item["chronology_horizon_count"], 0)
+            self.assertEqual(item["reported_u_th_horizon_count"], 4)
+            self.assertEqual(
+                item["sample_depth_link_status"],
+                "NOT_ASSESSED_NO_STRUCTURED_HORIZON_TABLE_IN_NOAA_EXPORT",
+            )
+            self.assertEqual(
+                item["status_counts"]["NO_STRUCTURED_HORIZON_TABLE_IN_NOAA_EXPORT"],
+                46,
+            )
+            self.assertEqual(item["age_uncertainty_status"], "NOT_AVAILABLE_PER_OBSERVATION")
+            self.assertEqual(item["assessments"], [])
+        self.assertIn("No structured horizon table", render(report))
 
     def test_clean_age_matches_noaa_in_native_source_units(self):
         self.assertTrue(_same_age_in_source_units("3.57", 3.57))
