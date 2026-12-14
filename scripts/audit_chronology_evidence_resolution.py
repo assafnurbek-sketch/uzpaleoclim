@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Audit cave isotope sample depths against NOAA U-Th dated horizons, read-only."""
+# ruff: noqa: E701, E702
 from __future__ import annotations
-import argparse, csv, json
+import argparse
+import csv
+import json
 from pathlib import Path
 from typing import Any
 from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES, _read_noaa, _finite_number
