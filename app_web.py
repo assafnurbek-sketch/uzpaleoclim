@@ -4598,6 +4598,8 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                     "site_name": site_name,
                     "latitude": site_latitude,
                     "longitude": site_longitude,
+                    "coordinate_crs": "EPSG:4326",
+                    "coordinate_units": "decimal_degrees",
                     "coordinate_source": coordinate_source,
                     "coordinate_status": coordinate_status,
                     "coordinate_precision_m": None,
