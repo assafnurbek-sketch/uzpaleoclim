@@ -1772,16 +1772,16 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Paleo-Proksi • NOAA NCEI",
       title: "1. Markaziy Osiyo G‘or Speleotemlari (δ¹⁸O va δ¹³C)",
-      short: "Kesang va Tonnelnaya g‘orlari stalagmit izotop yozuvlari asosida so‘nggi ming yilliklardagi yog‘ingarchilik rejimi va g‘arbiy havo oqimlari namligini tiklaydi.",
-      desc: "Karst g‘orlaridagi stalagmitlarning kislorod (δ¹⁸O) va uglerod (δ¹³C) izotoplari yuqori xronologik (U-Th) aniqlikda mintaqadagi namgarchilik, bug‘lanish va g‘arbiy siklonlar (Westerlies) faolligini ko‘rsatadi.",
-      role: "Yillik yog‘ingarchilik anomaliyalari (mm) va nam/qurg‘oqchil davrlar indeksini kalibrlashda asosiy proksi sifatida ishlatiladi."
+      short: "Kesang va Tonnelnaya g‘orlarining manbaga mos δ¹⁸O/δ¹³C qatorlarini ko‘rsatadi; ular bevosita harorat yoki yog‘in o‘lchovi emas.",
+      desc: "Stalagmit δ¹⁸O va δ¹³C qiymatlari arxivga xos izotop proksilaridir. NOAA bilan qiymat mosligi manbani tasdiqlaydi, ammo to‘liq xronologik noaniqlik propagatsiyasi va zamonaviy kalibrlash hali tugallanmagan.",
+      role: "Faqat yadro va izotop kesimida tavsifiy tahlil; kalibrlangan mm yoki °C rekonstruksiyasi bloklangan."
     },
     en: {
       tag: "Paleo-Proxy • NOAA NCEI",
       title: "1. Central Asian Cave Speleothems (δ¹⁸O & δ¹³C)",
-      short: "Reconstructs multi-millennial precipitation regimes and Westerlies moisture dynamics from Kesang and Tonnelnaya cave stalagmite isotope records.",
-      desc: "Oxygen (δ¹⁸O) and carbon (δ¹³C) isotopes from U-Th dated stalagmites capture long-term hydroclimate variability, moisture balance, and Westerlies storm-track intensity across Central Asia.",
-      role: "Calibrates annual precipitation anomalies (mm) and wet/dry multi-decadal phases."
+      short: "Displays source-matched δ18O/δ13C cave proxy series; these are not direct temperature or precipitation measurements.",
+      desc: "Speleothem isotope values are archive-specific proxies. Exact NOAA value matches do not complete age-model uncertainty propagation or modern instrumental calibration.",
+      role: "Descriptive core/isotope diagnostics only; calibrated mm or °C reconstruction remains blocked."
     },
     links: [
       { label: "NOAA Speleothem Archive ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/speleothem" },
@@ -1793,16 +1793,16 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Dendroxronologiya • ITRDB",
       title: "2. Tyan-Shan va Pomir Daraxt Halqalari",
-      short: "Qadimgi archa va qoraqarag‘ay daraxtlarining yillik halqa kengligi master-xronologiyalari orqali vegetatsiya davri harorati va qurg‘oqchilik indekslarini aniqlaydi.",
-      desc: "ITRDB master-xronologiyalari Tyan-Shan va Pomir-Oloy tog‘laridagi ko‘p asrlik archa va qoraqarag‘ay daraxtlari orqali har bir yil uchun aniq harorat va namlik signalini beradi.",
-      role: "Yillik va yozgi harorat tebranishlarini hamda qurg‘oqchilik yillarini 1 yillik aniqlikda rekonstruksiya qiladi."
+      short: "14 ta NOAA raw RWL fayli va mavjud master qatori diagnostika uchun saqlanadi; crossdating, detrending, EPS/Rbar va sayt metama’lumotlari to‘liq tekshirilmagan.",
+      desc: "Mavjud master qator to‘liq davr Z-score va oddiy o‘rtacha asosida tuzilgan; u standartlashtirilgan, mustaqil validatsiyalangan iqlim rekonstruksiyasi emas.",
+      role: "Faqat xom halqa qatorlari va xronologiya sifatini tekshirish; harorat/yog‘in transferi bloklangan."
     },
     en: {
       tag: "Dendrochronology • ITRDB",
       title: "2. Tien Shan & Pamir Tree-Ring Chronologies",
-      short: "Determines growing-season temperatures and drought indices using ancient juniper and spruce master ring-width chronologies.",
-      desc: "ITRDB master chronologies from ancient Juniperus and Schrenk spruce stands in the Tien Shan and Pamir-Alay ranges preserve annual-resolution thermal and drought signals.",
-      role: "Reconstructs annual and warm-season temperature fluctuations and severe drought years at 1-year resolution."
+      short: "Retains NOAA raw RWL files and the existing master series for diagnostics; crossdating, detrending, EPS/Rbar and site metadata remain under review.",
+      desc: "The current composite uses full-record Z-scores and simple means; it is not a validated climate reconstruction.",
+      role: "Raw chronology diagnostics only; temperature/precipitation transfer remains blocked."
     },
     links: [
       { label: "ITRDB / NOAA Tree-Ring Database ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring" },
@@ -1835,16 +1835,16 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Astronomik & Vulqon • Sigl et al.",
       title: "4. Quyosh Radiatsiyasi (TSI) va Vulqon Aerozollari",
-      short: "Tarixiy yirik vulqon otilishlari (jumladan 536 CE «vulqon qishi») va quyosh faolligi sikllarining keskin harorat pasayishiga ta’sirini modellashtiradi.",
-      desc: "Stratosferik vulqon sulfat aerozollari (eVolv2k / Sigl et al.) va quyosh nurlanishi (TSI) rekonstruksiyalari keskin sovish va qurg‘oqchilikni modellashtiradi.",
-      role: "536–545 CE kabi yirik vulqon otilishlari davridagi keskin harorat tushishini ML ansambliga kiritadi."
+      short: "TSI 22 yillik manba o‘rtachasi va PMOD 1986 minimumiga nisbatan farq sifatida saqlanadi; legacy vulqon jadvali manba va birliklar tekshirilmaguncha bloklangan.",
+      desc: "TSI qatori mahalliy harorat emas; vulqon jadvalining source-row, birlik va noaniqlik metama’lumotlari tasdiqlanmagan, interpolatsiya qilinmaydi.",
+      role: "Vulqon forcing qiymatlari hisoblashga kiritilmaydi; haroratga javob modeli yo‘q."
     },
     en: {
       tag: "Solar & Volcanic • Sigl et al.",
       title: "4. Total Solar Irradiance (TSI) & Volcanic Aerosols",
-      short: "Displays solar and volcanic forcing context only; the legacy volcanic points are disabled pending source and unit verification (including the 536 CE volcanic winter) and solar activity cycles.",
-      desc: "Stratospheric volcanic sulfate aerosol forcing (eVolv2k / Sigl et al.) and solar irradiance reconstructions quantify radiative perturbations causing sudden multi-year cooling.",
-      role: "Legacy volcanic forcing is disabled; no interpolation or local temperature response is calculated (e.g., 536–545 CE) with ±σ uncertainty into the ML ensemble."
+      short: "Displays NOAA 22-year TSI source means; legacy volcanic points are disabled pending source, units and chronology verification.",
+      desc: "The NOAA TSI series is a difference relative to the PMOD 1986 minimum, not absolute irradiance. The legacy volcanic table has no verified source-row lineage or units and is not interpolated.",
+      role: "No volcanic forcing values enter the model; no forcing-to-local-temperature response is calculated."
     },
     links: [
       { label: "NOAA Solar Variability Archive ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/solar-variability" },
@@ -1877,9 +1877,9 @@ const OPEN_SOURCES_DATA = [
     uz: {
       tag: "Tuproq & Gidrologiya • ISRIC / GloFAS",
       title: "6. SoilGrids 2.0 va GloFAS Daryo Oqimi API",
-      short: "ISRIC SoilGrids (250 m) orqali tuproq gumusi (SOC), loy/qum tarkibi va pH darajasini; GloFAS 3×3 tarmog‘i orqali daryo oqimini baholaydi.",
+      short: "SoilGrids zamonaviy tuproq xususiyatlarining model prognozlarini beradi; bonitet balli va qadimgi tuproq xulosasi chiqarilmaydi.",
       desc: "ISRIC SoilGrids 2.0 tuproq qatlamlarini (0–30 sm), Copernicus GloFAS esa daryo havzalari suv sarfini (m³/s) hisoblaydi.",
-      role: "Self-Healing kesh bilan tuproq bonitetini (0–100) va 3×3 katakcha qidiruvi orqali daryo oqimini aniqlaydi."
+      role: "Faqat source-specific metadata bilan SoilGrids model prognozlari; IDW va balandlik evristikasi alohida, bonitet hisoblanmaydi."
     },
     en: {
       tag: "Soil & Hydrology • ISRIC / GloFAS",
