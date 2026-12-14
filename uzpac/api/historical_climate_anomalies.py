@@ -279,6 +279,7 @@ def build_historical_climate_anomalies(
         "latitude": f"{lat:.5f}", "longitude": f"{lon:.5f}",
         "start_date": f"{start}-01-01", "end_date": f"{end}-12-31",
         "daily": ",".join(VARIABLES), "timezone": "UTC", "models": SOURCE_MODEL,
+        "cell_selection": "nearest", "elevation": "nan",
     }
     url = ARCHIVE_ENDPOINT + "?" + urllib.parse.urlencode(params)
     request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "UzPaC/1.0"})
@@ -291,8 +292,11 @@ def build_historical_climate_anomalies(
         raise
     except (urllib.error.URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise HistoricalClimateUnavailable("ERA5 historical API could not be reached or parsed.") from exc
-    if not isinstance(payload, dict) or payload.get("daily_units") is None:
+    if not isinstance(payload, dict) or not isinstance(payload.get("daily_units"), dict):
         raise HistoricalClimateUnavailable("Historical API response has no daily unit metadata.")
+    units = payload["daily_units"]
+    if units.get("temperature_2m_mean") != "°C" or units.get("precipitation_sum") != "mm":
+        raise HistoricalClimateUnavailable("ERA5 response units do not match the expected °C and mm contract.")
     rows = _parse_daily(payload)
     months = _monthly(rows)
     baseline = (base_start, base_end)
@@ -303,7 +307,12 @@ def build_historical_climate_anomalies(
     return {
         "analysis_kind": "HISTORICAL_INSTRUMENTAL_CLIMATE_ANOMALIES",
         "status": "REANALYSIS_DERIVED_DESCRIPTIVE_ANOMALIES_NOT_STATION_OBSERVATIONS",
-        "location": {"name": str(location_name or "Tanlangan koordinata")[:120], "latitude": lat, "longitude": lon},
+        "location": {"name": str(location_name or "Tanlangan koordinata")[:120], "requested_latitude": lat, "requested_longitude": lon,
+                     "latitude": _finite(payload.get("latitude")) or lat,
+                     "longitude": _finite(payload.get("longitude")) or lon},
+        "grid_cell": {"latitude": _finite(payload.get("latitude")), "longitude": _finite(payload.get("longitude")),
+                      "elevation_m": _finite(payload.get("elevation")),
+                      "selection": "nearest", "statistical_elevation_downscaling": "disabled"},
         "source": {"name": SOURCE_NAME, "model": SOURCE_MODEL, "url": SOURCE_URL,
                    "copernicus_dataset": COPERNICUS_URL, "doi": "10.24381/cds.adbb2d47",
                    "spatial_resolution": "0.25 degree (~25 km)", "temporal_resolution": "daily aggregation from hourly reanalysis"},
