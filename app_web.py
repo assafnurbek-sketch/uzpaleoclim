@@ -3513,11 +3513,10 @@ function selectedCalendarPeriod() {
 function formatCalendarYear(value) {
   const year = Number(value);
   if (!Number.isFinite(year)) return "—";
-  const calendarYear = year <= 0 ? 1 - year : year;
-  const formatted = calendarYear.toLocaleString(currentLang === "en" ? "en-US" : "uz-UZ", {
-    maximumFractionDigits: 3
-  });
-  return formatted + (year <= 0 ? " BCE" : " CE");
+  const nearestCalendarAxisYear = Math.floor(year + 0.5);
+  const calendarYear = nearestCalendarAxisYear <= 0 ? 1 - nearestCalendarAxisYear : nearestCalendarAxisYear;
+  const formatted = calendarYear.toLocaleString(currentLang === "en" ? "en-US" : "uz-UZ");
+  return formatted + (nearestCalendarAxisYear <= 0 ? " BCE" : " CE");
 }
 
 function speleothemPeriodQuery() {
