@@ -289,6 +289,39 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertEqual(payload["status"], "BLOCKED_NO_VERIFIED_TRAINING_MATRIX")
         self.assertFalse(payload["training_matrix_available"])
 
+    def test_weather_forecast_route_returns_provider_data_for_selected_uzbekistan_site(self):
+        forecast = {
+            "status": "OPERATIONAL_WEATHER_FORECAST_NOT_PALEOCLIMATE_RECONSTRUCTION",
+            "location": {"name": "Axsikent", "latitude": 40.88, "longitude": 71.45},
+            "provider": "Open-Meteo",
+            "forecast_days": 7,
+            "current": {"temperature_c": 8.2},
+            "daily": [{"date": "2026-12-14"}],
+        }
+        handler = FakeHandler(
+            "/api/weather_forecast?latitude=40.88&longitude=71.45&location_name=Axsikent"
+        )
+        with patch.object(app_web, "build_weather_forecast", return_value=forecast) as build:
+            UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(payload["provider"], "Open-Meteo")
+        self.assertEqual(payload["forecast_days"], 7)
+        build.assert_called_once_with("40.88", "71.45", "Axsikent")
+
+    def test_weather_forecast_route_rejects_missing_coordinates(self):
+        handler = FakeHandler("/api/weather_forecast?location_name=Axsikent")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 422)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertIn("Latitude and longitude are required", payload["message"])
+
+    def test_weather_forecast_ui_is_separate_from_paleoclimate_calculation(self):
+        self.assertIn('id="weatherForecastCard"', app_web.HTML_PAGE)
+        self.assertIn('onclick="loadWeatherForecast()"', app_web.HTML_PAGE)
+        self.assertIn('fetch("/api/weather_forecast?"', app_web.HTML_PAGE)
+        self.assertIn("weather_title", app_web.HTML_PAGE)
+
     def test_health_route_reports_running_version(self):
         handler = FakeHandler("/healthz")
         UnifiedPaleoHandler.do_GET(handler)
