@@ -6,6 +6,7 @@ run proxy-to-climate transfer functions or infer historical regional membership.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +30,7 @@ def calendar_year_fields(year_astronomical: float) -> dict[str, Any]:
     if not (value == value and abs(value) != float("inf")):
         raise ValueError("Calendar year must be finite.")
     rounded_axis = round(value, 3)
-    nearest_calendar_axis_year = int(value + 0.5)
+    nearest_calendar_axis_year = math.floor(value + 0.5)
     era = "BCE" if nearest_calendar_axis_year <= 0 else "CE"
     calendar_year = 1 - nearest_calendar_axis_year if nearest_calendar_axis_year <= 0 else nearest_calendar_axis_year
     return {
