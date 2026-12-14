@@ -1,3 +1,4 @@
 -r requirements.txt
 ruff>=0.6,<1
 jsonschema>=4.21,<5
+reportlab>=4.2,<5

@@ -1,0 +1,118 @@
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.build_uzpac_scientific_report_pdf import build_pdf, build_release_gate
+
+
+def fixtures():
+    case11 = {
+        "report_id": "UZPAC-REPORT-TEST",
+        "created_at_utc": "2026-12-14T00:00:00+00:00",
+        "code_version": "test-sha",
+        "requested_period_ce": {"start": 900, "end": 1200},
+        "parameters": {"site_ids": ["uzpac_site_001", "uzpac_site_002"]},
+        "limitations": ["Sample-level archaeobotanical data are unavailable."],
+        "analyses": {
+            "archaeological_site_integration": {
+                "sites": [{
+                    "site_id": "uzpac_site_001",
+                    "name": "Axsikent",
+                    "regional_attribution": {"membership_status": "UNRESOLVED"},
+                    "archaeobotany": {
+                        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
+                        "sample_record_count": None,
+                    },
+                    "climate_context": {"status": "PRESENT_PROVENANCE_REVIEW_REQUIRED"},
+                }]
+            },
+            "cross_oasis_comparison": {
+                "status": "BLOCKED",
+                "scientific_reconstruction": False,
+                "result": {"comparison_allowed": False},
+            },
+        },
+    }
+    case14 = {
+        "audit_id": "CASE14-16",
+        "scientific_release_status": "BLOCKED",
+        "scientifically_validated_model_count": 0,
+        "case14_instrumental_calibration": {},
+        "case15_independent_validation": {},
+        "case16_uncertainty_and_pseudoproxy": {},
+        "release_blockers": ["No validated model."],
+    }
+    case17 = {
+        "status": "QUALITATIVE_CONTEXT_ONLY",
+        "comparator_count": 1,
+        "numeric_comparison_performed": False,
+        "comparators": [{
+            "id": "TALISMAN_F11",
+            "site": "Talisman Cave",
+            "numeric_status": "NOT_RUN",
+            "proxy_variables": ["d18O", "d13C"],
+            "source_urls": ["https://example.org/source"],
+            "data_urls": [],
+            "publication_doi": "10.0000/example",
+            "dataset_doi": "10.0000/data",
+        }],
+    }
+    case18 = {
+        "status": "GAPS_REMAIN",
+        "axsikent_qanqa_repository_gaps": {
+            "uzpac_site_001": {
+                "site_name": "Axsikent",
+                "repository_status": "NOT_PRESENT",
+                "sample_record_count": None,
+            }
+        },
+    }
+    case19 = {
+        "scientific_release_status": "BLOCKED",
+        "scientifically_calibrated_model_count": 0,
+        "release_blockers": ["Scientific approval is absent."],
+    }
+    f11 = {
+        "status": "SOURCE_METADATA_ONLY_RAW_INGESTION_PENDING",
+        "archive": {
+            "archive_id": "UZPAC-ARCHIVE-TALISMAN-F11",
+            "spatial_role": "REGIONAL_PROXY_ARCHIVE_NOT_ARCHAEOLOGICAL_SITE",
+        },
+        "source": {
+            "landing_page": "https://www.ncei.noaa.gov/access/paleo-search/study/39720",
+            "dataset_doi": "10.25921/wasd-k028",
+            "publication_doi": "10.1073/pnas.2321645121",
+        },
+        "series": [{
+            "series_id": "F11_iso",
+            "first_year_bp": 7774,
+            "last_year_bp": 656,
+            "evidence_class": "PROXY",
+            "native_units": "NOT_VERIFIED",
+        }],
+    }
+    return case11, case14, case17, case18, case19, f11
+
+
+class ScientificReportPdfTests(unittest.TestCase):
+    def test_release_gate_never_promotes_missing_evidence(self) -> None:
+        gate = build_release_gate(*fixtures())
+        self.assertEqual(gate["scientific_release_status"], "BLOCKED")
+        self.assertEqual(gate["model_acceptance_status"], "NO_MODEL_ACCEPTED")
+        self.assertEqual(gate["scientifically_validated_model_count"], 0)
+        self.assertTrue(any("Axsikent" in item for item in gate["release_blockers"]))
+
+    def test_pdf_is_created_with_release_gate_sidecar(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "uzpac_report.pdf"
+            gate = build_pdf(*fixtures(), output)
+            self.assertEqual(gate["scientific_release_status"], "BLOCKED")
+            self.assertTrue(output.is_file())
+            self.assertTrue(output.read_bytes().startswith(b"%PDF"))
+            self.assertGreater(output.stat().st_size, 1000)
+
+
+if __name__ == "__main__":
+    unittest.main()

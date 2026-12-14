@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "uzpac_talisman_f11_archive",
+  "status": "SOURCE_METADATA_ONLY_RAW_INGESTION_PENDING",
+  "archive": {
+    "archive_id": "UZPAC-ARCHIVE-TALISMAN-F11",
+    "archive_type": "speleothem",
+    "site_name": "Talisman Cave",
+    "country": "Kyrgyzstan",
+    "latitude": 40.39,
+    "longitude": 72.35,
+    "elevation_m": 1486,
+    "regional_context": "Fergana Valley",
+    "spatial_role": "REGIONAL_PROXY_ARCHIVE_NOT_ARCHAEOLOGICAL_SITE",
+    "coordinate_source": "NOAA/NCEI study 39720 site metadata",
+    "archaeological_association": {
+      "status": "NOT_ESTABLISHED",
+      "linked_site_ids": [],
+      "rule": "Do not link this cave record to an archaeological site without a source-supported spatial and chronological argument."
+    }
+  },
+  "source": {
+    "provider": "NOAA World Data Service for Paleoclimatology",
+    "study_id": "39720",
+    "landing_page": "https://www.ncei.noaa.gov/access/paleo-search/study/39720",
+    "dataset_doi": "10.25921/wasd-k028",
+    "publication": "Tan et al. (2024), PNAS 121, e2321645121",
+    "publication_doi": "10.1073/pnas.2321645121",
+    "license": "NOAA catalog metadata reports CC0 1.0; verify file-level terms at retrieval",
+    "retrieval_status": "NOT_YET_RETRIEVED_IN_THIS_REPOSITORY"
+  },
+  "chronology": {
+    "method": "Uranium-Thorium",
+    "dated_horizon_count_reported": 33,
+    "age_field": "age_corr_BP1950",
+    "age_unit": "calendar year before present",
+    "bp_reference_year": 1950,
+    "uncertainty_field": "age_corr_2s_yr",
+    "uncertainty_unit": "years, marginal 2σ at dated horizons",
+    "per_observation_age_uncertainty": "NOT_AVAILABLE_FROM_THIS_TABLE_ALONE",
+    "age_model_posterior": "NOT_PROVIDED_BY_THIS_REGISTRY",
+    "chronology_review_status": "PENDING"
+  },
+  "series": [
+    {
+      "series_id": "F11_iso",
+      "file": "tan2024-f11_iso.txt",
+      "expected_path": "data/raw/talisman_f11/tan2024-f11_iso.txt",
+      "first_year_bp": 7774,
+      "last_year_bp": 656,
+      "time_unit": "calendar year before present",
+      "published_variables": [
+        "d18O",
+        "d13C"
+      ],
+      "native_units": "NOT_VERIFIED_FROM_PRESERVED_RAW_HEADER",
+      "evidence_class": "PROXY",
+      "interpretation_limit": "Stable-isotope proxy evidence; not direct temperature or precipitation measurements."
+    },
+    {
+      "series_id": "F11_trace",
+      "file": "tan2024-f11_trace.txt",
+      "expected_path": "data/raw/talisman_f11/tan2024-f11_trace.txt",
+      "first_year_bp": 7763,
+      "last_year_bp": 717,
+      "time_unit": "calendar year before present",
+      "published_variables": [
+        "trace elements; Sr/Ca reported in the publication"
+      ],
+      "native_units": "NOT_VERIFIED_FROM_PRESERVED_RAW_HEADER",
+      "evidence_class": "PROXY",
+      "interpretation_limit": "Trace-element proxy evidence; no direct temperature or precipitation conversion."
+    },
+    {
+      "series_id": "F11_drought",
+      "file": "tan2024-f11_drought.txt",
+      "expected_path": "data/raw/talisman_f11/tan2024-f11_drought.txt",
+      "first_year_bp": 7760,
+      "last_year_bp": 716,
+      "time_unit": "calendar year before present",
+      "published_variables": [
+        "published derived drought/PCA index"
+      ],
+      "native_units": "NOT_VERIFIED_FROM_PRESERVED_RAW_HEADER",
+      "evidence_class": "DERIVED",
+      "interpretation_limit": "Keep separate from raw isotope and trace-element series; not an independent fourth proxy and not precipitation in mm."
+    }
+  ],
+  "policy": {
+    "preserve_source_files_byte_for_byte": true,
+    "merge_series_on_common_time_axis": false,
+    "infer_missing_units": false,
+    "assign_horizon_ages_to_observations": false,
+    "climate_conversion_allowed": false,
+    "archaeological_site_linking_allowed": false
+  }
+}
