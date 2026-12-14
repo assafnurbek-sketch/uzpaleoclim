@@ -8,6 +8,7 @@ from uzpac.api.historical_climate_anomalies import (
     _extremes,
     _monthly,
     _parse_daily,
+    _seasonal,
 )
 
 
@@ -64,6 +65,21 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
             })
         self.assertEqual(len(_annual(rows, (1991, 2020))), 1)
         self.assertEqual(len(_annual(rows[:-1], (1991, 2020))), 0)
+
+    def test_seasonal_djf_is_labelled_by_january_february_year(self):
+        months = []
+        for year in (1991, 1992):
+            for month in range(1, 13):
+                months.append({
+                    "year": year, "month": month, "days": 30,
+                    "temperature_mean_c": 10.0, "temperature_mean_normal_c": 8.0,
+                    "precipitation_sum_mm": 20.0, "precipitation_normal_mm": 18.0,
+                    "et0_sum_mm": 10.0, "et0_normal_mm": 9.0,
+                })
+        seasons = _seasonal(months)
+        djf_1992 = next(x for x in seasons if x["season"] == "DJF" and x["season_year"] == 1992)
+        self.assertEqual(djf_1992["temperature_anomaly_c"], 2.0)
+        self.assertEqual(djf_1992["precipitation_anomaly_mm"], 6.0)
 
     def test_extreme_indices_require_complete_year_and_report_dry_spell(self):
         rows = []
