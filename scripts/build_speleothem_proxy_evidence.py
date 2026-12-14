@@ -214,7 +214,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                     "age_uncertainty_status": (
                         "SOURCE_REPORTED_2SIGMA_EXACT_DEPTH_MATCH"
                         if exact_horizon and exact_horizon.get("uncertainty_2sigma_years") is not None
-                        else chronology.status if chronology else "NO_CHRONOLOGY_HORIZONS"
+                        else chronology.status if chronology else "NO_DATED_HORIZON_TABLE_AVAILABLE"
                     ),
                     "age_uncertainty_2sigma_years": (
                         exact_horizon.get("uncertainty_2sigma_years") if exact_horizon else None
