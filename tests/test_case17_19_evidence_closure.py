@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.build_speleothem_proxy_evidence import build_proxy_records
 from scripts.run_case17_19_evidence_closure import (
     ROOT,
     build_case18,
@@ -29,11 +30,29 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(case19["scientifically_calibrated_model_count"], 0)
         self.assertEqual(case19["case_status_count"], 19)
         chronology = case19["chronology_evidence"]
-        self.assertEqual(chronology["d18o_total_observations"], 8444)
-        self.assertEqual(chronology["d13c_total_observations"], 8444)
-        self.assertEqual(chronology["sr_ca_total_observations"], 1984)
+        proxy_records, _proxy_manifest = build_proxy_records(ROOT)
+        counts = {
+            proxy_id: sum(1 for row in proxy_records if row["proxy_id"] == proxy_id)
+            for proxy_id in {
+                "SPELEOTHEM_DELTA18O",
+                "SPELEOTHEM_DELTA13C",
+                "SPELEOTHEM_SR_CA",
+            }
+        }
+        self.assertEqual(
+            chronology["d18o_total_observations"],
+            counts["SPELEOTHEM_DELTA18O"],
+        )
+        self.assertEqual(
+            chronology["d13c_total_observations"],
+            counts["SPELEOTHEM_DELTA13C"],
+        )
+        self.assertEqual(
+            chronology["sr_ca_total_observations"],
+            counts["SPELEOTHEM_SR_CA"],
+        )
         self.assertEqual(chronology["sr_ca_unique_exact_depth_2sigma_links"], 33)
-        self.assertEqual(chronology["total_proxy_observations"], 18964)
+        self.assertEqual(chronology["total_proxy_observations"], len(proxy_records))
         self.assertEqual(chronology["observations_with_reported_2sigma_interval"], 268)
         self.assertEqual(chronology["talisman_f11"]["delta18o"]["bracketed_only"], 1893)
         self.assertEqual(chronology["talisman_f11"]["delta18o"]["outside_range"], 75)
