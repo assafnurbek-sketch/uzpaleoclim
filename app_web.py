@@ -18,6 +18,7 @@ from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
 from uzpac.api.scientific_status import build_scientific_status_report
+from uzpac.api.csv_provenance import enrich_site_csv_with_coordinates
 from uzpac.api.historical_climate_anomalies import (
     build_historical_climate_anomalies,
     historical_anomalies_csv,
@@ -4551,6 +4552,75 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                     qs.get("baseline_end", ["2020"])[0],
                     qs.get("location_name", [""])[0],
                 )
+                # Match only exact registry coordinates and, where possible, the selected
+                # site name. Never infer a site's identity from a nearby coordinate.
+                requested_lat = result["location"]["requested_latitude"]
+                requested_lon = result["location"]["requested_longitude"]
+                requested_name = str(qs.get("location_name", [""])[0]).strip().casefold()
+                matching_sites = []
+                try:
+                    registry_sites, _ = load_site_registry()
+                    matching_sites = [
+                        site for site in registry_sites
+                        if round(float(site["lat"]), 6) == round(requested_lat, 6)
+                        and round(float(site["lon"]), 6) == round(requested_lon, 6)
+                    ]
+                except Exception:
+                    LOGGER.warning("Site registry unavailable while adding CSV coordinate provenance")
+                named_matches = [
+                    site for site in matching_sites
+                    if str(site.get("name", "")).strip().casefold() == requested_name
+                ]
+                matched_site = (
+                    named_matches[0] if len(named_matches) == 1
+                    else matching_sites[0] if len(matching_sites) == 1
+                    else None
+                )
+                if matched_site:
+                    coordinate_source = str(matched_site.get("source") or "canonical_site_registry")
+                    coordinate_status = "registry_recorded_source_not_independently_verified"
+                    site_id = matched_site.get("site_id", "")
+                    site_name = matched_site.get("name", "")
+                    site_latitude = matched_site.get("lat")
+                    site_longitude = matched_site.get("lon")
+                else:
+                    coordinate_source = "user_supplied"
+                    coordinate_status = "custom_coordinate_not_registry_verified"
+                    site_id = ""
+                    site_name = result["location"]["name"]
+                    site_latitude = requested_lat
+                    site_longitude = requested_lon
+                source = result.get("source") or {}
+                period = result.get("requested_period") or {}
+                baseline = result.get("baseline_period") or {}
+                csv_provenance = {
+                    "site_id": site_id,
+                    "site_name": site_name,
+                    "latitude": site_latitude,
+                    "longitude": site_longitude,
+                    "coordinate_crs": "EPSG:4326",
+                    "coordinate_units": "decimal_degrees",
+                    "coordinate_source": coordinate_source,
+                    "coordinate_status": coordinate_status,
+                    "coordinate_precision_m": None,
+                    "requested_latitude": requested_lat,
+                    "requested_longitude": requested_lon,
+                    "era5_grid_latitude": (result.get("grid_cell") or {}).get("latitude"),
+                    "era5_grid_longitude": (result.get("grid_cell") or {}).get("longitude"),
+                    "grid_selection": (result.get("grid_cell") or {}).get("selection"),
+                    "climate_source": source.get("name"),
+                    "climate_model": source.get("model"),
+                    "source_url": source.get("url"),
+                    "source_doi": source.get("doi"),
+                    "requested_start_year": period.get("start_year"),
+                    "requested_end_year": period.get("end_year"),
+                    "baseline_start_year": baseline.get("start_year"),
+                    "baseline_end_year": baseline.get("end_year"),
+                    "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    "software_version": __version__,
+                }
+                result["coordinate_provenance"] = csv_provenance
+                result["csv_provenance"] = csv_provenance
                 if parsed.path.endswith(".csv"):
                     payload = historical_anomalies_csv(result).encode("utf-8-sig")
                     self.send_response(200)
@@ -4868,7 +4938,17 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             with candidate.open("rb") as stream:
-                self.wfile.write(stream.read())
+                file_bytes = stream.read()
+            if candidate.suffix.lower() == ".csv":
+                try:
+                    csv_text = file_bytes.decode("utf-8-sig")
+                    enriched_csv = enrich_site_csv_with_coordinates(csv_text)
+                    self.wfile.write(enriched_csv.encode("utf-8-sig"))
+                except (UnicodeDecodeError, csv.Error, ValueError):
+                    # Preserve the original download if a file is not a valid text CSV.
+                    self.wfile.write(file_bytes)
+            else:
+                self.wfile.write(file_bytes)
         else:
             self.send_error(404, "Route not found")
 

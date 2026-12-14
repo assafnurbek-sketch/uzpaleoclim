@@ -100,6 +100,60 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
         self.assertIn("annual,2000", csv_text)
         self.assertIn("extremes,2000", csv_text)
 
+    def test_csv_export_repeats_site_coordinate_and_source_provenance(self):
+        csv_text = historical_anomalies_csv({
+            "csv_provenance": {
+                "site_id": "uzpac_site_026",
+                "site_name": "Burquttepa",
+                "latitude": 40.13823,
+                "longitude": 65.39405,
+                "coordinate_crs": "EPSG:4326",
+                "coordinate_units": "decimal_degrees",
+                "coordinate_source": "Wikidata",
+                "coordinate_status": "registry_recorded_source_not_independently_verified",
+                "era5_grid_latitude": 40.125,
+                "era5_grid_longitude": 65.375,
+                "climate_model": "era5",
+                "baseline_start_year": 1991,
+                "baseline_end_year": 2020,
+            },
+            "annual": [{"year": 2000, "temperature_anomaly_c": 0.5}],
+        })
+        lines = csv_text.splitlines()
+        header = lines[0].split(",")
+        metadata_row = lines[1].split(",")
+        annual_row = lines[2].split(",")
+        values = dict(zip(header, metadata_row))
+        annual_values = dict(zip(header, annual_row))
+        self.assertEqual(values["site_id"], "uzpac_site_026")
+        self.assertEqual(values["site_name"], "Burquttepa")
+        self.assertEqual(values["latitude"], "40.13823")
+        self.assertEqual(values["longitude"], "65.39405")
+        self.assertEqual(values["coordinate_crs"], "EPSG:4326")
+        self.assertEqual(values["coordinate_units"], "decimal_degrees")
+        self.assertEqual(values["coordinate_status"], "registry_recorded_source_not_independently_verified")
+        self.assertEqual(annual_values["site_id"], "uzpac_site_026")
+        self.assertEqual(annual_values["climate_model"], "era5")
+
+    def test_csv_export_keeps_unknown_coordinate_provenance_blank(self):
+        csv_text = historical_anomalies_csv({
+            "csv_provenance": {
+                "site_id": "",
+                "latitude": 40.0,
+                "longitude": 65.0,
+                "coordinate_source": "user_supplied",
+                "coordinate_status": "custom_coordinate_not_registry_verified",
+                "coordinate_precision_m": None,
+            },
+            "annual": [{"year": 2000}],
+        })
+        lines = csv_text.splitlines()
+        header = lines[0].split(",")
+        values = dict(zip(header, lines[1].split(",")))
+        self.assertEqual(values["site_id"], "")
+        self.assertEqual(values["coordinate_precision_m"], "")
+        self.assertEqual(values["coordinate_status"], "custom_coordinate_not_registry_verified")
+
     def test_extreme_indices_require_complete_year_and_report_dry_spell(self):
         rows = []
         start = dt.date(2001, 1, 1)
