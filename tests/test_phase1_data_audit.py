@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.audit_phase1_data import _era5_findings, build_report, inspect_csv, inspect_file, inspect_json, render_markdown
+from scripts.audit_phase1_data import _era5_findings, _summarize_d18o, _summarize_d13c, build_report, inspect_csv, inspect_file, inspect_json, render_markdown
 
 
 class PhaseOneDataAuditTests(unittest.TestCase):
@@ -108,6 +108,15 @@ class PhaseOneDataAuditTests(unittest.TestCase):
         findings = {item["dataset_group"]: item for item in _era5_findings(files)}
         self.assertEqual(findings["era5_safe_daily_json"]["non_daily_time_axis_files"], 1)
         self.assertEqual(findings["era5_local_seasonal_json"]["non_daily_time_axis_files"], 1)
+
+    def test_repository_source_audits_include_ks08_6_without_uncertainty_imputation(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        for report in (_summarize_d18o(repository_root), _summarize_d13c(repository_root)):
+            self.assertEqual(len(report["datasets"]), 5)
+            item = next(row for row in report["datasets"] if "KS08_6" in row["source_id"])
+            self.assertEqual(item["observations"], 46)
+            self.assertEqual(item["checks"]["age_uncertainty"], "NOT VERIFIED")
+            self.assertEqual(item["checks"]["raw_observation_rows"], "PASS")
 
     def test_report_contains_file_inventory(self):
         (self.data / "sample.csv").write_text("year,value\n1,10\n", encoding="utf-8")
