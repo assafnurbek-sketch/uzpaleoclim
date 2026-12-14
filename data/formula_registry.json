@@ -18,7 +18,7 @@
     "no_source_data_modified": true,
     "unverified_formula_scientific_use": "blocked_or_exploratory_only",
     "do_not_claim_full_scientific_validation": true,
-    "runtime_enforcement": "Fail-closed on registered legacy entrypoints; soil bonitet, unverified volcanic forcing, tree-ring climate transfer and uncalibrated proxy transfer are explicitly blocked. NOAA TSI remains descriptive 22-year forcing metadata only.",
+    "runtime_enforcement": "FAIL_CLOSED_ON_REGISTERED_LEGACY_ENTRYPOINTS",
     "execution_policy_semantics": "The runtime gate blocks every registered formula unless its status is explicitly SCIENTIFICALLY_VERIFIED. It is installed on the guarded entrypoints listed here; it is not proof that every possible legacy script or external caller is guarded. Synthetic demonstration scripts remain test-only and are not scientific evidence.",
     "guarded_entrypoints": [
       "ml_paleo_ensemble.run_ml_reconstruction",
@@ -52,7 +52,8 @@
     "phase3_phase4_method_extensions": 8,
     "formula_inventory_note": "36 Phase-2 formula/method families + 8 Phase-3/Phase-4 method extensions + 4 later method extensions; total 48. formula_count and formulas are authoritative.",
     "phase2_formula_method_families": 36,
-    "later_method_extensions": 4
+    "later_method_extensions": 4,
+    "runtime_enforcement_note": "Soil bonitet, unverified volcanic forcing, tree-ring climate transfer and uncalibrated proxy transfer are explicitly blocked. NOAA TSI remains descriptive 22-year forcing metadata only."
   },
   "formula_count": 48,
   "formulas": [
