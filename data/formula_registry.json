@@ -333,9 +333,9 @@
       ],
       "case2_gate": "PENDING_EVIDENCE_AND_INDEPENDENT_REVIEW",
       "mode_permissions": {
-        "data_analysis": "RAW_MODELLED_PROPERTIES_ONLY",
+        "data_analysis": "DIAGNOSTICS_ONLY",
         "exploratory_reconstruction": "BLOCKED",
-        "scientific_reconstruction": "BLOCKED"
+        "scientific_reconstruction": "BLOCKED_PENDING_EVIDENCE"
       },
       "exploratory_conditions": [
         "Soil score is heuristic only; never describe it as a measured soil profile or palaeoclimate variable.",
