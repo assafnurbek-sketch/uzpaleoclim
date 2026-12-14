@@ -32,6 +32,24 @@ class TalismanF11ImportTests(unittest.TestCase):
         self.assertEqual(horizons[0]["age_corr_2s_yr"], 9.0)
         self.assertTrue(horizons[0]["date_used"])
 
+
+    def test_parses_legacy_2021_chronology_layout_without_date_used(self):
+        raw = (
+            b"# Talisman F11 legacy\n"
+            b"# F11-1\t4\t637.9\t0.8\t304\t7\t421\t10\t605.3\t1.9\t0.0122\t0.0001\t2016\t830\t6\t821\t9\t607\t2\t755\t9\n"
+            b"## Age\tage,,,calendar year before present,,speleothems,,,N,\n"
+            b"## d18O\tdelta 18O,calcite,,per mil VPDB,,speleothems,,,N,\n"
+            b"## d13C\tdelta 13C,calcite,,per mil VPDB,,speleothems,,,N,\n"
+            b"## GrowthRate\tgrowth rate,,,millimeter per year,,speleothems,,,N,\n"
+            b"Age\td18O\td13C\tGrowthRate\n"
+            b"3003\t-10.0\t-5.0\t0.035\n"
+        )
+        columns, rows, horizons = parse_noaa_text(raw)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(horizons[0]["age_corr_BP1950"], 755.0)
+        self.assertEqual(horizons[0]["age_corr_2s_yr"], 9.0)
+        self.assertIsNone(horizons[0]["date_used"])
+
     def test_gzip_round_trip_preserves_exact_source_bytes(self):
         source = b"# source\n## age\tage,,,calendar year before present\nage\n1000\n"
         packed = gzip.compress(source, compresslevel=9, mtime=0)
