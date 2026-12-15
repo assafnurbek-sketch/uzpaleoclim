@@ -211,6 +211,41 @@ body.uzp-pro-workspace{padding:0!important;margin:0!important;min-height:100vh;b
   #welcomeView,#analysisView,#sourcesView,#sourceSingleView{
     width:100%!important;max-width:none!important;margin:0!important;padding:0!important
   }
+  .uzp-app-main input,.uzp-app-main select,.uzp-app-main textarea,
+  .uzp-app-main button,.uzp-app-main .btn-sec{display:none!important}
+  #uzpaleoclim-leaflet-map,
+  #uzpaleoclim-map-card .leaflet-container,
+  #uzpaleoclim-map-card .leaflet-control-container{display:none!important}
+  #uzpaleoclim-map-card>div:first-child{display:none!important}
+  #uzpaleoclim-map-card:after{
+    display:block!important;margin-top:8px;padding:10px 12px;
+    border:1px solid #cbd5e1;border-radius:6px;color:#475569;
+    content:"Interactive map omitted from print. Open UzPaC to view the map.";
+  }
+  #calculationReadinessPanel .analysis-report .kpi-row,
+  #oasisEvidenceResultArea .analysis-report .kpi-row{
+    display:flex!important;flex-wrap:wrap!important;gap:0!important;
+    align-items:stretch!important;
+  }
+  #calculationReadinessPanel .analysis-report .kpi,
+  #oasisEvidenceResultArea .analysis-report .kpi{
+    flex:1 1 21%!important;min-width:125px!important;max-width:none!important;
+    margin:0 6px 8px!important;box-sizing:border-box!important;
+  }
+  #calculationReadinessPanel .analysis-report details:not([open])> :not(summary),
+  #oasisEvidenceResultArea .analysis-report details:not([open])> :not(summary){
+    display:block!important;
+  }
+  #calculationReadinessPanel .analysis-report table,
+  #oasisEvidenceResultArea .analysis-report table{
+    min-width:0!important;width:100%!important;table-layout:fixed!important;
+  }
+  #calculationReadinessPanel .analysis-report th,
+  #calculationReadinessPanel .analysis-report td,
+  #oasisEvidenceResultArea .analysis-report th,
+  #oasisEvidenceResultArea .analysis-report td{
+    padding:4px!important;overflow-wrap:anywhere!important;word-break:normal!important;
+  }
 }
 
 
@@ -223,6 +258,11 @@ body.uzp-pro-workspace{padding:0!important;margin:0!important;min-height:100vh;b
   --uzp-orange:#e39a4b;
   --uzp-red:#c9363d;
   --uzp-paper:#f6f3ec;
+}
+
+@media print{
+  .uzp-app-main .leaflet-control-container{display:none!important}
+  .analysis-report .kpi-row{column-gap:0!important;row-gap:0!important}
 }
 body.uzp-pro-workspace{background:#f2f4f6!important;color:#172f43!important}
 .uzp-app-shell{grid-template-columns:304px minmax(0,1fr)!important;transition:grid-template-columns .24s ease}

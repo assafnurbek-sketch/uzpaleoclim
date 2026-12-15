@@ -121,8 +121,23 @@ def _register_fonts() -> tuple[str, str]:
     return "Helvetica", "Helvetica-Bold"
 
 
-def _p(value: Any, style: ParagraphStyle) -> Paragraph:
+def _pdf_safe_text(value: Any) -> str:
     text = "" if value is None else str(value)
+    return text.translate(str.maketrans({
+        "δ": "delta",
+        "Δ": "Delta",
+        "σ": "sigma",
+        "‰": " per mil",
+        "¹": "1",
+        "²": "2",
+        "³": "3",
+        "⁸": "8",
+        "±": "+/- ",
+    }))
+
+
+def _p(value: Any, style: ParagraphStyle) -> Paragraph:
+    text = _pdf_safe_text(value)
     return Paragraph(escape(text).replace("\n", "<br/>"), style)
 
 
@@ -132,7 +147,10 @@ def _table(
     styles: dict[str, ParagraphStyle],
     widths: list[float] | None = None,
 ) -> list[Any]:
-    result: list[Any] = [Paragraph(escape(title), styles["Heading2"]), Spacer(1, 3 * mm)]
+    result: list[Any] = [
+        Paragraph(escape(_pdf_safe_text(title)), styles["Heading2"]),
+        Spacer(1, 3 * mm),
+    ]
     if not rows:
         result.append(_p("No rows supplied by the source report.", styles["BodyText"]))
         result.append(Spacer(1, 4 * mm))
@@ -253,8 +271,8 @@ def build_pdf(
         ["Bayesian readiness", case16.get("bayesian_readiness", "NOT_REPORTED")],
         ["Chronology datasets", case16.get("chronology_summary", {}).get("dataset_count", "NOT_REPORTED")],
         ["Chronology proxy observations", case16.get("chronology_summary", {}).get("total_observations", "NOT_REPORTED")],
-        ["Source-reported marginal 2σ links", case16.get("chronology_summary", {}).get("observations_with_reported_2sigma_interval", "NOT_REPORTED")],
-        ["Marginal 2σ interval coverage", (
+        ["Source-reported marginal 2-sigma links", case16.get("chronology_summary", {}).get("observations_with_reported_2sigma_interval", "NOT_REPORTED")],
+        ["Marginal 2-sigma interval coverage", (
             f"{case16.get('chronology_summary', {}).get('coverage_fraction'):.2%}"
             if case16.get("chronology_summary", {}).get("coverage_fraction") is not None
             else "NOT_REPORTED"
@@ -268,14 +286,14 @@ def build_pdf(
     if reconciliation is not None:
         story.append(Paragraph("3.1 Chronology-link reconciliation", styles["UzPaCHeading"]))
         story.append(Paragraph(
-            escape(
+            escape(_pdf_safe_text(
                 f"Raw-source proxy index: {reconciliation['raw_source_proxy_links']}/"
                 f"{reconciliation['raw_source_proxy_total']:,}; clean-derivative Phase-6 audit: "
                 f"{reconciliation['clean_derivative_audit_links']}/"
                 f"{reconciliation['clean_derivative_audit_total']:,}; difference: "
                 f"{reconciliation['difference_raw_minus_clean']}. "
                 f"{reconciliation['note']}"
-            ),
+            )),
             styles["BodyText"],
         ))
 
@@ -292,18 +310,18 @@ def build_pdf(
         )
         story.append(Paragraph("3.2 COPRA2 F11 chronology reproduction", styles["UzPaCHeading"]))
         story.append(Paragraph(
-            escape(
+            escape(_pdf_safe_text(
                 f"Status: {reproduction.get('status')}; published posterior imported: "
                 f"{reproduction.get('published_posterior_imported')}; "
                 f"COPRA2 package: {reproduction.get('copra2_package', {}).get('version')} "
                 f"({reproduction.get('copra2_package', {}).get('license')}, "
                 f"{reproduction.get('copra2_package', {}).get('release_status')}); "
                 f"U-Th horizons: {counts.get('active_u_th_horizons')}; "
-                f"in-range δ18O samples: {counts.get('in_range_d18o_samples')}; "
+                f"in-range d18O samples: {counts.get('in_range_d18o_samples')}; "
                 f"excluded out-of-range samples: {counts.get('out_of_range_d18o_samples_excluded_from_run')}; "
                 f"scenarios: {scenario_details}. This is an exploratory COPRA2 reproduction, "
                 "not the published posterior and not a climate reconstruction."
-            ),
+            )),
             styles["BodyText"],
         ))
 
@@ -348,7 +366,7 @@ def build_pdf(
         styles["BodyText"],
     ))
     for blocker in gate["release_blockers"]:
-        story.append(Paragraph("• " + escape(blocker), styles["BodyText"]))
+        story.append(Paragraph("• " + escape(_pdf_safe_text(blocker)), styles["BodyText"]))
     story.append(Spacer(1, 3 * mm))
 
     story.append(Paragraph("9. Limitations and provenance", styles["UzPaCHeading"]))
@@ -356,7 +374,7 @@ def build_pdf(
     limitation_items.extend(case14_16.get("release_blockers", []))
     limitation_items.extend(case19.get("release_blockers", []))
     for item in dict.fromkeys(str(x) for x in limitation_items):
-        story.append(Paragraph("• " + escape(item), styles["BodyText"]))
+        story.append(Paragraph("• " + escape(_pdf_safe_text(item)), styles["BodyText"]))
     story.append(Spacer(1, 3 * mm))
 
     story.append(Paragraph("10. Source citations and direct links", styles["UzPaCHeading"]))

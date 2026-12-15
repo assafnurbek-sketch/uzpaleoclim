@@ -71,6 +71,24 @@ def _documented_coverage(record: dict) -> tuple[int | None, int | None]:
     end = record.get("coverage_end_ce")
     if isinstance(start, int) and isinstance(end, int) and start <= end:
         return start, end
+    temporal_coverage = record.get("temporal_coverage")
+    if isinstance(temporal_coverage, dict):
+        age_min = temporal_coverage.get("age_min_cal_yr_bp")
+        age_max = temporal_coverage.get("age_max_cal_yr_bp")
+        bp_reference = temporal_coverage.get("bp_reference_year", record.get("bp_reference_year", 1950))
+        if (
+            isinstance(age_min, (int, float))
+            and not isinstance(age_min, bool)
+            and isinstance(age_max, (int, float))
+            and not isinstance(age_max, bool)
+            and isinstance(bp_reference, (int, float))
+            and not isinstance(bp_reference, bool)
+            and age_min <= age_max
+        ):
+            return (
+                math.floor(bp_reference - age_max),
+                math.ceil(bp_reference - age_min),
+            )
     coverage = record.get("nominal_coverage") or record.get("status")
     if isinstance(coverage, str):
         match = re.search(r"(-?\d{3,4})\s*[-–_]\s*(-?\d{3,4})", coverage)

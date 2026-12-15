@@ -1996,7 +1996,7 @@ const I18N = {
   },
   en: {
     anom_badge: "Extremes & Outliers",
-    anom_title: "Distinct Climatic & Hydrological Anomalies (Anomaly Detection)",
+    anom_title: "Distinct Climatic & Hydrological Anomalies",
     anom_desc: "Automatically highlights years in the selected range with unexpected cold winters, anomalous hot summers, sharp deviations in precipitation or river flow, and high ML uncertainty.",
     anom_wait: "Anomalies are detected automatically once the analysis is complete.",
     exp_badge: "CSV • HTML • JSON",
@@ -3388,7 +3388,9 @@ function exportAllResultsPdf() {
     h2 { font-size: 14px; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
     h3 { font-size: 12.5px; margin: 12px 0 6px 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    .report-charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
+    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
+    .report-charts { display: flex; flex-direction: column; }
     .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
     .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
     .wide-table { font-size: 8.5px; }
@@ -3397,7 +3399,13 @@ function exportAllResultsPdf() {
     th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }
     th { background: #f1f5f9; }
     .no-print { margin-bottom: 12px; }
-    @media print { .no-print { display: none; } body { margin: 8px; } }
+    @media print {
+      .no-print, input, select, textarea, button, .leaflet-container,
+      .leaflet-control-container { display: none !important; }
+      body { margin: 8px; }
+      .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
+      .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
+    }
   </style></head><body>
     <div class="no-print"><button onclick="window.print()" style="padding:8px 16px; font-weight:700;">PDF / Print</button></div>
     <h1>UzPaC — ${isEn ? "Analytical Report" : "Tahliliy Hisobot"}</h1>
@@ -3423,7 +3431,7 @@ function exportAllResultsPdf() {
     <table class="wide-table">
       <thead><tr><th>${isEn ? "Input" : "Kirish ma’lumoti"}</th><th>${isEn ? "Role" : "Vazifasi"}</th><th>${isEn ? "Provenance / limitation" : "Kelib chiqishi / cheklov"}</th><th>${isEn ? "Reference" : "Manba"}</th></tr></thead>
       <tbody>
-        <tr><td>NOAA cave archives: TON-1, TON-2, KS06A-H, KS08-2-H, KS08-6; <code>scripts/build_speleothem_proxy_evidence.py</code></td><td>Published δ¹⁸O / δ¹³C proxy evidence for paleo interpretation; separate core/isotope series.</td><td>δ¹⁸O: precipitation-isotope, moisture-source and circulation signal. δ¹³C: local hydroecological signal. Neither is a direct °C or mm value; modern instrumental transfer calibration remains pending. The legacy cleaned CSV route is not used by the new proxy-evidence API.</td><td><a href="https://doi.org/10.1038/srep36975">Cheng et al. (2016)</a>; NOAA DOI <a href="https://doi.org/10.25921/73x9-kn53">10.25921/73x9-kn53</a></td></tr>
+        <tr><td>NOAA cave archives: TON-1, TON-2, KS06A-H, KS08-2-H, KS08-6; <code>scripts/build_speleothem_proxy_evidence.py</code></td><td>Published d18O / d13C proxy evidence for paleo interpretation; separate core/isotope series.</td><td>d18O: precipitation-isotope, moisture-source and circulation signal. d13C: local hydroecological signal. Neither is a direct degrees-C or mm value; modern instrumental transfer calibration remains pending. The legacy cleaned CSV route is not used by the new proxy-evidence API.</td><td><a href="https://doi.org/10.1038/srep36975">Cheng et al. (2016)</a>; NOAA DOI <a href="https://doi.org/10.25921/73x9-kn53">10.25921/73x9-kn53</a></td></tr>
         <tr><td>ERA5 / Open-Meteo archive API; <code>data/era5_master_*.csv</code></td><td>1950–2025 annual calibration/training baseline: T, apparent T, precipitation, ET₀.</td><td>Reanalysis and derived aggregates, not direct measurements at the archaeological site.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land">Copernicus ERA5-Land</a></td></tr>
         <tr><td>Seasonal cache: <code>data/era5_local_seasonal_*.json</code></td><td>Four-season temperature context.</td><td>Current retrieval rejects cache files without a validated sidecar and propagates network failure; the tested retrieval path does not create a synthetic series. Legacy cached files are not verified observations and are under separate quarantine review.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <code>tests/test_seasonal_fallback.py</code>.</td></tr>
         <tr><td>GloFAS / Open-Meteo Flood API; <code>data/external_sources/glofas_*.json</code></td><td>Modelled basin discharge context.</td><td>Current scientific input gates reject unverified legacy caches; missing verified data returns unavailable. The fixed 45.0 m³/s legacy substitution is not accepted. This is not a site gauge measurement.</td><td><a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Flood API</a>; <a href="https://www.globalfloods.eu/">Copernicus GloFAS</a>; <code>tests/test_scientific_fail_closed.py</code>.</td></tr>
@@ -3446,7 +3454,25 @@ function exportAllResultsPdf() {
   </body></html>`);
   win.document.close();
   win.focus();
-  setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
+  setTimeout(() => {
+    try {
+      const seen = new Set();
+      win.document.querySelectorAll("h1,h2,h3,h4").forEach(heading => {
+        const key = heading.textContent.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+        if (!key || ![
+          "data analysis — scientific results report",
+          "ma’lumotlar tahlili — ilmiy natijalar hisoboti",
+          "7-day weather forecast",
+          "7 kunlik ob-havo prognozi",
+          "distinct climatic & hydrological anomalies",
+          "alohida iqlimiy va gidrologik anomaliyalar"
+        ].includes(key)) return;
+        if (seen.has(key)) heading.remove();
+        else seen.add(key);
+      });
+      win.print();
+    } catch (e) {}
+  }, 250);
 }
 
 function downloadFullSessionJson() {
@@ -3547,13 +3573,22 @@ function renderDataAnalysisReport(data) {
   const inv=data.data_analysis||{},datasets=Array.isArray(inv.datasets)?inv.datasets:[],formulas=Array.isArray(data.formula_diagnostics)?data.formula_diagnostics:[];
   const en=currentLang==="en",tr=(uz,eng)=>en?eng:uz,esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmt=v=>v==null||v===""?"—":typeof v==="number"?v.toLocaleString(en?"en-US":"uz-UZ",{maximumFractionDigits:3}):esc(v);
+  const formulaColumns=[
+    {key:"id",label:"ID"},
+    {key:"symbol",label:tr("Metod","Method")},
+    {key:"units",label:tr("Birlik","Units")},
+    {key:"status",label:tr("Maqom","Status")},
+    {key:"permission",label:tr("Ruxsat","Permission")},
+    {key:"finding",label:tr("Ilmiy izoh","Scientific note")}
+  ];
+  const formulaHeaders=formulaColumns.map(column=>'<th data-field="'+column.key+'">'+column.label+'</th>').join("");
+  const fr=formulas.map(formula=>'<tr>'+formulaColumns.map(column=>'<td data-field="'+column.key+'">'+esc(formula[column.key]??"—")+'</td>').join("")+'</tr>').join("");
   const counts=datasets.reduce((o,x)=>{const k=x.coverage_for_requested_period||"NOT_REPORTED";o[k]=(o[k]||0)+1;return o;},{});
   const p=inv.requested_period_ce||{},period=p.start!=null&&p.end!=null?formatCalendarYear(p.start)+"–"+formatCalendarYear(p.end):"—";
   const kinds=[["OVERLAP",tr("Davrga mos","Period overlap")],["NO_OVERLAP",tr("Mos emas","No overlap")],["NOT_DOCUMENTED",tr("Hujjatsiz","Undocumented")],["NOT_REPORTED",tr("Ko‘rsatilmagan","Not reported")]],max=Math.max(1,...kinds.map(x=>counts[x[0]]||0));
   const bars=kinds.map((x,i)=>{const n=counts[x[0]]||0,w=Math.round(n/max*390),y=24+i*38;return '<text x="0" y="'+(y+14)+'" font-size="12" fill="#334155">'+esc(x[1])+'</text><rect x="150" y="'+y+'" width="'+w+'" height="20" rx="4" fill="#287b83"/><text x="'+(158+w)+'" y="'+(y+14)+'" font-size="12" fill="#334155">'+n+'</text>';}).join("");
   const cov=v=>({OVERLAP:tr("Tanlangan davrga mos","Overlaps selected period"),NO_OVERLAP:tr("Davrga mos emas","Outside selected period"),NOT_DOCUMENTED:tr("Qamrov hujjatlashtirilmagan","Coverage not documented"),NOT_REPORTED:tr("Ko‘rsatilmagan","Not reported")}[v]||v||"—");
   const rows=datasets.map(x=>'<tr><td><strong>'+esc(x.dataset_id||"—")+'</strong><br><small>'+esc(x.path||"")+'</small></td><td>'+esc(x.source||x.provenance_class||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+fmt(x.rows)+'</td><td>'+esc(cov(x.coverage_for_requested_period))+'</td><td>'+esc((x.known_issues||[]).join("; ")||"—")+'</td></tr>').join("");
-  const fr=formulas.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.symbol||x.name||"—")+'</td><td>'+esc(x.units||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(x.permission||"—")+'</td><td>'+esc(x.finding||"—")+'</td></tr>').join("");
   const syn=data.analysis_conclusion||{},loc=syn.conclusions&&syn.conclusions[en?"en":"uz"]||{},cal=data.calibration_validation||{};
   panel.innerHTML='<section class="analysis-report"><h3>'+tr("Ma’lumotlar tahlili — ilmiy natijalar hisoboti","Data analysis — scientific results report")+'</h3><p><strong>'+tr("Natija turi:","Result type:")+'</strong> '+tr("Tavsifiy ma’lumotlar tahlili; iqlim rekonstruksiyasi bajarilmadi.","Descriptive data analysis; no climate reconstruction was performed.")+'</p>'+
     '<div class="kpi-row">'+[[tr("Tanlangan davr","Selected period"),period],[tr("Reyestrdagi datasetlar","Registered datasets"),fmt(inv.dataset_count??datasets.length)],[tr("Davrga mos datasetlar","Datasets overlapping period"),fmt(counts.OVERLAP||0)],[tr("Qamrovi hujjatsiz","Coverage undocumented"),fmt(counts.NOT_DOCUMENTED||0)]].map(x=>'<div class="kpi"><div class="k-lbl">'+esc(x[0])+'</div><div class="k-val">'+esc(x[1])+'</div></div>').join("")+'</div>'+
@@ -3561,7 +3596,7 @@ function renderDataAnalysisReport(data) {
     '<h4>'+tr("Datasetlar jadvali","Dataset inventory table")+'</h4><div class="data-inventory-scroll"><table class="data-inventory-table"><colgroup><col><col><col><col><col><col></colgroup><thead><tr><th>Dataset / '+tr("fayl","file")+'</th><th>'+tr("Manba / provenance","Source / provenance")+'</th><th>'+tr("Holat","Status")+'</th><th>'+tr("Qatorlar","Rows")+'</th><th>'+tr("Davr qamrovi","Period coverage")+'</th><th>'+tr("Ma’lum cheklovlar","Known limitations")+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div>'+
     '<h4>'+tr("Ilmiy talqin va xulosa","Scientific interpretation and conclusion")+'</h4><p><strong>'+esc(loc.status_label||syn.status||"—")+'</strong></p><p class="scientific-conclusion-prose">'+esc(loc.text||tr("Mavjud dalillar faqat tanlangan davr bo‘yicha tavsifiy tahlilni qo‘llab-quvvatlaydi.","Available evidence supports descriptive analysis only for the selected period."))+'</p>'+
     '<p>'+tr("Ilmiy kalibrlangan transfer modellari:","Scientifically calibrated transfer models:")+' <strong>'+fmt(cal.scientifically_calibrated_models??0)+'</strong>. '+tr("Shu sababli hisobot qadimgi harorat yoki yog‘in qiymatlarini bermaydi.","Therefore this report does not provide numerical past temperature or precipitation estimates.")+'</p>'+
-    '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>'+tr("Metod","Method")+'</th><th>'+tr("Birlik","Units")+'</th><th>'+tr("Maqom","Status")+'</th><th>'+tr("Ruxsat","Permission")+'</th><th>'+tr("Ilmiy izoh","Scientific note")+'</th></tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
+    '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div style="overflow-x:auto"><table><thead><tr>'+formulaHeaders+'</tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
     '<details><summary>'+tr("Texnik tayyorlik va validatsiya holati","Technical readiness and validation status")+'</summary><p>ML: '+esc(data.ml_readiness?.status||"—")+' · Bayesian: '+esc(cal.uncertainty?.bayesian_hierarchical_readiness?.status||"—")+'</p><p>'+tr("Hisoblash bajarilgan:","Calculation executed:")+' '+String(!!data.calculation_executed)+' · '+tr("Ilmiy rekonstruksiya:","Scientific reconstruction:")+' '+String(!!data.scientific_reconstruction)+'</p></details>'+
     '<p class="scientific-note">'+tr("G‘or izotop arxivi ushbu yodgorlik tahliliga avtomatik qo‘shilmaydi. Uni alohida “Proksi dalillari” bo‘limida yadro, proksi turi va xronologiyasi bilan ko‘ring.","The cave-isotope archive is not automatically mixed into this site analysis. Review it separately in the Proxy Evidence section by core, proxy type and chronology.")+'</p></section>';
   panel.style.display="block";
@@ -4518,6 +4553,37 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
 <script src="/uzp_i18n.js?v=1.1.1" defer></script>
 <script src="/uzpac_workspace.js?v=1.0.0" defer></script>
+<script>
+(function(){
+  const reportTitles=new Set([
+    "data analysis — scientific results report",
+    "ma’lumotlar tahlili — ilmiy natijalar hisoboti",
+    "7-day weather forecast",
+    "7 kunlik ob-havo prognozi",
+    "distinct climatic & hydrological anomalies",
+    "alohida iqlimiy va gidrologik anomaliyalar"
+  ]);
+  let hiddenHeadings=[];
+  window.addEventListener("beforeprint",function(){
+    hiddenHeadings=[];
+    const seen=new Set();
+    document.querySelectorAll("h1,h2,h3,h4").forEach(function(heading){
+      const key=(heading.textContent||"").replace(/\s+/g," ").trim().toLocaleLowerCase();
+      if(!reportTitles.has(key)||!heading.getClientRects().length)return;
+      if(seen.has(key)){
+        hiddenHeadings.push([heading,heading.style.display]);
+        heading.style.display="none";
+      }else{
+        seen.add(key);
+      }
+    });
+  });
+  window.addEventListener("afterprint",function(){
+    hiddenHeadings.forEach(function(entry){entry[0].style.display=entry[1];});
+    hiddenHeadings=[];
+  });
+})();
+</script>
 </body>
 </html>
 """

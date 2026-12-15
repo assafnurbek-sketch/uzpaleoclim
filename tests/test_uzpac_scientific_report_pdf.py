@@ -4,7 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build_uzpac_scientific_report_pdf import build_pdf, build_release_gate
+from scripts.build_uzpac_scientific_report_pdf import (
+    _pdf_safe_text,
+    build_pdf,
+    build_release_gate,
+)
 
 
 def fixtures():
@@ -129,6 +133,12 @@ class ScientificReportPdfTests(unittest.TestCase):
             self.assertTrue(output.read_bytes().startswith(b"%PDF"))
             self.assertGreater(output.stat().st_size, 1000)
             self.assertEqual(gate["chronology_reconciliation"]["raw_source_proxy_links"], 269)
+
+    def test_pdf_text_transliterates_scientific_symbols_without_changing_meaning(self) -> None:
+        self.assertEqual(
+            _pdf_safe_text("marginal 2σ uncertainties; δ¹⁸O and δ¹³C (‰)"),
+            "marginal 2sigma uncertainties; delta18O and delta13C ( per mil)",
+        )
 
 
 if __name__ == "__main__":
