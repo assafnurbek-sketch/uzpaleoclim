@@ -557,6 +557,7 @@ def main() -> None:
             "The growth-variability run is a COPRA2 sensitivity at factor 1.0; it is not automatically selected as the preferred model.",
             "The full-2σ-as-1σ run is a deliberately wider sensitivity and is not a calibrated probability distribution.",
             "No dating-depth error, proxy sample width, or per-sample proxy-value error was supplied; COPRA2 defaults are used and reported.",
+            "NaN values in the proxy ensemble are retained as missing values and counted; no missing proxy values are imputed.",
             "No climate transfer function, temperature, precipitation, or drought reconstruction is produced.",
             "No scientifically validated climate model is accepted by this chronology experiment.",
         ],
