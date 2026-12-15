@@ -1791,7 +1791,7 @@ const I18N = {
   uz: {
     anom_badge: "Ekstremal Qiymatlar va Chetlanishlar",
     anom_title: "Alohida Iqlimiy va Gidrologik Anomaliyalar (Anomaly Detection)",
-    anom_desc: "Tanlangan yillar oralig‘ida kutilmagan sovuq qish, anomal issiq yoz, yog‘in yoki daryo oqimining keskin og‘ishi hamda ML noaniqligi yuqori bo‘lgan yillarni avtomatik ajratib ko‘rsatadi:",
+    anom_desc: "Tanlangan tahlil qatorida sovuq/issiq ekstremumlar, yog‘in/daryo oqimi og‘ishlari va model tarqalishi bo‘yicha statistik belgilarni ko‘rsatadi. Bu exploratory signal: sababni aniqlamaydi va mustaqil validatsiya o‘rnini bosmaydi.",
     anom_wait: "Tahlil bajarilgach anomaliyalar avtomatik aniqlanadi.",
     anom_run: "Anomaliyalarni aniqlash",
     exp_badge: "CSV • HTML • JSON",
@@ -1918,7 +1918,7 @@ const I18N = {
   en: {
     anom_badge: "Extremes & Outliers",
     anom_title: "Distinct Climatic & Hydrological Anomalies (Anomaly Detection)",
-    anom_desc: "Automatically highlights years in the selected range with unexpected cold winters, anomalous hot summers, sharp deviations in precipitation or river flow, and high ML uncertainty.",
+    anom_desc: "Shows statistical flags for cold/heat extremes, precipitation or river-flow deviations, and model spread in the selected analysis series. These are exploratory signals: they do not establish causes or replace independent validation.",
     anom_wait: "Anomalies are detected automatically once the analysis is complete.",
     anom_run: "Run anomaly detection",
     exp_badge: "CSV • HTML • JSON",
