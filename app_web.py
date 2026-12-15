@@ -3171,6 +3171,7 @@ function refreshExportPanel() {
   const isEn = currentLang === "en";
 
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
+  const analysisApproved = String(lastAnalysisData?.scientific_reconstruction_status || "").toUpperCase() === "VALIDATED";
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
   const botText = document.getElementById("botOutputBox")?.innerText?.trim() || "";
   const hasBot = !!(hasSite && botText && !botText.includes("Avval tahlil natijalarini hisoblang"));
@@ -3278,9 +3279,9 @@ async function exportAllResultsPdf() {
       ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
       : "";
   }).filter(Boolean);
-  const chartBlock = hasSite && chartCards.length
+  const chartBlock = hasSite && analysisApproved && chartCards.length
     ? `<h2>${isEn ? "Site Analysis Diagrams" : "Tahlil diagrammalari"}</h2><div class="report-charts">${chartCards.join("")}</div>`
-    : "";
+    : hasSite ? `<p>${isEn ? "No scientifically validated model output is available; site charts are withheld." : "Ilmiy tasdiqlangan model natijasi yo‘q; yodgorlik grafiklari ko‘rsatilmaydi."}</p>` : "";
 
   let siteBlock = "";
   if (hasSite) {
@@ -3289,17 +3290,17 @@ async function exportAllResultsPdf() {
     const missingLabel = isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q";
     const hasNumber = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
     const fmtNumber = (value, digits = 1) => hasNumber(value) ? Number(value).toFixed(digits) : missingLabel;
-    const withUnit = (value, digits, unit) => hasNumber(value) ? fmtNumber(value, digits) + unit : missingLabel;
-    const meanValue = key => { const values = ml.map(row => row[key]).filter(hasNumber).map(Number); return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null; };
+    const withUnit = (value, digits, unit) => analysisApproved && hasNumber(value) ? fmtNumber(value, digits) + unit : missingLabel;
+    const meanValue = key => { if (!analysisApproved) return null; const values = ml.map(row => row[key]).filter(hasNumber).map(Number); return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null; };
     const htmlEscape = value => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
     const avgT = meanValue("Ensemble_T_C");
     const avgP = meanValue("Precip_mm");
     const avgQ = meanValue("River_Q_m3_s");
-    const winterValues = sn.map(row => row.Qish_min).filter(hasNumber).map(Number);
-    const summerValues = sn.map(row => row.Yoz_max).filter(hasNumber).map(Number);
+    const winterValues = analysisApproved ? sn.map(row => row.Qish_min).filter(hasNumber).map(Number) : [];
+    const summerValues = analysisApproved ? sn.map(row => row.Yoz_max).filter(hasNumber).map(Number) : [];
     const winterMin = winterValues.length ? Math.min(...winterValues) : null;
     const summerMax = summerValues.length ? Math.max(...summerValues) : null;
-    const cropSuitabilityVerified = String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED";
+    const cropSuitabilityVerified = analysisApproved && String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED";
     const cropCounts = new Map();
     ml.forEach(row => { const crop = String(row.Best_Crop ?? "").trim(); if (crop && !["NOT_REPORTED", "N/A", "-"].includes(crop.toUpperCase())) cropCounts.set(crop, (cropCounts.get(crop) || 0) + 1); });
     const dominantCrop = cropSuitabilityVerified ? (Array.from(cropCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || missingLabel) : missingLabel;
@@ -3320,7 +3321,7 @@ async function exportAllResultsPdf() {
       </div>
     `;
     const mlRows = ml.map(r => {
-      const ensembleText = hasNumber(r.Ensemble_T_C) ? fmtNumber(r.Ensemble_T_C, 2) + " ± " + fmtNumber(r.Uncertainty_C, 2) + " °C" : missingLabel;
+      const ensembleText = analysisApproved && hasNumber(r.Ensemble_T_C) ? fmtNumber(r.Ensemble_T_C, 2) + " ± " + fmtNumber(r.Uncertainty_C, 2) + " °C" : missingLabel;
       const crop = cropSuitabilityVerified && r.Best_Crop && !["NOT_REPORTED", "N/A", "-"].includes(String(r.Best_Crop).toUpperCase()) ? translateCrop(r.Best_Crop) : missingLabel;
       return `<tr><td>${reportCalendarYear(r)}</td><td>${withUnit(r.RF_T_C, 2, " °C")}</td><td>${withUnit(r.GBR_T_C, 2, " °C")}</td><td>${withUnit(r.GPR_T_C, 2, " °C")}</td><td><b>${ensembleText}</b></td><td>${withUnit(r.Feels_Like_C, 2, " °C")}</td><td>${withUnit(r.Precip_mm, 1, " mm")}</td><td>${withUnit(r.River_Q_m3_s, 3, " m³/s")}</td><td>${crop}</td></tr>`;
     }).join("");
