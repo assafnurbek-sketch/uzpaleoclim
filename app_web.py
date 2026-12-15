@@ -883,7 +883,7 @@ function initUzpSidebarAndInfo() {
     const selectors = {
       analysis: ["#runBtn", "#uzpaleoclim-map-card", "#analysisErrorBox", "#calculationReadinessPanel", "#outputArea", "#historicalClimateCard", "#weatherForecastCard", "#anomalyDetectorCard", "#aiArticleBotCard"],
       map: ["#uzpaleoclim-map-card"],
-      proxies: ["#speleothemProxyExportControls", "#exploratoryControls"],
+      proxies: ["#speleothemProxyExportControls", "#speleothemProxySummary", "#exploratoryControls"],
       anomalies: ["#anomalyDetectorCard", "#aiArticleBotCard"],
       compare: ["#cmpRegionFilter", "#compareResultArea", "#regionalProxyCalcBtn", "#regionalProxyCalcArea"],
       audit: ["#scientificStatusAuditCard"],
