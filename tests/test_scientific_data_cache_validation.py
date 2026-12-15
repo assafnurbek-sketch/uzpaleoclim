@@ -127,6 +127,9 @@ class FakeResponseHandler:
     def end_headers(self):
         pass
 
+    def send_error(self, status, message=None):
+        self.status = status
+
 
 class ApiErrorResponseTests(unittest.TestCase):
     def test_api_error_is_valid_json_with_service_unavailable_status(self):
