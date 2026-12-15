@@ -436,6 +436,13 @@ class FullReportArchaeologicalPassportTests(unittest.TestCase):
         self.assertIn("Stratigraphy and cultural layers", app_web.HTML_PAGE)
         self.assertIn("Archaeobotanical evidence", app_web.HTML_PAGE)
         self.assertIn("marked NOT_REPORTED", app_web.HTML_PAGE)
+        self.assertIn("@bottom-left", app_web.HTML_PAGE)
+        self.assertIn("@bottom-center", app_web.HTML_PAGE)
+        self.assertIn('@bottom-right { content: "Page " counter(page);', app_web.HTML_PAGE)
+        self.assertIn("thead { display: table-header-group; }", app_web.HTML_PAGE)
+        self.assertIn("tr { break-inside: avoid; page-break-inside: avoid; }", app_web.HTML_PAGE)
+        self.assertIn(' / 100', app_web.HTML_PAGE)
+        self.assertIn('isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q"', app_web.HTML_PAGE)
 
 
 class AnalysisErrorClassificationTests(unittest.TestCase):
