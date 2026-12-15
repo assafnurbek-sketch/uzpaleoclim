@@ -3781,7 +3781,7 @@ function renderScientificAuditTable(host, columns, rows) {
   host.appendChild(table);
 }
 
-async async function runScientificStatusAudit() {
+async function runScientificStatusAudit() {
   const button=document.getElementById("scientificStatusAuditBtn"),area=document.getElementById("scientificStatusAuditArea"),summary=document.getElementById("scientificStatusAuditSummary");if(!button||!area||!summary)return;
   button.disabled=true;button.textContent=currentLang==="en"?"Running audit...":"Audit bajarilmoqda...";
   try{
