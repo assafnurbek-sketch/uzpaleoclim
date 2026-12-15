@@ -3076,6 +3076,16 @@ async function exportAllResultsPdf() {
   const isEn = currentLang === "en";
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
+  const legacySourceStatusHtml = `
+    <section class="source-status-note">
+      <h2>${isEn ? "Source provenance and legacy-output status" : "Manba kelib chiqishi va eski natijalar holati"}</h2>
+      <p><b>UNVERIFIED_LEGACY_OUTPUT</b>: ${isEn
+        ? "Historical generated files without complete run manifests and input lineage are not treated as current scientific results."
+        : "To‘liq ish manifesti va kirish ma’lumotlari kelib chiqishi mavjud bo‘lmagan tarixiy fayllar joriy ilmiy natija sifatida qabul qilinmaydi."}</p>
+      <p>${isEn
+        ? "Current retrieval rejects cache files without a validated sidecar; missing verified data returns unavailable."
+        : "Joriy olish mexanizmi tekshirilgan sidecar fayli bo‘lmagan keshni rad etadi; tasdiqlangan ma’lumot yo‘q bo‘lsa, natija mavjud emas deb qaytariladi."}</p>
+    </section>`;
   if (!hasSite && !hasCmp) {
     alert(isEn ? "Run site analysis or comparison first." : "Avval kamida bitta tahlil yoki solishtirishni bajaring.");
     return;
@@ -3488,6 +3498,7 @@ async function exportAllResultsPdf() {
     <div class="no-print"><button onclick="window.print()" style="padding:8px 16px; font-weight:700;">PDF / Print</button></div>
     <h1>UzPaC — ${isEn ? "Analytical Report" : "Tahliliy Hisobot"}</h1>
     <div style="color:#64748b; margin-bottom:10px;">${new Date().toLocaleString()}</div>
+    ${legacySourceStatusHtml}
     ${siteBlock}
     ${chartBlock}
     ${cmpBlock}
