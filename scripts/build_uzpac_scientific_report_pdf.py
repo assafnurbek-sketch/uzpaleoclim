@@ -301,7 +301,8 @@ def build_pdf(
         scenario_details = "; ".join(
             f"{item.get('scenario')}: M={item.get('monte_carlo_realizations')}, "
             f"mean 95% interval width={item.get('mean_95pct_age_interval_width_years')} years, "
-            f"growth variability={item.get('between_dating_growth_variability')}"
+            f"growth variability={item.get('between_dating_growth_variability')}, "
+            f"proxy finite fraction={item.get('proxy_ensemble_finite_fraction')}"
             for item in scenarios
         )
         story.append(Paragraph("3.2 COPRA2 F11 chronology reproduction", styles["UzPaCHeading"]))
