@@ -111,8 +111,8 @@ def load_inputs(root: Path = ROOT) -> tuple[list[Horizon], list[ProxySample], in
         key=lambda item: item.depth_mm,
     )
     out_of_range = len(all_proxy) - len(proxy)
-    if len(proxy) != 1893:
-        raise ValueError(f"Expected 1,893 in-range F11 δ18O samples; found {len(proxy)}.")
+    if len(proxy) != 1926:
+        raise ValueError(f"Expected 1,926 in-range F11 δ18O samples; found {len(proxy)}.")
     if any(b.depth_mm <= a.depth_mm for a, b in zip(proxy, proxy[1:])):
         raise ValueError("In-range F11 proxy depths must be unique and strictly increasing.")
 
@@ -208,6 +208,14 @@ def summarize_scenario(
         horizon_draws.append(age_draws[int(matches[0])])
     horizon_matrix = np.vstack(horizon_draws)
     covariance = np.cov(horizon_matrix, rowvar=True, ddof=1)
+    ensemble_npz_path = scenario_dir / "age_model_ensemble_full_in_range_proxy_depths.npz"
+    np.savez_compressed(
+        ensemble_npz_path,
+        depth_mm=depths,
+        proxy_values=proxy_values,
+        age_draws=age_draws,
+    )
+    ensemble_path.unlink(missing_ok=True)
 
     horizon_ensemble_path = scenario_dir / "age_model_ensemble_at_33_u_th_horizons.csv"
     with horizon_ensemble_path.open("w", encoding="utf-8", newline="") as stream:
@@ -274,13 +282,14 @@ def summarize_scenario(
         "proxy_sample_count": len(depths),
         "age_depth_covariance_dimension": int(covariance.shape[0]),
         "age_depth_covariance_file": covariance_path.name,
+        "age_model_ensemble_full_file": ensemble_npz_path.name,
         "age_model_ensemble_at_horizons_file": horizon_ensemble_path.name,
         "age_model_summary_file": summary_path.name,
         "mean_95pct_age_interval_width_years": float(np.mean(upper - lower)),
         "copra_check_exit_code": 0,
         "copra_check_output": check_output[-12000:],
         "copra_run_output": run_output[-12000:],
-        "ensemble_source_file": ensemble_path.name,
+        "ensemble_source_file": ensemble_npz_path.name,
     }
 
 
