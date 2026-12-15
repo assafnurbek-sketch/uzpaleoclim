@@ -95,12 +95,15 @@ def validate_workspace_report(payload: Any) -> dict[str, Any]:
             for row in table:
                 if not isinstance(row, list) or len(row) > 16:
                     raise WorkspaceReportError("Report table column count is invalid.")
+                if not row:
+                    continue
                 total_cells += len(row)
                 if total_cells > 20_000:
                     raise WorkspaceReportError("Report contains too many table cells.")
                 rows.append([_plain(cell, 2_000) for cell in row])
             if rows:
-                item["tables"].append(rows)
+                width = max(len(row) for row in rows)
+                item["tables"].append([row + [""] * (width - len(row)) for row in rows])
         links = section.get("links", [])
         if not isinstance(links, list) or len(links) > 100:
             raise WorkspaceReportError("Report link count is invalid.")
