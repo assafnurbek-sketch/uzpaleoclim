@@ -7,7 +7,6 @@ from pathlib import Path
 from scripts.import_talisman_f11_sources import (
     compare_legacy_rows,
     exact_horizon_depth_count,
-    parse_chronology_horizons,
     parse_noaa_text,
 )
 
