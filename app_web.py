@@ -3358,12 +3358,24 @@ async function exportAllResultsPdf() {
     if (passportSites.length !== 220 || siteIds.size !== 220 || passportSites.some(site => !/^uzpac_site_\\d{3}$/.test(String(site.site_id || "")))) {
       throw new Error("The canonical registry did not return 220 unique canonical site records.");
     }
-    const passportEscape = value => String(value === null || value === undefined || value === "" ? "NOT_REPORTED" : value)
+    const passportValue = value => {
+      if (value === null || value === undefined || value === "") return "NOT_REPORTED";
+      if (Array.isArray(value)) return value.length ? value.map(passportValue).join("; ") : "NOT_REPORTED";
+      if (typeof value === "object") {
+        const localized = value[isEn ? "en" : "uz"] || value.en || value.uz || value.label || value.name;
+        return localized !== undefined ? passportValue(localized) : JSON.stringify(value);
+      }
+      return String(value);
+    };
+    const passportEscape = value => passportValue(value)
       .replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
     const passportField = (label, value) => "<tr><th>" + passportEscape(label) + "</th><td>" + passportEscape(value) + "</td></tr>";
-    const passportLink = source => source && typeof source.url === "string" && source.url.startsWith("https://")
-      ? '<a href="' + passportEscape(source.url) + '">' + passportEscape(source.reference || source.url) + "</a>"
-      : passportEscape(source && source.reference ? source.reference : "NOT_REPORTED");
+    const passportLink = source => {
+      if (typeof source === "string") return passportEscape(source);
+      return source && typeof source.url === "string" && source.url.startsWith("https://")
+        ? '<a href="' + passportEscape(source.url) + '">' + passportEscape(source.reference || source.url) + "</a>"
+        : passportEscape(source && source.reference ? source.reference : "NOT_REPORTED");
+    };
     const passportPhase = (phase, index) => {
       const range = phase.date_range || {};
       const date = range.precision || (
