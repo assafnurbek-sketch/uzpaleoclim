@@ -3072,7 +3072,7 @@ function refreshExportPanel() {
 }
 
 
-function exportAllResultsPdf() {
+async function exportAllResultsPdf() {
   const isEn = currentLang === "en";
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
@@ -3081,6 +3081,13 @@ function exportAllResultsPdf() {
     return;
   }
 
+  // Open synchronously to avoid popup blockers; the registry is fetched below.
+  const win = window.open("", "_blank");
+  if (!win) {
+    alert(isEn ? "Allow pop-ups for localhost." : "Pop-up oynalarga ruxsat bering.");
+    return;
+  }
+  win.document.write("<!doctype html><title>UzPaC report</title><p>Preparing report and archaeological passports…</p>");
 
   function localizeBotHtmlForReport(rawHtml, lang) {
     if (lang !== "en" || !rawHtml) return rawHtml || "";
@@ -3337,13 +3344,106 @@ function exportAllResultsPdf() {
     `;
   }
 
-  const win = window.open("", "_blank");
-  if (!win) {
-    alert(isEn ? "Allow pop-ups for localhost." : "Pop-up oynalarga ruxsat bering.");
-    return;
+  let allSitePassportsHtml = "";
+  try {
+    const registryResponse = await fetch("/api/site_registry", { cache: "no-store" });
+    if (!registryResponse.ok) throw new Error("HTTP " + registryResponse.status);
+    const siteRegistry = await registryResponse.json();
+    const passportSites = Array.isArray(siteRegistry.sites) ? siteRegistry.sites : [];
+    const passportRegions = siteRegistry.regions && Array.isArray(siteRegistry.regions.regions)
+      ? siteRegistry.regions.regions : [];
+    const regionById = new Map(passportRegions.map(region => [region.id, region]));
+    const siteIds = new Set(passportSites.map(site => site.site_id));
+    if (passportSites.length !== 220 || siteIds.size !== 220 || passportSites.some(site => !/^uzpac_site_\\d{3}$/.test(String(site.site_id || "")))) {
+      throw new Error("The canonical registry did not return 220 unique canonical site records.");
+    }
+    const passportEscape = value => String(value === null || value === undefined || value === "" ? "NOT_REPORTED" : value)
+      .replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+    const passportLabel = (uz, en) => isEn ? en : uz;
+    const passportField = (label, value) => "<tr><th>" + passportEscape(label) + "</th><td>" + passportEscape(value) + "</td></tr>";
+    const passportLink = source => source && typeof source.url === "string" && source.url.startsWith("https://")
+      ? '<a href="' + passportEscape(source.url) + '">' + passportEscape(source.reference || source.url) + "</a>"
+      : passportEscape(source && source.reference ? source.reference : "NOT_REPORTED");
+    const passportPhase = (phase, index) => {
+      const range = phase.date_range || {};
+      const date = range.precision || (
+        range.start !== undefined && range.end !== undefined
+          ? String(range.start) + "–" + String(range.end) + " " + String(range.convention || "")
+          : passportLabel("Chegaralangan sana ko‘rsatilmagan", "Date bounds not reported")
+      );
+      return '<tr><td>' + (index + 1) + ". " + passportEscape(phase.label || "NOT_REPORTED") +
+        "</td><td>" + passportEscape(date) + "</td><td>" + passportEscape(phase.status || "NOT_REPORTED") +
+        "</td><td>" + passportLink(phase.source) + "</td></tr>";
+    };
+    const passportRegion = site => {
+      const geography = site.geography || {};
+      const confirmed = (geography.confirmed_region_ids || []).map(id => {
+        const region = regionById.get(id);
+        return region && region.name ? (region.name[isEn ? "en" : "uz"] || region.name.en || region.name.uz || id) : id;
+      });
+      const candidates = (geography.candidate_regions || []).map(item => {
+        const region = regionById.get(item.region_id);
+        const name = region && region.name ? (region.name[isEn ? "en" : "uz"] || region.name.en || region.name.uz || item.region_id) : item.region_id;
+        return name + " (" + (isEn ? "candidate only" : "faqat nomzod") + ")";
+      });
+      return confirmed.length ? confirmed.join("; ") : candidates.length ? candidates.join("; ") : "NOT_REPORTED";
+    };
+    const passportCards = passportSites.map((site, index) => {
+      const chronology = site.occupation_chronology || {};
+      const phases = Array.isArray(chronology.phases) ? chronology.phases : [];
+      const geography = site.geography || {};
+      const classificationSource = geography.source || site.classification_source || {};
+      const notes = site.classification_note || {};
+      const note = typeof notes === "string" ? notes : (notes[isEn ? "en" : "uz"] || notes.en || notes.uz || "NOT_REPORTED");
+      const researchHistory = site.research_history || site.researchHistory || "NOT_REPORTED";
+      const stratigraphy = site.stratigraphy || site.cultural_layers || site.culturalLayers || "NOT_REPORTED";
+      const materialEvidence = site.material_evidence || site.materialEvidence || "NOT_REPORTED";
+      const archaeobotany = site.archaeobotanical_evidence || site.archaeobotany || "NOT_REPORTED";
+      const bibliography = Array.isArray(site.references) ? site.references : [];
+      return '<section class="archaeological-passport"><h3>' +
+        (index + 1) + ". " + passportEscape(site.name || "NOT_REPORTED") + "</h3><table class=\"wide-table\"><tbody>" +
+        passportField(passportLabel("Kanonik yodgorlik ID", "Canonical site ID"), site.site_id) +
+        passportField(passportLabel("Yodgorlik nomi", "Site name"), site.name) +
+        passportField(passportLabel("Koordinatalar (reyestr)", "Coordinates (registry)"), site.lat + "°N, " + site.lon + "°E") +
+        passportField(passportLabel("Arxeologik obyekt turi", "Archaeological site type"), site.type) +
+        passportField(passportLabel("Geografik birlik / voha", "Geographic unit / oasis"), passportRegion(site)) +
+        passportField(passportLabel("Geografik tasnif holati", "Geographic classification status"), geography.status || "unassigned") +
+        passportField(passportLabel("Geografik manba", "Geographic source"), classificationSource.reference || "NOT_REPORTED") +
+        passportField(passportLabel("Geografik izoh", "Geographic note"), note) +
+        passportField(passportLabel("Xronologiya holati", "Chronology status"), chronology.status || "unresolved") +
+        passportField(passportLabel("Tadqiqot tarixi", "Research history"), researchHistory) +
+        passportField(passportLabel("Stratigrafiya va madaniy qatlamlar", "Stratigraphy and cultural layers"), stratigraphy) +
+        passportField(passportLabel("Moddiy topilmalar", "Material evidence"), materialEvidence) +
+        passportField(passportLabel("Arxeobotanik dalillar", "Archaeobotanical evidence"), archaeobotany) +
+        passportField(passportLabel("Identifikatsiya tekshiruvi", "Identity review"), site.identity_review || "NOT_REPORTED") +
+        passportField(passportLabel("Koordinata tekshiruvi", "Coordinate review"), site.coordinate_review || "NOT_REPORTED") +
+        "</tbody></table><h4>" + passportLabel("Xronologik da’volar va manbalar", "Chronological claims and sources") +
+        "</h4><table class=\"wide-table\"><thead><tr><th>" + passportLabel("Bosqich / da’vo", "Phase / claim") +
+        "</th><th>" + passportLabel("Sana / aniqlik", "Date / precision") + "</th><th>" +
+        passportLabel("Holat", "Status") + "</th><th>" + passportLabel("Manba", "Source") +
+        "</th></tr></thead><tbody>" +
+        (phases.length ? phases.map(passportPhase).join("") :
+          '<tr><td colspan="4">' + passportLabel("Hujjatlashtirilgan xronologik bosqich mavjud emas", "No documented chronological phases") + "</td></tr>") +
+        "</tbody></table><p><b>" + passportLabel("Bibliografiya", "Bibliography") + ":</b> " +
+        (bibliography.length ? bibliography.map(item => passportLink(item)).join("; ") : "NOT_REPORTED") +
+        "</p><p><b>" + passportLabel("Ma’lumot to‘liqligi", "Data completeness") + ":</b> " +
+        passportLabel("Reyestrda mavjud bo‘lmagan tadqiqot tarixi, stratigrafiya, moddiy topilmalar yoki arxeobotanik ma’lumotlar taxmin bilan to‘ldirilmagan; NOT_REPORTED sifatida ko‘rsatilgan.",
+          "Research history, stratigraphy, material finds, or archaeobotanical details absent from the registry are not inferred; they are marked NOT_REPORTED.") +
+        "</p></section>";
+    }).join("");
+    allSitePassportsHtml = '<h2>' + passportLabel("Ilova A. O‘zbekistonning 220 arxeologik yodgorligi pasportlari", "Appendix A. Archaeological passports for all 220 sites in Uzbekistan") +
+      "</h2><p>" + passportLabel("Pasportlar kanonik yodgorliklar reyestridan avtomatik tuzildi. Tasdiqlanmagan tasnif va xronologiya alohida maqomda saqlandi.",
+        "Passports were generated from the canonical site registry. Unverified classification and chronology retain their explicit status.") +
+      "</p>" + passportCards;
+  } catch (error) {
+    allSitePassportsHtml = '<h2>' + passportLabel("Ilova A. Arxeologik yodgorliklar pasportlari", "Appendix A. Archaeological site passports") +
+      "</h2><p><b>" + passportLabel("Pasportlar to‘liq chiqarilmadi:", "Passports could not be generated:") +
+      "</b> " + String(error.message || error) + ". " +
+      passportLabel("220 ta to‘liq va noyob kanonik yozuv olinmagani sababli qisman ro‘yxat ilmiy to‘liq deb ko‘rsatilmaydi.",
+        "A partial list is not presented as complete because 220 unique canonical records were not retrieved.") + "</p>";
   }
 
-  win.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC Report</title>
+  win.document.write(`<!doctype html<html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC Report</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 20px; font-size: 11.5px; }
     h1 { font-size: 19px; margin: 0 0 6px 0; }
@@ -3358,6 +3458,9 @@ function exportAllResultsPdf() {
     .wide-table { font-size: 8.5px; }
     .wide-table th, .wide-table td { padding: 3px 4px; overflow-wrap: anywhere; }
     .wide-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .archaeological-passport { break-inside: avoid; page-break-inside: avoid; margin: 10px 0 16px; }
+    .archaeological-passport h3 { border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
+    .archaeological-passport h4 { margin: 8px 0 4px; font-size: 10.5px; }
     th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }
     th { background: #f1f5f9; }
     .no-print { margin-bottom: 12px; }
@@ -3375,6 +3478,7 @@ function exportAllResultsPdf() {
     ${siteBlock}
     ${chartBlock}
     ${cmpBlock}
+    ${allSitePassportsHtml}
     <h2>3. ${isEn ? "Anomaly detection" : "Anomaliyalarni aniqlash"}</h2>
     <p>${isEn
       ? "Anomalies are flagged using the thresholds implemented in the platform for the selected period. These flags identify statistical extremes in the available model outputs; they do not by themselves establish historical events or causes. Explanations shown with an anomaly are interpretations/hypotheses and require independent proxy, chronology and documentary evidence."
