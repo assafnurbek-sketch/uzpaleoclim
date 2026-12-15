@@ -79,7 +79,7 @@ const OPEN_SOURCES_DATA = [
     role: "Uzoq davrli harorat trendlarini (Rim iliq davri, Kichik muzlik davri, O‘rta asrlar iqlim optimumi) me’yorlashtirish uchun xizmat qiladi.",
     links: [
       { label: "NOAA Ice Core Paleoclimatology Arxivi ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/ice-core" },
-      { label: "Guliya Ice Core δ¹⁸O Ma’lumotlari (Thompson et al.) ↗", url: "https://www.ncei.noaa.gov/access/paleo-search/study/14116" }
+      { label: "NOAA/WDS Guliya arxivi — 2004-057 eski fayl yo‘li jonli tekshirilmagan", url: "https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/guliya/" }
     ]
   },
   {
