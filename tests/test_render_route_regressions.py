@@ -426,6 +426,18 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn("phase.files||[]", app_web.HTML_PAGE)
         self.assertIn('data.interpretation||""', app_web.HTML_PAGE)
 
+class FullReportArchaeologicalPassportTests(unittest.TestCase):
+    def test_full_report_exports_all_220_canonical_site_passports(self):
+        self.assertIn("async function exportAllResultsPdf()", app_web.HTML_PAGE)
+        self.assertIn('fetch("/api/site_registry", { cache: "no-store" })', app_web.HTML_PAGE)
+        self.assertIn("passportSites.length !== 220", app_web.HTML_PAGE)
+        self.assertIn("siteIds.size !== 220", app_web.HTML_PAGE)
+        self.assertIn("Appendix A. Archaeological passports for all 220 sites in Uzbekistan", app_web.HTML_PAGE)
+        self.assertIn("Stratigraphy and cultural layers", app_web.HTML_PAGE)
+        self.assertIn("Archaeobotanical evidence", app_web.HTML_PAGE)
+        self.assertIn("marked NOT_REPORTED", app_web.HTML_PAGE)
+
+
 class AnalysisErrorClassificationTests(unittest.TestCase):
     def test_proxy_coverage_failure_is_a_scientific_input_error(self):
         error = classify_analysis_exception(
