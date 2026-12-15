@@ -881,7 +881,7 @@ function initUzpSidebarAndInfo() {
     const analysisRoot = document.getElementById("analysisView");
     if (!analysisRoot) return;
     const selectors = {
-      analysis: ["#runBtn", "#uzpaleoclim-map-card", "#analysisErrorBox", "#calculationReadinessPanel", "#outputArea", "#historicalClimateCard", "#weatherForecastCard", "#anomalyDetectorCard", "#aiArticleBotCard"],
+      analysis: ["#runBtn", "#uzpaleoclim-map-card", "#analysisErrorBox", "#calculationReadinessPanel", "#outputArea", "#historicalClimateCard", "#anomalyDetectorCard", "#aiArticleBotCard"],
       map: ["#uzpaleoclim-map-card"],
       proxies: ["#speleothemProxyExportControls", "#speleothemProxySummary", "#exploratoryControls"],
       anomalies: ["#anomalyDetectorCard", "#aiArticleBotCard"],
@@ -957,10 +957,13 @@ initUzpSidebarAndInfo();
     <div class="hero-badge" data-t="badge">O‘zbekiston Arxeologiyasi va Paleoiqlim Tadqiqotlari Uchun</div>
     <h1 data-t="hero_title">UzPaC — O‘zbekiston Yodgorliklari Uchun Paleoiqlim va Agroekologiya Platformasi</h1>
     <p data-t="hero_desc">Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.</p>
-    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-      <button class="hero-btn" onclick="openAnalysis()" data-t="btn_launch">Tahlil Platformasiga O‘tish →</button>
-      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (10 ta) →</button>
+    <div class="uzp-hero-actions" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+      <button class="hero-btn" type="button" onclick="if(window.uzpNavTo){window.uzpNavTo('analysis')}else{openAnalysis()}" data-t="btn_site_analysis">Nuqta tahlili →</button>
+      <button class="hero-btn uzp-hero-secondary" type="button" onclick="if(window.uzpNavTo){window.uzpNavTo('compare')}else{openAnalysis()}" data-t="btn_oasis_analysis">Voha tahlili →</button>
     </div>
+  </div>
+  <div class="uzp-home-sources-action">
+    <button type="button" onclick="openSourcesView()" data-t="btn_sources">Ochiq ma’lumot manbalari →</button>
   </div>
 
   <div class="feat-grid">
@@ -1179,6 +1182,7 @@ initUzpSidebarAndInfo();
     if (!mapInstance) return;
     mapInstance.invalidateSize({ pan: false, debounceMoveend: true });
   }
+  window.uzpInvalidateMainMap = syncMapSize;
 
   function fillFormFromSite(s) {
     const nameEl = document.getElementById("siteName");
@@ -1210,8 +1214,8 @@ initUzpSidebarAndInfo();
       });
 
       mapInstance = L.map("uzpaleoclim-leaflet-map", {
-        center: [41.2, 68.5],
-        zoom: 6,
+        center: [40.5, 67.5],
+        zoom: 5,
         layers: [osm]
       });
 
@@ -1285,8 +1289,9 @@ initUzpSidebarAndInfo();
 
           if (validSites.length > 0) {
             allBounds = group.getBounds().pad(0.08);
+            // Keep the initial view at Central Asia scale; fit all site markers only on request.
+            mapInstance.setView([40.5, 67.5], 5);
             syncMapSize();
-            mapInstance.fitBounds(allBounds);
           }
 
           const fitBtn = document.getElementById("map-fit-all-btn");
@@ -1477,98 +1482,6 @@ initUzpSidebarAndInfo();
     window.location.href = "/api/historical_climate_anomalies.csv?" + historicalClimateLastQuery.toString();
   }
   </script>
-
-  <section id="weatherForecastCard" class="card" style="margin:14px 0;border:1px solid #bfdbfe;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-      <div style="flex:1;min-width:240px;">
-        <h3 data-t="weather_title" style="margin:0 0 6px 0;color:#0f172a;">7 kunlik ob-havo prognozi</h3>
-        <p data-t="weather_desc" style="margin:0;color:#64748b;font-size:12.5px;">Tanlangan yodgorlik yoki O‘zbekiston koordinatasi uchun joriy ob-havo va 7 kunlik prognoz. Bu paleoiqlim rekonstruksiyasi emas.</p>
-      </div>
-      <button type="button" id="weatherForecastBtn" onclick="loadWeatherForecast()" data-t="weather_btn" style="width:auto;min-width:190px;">Ob-havo prognozini olish</button>
-    </div>
-    <div id="weatherForecastStatus" role="status" aria-live="polite" style="margin-top:12px;font-size:12.5px;color:#475569;"></div>
-    <div id="weatherCurrent" style="display:none;margin-top:12px;"></div>
-    <div id="weatherDaily" style="display:none;margin-top:14px;overflow-x:auto;"></div>
-    <p data-t="weather_note" style="margin:12px 0 0 0;font-size:11px;color:#64748b;">Manba: Open-Meteo. Prognoz avtomatik yangilanadi; mahalliy rasmiy ogohlantirishlar o‘rnini bosmaydi.</p>
-  </section>
-  <script>
-  async function loadWeatherForecast() {
-    const button = document.getElementById("weatherForecastBtn");
-    const status = document.getElementById("weatherForecastStatus");
-    const currentBox = document.getElementById("weatherCurrent");
-    const dailyBox = document.getElementById("weatherDaily");
-    const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
-    const text = (key) => (I18N[lang] && I18N[lang][key]) || key;
-    const escapeHtml = (value) => String(value ?? "—").replace(/[&<>"']/g, ch =>
-      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]
-    );
-    const number = (value, digits=1) =>
-      (typeof value === "number" && Number.isFinite(value)) ? value.toFixed(digits) : "—";
-    const lat = document.getElementById("lat")?.value;
-    const lon = document.getElementById("lon")?.value;
-    const locationName = document.getElementById("siteName")?.value || "";
-    if (!lat || !lon) {
-      status.textContent = lang === "en"
-        ? "Select an archaeological site or enter Uzbekistan coordinates first."
-        : "Avval yodgorlikni tanlang yoki O‘zbekiston koordinatalarini kiriting.";
-      return;
-    }
-    button.disabled = true;
-    button.style.opacity = "0.65";
-    status.textContent = text("weather_loading");
-    currentBox.style.display = "none";
-    dailyBox.style.display = "none";
-    try {
-      const query = new URLSearchParams({latitude: lat, longitude: lon, location_name: locationName});
-      const response = await fetch("/api/weather_forecast?" + query.toString(), {cache:"no-store"});
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || result.error || ("HTTP " + response.status));
-      const c = result.current || {};
-      const description = lang === "en" ? c.weather_description_en : c.weather_description_uz;
-      currentBox.innerHTML =
-        "<div style='font-weight:700;color:#0f172a;margin-bottom:8px;'>" + text("weather_current") +
-        " — " + escapeHtml(result.location?.name) + "</div>" +
-        "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;'>" +
-        [
-          ["🌡️", number(c.temperature_c) + " °C"],
-          ["🤚", number(c.apparent_temperature_c) + " °C"],
-          ["💧", number(c.relative_humidity_percent, 0) + " %"],
-          ["🌧️", number(c.precipitation_mm) + " mm"],
-          ["💨", number(c.wind_speed_kmh) + " km/h"],
-          ["☁️", escapeHtml(description)]
-        ].map(item => "<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:10px;font-size:13px;'>" +
-          "<span style='margin-right:5px;'>" + item[0] + "</span><b>" + item[1] + "</b></div>").join("") +
-        "</div>";
-      const headers = [text("weather_date"),text("weather_condition"),text("weather_min"),text("weather_max"),
-        text("weather_rain"),text("weather_rain_prob"),text("weather_wind")];
-      const rows = (result.daily || []).map(day => {
-        const condition = lang === "en" ? day.weather_description_en : day.weather_description_uz;
-        return "<tr><td>" + escapeHtml(day.date) + "</td><td>" + escapeHtml(condition) + "</td><td>" +
-          number(day.temperature_min_c) + "</td><td>" + number(day.temperature_max_c) + "</td><td>" +
-          number(day.precipitation_sum_mm) + "</td><td>" + number(day.precipitation_probability_max_percent, 0) +
-          "</td><td>" + number(day.wind_speed_max_kmh) + "</td></tr>";
-      }).join("");
-      dailyBox.innerHTML = "<div style='font-weight:700;color:#0f172a;margin-bottom:8px;'>" +
-        text("weather_daily") + " (" + escapeHtml(result.timezone || "") + ")</div>" +
-        "<table style='min-width:720px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
-        headers.map(h => "<th style='background:#eff6ff;padding:8px;border:1px solid #dbeafe;'>" +
-          escapeHtml(h) + "</th>").join("") +
-        "</tr></thead><tbody>" + rows + "</tbody></table>" +
-        "<div style='font-size:10.5px;color:#64748b;margin-top:6px;'>" +
-        (lang === "en" ? "Updated: " : "Yangilangan: ") + escapeHtml(result.retrieved_at_utc) +
-        " UTC · <a href='https://open-meteo.com/' target='_blank' rel='noopener noreferrer'>Open-Meteo</a></div>";
-      currentBox.style.display = "block";
-      dailyBox.style.display = "block";
-      status.textContent = result.scientific_note;
-    } catch (error) {
-      status.textContent = (lang === "en" ? "Forecast unavailable: " : "Prognozni olib bo‘lmadi: ") +
-        friendlyServiceError(error, lang === "en");
-    } finally {
-      button.disabled = false;
-      button.style.opacity = "1";
-    }
-  }
-  </script>
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
@@ -1656,6 +1569,10 @@ initUzpSidebarAndInfo();
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="anom_desc">
       Tanlangan yillar oralig‘ida kutilmagan sovuq qish, anomal issiq yoz, yog‘in yoki daryo oqimining keskin og‘ishi hamda ML noaniqligi yuqori bo‘lgan yillarni avtomatik ajratib ko‘rsatadi:
     </p>
+    <div class="uzp-anomaly-actions">
+      <button type="button" onclick="runAnomalyDetectionNow()" data-t="anom_run">Anomaliyalarni aniqlash</button>
+      <span id="anomalyRunStatus" role="status" aria-live="polite"></span>
+    </div>
     <div id="anomalyListBox" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
       <div style="font-size:12.5px; color:#64748b; font-style:italic;" data-t="anom_wait">Tahlil bajarilgach anomaliyalar avtomatik aniqlanadi.</div>
     </div>
@@ -1663,11 +1580,11 @@ initUzpSidebarAndInfo();
 
   <div class="card" id="aiArticleBotCard" style="border-top:4px solid #1d4ed8;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-      <h3 style="margin:0; font-size:16px; color:#0f172a;">AI Tahlil &amp; Ilmiy Maqolalar Boti (Bepul)</h3>
-      <span style="font-size:12px; background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:12px; font-weight:600;">OpenAlex + Local Paleo AI</span>
+      <h3 style="margin:0; font-size:16px; color:#0f172a;">Mahalliy avtomatik tahlil va ilmiy maqolalar</h3>
+      <span style="font-size:12px; background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:12px; font-weight:600;">Local statistics + OpenAlex search</span>
     </div>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;">
-      Tanlangan yodgorlik va hisob-kitob natijalari asosida qisqa tahliliy xulosa tuzadi hamda shu joy va paleoiqlim/arxeologiya mavzusidagi maqolalarga havolalar beradi:
+      Tanlangan natijalar bo‘yicha mahalliy, deterministik statistik sharh va ilmiy adabiyot qidiruvi. Bu bo‘lim hozircha generativ LLM emas; pullik AI API ishlatilmaydi.
     </p>
     <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:10px; align-items:end; margin-bottom:12px;">
       <div>
@@ -4215,7 +4132,13 @@ function runFreeAiBot() {
   const topic = document.getElementById("botTopicSelect")?.value || "archaeology paleoclimate";
 
   if (!lastAnalysisData || !lastAnalysisData.ml_records || !lastAnalysisData.ml_records.length) {
-    out.innerHTML = `<div style="color:#b45309;"><b>Diqqat:</b> Avval tahlil natijalarini hisoblang (<b>Barchasini Hisoblash</b>), shundan so‘ng bot aynan o‘sha natija raqamlarini tahlil qiladi.</div>`;
+    const readiness = document.getElementById("calculationReadinessPanel")?.innerText?.trim() || "";
+    const inventory = document.getElementById("dataInventoryPanel")?.innerText?.trim() || "";
+    out.textContent = (isEn
+      ? "LOCAL ANALYSIS — no model output is available yet. Run site analysis first. If execution is blocked, the reasons below are taken directly from the readiness and data-inventory panels; no values are invented."
+      : "MAHALLIY TAHLIL — hozircha model natijasi mavjud emas. Avval Nuqta tahlilini ishga tushiring. Hisoblash bloklangan bo‘lsa, quyidagi sabablar readiness va ma’lumotlar inventari panellaridan olinadi; qiymatlar to‘qib chiqarilmaydi.")
+      + (readiness ? "\n\n" + readiness : "")
+      + (inventory ? "\n\n" + inventory : "");
     return;
   }
 
@@ -4518,6 +4441,29 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
 <script src="/uzp_i18n.js?v=1.1.1" defer></script>
 <script src="/uzpac_workspace.js?v=1.0.0" defer></script>
+<script>
+window.runAnomalyDetectionNow = function () {
+  const box = document.getElementById("anomalyListBox");
+  const status = document.getElementById("anomalyRunStatus");
+  const en = typeof currentLang !== "undefined" && currentLang === "en";
+  if (typeof lastAnalysisData === "undefined" || !lastAnalysisData || !Array.isArray(lastAnalysisData.ml_records) || !lastAnalysisData.ml_records.length) {
+    if (box) box.textContent = en
+      ? "No analysis series is available. First run Site Analysis and wait for its result. If it is blocked, open Technical Readiness to see the exact missing inputs."
+      : "Tahlil qatori mavjud emas. Avval Nuqta tahlilini ishga tushirib, natija chiqishini kuting. Hisoblash bloklansa, yetishmayotgan dalillarni Technical Readiness bo‘limida ko‘ring.";
+    if (status) status.textContent = en ? "Waiting for site-analysis data." : "Nuqta tahlili ma’lumoti kutilmoqda.";
+    return;
+  }
+  if (typeof detectAndRenderAnomalies !== "function") {
+    if (status) status.textContent = en ? "Anomaly routine is unavailable." : "Anomaliya funksiyasi yuklanmagan.";
+    return;
+  }
+  detectAndRenderAnomalies(lastAnalysisData);
+  const count = box ? box.querySelectorAll(":scope > div").length : 0;
+  if (status) status.textContent = en
+    ? "Detection rerun on " + lastAnalysisData.ml_records.length + " analysis rows; displayed flags: " + count + ". Exploratory indicators, not independently validated climate events."
+    : lastAnalysisData.ml_records.length + " ta tahlil qatori tekshirildi; ko‘rsatilgan belgilar: " + count + ". Bu exploratory indikatorlar, mustaqil tasdiqlangan iqlimiy hodisalar emas.";
+};
+</script>
 </body>
 </html>
 """
