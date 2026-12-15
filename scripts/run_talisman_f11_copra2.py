@@ -197,7 +197,9 @@ def summarize_scenario(
     scenario: str,
     sigma_divisor: float,
     check_output: str,
+    uncertainty_check_output: str,
     run_output: str,
+    interp_uncertainty_factor: float | None,
 ) -> dict[str, Any]:
     depths, proxy_values, age_draws = read_age_model_ensemble(
         ensemble_path, expected_realizations
@@ -271,7 +273,10 @@ def summarize_scenario(
         "monte_carlo_realizations": expected_realizations,
         "random_seed": 20261215,
         "interpolation": "pchip",
-        "between_dating_growth_variability": "OFF",
+        "between_dating_growth_variability": (
+            "OFF" if interp_uncertainty_factor is None else f"ON factor {interp_uncertainty_factor:g}"
+        ),
+        "interp_uncertainty_factor": interp_uncertainty_factor,
         "reported_age_error_field": "age_corr_2s_yr",
         "reported_error_is_2sigma": True,
         "sigma_divisor": sigma_divisor,
@@ -292,6 +297,8 @@ def summarize_scenario(
         "mean_95pct_age_interval_width_years": float(np.mean(upper - lower)),
         "copra_check_exit_code": 0,
         "copra_check_output": check_output[-12000:],
+        "copra_uncertainty_check_exit_code": 0,
+        "copra_uncertainty_check_output": uncertainty_check_output[-12000:],
         "copra_run_output": run_output[-12000:],
         "ensemble_source_file": ensemble_npz_path.name,
     }
@@ -304,6 +311,7 @@ def run_scenario(
     proxy: list[ProxySample],
     scenario: str,
     sigma_divisor: float,
+    interp_uncertainty_factor: float | None,
     realizations: int,
     seed: int,
 ) -> dict[str, Any]:
@@ -333,8 +341,24 @@ def run_scenario(
         raise RuntimeError(
             f"COPRA2 check failed for {scenario}:\n{check.stdout}\n{check.stderr}"
         )
-    run = subprocess.run(
+    uncertainty_check = subprocess.run(
         [
+            copra_cli,
+            "check-uncertainty",
+            "--dating",
+            str(dating_path),
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if uncertainty_check.returncode != 0:
+        raise RuntimeError(
+            f"COPRA2 leave-one-out uncertainty check failed for {scenario}:\n"
+            f"{uncertainty_check.stdout}\n{uncertainty_check.stderr}"
+        )
+    run_args = [
             copra_cli,
             "run",
             "--dating",
@@ -349,7 +373,11 @@ def run_scenario(
             str(seed),
             "--output-dir",
             str(scenario_dir),
-        ],
+        ]
+    if interp_uncertainty_factor is not None:
+        run_args.extend(["--interp-uncertainty", str(interp_uncertainty_factor)])
+    run = subprocess.run(
+        run_args,
         cwd=root,
         capture_output=True,
         text=True,
@@ -373,7 +401,9 @@ def run_scenario(
         scenario,
         sigma_divisor,
         check.stdout + "\n" + check.stderr,
+        uncertainty_check.stdout + "\n" + uncertainty_check.stderr,
         run.stdout + "\n" + run.stderr,
+        interp_uncertainty_factor,
     )
 
 
@@ -395,8 +425,9 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     horizons, proxy, out_of_range = load_inputs()
     scenarios = [
-        ("gaussian_2sigma_to_1sigma", 2.0),
-        ("reported_2sigma_as_1sigma_sensitivity", 1.0),
+        ("gaussian_2sigma_to_1sigma_baseline", 2.0, None),
+        ("gaussian_2sigma_to_1sigma_growth_variability", 2.0, 1.0),
+        ("reported_2sigma_as_1sigma_sensitivity", 1.0, None),
     ]
     results = [
         run_scenario(
@@ -406,10 +437,11 @@ def main() -> None:
             proxy,
             scenario,
             divisor,
+            interp_factor,
             args.realizations,
             args.seed,
         )
-        for scenario, divisor in scenarios
+        for scenario, divisor, interp_factor in scenarios
     ]
     report = {
         "schema_version": "1.0.0",
