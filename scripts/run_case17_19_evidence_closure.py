@@ -349,6 +349,7 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any], pha
             "status": copra2_report.get("reproduction_status"),
             "published_posterior_imported": copra2_report.get("published_posterior_imported"),
             "scientific_release_status": copra2_report.get("scientific_release_status"),
+            "copra2_package": copra2_report.get("copra2_package", {}),
             "input_files": copra2_report.get("input_files", {}),
             "counts": copra2_report.get("counts", {}),
             "scenarios": [
@@ -676,6 +677,7 @@ def render_case19(report: dict[str, Any]) -> str:
             "",
             f"- Status: {reproduction.get('status')}.",
             f"- Published posterior imported: {reproduction.get('published_posterior_imported')}.",
+            f"- COPRA2 package: {reproduction.get('copra2_package', {}).get('version')} ({reproduction.get('copra2_package', {}).get('license')}; {reproduction.get('copra2_package', {}).get('release_status')}).",
             f"- U-Th horizons: {counts.get('active_u_th_horizons')}; in-range δ18O samples: {counts.get('in_range_d18o_samples')}; excluded out-of-range samples: {counts.get('out_of_range_d18o_samples_excluded_from_run')}.",
             f"- Scenarios: {', '.join(item.get('scenario', '') for item in scenarios)}.",
             f"- Scenario details: {'; '.join(scenario_details)}.",
