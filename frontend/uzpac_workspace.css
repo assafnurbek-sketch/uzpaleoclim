@@ -554,3 +554,37 @@ body.uzp-pro-workspace{background:#f2f4f6!important;color:#172f43!important}
  .uzp-module-pdf-button{width:100%!important}
  #uzpModulePdfStatus{max-width:none}
 }
+
+/* Home banner order, dedicated entry points, map frame and explicit disclosure arrows. */
+.uzp-home-sources-action{display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 22px}
+.uzp-home-sources-action button{width:auto!important;padding:10px 18px!important;border:1px solid #d5e0e4!important;border-radius:10px!important;background:#fff!important;color:#244b60!important;font-weight:700!important}
+.uzp-home-sources-action button:hover{background:#f5f8f8!important;border-color:#b9cdd2!important}
+#welcomeView .uzp-hero-secondary{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.36)!important;box-shadow:none!important}
+#welcomeView .uzp-hero-secondary:hover{background:rgba(255,255,255,.2)!important}
+#uzpaleoclim-map-card{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+#uzpaleoclim-leaflet-map{width:100%!important;aspect-ratio:16/9!important;height:auto!important;min-height:360px!important;max-height:680px!important;box-sizing:border-box!important}
+#analysisView details>summary{display:flex!important;align-items:center!important;gap:10px!important;list-style:none!important;cursor:pointer!important}
+#analysisView details>summary::-webkit-details-marker{display:none!important}
+#analysisView details>summary::before{content:"";display:inline-block;flex:0 0 0;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid #176b70;transform:rotate(0deg);transition:transform .15s ease}
+#analysisView details[open]>summary::before{transform:rotate(90deg)}
+#analysisView details>summary:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:3px}
+.uzp-anomaly-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
+.uzp-anomaly-actions button{width:auto!important;background:#173f63!important;padding:9px 15px!important;border-radius:9px!important}
+#anomalyRunStatus{font-size:12px;color:#526a75}
+.uzp-readiness-explainer{margin:12px 0 18px;padding:16px 18px;border:1px solid #d7e3e6;border-left:4px solid #2c7779;border-radius:12px;background:#f8fbfb;color:#234454}
+.uzp-readiness-explainer h3{margin:0 0 8px;font-size:16px}
+.uzp-readiness-explainer h4{margin:14px 0 6px;font-size:13px}
+.uzp-readiness-explainer p,.uzp-readiness-explainer li{font-size:12.5px;line-height:1.55}
+.uzp-readiness-explainer table{width:100%;min-width:760px;border-collapse:collapse;table-layout:auto}
+.uzp-readiness-explainer th,.uzp-readiness-explainer td{padding:8px 10px;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+#calculationReadinessPanel table,#formulaDiagnosisPanel table{width:100%;min-width:820px;table-layout:auto}
+#calculationReadinessPanel th,#calculationReadinessPanel td,#formulaDiagnosisPanel th,#formulaDiagnosisPanel td{padding:8px 10px;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+#calculationReadinessPanel{overflow-x:auto!important}
+@media(max-width:700px){#uzpaleoclim-leaflet-map{aspect-ratio:4/3!important;min-height:300px!important}.uzp-home-sources-action{justify-content:center}.uzp-anomaly-actions button{width:100%!important}}
+
+.readiness-status-item{margin:10px 0;padding:12px 14px;border:1px solid #d9e4e7;border-radius:10px;background:#f8fbfc}
+.readiness-status-item h4{margin:0 0 7px;font-size:13px;color:#173f54}
+.readiness-status-item p{margin:5px 0;font-size:12px;line-height:1.5}
+.readiness-status-item ul{margin:6px 0 4px 20px;padding:0}
+.readiness-status-item li{margin:4px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.readiness-status-item code{font-size:11px;white-space:normal;overflow-wrap:anywhere}

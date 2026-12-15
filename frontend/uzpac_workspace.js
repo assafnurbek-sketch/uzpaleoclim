@@ -17,7 +17,7 @@ function setActive(section){document.querySelectorAll("#uzpSidebar .sb-link[data
 function setTitle(section){var m=MODULES.find(function(x){return x.section===section})||MODULES[0];var h=document.querySelector(".uzp-topbar-title");if(h)h.textContent=m[lang()]}
 function closeMobile(){if(window.matchMedia&&window.matchMedia("(max-width:960px)").matches&&typeof window.uzpCloseAllSidebars==="function")window.uzpCloseAllSidebars()}
 function go(section){if(section==="top"){if(typeof window.showWelcome==="function")window.showWelcome();window.scrollTo({top:0,behavior:"smooth"})}else if(typeof window.uzpNavTo==="function")window.uzpNavTo(section);setActive(section);setTitle(section);closeMobile()}
-function overview(){var welcome=document.getElementById("welcomeView");if(!welcome||welcome.querySelector(".uzp-workspace-overview"))return;var panel=node("section","uzp-workspace-overview");panel.setAttribute("aria-label","Research workspace overview");var intro=node("div","uzp-overview-intro");intro.appendChild(node("span","uzp-overview-kicker","UZPAC · RESEARCH WORKSPACE"));intro.appendChild(node("h2","",t("Tadqiqot ish maydoni","Research workspace")));intro.appendChild(node("p","",t("Arxeologik obyektlar, paleoiqlim proksilari, hisoblashlar va ilmiy validatsiya uchun yagona ish muhiti. Har bir modul mavjud ma’lumot va API imkoniyatlari asosida ishlaydi.","A unified environment for archaeological sites, paleoclimate proxies, analysis and scientific validation. Each module uses currently available data and API capabilities.")));var actions=node("div","uzp-overview-actions");actions.appendChild(node("h3","",t("Tezkor ishga o‘tish","Quick access")));var grid=node("div","uzp-quick-grid");MODULES.filter(function(m){return m.id!=="home"}).forEach(function(m){var b=node("button","uzp-quick-link");b.type="button";var ico=node("span","",m.icon);ico.setAttribute("aria-hidden","true");b.appendChild(ico);b.appendChild(node("span","",m[lang()]));b.addEventListener("click",function(){go(m.section)});grid.appendChild(b)});actions.appendChild(grid);panel.appendChild(intro);panel.appendChild(actions);var hero=welcome.querySelector(".hero");welcome.insertBefore(panel,hero||welcome.firstChild)}
+function overview(){var welcome=document.getElementById("welcomeView");if(!welcome||welcome.querySelector(".uzp-workspace-overview"))return;var panel=node("section","uzp-workspace-overview");panel.setAttribute("aria-label","Research workspace overview");var intro=node("div","uzp-overview-intro");intro.appendChild(node("span","uzp-overview-kicker","UZPAC · RESEARCH WORKSPACE"));intro.appendChild(node("h2","",t("Tadqiqot ish maydoni","Research workspace")));intro.appendChild(node("p","",t("Arxeologik obyektlar, paleoiqlim proksilari, hisoblashlar va ilmiy validatsiya uchun yagona ish muhiti. Har bir modul mavjud ma’lumot va API imkoniyatlari asosida ishlaydi.","A unified environment for archaeological sites, paleoclimate proxies, analysis and scientific validation. Each module uses currently available data and API capabilities.")));var actions=node("div","uzp-overview-actions");actions.appendChild(node("h3","",t("Tezkor ishga o‘tish","Quick access")));var grid=node("div","uzp-quick-grid");MODULES.filter(function(m){return m.id!=="home"}).forEach(function(m){var b=node("button","uzp-quick-link");b.type="button";var ico=node("span","",m.icon);ico.setAttribute("aria-hidden","true");b.appendChild(ico);b.appendChild(node("span","",m[lang()]));b.addEventListener("click",function(){go(m.section)});grid.appendChild(b)});actions.appendChild(grid);panel.appendChild(intro);panel.appendChild(actions);var hero=welcome.querySelector(".hero");var actions=welcome.querySelector(".uzp-home-sources-action");var anchor=actions?(actions.nextElementSibling||actions):hero;if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(panel,anchor.nextSibling);else welcome.insertBefore(panel,welcome.firstChild)}
 function topbar(main){var bar=node("header","uzp-topbar");bar.setAttribute("role","banner");var menu=document.getElementById("uzpSidebarToggle");if(menu)bar.appendChild(menu);var heading=node("div","uzp-topbar-heading");heading.appendChild(node("span","uzp-topbar-eyebrow","UZPAC / SCIENTIFIC PLATFORM"));heading.appendChild(node("strong","uzp-topbar-title",t("Bosh sahifa","Overview")));bar.appendChild(heading);var wrap=node("div","uzp-global-search");var input=document.createElement("input");input.type="search";input.id="uzpWorkspaceSearch";input.placeholder=t("Modulni qidirish…","Find a workspace module…");input.setAttribute("aria-label",t("Modulni qidirish","Search workspace modules"));input.autocomplete="off";wrap.appendChild(input);wrap.appendChild(node("span","uzp-search-hint","/"));bar.appendChild(wrap);var actions=node("div","uzp-topbar-actions");actions.appendChild(node("span","uzp-topbar-status",t("Ilmiy nazorat faol","Scientific controls active")));var lang=document.getElementById("btnLangUz");if(lang&&lang.parentElement)actions.appendChild(lang.parentElement);bar.appendChild(actions);main.insertBefore(bar,main.firstChild);input.addEventListener("input",function(){var q=input.value.trim().toLocaleLowerCase();document.querySelectorAll("#uzpSidebar .sb-link[data-uzp-section]").forEach(function(b){b.hidden=!!q&&b.textContent.toLocaleLowerCase().indexOf(q)===-1})});input.addEventListener("keydown",function(e){if(e.key==="Enter"){var b=document.querySelector("#uzpSidebar .sb-link[data-uzp-section]:not([hidden])");if(b)b.click()}});document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();input.focus()}if(e.key==="Escape"&&document.activeElement===input){input.value="";input.dispatchEvent(new Event("input"))}})}
 
 function makeWordmark(el){if(!el||el.dataset.uzpWordmark==="1")return;el.textContent="";el.classList.add("uzp-brand-wordmark");var uz=node("span","uzp-brand-uz","Uz"),pac=node("span","uzp-brand-pac","PaC");el.appendChild(uz);el.appendChild(pac);el.setAttribute("aria-label","UzPaC");el.dataset.uzpWordmark="1"}
@@ -220,6 +220,58 @@ function observeWorkspaceReportChanges(){
  root.dataset.uzpPdfObserver="1";
 }
 
+
+function installReadinessExplainer(){
+ var panel=document.getElementById("calculationReadinessPanel");
+ if(!panel||panel.dataset.uzpExplainer==="1")return;
+ panel.dataset.uzpExplainer="1";
+ var box=node("section","uzp-readiness-explainer");
+ box.id="uzpReadinessHumanExplanation";
+ function render(){
+  var raw=(panel.innerText||panel.textContent||"").trim();
+  if(!raw){box.remove();return;}
+  box.textContent="";
+  box.appendChild(node("h3","",t("Nega bu holat ko‘rsatildi?","Why this readiness status?")));
+  box.appendChild(node("p","",t("Quyidagi sabablar readiness tekshiruvi qaytargan blocker va formula diagnostikalaridan olinadi. BLOCKED holati yashirin qaror emas: har bir sabab alohida ko‘rsatilishi kerak.","The reasons below are taken from the readiness engine's blocker and formula-diagnostic output. BLOCKED is not an unexplained decision: each returned reason is shown separately.")));
+  var lines=raw.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean);
+  var b=lines.findIndex(function(x){return /^(BLOCKERS|TO‘SIQLAR|TOSHIQLAR)\s*:/i.test(x)});
+  var f=lines.findIndex(function(x){return /FORMULA DIAGNOSTICS|FORMULA DIAGNOSTIKASI/i.test(x)});
+  var blockers=b>=0?lines.slice(b+1,f>=0?f:lines.length).filter(function(x){return /^[•*-]\s*/.test(x)}):[];
+  var diagnostics=f>=0?lines.slice(f+1).filter(function(x){return x.indexOf("|")>=0}):[];
+  if(blockers.length){
+   box.appendChild(node("h4","",t("Hisoblashni to‘xtatgan sabablar","Blocking reasons")));
+   var list=node("ul","");
+   blockers.forEach(function(line){list.appendChild(node("li","",line.replace(/^[•*-]\s*/,"")));});
+   box.appendChild(list);
+  } else box.appendChild(node("p","",t("API javobida alohida BLOCKERS ro‘yxati topilmadi. Yuqoridagi xom diagnostika natijasini tekshiring.","No explicit BLOCKERS list was returned by the API. Review the raw diagnostic output above.")));
+  if(diagnostics.length){
+   box.appendChild(node("h4","",t("Formula bo‘yicha diagnostika","Formula diagnostics")));
+   var table=document.createElement("table"),thead=document.createElement("thead"),tr=document.createElement("tr");
+   [t("Formula ID","Formula ID"),t("Holat","Status"),t("Ruxsat","Permission"),t("Topilma","Finding")].forEach(function(label){tr.appendChild(node("th","",label))});
+   thead.appendChild(tr);table.appendChild(thead);
+   var tbody=document.createElement("tbody");
+   diagnostics.forEach(function(line){var cells=line.replace(/^[•*-]\s*/,"").split("|").map(function(v){return v.trim()});var row=document.createElement("tr");while(cells.length<4)cells.push("");cells.slice(0,4).forEach(function(value){row.appendChild(node("td","",value))});tbody.appendChild(row)});
+   table.appendChild(tbody);box.appendChild(table);
+  }
+  if(!box.parentNode)panel.parentNode.insertBefore(box,panel.nextSibling);
+ }
+ var observer=new MutationObserver(render);
+ observer.observe(panel,{childList:true,subtree:true,characterData:true});
+ render();
+}
+function installMapViewportRefresh(){
+ function refresh(){
+  var map=document.getElementById("uzpaleoclim-leaflet-map");
+  if(!map||!map.getClientRects().length)return;
+  if(typeof window.uzpInvalidateMainMap==="function")window.uzpInvalidateMainMap();
+ }
+ document.addEventListener("click",function(event){
+  if(event.target.closest("#uzpSidebar .sb-link")||event.target.closest("#uzpaleoclim-map-card summary")){
+   window.setTimeout(refresh,120);window.setTimeout(refresh,420);
+  }
+ });
+ window.addEventListener("resize",function(){window.setTimeout(refresh,100)});
+}
 function init(){var sidebar=document.getElementById("uzpSidebar"),toggle=document.getElementById("uzpSidebarToggle"),backdrop=document.getElementById("uzpSidebarBackdrop"),drawer=document.getElementById("uzpInfoDrawerCard");if(!sidebar)return;MODULES.forEach(function(m){var b=Array.prototype.find.call(document.querySelectorAll("#uzpSidebar .sb-link"),function(x){return x.getAttribute("onclick")&&x.getAttribute("onclick").indexOf("uzpNavTo('"+m.section+"')")!==-1});if(b){b.dataset.uzpSection=m.section;b.addEventListener("click",function(){setActive(m.section);setTitle(m.section)})}});var previousNav=window.uzpNavTo;window.uzpNavTo=function(section){if(section==="top"){if(typeof window.showWelcome==="function")window.showWelcome();window.scrollTo({top:0,behavior:"smooth"});}else if(typeof previousNav==="function"){previousNav(section);}setActive(section);setTitle(section);closeMobile()};var shell=node("div","uzp-app-shell"),main=node("main","uzp-app-main");document.body.classList.add("uzp-pro-workspace");var keep=new Set([sidebar,toggle,backdrop,drawer]);Array.prototype.slice.call(document.body.childNodes).forEach(function(n){if(!keep.has(n))main.appendChild(n)});shell.appendChild(sidebar);shell.appendChild(main);document.body.appendChild(shell);topbar(main);overview();var footer=node("footer","uzp-app-footer");footer.appendChild(node("span","",t("UzPaC · Paleoiqlim va arxeologik tadqiqotlar","UzPaC · Paleoclimate and archaeological research")));footer.appendChild(node("span","",t("Manba va hisoblash cheklovlari natijalar bilan birga ko‘rsatiladi","Evidence and calculation limitations remain visible")));main.appendChild(footer);if(toggle)toggle.setAttribute("aria-label",t("Yon menyuni ochish","Open navigation"));if(backdrop)backdrop.addEventListener("click",closeMobile);["btnLangUz","btnLangEn"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(function(){var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en);localizeSidebar();setTitle(document.querySelector("#uzpSidebar .sb-link[aria-current=page]")?.dataset.uzpSection||"top")},50)})});enhanceSidebarIcons();localizeSidebar();applyVisualIdentity();installSidebarControl();observeWorkspaceReportChanges();var originalOpenAnalysis=window.openAnalysis;if(typeof originalOpenAnalysis==="function"&&!window.__uzpacOpenAnalysisWrapped){window.openAnalysis=function(){originalOpenAnalysis.apply(this,arguments);if(!window.__uzpacModuleRouting&&typeof window.uzpNavTo==="function")window.uzpNavTo("analysis")};window.__uzpacOpenAnalysisWrapped=true;}setActive("top");setTitle("top");var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en)}
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){init();installReadinessExplainer();installMapViewportRefresh();},{once:true});else{init();installReadinessExplainer();installMapViewportRefresh();}
 })();
