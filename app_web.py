@@ -3286,34 +3286,45 @@ async function exportAllResultsPdf() {
   if (hasSite) {
     const ml = lastAnalysisData.ml_records;
     const sn = lastAnalysisData.season_records || [];
-    const avgT = (ml.reduce((a, b) => a + b.Ensemble_T_C, 0) / ml.length).toFixed(2);
-    const avgP = (ml.reduce((a, b) => a + b.Ensemble_P_mm, 0) / ml.length).toFixed(1);
-    const avgQ = (ml.reduce((a, b) => a + b.River_Q_m3s, 0) / ml.length).toFixed(1);
-
-    const mlRows = ml.map(r => `
-      <tr>
-        <td>${reportCalendarYear(r)}</td>
-        <td>${r.RF_T_C.toFixed(2)}°C</td>
-        <td>${r.GBR_T_C.toFixed(2)}°C</td>
-        <td>${r.GPR_T_C.toFixed(2)}°C</td>
-        <td><b>${r.Ensemble_T_C.toFixed(2)} ±${r.Uncertainty_C.toFixed(2)}°C</b></td>
-        <td>${r.Ensemble_Feels_C.toFixed(2)}°C</td>
-        <td>${r.Ensemble_P_mm.toFixed(1)} mm</td>
-        <td>${r.River_Q_m3s.toFixed(1)} m³/s</td>
-        <td>${translateCrop(r.Best_Crop)}</td>
-      </tr>
-    `).join("");
-
-    const snRows = sn.map(r => `
-      <tr>
-        <td>${reportCalendarYear(r)}</td>
-        <td>${r.Qish_min}° / ${r.Qish_mean}° / ${r.Qish_max}°</td>
-        <td>${r.Bahor_min}° / ${r.Bahor_mean}° / ${r.Bahor_max}°</td>
-        <td>${r.Yoz_min}° / ${r.Yoz_mean}° / ${r.Yoz_max}°</td>
-        <td>${r.Kuz_min}° / ${r.Kuz_mean}° / ${r.Kuz_max}°</td>
-      </tr>
-    `).join("");
-
+    const missingLabel = isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q";
+    const hasNumber = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+    const fmtNumber = (value, digits = 1) => hasNumber(value) ? Number(value).toFixed(digits) : missingLabel;
+    const withUnit = (value, digits, unit) => hasNumber(value) ? fmtNumber(value, digits) + unit : missingLabel;
+    const meanValue = key => { const values = ml.map(row => row[key]).filter(hasNumber).map(Number); return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null; };
+    const htmlEscape = value => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    const avgT = meanValue("Ensemble_T_C");
+    const avgP = meanValue("Precip_mm");
+    const avgQ = meanValue("River_Q_m3_s");
+    const winterValues = sn.map(row => row.Qish_min).filter(hasNumber).map(Number);
+    const summerValues = sn.map(row => row.Yoz_max).filter(hasNumber).map(Number);
+    const winterMin = winterValues.length ? Math.min(...winterValues) : null;
+    const summerMax = summerValues.length ? Math.max(...summerValues) : null;
+    const cropCounts = new Map();
+    ml.forEach(row => { const crop = String(row.Best_Crop ?? "").trim(); if (crop && !["NOT_REPORTED", "N/A", "-"].includes(crop.toUpperCase())) cropCounts.set(crop, (cropCounts.get(crop) || 0) + 1); });
+    const dominantCrop = Array.from(cropCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || missingLabel;
+    const soilScoreText = String(lastAnalysisData.soil_score_status || "").toUpperCase() === "VERIFIED" && hasNumber(lastAnalysisData.soil_score) ? fmtNumber(lastAnalysisData.soil_score, 1) + " / 100" : missingLabel;
+    const cropScoreText = String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED" && hasNumber(lastAnalysisData.crop_suitability_score) ? fmtNumber(lastAnalysisData.crop_suitability_score, 1) + " / 100" : missingLabel;
+    const regionValue = [lastAnalysisData.region_name, lastAnalysisData.region, lastAnalysisData.oasis].find(value => typeof value === "string" && value.trim());
+    const regionLabel = htmlEscape(regionValue || missingLabel);
+    const siteNameLabel = htmlEscape(translateSiteName(lastAnalysisData.label || missingLabel));
+    const coordinateLabel = hasNumber(lastAnalysisData.lat) && hasNumber(lastAnalysisData.lon) ? fmtNumber(lastAnalysisData.lat, 4) + ", " + fmtNumber(lastAnalysisData.lon, 4) : missingLabel;
+    const periodLabel = htmlEscape(reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end));
+    const cropLabel = dominantCrop === missingLabel ? missingLabel : htmlEscape(translateCrop(dominantCrop));
+    const kpiCards = `
+      <div class='kpi-row'>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Site / region / period" : "Yodgorlik / voha / davr"}</div><div class='kpi-value'>${siteNameLabel}</div><div class='kpi-sub'>${regionLabel} · ${coordinateLabel} · ${periodLabel}</div></div>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Soil bonitet" : "Tuproq boniteti"}</div><div class='kpi-value'>${soilScoreText}</div><div class='kpi-sub'>${isEn ? "Only a source-verified score is shown" : "Faqat manbasi tasdiqlangan ball ko‘rsatiladi"}</div></div>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Mean annual climate" : "O‘rtacha yillik iqlim"}</div><div class='kpi-value'>${withUnit(avgT, 2, " °C")}</div><div class='kpi-sub'>${withUnit(avgP, 1, " mm")} · Q ${withUnit(avgQ, 3, " m³/s")}</div></div>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Seasonal extremes / crop" : "Mavsumiy ekstremum / ekin"}</div><div class='kpi-value'>${withUnit(winterMin, 1, " °C")} / ${withUnit(summerMax, 1, " °C")}</div><div class='kpi-sub'>${isEn ? "Dominant crop" : "Ustun ekin"}: ${cropLabel} · ${isEn ? "Suitability" : "Yaroqlilik"}: ${cropScoreText}</div></div>
+      </div>
+    `;
+    const mlRows = ml.map(r => {
+      const ensembleText = hasNumber(r.Ensemble_T_C) ? fmtNumber(r.Ensemble_T_C, 2) + " ± " + fmtNumber(r.Uncertainty_C, 2) + " °C" : missingLabel;
+      const crop = r.Best_Crop && !["NOT_REPORTED", "N/A", "-"].includes(String(r.Best_Crop).toUpperCase()) ? translateCrop(r.Best_Crop) : missingLabel;
+      return `<tr><td>${reportCalendarYear(r)}</td><td>${withUnit(r.RF_T_C, 2, " °C")}</td><td>${withUnit(r.GBR_T_C, 2, " °C")}</td><td>${withUnit(r.GPR_T_C, 2, " °C")}</td><td><b>${ensembleText}</b></td><td>${withUnit(r.Feels_Like_C, 2, " °C")}</td><td>${withUnit(r.Precip_mm, 1, " mm")}</td><td>${withUnit(r.River_Q_m3_s, 3, " m³/s")}</td><td>${crop}</td></tr>`;
+    }).join("");
+    const seasonCell = value => withUnit(value, 1, " °C");
+    const snRows = sn.length ? sn.map(r => `<tr><td>${reportCalendarYear(r)}</td><td>${seasonCell(r.Qish_min)} / ${seasonCell(r.Qish_mean)} / ${seasonCell(r.Qish_max)}</td><td>${seasonCell(r.Bahor_min)} / ${seasonCell(r.Bahor_mean)} / ${seasonCell(r.Bahor_max)}</td><td>${seasonCell(r.Yoz_min)} / ${seasonCell(r.Yoz_mean)} / ${seasonCell(r.Yoz_max)}</td><td>${seasonCell(r.Kuz_min)} / ${seasonCell(r.Kuz_mean)} / ${seasonCell(r.Kuz_max)}</td></tr>`).join("") : `<tr><td colspan="5">${missingLabel}</td></tr>`;
     const normalizedSiteLabel=String(lastAnalysisData.label||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const isAfrosiyob=/afrosiyob|afrasiyab/.test(normalizedSiteLabel)
       ||(Math.abs(Number(lastAnalysisData.lat)-39.67)<=0.02&&Math.abs(Number(lastAnalysisData.lon)-66.99)<=0.02);
@@ -3347,9 +3358,7 @@ async function exportAllResultsPdf() {
     siteBlock = `
       <h2>1. ${translateSiteName(lastAnalysisData.label)} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})</h2>
       ${afrosiyobPassportHtml}
-      <p><b>${isEn ? "Coordinates:" : "Koordinatalar:"}</b> ${lastAnalysisData.lat}°N, ${lastAnalysisData.lon}°E |
-      <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${lastAnalysisData.soil_score === null || lastAnalysisData.soil_score === undefined || lastAnalysisData.soil_score === "" ? (isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q") : uzpFmtScore(lastAnalysisData.soil_score) + " / 100"} |
-      <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
+      ${kpiCards}
       <table>
         <thead><tr><th>${isEn ? "Calendar year" : "Kalendar yil"}</th><th>Random Forest T</th><th>Gradient Boosting T</th><th>Gaussian Process T</th><th>Ensemble T (±σ)</th><th>Feels-Like T</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
         <tbody>${mlRows}</tbody>
@@ -3615,7 +3624,7 @@ async function exportAllResultsPdf() {
     tfoot { display: table-footer-group; }
     tr { break-inside: avoid; page-break-inside: avoid; }
     .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
-    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
+    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; border:1px solid #cbd5e1; border-radius:8px; padding:8px; background:#f8fafc; }\n    .kpi-label { font-size:8px; color:#64748b; margin-bottom:4px; }\n    .kpi-value { font-size:14px; font-weight:700; margin-bottom:4px; }\n    .kpi-sub { font-size:8px; color:#475569; line-height:1.35; }
     .report-charts { display: flex; flex-direction: column; }
     .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
     .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
