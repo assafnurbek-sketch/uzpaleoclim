@@ -101,7 +101,7 @@ def fixtures():
                 "out_of_range_d18o_samples_excluded_from_run": 75,
             },
             "scenarios": [
-                {"scenario": "gaussian_2sigma_to_1sigma_baseline", "monte_carlo_realizations": 5000, "mean_95pct_age_interval_width_years": 20.0, "between_dating_growth_variability": "OFF"},
+                {"scenario": "gaussian_2sigma_to_1sigma_baseline", "monte_carlo_realizations": 5000, "mean_95pct_age_interval_width_years": 20.0, "between_dating_growth_variability": "OFF", "proxy_ensemble_finite_fraction": 0.99},
             ],
             "report_sha256": "copra2-report-sha256",
         },
