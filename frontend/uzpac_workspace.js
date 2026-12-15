@@ -152,6 +152,7 @@ async function exportCurrentModulePdf(module,button){
   window.location.assign(button.dataset.downloadUrl);
   return;
  }
+ var reportRevision=window.__uzpWorkspaceRevision||0;
  button.disabled=true;
  button.textContent=lang()==="en"?"Generating PDF…":"PDF yaratilmoqda…";
  if(status)status.textContent="";
@@ -161,7 +162,7 @@ async function exportCurrentModulePdf(module,button){
   var data=await response.json();
   if(!response.ok||!data.ok)throw new Error(data.message||("HTTP "+response.status));
   var currentHeader=document.getElementById("uzpModulePageHeader");
-  if(!currentHeader||currentHeader.dataset.module!==module)return;
+  if(!currentHeader||currentHeader.dataset.module!==module||(window.__uzpWorkspaceRevision||0)!==reportRevision)return;
   button.dataset.reportId=data.report_id;
   button.dataset.downloadUrl=data.download_url;
   button.textContent=lang()==="en"?"Download PDF":"PDF yuklab olish";
@@ -174,6 +175,7 @@ async function exportCurrentModulePdf(module,button){
 window.uzpExportCurrentModulePdf=exportCurrentModulePdf;
 
 function invalidateCurrentWorkspacePdf(){
+ window.__uzpWorkspaceRevision=(window.__uzpWorkspaceRevision||0)+1;
  var button=document.getElementById("uzpModulePdfButton"),status=document.getElementById("uzpModulePdfStatus");
  if(!button||!button.dataset.downloadUrl)return;
  delete button.dataset.reportId;delete button.dataset.downloadUrl;
