@@ -27,6 +27,9 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+MARGINAL_INTERVAL_SHARE_LABEL = "Observations with source-reported marginal 2-sigma interval (% of total)"
+
+
 
 def read_json(path: Path) -> dict[str, Any]:
     try:
@@ -272,7 +275,7 @@ def build_pdf(
         ["Chronology datasets", case16.get("chronology_summary", {}).get("dataset_count", "NOT_REPORTED")],
         ["Chronology proxy observations", case16.get("chronology_summary", {}).get("total_observations", "NOT_REPORTED")],
         ["Source-reported marginal 2-sigma links", case16.get("chronology_summary", {}).get("observations_with_reported_2sigma_interval", "NOT_REPORTED")],
-        ["Marginal 2-sigma interval coverage", (
+        [MARGINAL_INTERVAL_SHARE_LABEL, (
             f"{case16.get('chronology_summary', {}).get('coverage_fraction'):.2%}"
             if case16.get("chronology_summary", {}).get("coverage_fraction") is not None
             else "NOT_REPORTED"
