@@ -257,8 +257,11 @@ def workspace_pdf_path(report_id: str) -> Path | None:
         return None
     candidate = REPORT_DIR / f"{report_id}.pdf"
     try:
-        if candidate.is_file() and candidate.resolve().parent == REPORT_DIR.resolve():
-            return candidate
+        if not candidate.is_file() or candidate.resolve().parent != REPORT_DIR.resolve():
+            return None
+        if time.time() - candidate.stat().st_mtime > 24 * 60 * 60:
+            candidate.unlink(missing_ok=True)
+            return None
+        return candidate
     except OSError:
         return None
-    return None
