@@ -21,15 +21,46 @@ function overview(){var welcome=document.getElementById("welcomeView");if(!welco
 function topbar(main){var bar=node("header","uzp-topbar");bar.setAttribute("role","banner");var menu=document.getElementById("uzpSidebarToggle");if(menu)bar.appendChild(menu);var heading=node("div","uzp-topbar-heading");heading.appendChild(node("span","uzp-topbar-eyebrow","UZPAC / SCIENTIFIC PLATFORM"));heading.appendChild(node("strong","uzp-topbar-title",t("Bosh sahifa","Overview")));bar.appendChild(heading);var wrap=node("div","uzp-global-search");var input=document.createElement("input");input.type="search";input.id="uzpWorkspaceSearch";input.placeholder=t("Modulni qidirish…","Find a workspace module…");input.setAttribute("aria-label",t("Modulni qidirish","Search workspace modules"));input.autocomplete="off";wrap.appendChild(input);wrap.appendChild(node("span","uzp-search-hint","/"));bar.appendChild(wrap);var actions=node("div","uzp-topbar-actions");actions.appendChild(node("span","uzp-topbar-status",t("Ilmiy nazorat faol","Scientific controls active")));var lang=document.getElementById("btnLangUz");if(lang&&lang.parentElement)actions.appendChild(lang.parentElement);bar.appendChild(actions);main.insertBefore(bar,main.firstChild);input.addEventListener("input",function(){var q=input.value.trim().toLocaleLowerCase();document.querySelectorAll("#uzpSidebar .sb-link[data-uzp-section]").forEach(function(b){b.hidden=!!q&&b.textContent.toLocaleLowerCase().indexOf(q)===-1})});input.addEventListener("keydown",function(e){if(e.key==="Enter"){var b=document.querySelector("#uzpSidebar .sb-link[data-uzp-section]:not([hidden])");if(b)b.click()}});document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();input.focus()}if(e.key==="Escape"&&document.activeElement===input){input.value="";input.dispatchEvent(new Event("input"))}})}
 
 function makeWordmark(el){if(!el||el.dataset.uzpWordmark==="1")return;el.textContent="";el.classList.add("uzp-brand-wordmark");var uz=node("span","uzp-brand-uz","Uz"),pac=node("span","uzp-brand-pac","PaC");el.appendChild(uz);el.appendChild(pac);el.setAttribute("aria-label","UzPaC");el.dataset.uzpWordmark="1"}
+function addHeroIllustration(hero){
+ if(!hero||hero.querySelector(".uzp-hero-illustration"))return;
+ var wrap=node("div","uzp-hero-illustration");wrap.setAttribute("aria-hidden","true");
+ var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 560 330");svg.setAttribute("preserveAspectRatio","xMidYMax meet");
+ function shape(tag,attrs,cls){var el=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.keys(attrs).forEach(function(k){el.setAttribute(k,attrs[k])});if(cls)el.setAttribute("class",cls);svg.appendChild(el);return el}
+ shape("path",{d:"M0 210 105 85 168 152 255 40 345 160 420 82 560 218 560 330 0 330"},"uzp-mountain-back");
+ shape("path",{d:"M0 250 95 170 160 214 255 125 340 215 420 155 560 250 560 330 0 330"},"uzp-mountain-front");
+ shape("path",{d:"M0 288 Q145 250 265 278 T560 270 L560 330 L0 330Z"},"uzp-ground");
+ /* Central Asian historic city silhouette: fortress wall, gate and minaret */
+ shape("path",{d:"M90 275 L90 220 L122 220 L122 198 L150 198 L150 218 L183 218 L183 180 L205 180 L205 218 L245 218 L245 194 L278 194 L278 218 L316 218 L316 202 L348 202 L348 218 L390 218 L390 275Z"},"uzp-heritage-dark");
+ shape("path",{d:"M184 218 L184 165 Q194 143 205 165 L205 218Z"},"uzp-heritage");
+ shape("path",{d:"M180 166 L194 144 L209 166Z"},"uzp-heritage-dark");
+ shape("path",{d:"M263 218 L263 150 Q279 116 295 150 L295 218Z"},"uzp-heritage");
+ shape("path",{d:"M258 151 Q279 104 300 151Z"},"uzp-heritage-dark");
+ shape("path",{d:"M269 174 L289 174 L289 218 L269 218Z"},"uzp-window");
+ shape("path",{d:"M106 221 L106 199 Q122 181 138 199 L138 221Z"},"uzp-heritage");
+ shape("path",{d:"M230 275 L230 245 Q250 215 270 245 L270 275Z"},"uzp-window");
+ shape("path",{d:"M313 275 L313 243 Q332 220 351 243 L351 275Z"},"uzp-window");
+ shape("path",{d:"M80 277 H408 M98 231 H382"},"uzp-line");
+ shape("path",{d:"M0 302 Q145 285 275 301 T560 292"},"uzp-line");
+ wrap.appendChild(svg);hero.insertBefore(wrap,hero.firstChild);
+}
+function addSupplementaryFeatureCards(){
+ var grid=document.querySelector("#welcomeView .feat-grid");if(!grid||grid.dataset.uzpExpanded==="1")return;
+ function card(icon,title,desc){var c=node("div","feat-card uzp-feature-extra");c.appendChild(node("span","uzp-feature-icon",icon));c.appendChild(node("h4","",title));c.appendChild(node("p","",desc));grid.appendChild(c)}
+ card("⌖",t("GIS va makoniy tahlil","GIS and spatial analysis"),t("Yodgorliklarning geografik joylashuvi va voha-vodiylar kesimidagi taqsimotini xaritada ko‘rish.","Explore archaeological site locations and their distribution across oasis and valley regions on the map."));
+ card("◉",t("Ilmiy manbalar va kelib chiqish","Scientific sources and provenance"),t("Proksi arxivlari, ma’lumot manbalari, qamrov va cheklovlarni alohida ko‘rib chiqish.","Inspect proxy archives, source records, coverage and limitations separately."));
+ grid.dataset.uzpExpanded="1";
+}
+
 function applyVisualIdentity(){
  var sidebarBrand=document.querySelector("#uzpSidebar .sb-brand");makeWordmark(sidebarBrand);
  var hero=document.querySelector("#welcomeView .hero");
+ addHeroIllustration(hero);addSupplementaryFeatureCards();
  if(hero&&!hero.querySelector(".uzp-hero-brand")){
   var brand=node("div","uzp-hero-brand");var logo=node("span","");makeWordmark(logo);brand.appendChild(logo);
   brand.appendChild(node("span","uzp-hero-brand-note",t("Paleoiqlim · Agroekologiya · Arxeologiya","Paleoclimate · Agroecology · Archaeology")));
   var badge=hero.querySelector(".hero-badge");hero.insertBefore(brand,badge||hero.firstChild);
  }
- var headings=document.querySelectorAll("#analysisView .card h2,#analysisView .card h3,#analysisView .card h4,#sourcesView .card h2,#sourcesView .card h3,#sourcesView .card h4,#sourceSingleView .card h2,#sourceSingleView .card h3,#sourceSingleView .card h4,#analysisView .header h1,#sourcesView .header h1,#sourceSingleView .header h1,#welcomeView .feat-card h4");
+ var headings=document.querySelectorAll(".uzp-app-main .card h2,.uzp-app-main .card h3,.uzp-app-main .card h4,#analysisView .header h1,#sourcesView .header h1,#sourceSingleView .header h1,#welcomeView .feat-card h4");
  var tone=0;headings.forEach(function(h){if(h.classList.contains("uzp-heading-band"))return;h.classList.add("uzp-heading-band");h.dataset.uzpTone=String(tone%4);tone++});
 }
 function installSidebarControl(){
@@ -37,7 +68,7 @@ function installSidebarControl(){
  if(!toggle||!shell||toggle.dataset.uzpControl==="1")return;
  toggle.removeAttribute("onclick");toggle.textContent="";
  var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
- var path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M14.5 5 7.5 12l7 7");svg.appendChild(path);toggle.appendChild(svg);
+ var triangle=document.createElementNS("http://www.w3.org/2000/svg","polygon");triangle.setAttribute("points","6,3 19,12 6,21");svg.appendChild(triangle);toggle.appendChild(svg);
  function mobile(){return window.matchMedia&&window.matchMedia("(max-width:960px)").matches}
  function sync(){var expanded=mobile()?sidebar.classList.contains("open"):!shell.classList.contains("uzp-sidebar-collapsed");toggle.setAttribute("aria-expanded",expanded?"true":"false");toggle.setAttribute("aria-label",expanded?t("Yon menyuni yig‘ish","Collapse navigation"):t("Yon menyuni ochish","Expand navigation"));if(backdrop)backdrop.setAttribute("aria-hidden",backdrop.classList.contains("open")?"false":"true")}
  toggle.addEventListener("click",function(){
