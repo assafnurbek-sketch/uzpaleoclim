@@ -84,7 +84,7 @@ function installSidebarControl(){
 function collectModuleReportPayload(module){
  var root=document.getElementById("analysisView"),header=document.getElementById("uzpModulePageHeader");
  if(!root||!header)throw new Error("Analysis workspace is not open.");
- var cards=Array.prototype.slice.call(root.querySelectorAll(".card")).filter(function(card){
+ var cards=Array.prototype.slice.call(root.querySelectorAll(".card, #uzpaleoclim-map-card")).filter(function(card){
   if(card.classList.contains("uzp-route-hidden"))return false;
   if(window.getComputedStyle(card).display==="none"||!card.getClientRects().length)return false;
   var parent=card.parentElement.closest(".card");
