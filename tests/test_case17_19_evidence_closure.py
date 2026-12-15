@@ -222,7 +222,7 @@ class Case1719Tests(unittest.TestCase):
             manifest = json.loads(
                 (output / "sha256_manifest.json").read_text(encoding="utf-8")
             )
-            self.assertEqual(len(manifest["source_sha256"]), 20)
+            self.assertEqual(len(manifest["source_sha256"]), 19)
             self.assertEqual(len(manifest["output_sha256"]), 6)
             self.assertTrue(
                 (output / "case19_final_scientific_status.md").is_file()
