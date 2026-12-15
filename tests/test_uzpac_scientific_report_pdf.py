@@ -89,6 +89,12 @@ def fixtures():
         "chronology_reproduction": {
             "status": "EXPLORATORY_COPRA2_REPRODUCTION_WITH_EXPLICIT_ERROR_SCENARIOS",
             "published_posterior_imported": False,
+            "copra2_package": {
+                "name": "copra2",
+                "version": "2.0.0rc11",
+                "license": "GPL-3.0",
+                "release_status": "PRE_RELEASE",
+            },
             "counts": {
                 "active_u_th_horizons": 33,
                 "in_range_d18o_samples": 1926,
@@ -147,6 +153,7 @@ class ScientificReportPdfTests(unittest.TestCase):
         self.assertEqual(gate["chronology_reconciliation"]["difference_raw_minus_clean"], 1)
         self.assertFalse(gate["chronology_reproduction"]["published_posterior_imported"])
         self.assertEqual(gate["chronology_reproduction"]["counts"]["active_u_th_horizons"], 33)
+        self.assertEqual(gate["chronology_reproduction"]["copra2_package"]["version"], "2.0.0rc11")
 
     def test_pdf_is_created_with_release_gate_sidecar(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
