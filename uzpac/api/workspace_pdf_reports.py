@@ -122,6 +122,25 @@ def validate_workspace_report(payload: Any) -> dict[str, Any]:
     }
 
 
+def _register_fonts() -> tuple[str, str]:
+    candidates = [
+        (
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        ),
+        (
+            "/Library/Fonts/DejaVuSans.ttf",
+            "/Library/Fonts/DejaVuSans-Bold.ttf",
+        ),
+    ]
+    for regular, bold in candidates:
+        if Path(regular).is_file() and Path(bold).is_file():
+            pdfmetrics.registerFont(TTFont("UzPaCWorkspace", regular))
+            pdfmetrics.registerFont(TTFont("UzPaCWorkspaceBold", bold))
+            return "UzPaCWorkspace", "UzPaCWorkspaceBold"
+    return "Helvetica", "Helvetica-Bold"
+
+
 def _paragraph(value: str, style: ParagraphStyle) -> Paragraph:
     return Paragraph(escape(value).replace("\n", "<br/>"), style)
 
@@ -141,29 +160,34 @@ def create_workspace_pdf(payload: Any) -> tuple[str, Path, str]:
     output = REPORT_DIR / f"{report_id}.pdf"
     wide = report["module"] in {"site-analysis", "oasis-comparison"}
     page_size = landscape(A4) if wide else A4
+    regular_font, bold_font = _register_fonts()
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(
-        name="UzPaCTitle", parent=styles["Title"], fontName="Helvetica-Bold",
+        name="UzPaCTitle", parent=styles["Title"], fontName=bold_font,
         fontSize=18, leading=22, alignment=TA_CENTER, textColor=colors.HexColor("#173f63"),
         spaceAfter=5 * mm,
     ))
     styles.add(ParagraphStyle(
-        name="UzPaCSection", parent=styles["Heading2"], fontName="Helvetica-Bold",
+        name="UzPaCSection", parent=styles["Heading2"], fontName=bold_font,
         fontSize=12, leading=15, textColor=colors.HexColor("#174a68"),
         spaceBefore=5 * mm, spaceAfter=2 * mm,
     ))
     styles.add(ParagraphStyle(
-        name="UzPaCCell", parent=styles["BodyText"], fontName="Helvetica",
+        name="UzPaCCell", parent=styles["BodyText"], fontName=regular_font,
         fontSize=7.2, leading=9, wordWrap="CJK",
     ))
     styles.add(ParagraphStyle(
-        name="UzPaCHeaderCell", parent=styles["BodyText"], fontName="Helvetica-Bold",
+        name="UzPaCHeaderCell", parent=styles["BodyText"], fontName=bold_font,
         fontSize=7.2, leading=9, wordWrap="CJK",
     ))
     styles.add(ParagraphStyle(
-        name="UzPaCLink", parent=styles["BodyText"], fontName="Helvetica",
+        name="UzPaCLink", parent=styles["BodyText"], fontName=regular_font,
         fontSize=8, leading=10, wordWrap="CJK",
     ))
+    styles["BodyText"].fontName = regular_font
+    styles["Heading1"].fontName = bold_font
+    styles["Heading2"].fontName = bold_font
+    styles["Heading3"].fontName = bold_font
     doc = SimpleDocTemplate(
         str(output), pagesize=page_size, rightMargin=13 * mm, leftMargin=13 * mm,
         topMargin=14 * mm, bottomMargin=14 * mm,
