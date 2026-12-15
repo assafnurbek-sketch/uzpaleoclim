@@ -450,6 +450,8 @@ class FullReportArchaeologicalPassportTests(unittest.TestCase):
         self.assertIn("Dominant crop", app_web.HTML_PAGE)
         self.assertIn("crop_suitability_status", app_web.HTML_PAGE)
         self.assertIn("cropSuitabilityVerified", app_web.HTML_PAGE)
+        self.assertIn("analysisApproved", app_web.HTML_PAGE)
+        self.assertIn("No scientifically validated model output is available", app_web.HTML_PAGE)
         self.assertIn("Modelled crop candidate", app_web.HTML_PAGE)
         self.assertIn("not archaeobotanical occurrence", app_web.HTML_PAGE)
         self.assertIn("const cmpApproved", app_web.HTML_PAGE)
