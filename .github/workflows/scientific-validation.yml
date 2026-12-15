@@ -143,7 +143,7 @@ jobs:
             --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration"
       - name: Calibrate all PAGES2k v2.0.0 Kyrgyz proxy series against ERA5
         run: |
-          python scripts/run_phase3_pages2k_calibration.py scripts/run_real_data_ml_benchmark.py \
+          python scripts/run_phase3_pages2k_calibration.py \
             --output-dir "$RUNNER_TEMP/phase3-instrumental-calibration"
       - name: Run independent Phase-4 statistical back-tests
         run: |
@@ -227,7 +227,7 @@ jobs:
             tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py tests/test_chronology_evidence_resolution.py tests/test_phase7_pseudoproxy_experiments.py tests/test_formula_policy.py tests/test_fao56.py tests/test_era5_acquisition.py tests/test_crop_water_balance.py tests/test_catchment_water_balance.py tests/test_radiative_forcing.py \
             uzpac/science/fao56.py uzpac/science/crop_water_balance.py uzpac/science/catchment_water_balance.py uzpac/science/radiative_forcing.py scripts/fetch_era5_daily_sites.py uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/run_phase4_independent_backtest.py scripts/audit_phase1_data.py \
             scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
-            scripts/run_phase3_pages2k_calibration.py \
+            scripts/run_phase3_pages2k_calibration.py scripts/run_real_data_ml_benchmark.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
             scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py uzpac/science/chronology_evidence.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py \
             scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py \
