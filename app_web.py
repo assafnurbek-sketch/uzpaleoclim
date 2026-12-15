@@ -3301,11 +3301,12 @@ async function exportAllResultsPdf() {
     const summerMax = summerValues.length ? Math.max(...summerValues) : null;
     const cropCounts = new Map();
     ml.forEach(row => { const crop = String(row.Best_Crop ?? "").trim(); if (crop && !["NOT_REPORTED", "N/A", "-"].includes(crop.toUpperCase())) cropCounts.set(crop, (cropCounts.get(crop) || 0) + 1); });
-    const dominantCrop = Array.from(cropCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || missingLabel;
+    const dominantCrop = cropSuitabilityVerified ? (Array.from(cropCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || missingLabel) : missingLabel;
     const soilScoreText = String(lastAnalysisData.soil_score_status || "").toUpperCase() === "VERIFIED" && hasNumber(lastAnalysisData.soil_score) ? fmtNumber(lastAnalysisData.soil_score, 1) + " / 100" : missingLabel;
-    const cropScoreText = String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED" && hasNumber(lastAnalysisData.crop_suitability_score) ? fmtNumber(lastAnalysisData.crop_suitability_score, 1) + " / 100" : missingLabel;
+    const cropSuitabilityVerified = String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED";
+    const cropScoreText = cropSuitabilityVerified && hasNumber(lastAnalysisData.crop_suitability_score) ? fmtNumber(lastAnalysisData.crop_suitability_score, 1) + " / 100" : missingLabel;
     const regionValue = [lastAnalysisData.region_name, lastAnalysisData.region, lastAnalysisData.oasis].find(value => typeof value === "string" && value.trim());
-    const regionLabel = htmlEscape(regionValue || missingLabel);
+    const regionLabel = htmlEscape(regionValue || (isEn ? "See passport appendix for geography status" : "Geografik holat uchun pasport ilovasiga qarang"));
     const siteNameLabel = htmlEscape(translateSiteName(lastAnalysisData.label || missingLabel));
     const coordinateLabel = hasNumber(lastAnalysisData.lat) && hasNumber(lastAnalysisData.lon) ? fmtNumber(lastAnalysisData.lat, 4) + ", " + fmtNumber(lastAnalysisData.lon, 4) : missingLabel;
     const periodLabel = htmlEscape(reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end));
@@ -3315,12 +3316,12 @@ async function exportAllResultsPdf() {
         <div class='kpi'><div class='kpi-label'>${isEn ? "Site / region / period" : "Yodgorlik / voha / davr"}</div><div class='kpi-value'>${siteNameLabel}</div><div class='kpi-sub'>${regionLabel} · ${coordinateLabel} · ${periodLabel}</div></div>
         <div class='kpi'><div class='kpi-label'>${isEn ? "Soil bonitet" : "Tuproq boniteti"}</div><div class='kpi-value'>${soilScoreText}</div><div class='kpi-sub'>${isEn ? "Only a source-verified score is shown" : "Faqat manbasi tasdiqlangan ball ko‘rsatiladi"}</div></div>
         <div class='kpi'><div class='kpi-label'>${isEn ? "Mean annual climate" : "O‘rtacha yillik iqlim"}</div><div class='kpi-value'>${withUnit(avgT, 2, " °C")}</div><div class='kpi-sub'>${withUnit(avgP, 1, " mm")} · Q ${withUnit(avgQ, 3, " m³/s")}</div></div>
-        <div class='kpi'><div class='kpi-label'>${isEn ? "Seasonal extremes / crop" : "Mavsumiy ekstremum / ekin"}</div><div class='kpi-value'>${withUnit(winterMin, 1, " °C")} / ${withUnit(summerMax, 1, " °C")}</div><div class='kpi-sub'>${isEn ? "Dominant crop" : "Ustun ekin"}: ${cropLabel} · ${isEn ? "Suitability" : "Yaroqlilik"}: ${cropScoreText}</div></div>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Seasonal extremes / crop" : "Mavsumiy ekstremum / ekin"}</div><div class='kpi-value'>${withUnit(winterMin, 1, " °C")} / ${withUnit(summerMax, 1, " °C")}</div><div class='kpi-sub'>${isEn ? "Modelled crop candidate" : "Model tavsiya qilgan ekin"}: ${cropLabel} · ${isEn ? "Suitability" : "Yaroqlilik"}: ${cropScoreText}<br><small>${isEn ? "Agroecological suitability, not archaeobotanical occurrence." : "Agroekologik yaroqlilik, arxeobotanik topilma emas."}</small></div></div>
       </div>
     `;
     const mlRows = ml.map(r => {
       const ensembleText = hasNumber(r.Ensemble_T_C) ? fmtNumber(r.Ensemble_T_C, 2) + " ± " + fmtNumber(r.Uncertainty_C, 2) + " °C" : missingLabel;
-      const crop = r.Best_Crop && !["NOT_REPORTED", "N/A", "-"].includes(String(r.Best_Crop).toUpperCase()) ? translateCrop(r.Best_Crop) : missingLabel;
+      const crop = cropSuitabilityVerified && r.Best_Crop && !["NOT_REPORTED", "N/A", "-"].includes(String(r.Best_Crop).toUpperCase()) ? translateCrop(r.Best_Crop) : missingLabel;
       return `<tr><td>${reportCalendarYear(r)}</td><td>${withUnit(r.RF_T_C, 2, " °C")}</td><td>${withUnit(r.GBR_T_C, 2, " °C")}</td><td>${withUnit(r.GPR_T_C, 2, " °C")}</td><td><b>${ensembleText}</b></td><td>${withUnit(r.Feels_Like_C, 2, " °C")}</td><td>${withUnit(r.Precip_mm, 1, " mm")}</td><td>${withUnit(r.River_Q_m3_s, 3, " m³/s")}</td><td>${crop}</td></tr>`;
     }).join("");
     const seasonCell = value => withUnit(value, 1, " °C");
