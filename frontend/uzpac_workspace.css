@@ -441,3 +441,45 @@ body.uzp-pro-workspace{background:#f2f4f6!important;color:#172f43!important}
 @media(max-width:700px){
   #calculationReadinessPanel .analysis-report .data-inventory-table{min-width:780px!important}
 }
+
+
+/* 2026-12-15 full-width workspace: sidebar collapse releases the entire viewport. */
+@media(min-width:961px){
+  .uzp-app-shell{
+    grid-template-columns:304px minmax(0,1fr)!important;
+    width:100%!important;max-width:none!important;
+  }
+  .uzp-app-shell.uzp-sidebar-collapsed{
+    grid-template-columns:0 minmax(0,1fr)!important;
+  }
+  .uzp-app-shell.uzp-sidebar-collapsed #uzpSidebar{
+    width:0!important;min-width:0!important;max-width:0!important;
+    padding:0!important;margin:0!important;border:0!important;
+    overflow:hidden!important;visibility:hidden!important;
+  }
+  .uzp-app-shell:not(.uzp-sidebar-collapsed) #uzpSidebar{
+    width:304px!important;min-width:304px!important;
+    visibility:visible!important;
+  }
+  .uzp-app-main{
+    width:100%!important;min-width:0!important;max-width:none!important;
+    margin:0!important;padding:0 12px 40px!important;
+    box-sizing:border-box!important;
+  }
+  .uzp-app-main>#welcomeView,
+  .uzp-app-main>#analysisView,
+  .uzp-app-main>#sourcesView,
+  .uzp-app-main>#sourceSingleView,
+  .uzp-app-main>.uzp-module-anchor{
+    width:100%!important;max-width:none!important;
+    margin-left:0!important;margin-right:0!important;
+    box-sizing:border-box!important;
+  }
+  .uzp-topbar{
+    width:100%!important;max-width:none!important;
+    margin-left:-12px!important;margin-right:-12px!important;
+    padding-left:12px!important;padding-right:12px!important;
+    box-sizing:content-box!important;
+  }
+  #uzpSidebarToggle{position:relative!important;z-index:2}
+}
