@@ -2996,12 +2996,19 @@ function detectAndRenderAnomalies(data) {
     });
   }
 
+  // Do not infer causes from statistical co-occurrence or model spread.
+  anomalies.forEach(function (item) {
+    item.reason = isEn
+      ? "Descriptive threshold flag only. It does not identify a causal mechanism or establish an independently validated climate event."
+      : "Faqat tavsifiy chegara belgisi. U sabab mexanizmini aniqlamaydi va mustaqil tasdiqlangan iqlimiy hodisani anglatmaydi.";
+  });
+
   if (!anomalies.length) {
     box.innerHTML = `<div style="font-size:13px; color:#334155;">${isEn ? "No sharp anomalies exceeded thresholds in this period." : "Ushbu davrda keskin chegaradan chiqqan anomaliya aniqlanmadi."}</div>`;
     return;
   }
 
-  const reasonLbl = isEn ? "Cause:" : "Sababi:";
+  const reasonLbl = isEn ? "Interpretation limit:" : "Talqin cheklovi:";
   box.innerHTML = anomalies.map(a => `
     <div style="background:${a.bg}; border:1px solid #e2e8f0; border-left:4px solid ${a.color}; border-radius:10px; padding:11px 13px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
       <div>
