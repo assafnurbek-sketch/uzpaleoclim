@@ -3624,7 +3624,10 @@ async function exportAllResultsPdf() {
     tfoot { display: table-footer-group; }
     tr { break-inside: avoid; page-break-inside: avoid; }
     .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
-    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; border:1px solid #cbd5e1; border-radius:8px; padding:8px; background:#f8fafc; }\n    .kpi-label { font-size:8px; color:#64748b; margin-bottom:4px; }\n    .kpi-value { font-size:14px; font-weight:700; margin-bottom:4px; }\n    .kpi-sub { font-size:8px; color:#475569; line-height:1.35; }
+    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; border:1px solid #cbd5e1; border-radius:8px; padding:8px; background:#f8fafc; }
+    .kpi-label { font-size:8px; color:#64748b; margin-bottom:4px; }
+    .kpi-value { font-size:14px; font-weight:700; margin-bottom:4px; }
+    .kpi-sub { font-size:8px; color:#475569; line-height:1.35; }
     .report-charts { display: flex; flex-direction: column; }
     .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
     .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
