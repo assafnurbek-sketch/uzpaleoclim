@@ -1068,19 +1068,24 @@ initUzpSidebarAndInfo();
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<div id="uzpaleoclim-map-card" style="display:block !important;grid-column:1 / -1 !important;width:100% !important;max-width:1280px;margin:18px auto;box-sizing:border-box;padding:16px 18px;background:#ffffff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,0.07);border:1px solid #e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-    <div>
-      <span style="font-size:15px;font-weight:700;color:#0f172a;">Yodgorliklar interaktiv xaritasi (220 ta arxeologik obyekt)</span>
-      <span id="map-count-badge" style="margin-left:8px;font-size:11px;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:999px;font-weight:600;">Yuklanmoqda...</span>
+      </div>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span id="map-selected-label" style="font-size:12px;color:#334155;font-weight:600;">Markerni bosing</span>
-      <button type="button" id="map-fit-all-btn" style="padding:5px 11px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;font-weight:600;cursor:pointer;">Barchasini ko‘rish</button>
-    </div>
-  </div>
-  <div id="uzpaleoclim-leaflet-map" style="display:block;height:430px;width:100%;min-height:430px;border-radius:10px;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;z-index:1;"></div>
-</div>
+    <details id="uzpaleoclim-map-details" open style="margin:18px 0 0;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,0.07);overflow:hidden;">
+      <summary style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;cursor:pointer;list-style-position:inside;font-weight:700;color:#0f172a;background:#f8fafc;">
+        <span data-t="map_title">Yodgorliklar xaritasi</span>
+        <span data-t="map_toggle_hint" style="font-size:12px;font-weight:500;color:#64748b;">Yashirish yoki ko‘rsatish</span>
+      </summary>
+      <div id="uzpaleoclim-map-card" style="width:100%;box-sizing:border-box;padding:16px 18px;font-family:system-ui,-apple-system,sans-serif;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <span id="map-count-badge" style="font-size:11px;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:999px;font-weight:600;">Yuklanmoqda...</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="map-selected-label" style="font-size:12px;color:#334155;font-weight:600;">Markerni bosing</span>
+            <button type="button" id="map-fit-all-btn" style="width:auto;padding:5px 11px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:12px;font-weight:600;cursor:pointer;">Barchasini ko‘rish</button>
+          </div>
+        </div>
+        <div id="uzpaleoclim-leaflet-map" style="display:block;height:430px;width:100%;min-height:430px;border-radius:10px;border:1px solid #cbd5e1;background:#e2e8f0;position:relative;z-index:1;"></div>
+      </div>
+    </details>
 <script>
 (function() {
   let mapInstance = null;
@@ -1089,24 +1094,6 @@ initUzpSidebarAndInfo();
   function syncMapSize() {
     if (!mapInstance) return;
     mapInstance.invalidateSize({ pan: false, debounceMoveend: true });
-  }
-
-  function moveCardOutOfNarrowGrid() {
-    const card = document.getElementById("uzpaleoclim-map-card");
-    const runBtn = document.getElementById("runBtn");
-    if (!card || !runBtn) return;
-    let p = runBtn.parentElement;
-    while (p && p.parentElement && p.parentElement !== document.body) {
-      const style = getComputedStyle(p);
-      const rect = p.getBoundingClientRect();
-      if (rect.width > 650 && (style.backgroundColor.includes("255") || p.tagName === "SECTION" || p.tagName === "DIV")) {
-        break;
-      }
-      p = p.parentElement;
-    }
-    if (p && p.parentElement && card.parentNode !== p.parentElement) {
-      p.parentElement.insertBefore(card, p.nextSibling);
-    }
   }
 
   function fillFormFromSite(s) {
@@ -1121,7 +1108,6 @@ initUzpSidebarAndInfo();
   }
 
   function initInteractiveMap() {
-    moveCardOutOfNarrowGrid();
     const el = document.getElementById("uzpaleoclim-leaflet-map");
     if (!el || typeof L === "undefined") return;
 
@@ -1250,6 +1236,13 @@ initUzpSidebarAndInfo();
     [100, 350, 800, 1500].forEach(ms => setTimeout(syncMapSize, ms));
   }
 
+  const mapDetails = document.getElementById("uzpaleoclim-map-details");
+  if (mapDetails) {
+    mapDetails.addEventListener("toggle", () => {
+      if (mapDetails.open) [80, 250, 600].forEach(ms => setTimeout(syncMapSize, ms));
+    });
+  }
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initInteractiveMap);
   } else {
@@ -1259,10 +1252,7 @@ initUzpSidebarAndInfo();
   window.addEventListener("resize", syncMapSize);
   document.addEventListener("scroll", syncMapSize, { passive: true });
 })();
-</script></script>
-
-      </div>
-    </div>
+</script>
   </div>
 
   <section id="historicalClimateCard" class="card" style="border:1px solid #99b4d8;">
@@ -1857,6 +1847,8 @@ const I18N = {
     calendar_period_hint: "BCE va CE alohida tanlanadi. 1 BCE dan keyin 1 CE keladi; 0-yil mavjud emas.",
     lbl_step: "Qadam (yil)",
     btn_run: "Barchasini Hisoblash",
+    map_title: "Yodgorliklar xaritasi",
+    map_toggle_hint: "Yashirish yoki ko‘rsatish",
     weather_title: "7 kunlik ob-havo prognozi",
     weather_desc: "Tanlangan yodgorlik yoki O‘zbekiston koordinatasi uchun joriy ob-havo va 7 kunlik prognoz. Bu paleoiqlim rekonstruksiyasi emas.",
     weather_btn: "Ob-havo prognozini olish",
@@ -1979,6 +1971,8 @@ const I18N = {
     calendar_period_hint: "Choose BCE or CE separately. 1 BCE is followed by 1 CE; there is no year zero.",
     lbl_step: "Step (years)",
     btn_run: "Run Full Analysis",
+    map_title: "Archaeological Sites Map",
+    map_toggle_hint: "Collapse or expand",
     weather_title: "7-day weather forecast",
     weather_desc: "Current conditions and a 7-day forecast for the selected archaeological site or Uzbekistan coordinate. This is not a paleoclimate reconstruction.",
     weather_btn: "Get weather forecast",
