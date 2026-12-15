@@ -81,7 +81,7 @@ function installSidebarControl(){
  sync();toggle.dataset.uzpControl="1";
 }
 
-function collectModuleReportPayload(module){
+async function collectModuleReportPayload(module){
  var root=document.getElementById("analysisView"),header=document.getElementById("uzpModulePageHeader");
  if(!root||!header)throw new Error("Analysis workspace is not open.");
  var cards=Array.prototype.slice.call(root.querySelectorAll(".card, #uzpaleoclim-map-card")).filter(function(card){
@@ -136,6 +136,26 @@ function collectModuleReportPayload(module){
   if(selected&&(selected.innerText||"").trim())context.push((lang()==="en"?"Selected sites":"Tanlangan yodgorliklar")+": "+selected.innerText.trim());
  }
  if(context.length)sections.unshift({heading:lang()==="en"?"Selected analysis context":"Tanlangan tahlil parametrlari",text:context.join("\n"),tables:[],links:[]});
+ if(module==="site-map"){
+  try{
+   var registryResponse=await fetch("/api/site_registry",{cache:"no-store"});
+   if(!registryResponse.ok)throw new Error("HTTP "+registryResponse.status);
+   var registry=await registryResponse.json(),sites=Array.isArray(registry.sites)?registry.sites:[];
+   var siteRows=[[lang()==="en"?"Site ID":"Yodgorlik ID",lang()==="en"?"Site name":"Yodgorlik nomi",lang()==="en"?"Latitude":"Kenglik",lang()==="en"?"Longitude":"Uzunlik",lang()==="en"?"Region / oasis":"Hudud / voha"]];
+   sites.forEach(function(site){
+    siteRows.push([
+     site.id||site.site_id||site.code||"NOT_REPORTED",
+     site.name||site.site_name||"NOT_REPORTED",
+     site.lat==null?"NOT_REPORTED":site.lat,
+     site.lon==null?"NOT_REPORTED":site.lon,
+     site.region||site.oasis||site.geo_unit||"NOT_REPORTED"
+    ]);
+   });
+   sections.unshift({heading:lang()==="en"?"Archaeological site registry":"Arxeologik yodgorliklar reyestri",text:(lang()==="en"?"Registry records: ":"Reyestr yozuvlari: ")+sites.length+". "+(lang()==="en"?"Missing coordinates and region assignments remain explicitly unreported.":"Koordinatalari yoki hududiy biriktirilishi yo‘q yozuvlar ko‘rsatilmagan holatda saqlanadi."),tables:[siteRows],links:[]});
+  }catch(error){
+   sections.unshift({heading:lang()==="en"?"Site registry availability":"Yodgorliklar reyestri holati",text:(lang()==="en"?"The site registry could not be retrieved at PDF generation time: ":"PDF yaratilayotgan paytda yodgorliklar reyestrini olish imkoni bo‘lmadi: ")+(error.message||String(error)),tables:[],links:[]});
+  }
+ }
  if(!sections.length)throw new Error(lang()==="en"?"There is no report content in this workspace yet.":"Ushbu oynada hozircha PDF uchun mazmun mavjud emas.");
  return {
   module:module,
@@ -157,7 +177,7 @@ async function exportCurrentModulePdf(module,button){
  button.textContent=lang()==="en"?"Generating PDF…":"PDF yaratilmoqda…";
  if(status)status.textContent="";
  try{
-  var payload=collectModuleReportPayload(module);
+  var payload=await collectModuleReportPayload(module);
   var response=await fetch("/api/workspace_reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
   var data=await response.json();
   if(!response.ok||!data.ok)throw new Error(data.message||("HTTP "+response.status));
