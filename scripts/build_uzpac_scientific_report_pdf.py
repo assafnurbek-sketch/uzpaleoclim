@@ -309,6 +309,9 @@ def build_pdf(
             escape(
                 f"Status: {reproduction.get('status')}; published posterior imported: "
                 f"{reproduction.get('published_posterior_imported')}; "
+                f"COPRA2 package: {reproduction.get('copra2_package', {}).get('version')} "
+                f"({reproduction.get('copra2_package', {}).get('license')}, "
+                f"{reproduction.get('copra2_package', {}).get('release_status')}); "
                 f"U-Th horizons: {counts.get('active_u_th_horizons')}; "
                 f"in-range δ18O samples: {counts.get('in_range_d18o_samples')}; "
                 f"excluded out-of-range samples: {counts.get('out_of_range_d18o_samples_excluded_from_run')}; "
