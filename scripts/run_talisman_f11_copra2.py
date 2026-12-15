@@ -14,15 +14,18 @@ import json
 import math
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from scripts.build_speleothem_proxy_evidence import parse_noaa_speleothem_file
-
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.build_speleothem_proxy_evidence import parse_noaa_speleothem_file
 HORIZONS_PATH = Path("data/external_sources/talisman2024/talisman_f11_u_th_horizons.csv")
 PROXY_PATH = Path("data/external_sources/talisman2024/tan2024-f11_iso.txt.gz")
 PUBLICATION_DOI = "10.1073/pnas.2321645121"
@@ -382,6 +385,11 @@ def main() -> None:
     if args.realizations < 100:
         raise ValueError("At least 100 Monte Carlo realizations are required.")
 
+    installed_version = importlib.metadata.version("copra2")
+    if installed_version != COPRA2_VERSION:
+        raise RuntimeError(
+            f"Expected copra2 {COPRA2_VERSION}; found {installed_version}."
+        )
     output_dir = args.output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
     horizons, proxy, out_of_range = load_inputs()
