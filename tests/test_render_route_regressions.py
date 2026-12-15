@@ -100,6 +100,15 @@ class RenderRouteRegressionTests(unittest.TestCase):
         )
         self.assertTrue(payload["regions"]["regions"])
 
+    def test_full_report_includes_source_linked_afrosiyob_archaeological_passport(self):
+        self.assertIn("Afrosiyob arxeologik pasporti", app_web.HTML_PAGE)
+        self.assertIn("Samarkand Oasis — Middle Zarafshan Valley", app_web.HTML_PAGE)
+        self.assertIn("Afrasiab I–IV ceramic periodization is pre-Common Era", app_web.HTML_PAGE)
+        self.assertIn("Kidarites are dated after 437 CE", app_web.HTML_PAGE)
+        self.assertIn("does not currently document a bounded 300–400 CE occupation phase", app_web.HTML_PAGE)
+        self.assertIn("afrasiab-the-ruined-site", app_web.HTML_PAGE)
+        self.assertIn("sogdiana-iii-history-and-archaeology", app_web.HTML_PAGE)
+
     def test_root_page_uses_canonical_registry_and_separate_occupation_filter(self):
         self.assertIn('fetch("/api/site_registry")', app_web.HTML_PAGE)
         self.assertIn('id="cmpOccupationConvention"', app_web.HTML_PAGE)
@@ -416,6 +425,18 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn('id="scientificPhase1AuditDetails"', app_web.HTML_PAGE)
         self.assertIn("phase.files||[]", app_web.HTML_PAGE)
         self.assertIn('data.interpretation||""', app_web.HTML_PAGE)
+
+class FullReportArchaeologicalPassportTests(unittest.TestCase):
+    def test_full_report_exports_all_220_canonical_site_passports(self):
+        self.assertIn("async function exportAllResultsPdf()", app_web.HTML_PAGE)
+        self.assertIn('fetch("/api/site_registry", { cache: "no-store" })', app_web.HTML_PAGE)
+        self.assertIn("passportSites.length !== 220", app_web.HTML_PAGE)
+        self.assertIn("siteIds.size !== 220", app_web.HTML_PAGE)
+        self.assertIn("Appendix A. Archaeological passports for all 220 sites in Uzbekistan", app_web.HTML_PAGE)
+        self.assertIn("Stratigraphy and cultural layers", app_web.HTML_PAGE)
+        self.assertIn("Archaeobotanical evidence", app_web.HTML_PAGE)
+        self.assertIn("marked NOT_REPORTED", app_web.HTML_PAGE)
+
 
 class AnalysisErrorClassificationTests(unittest.TestCase):
     def test_proxy_coverage_failure_is_a_scientific_input_error(self):

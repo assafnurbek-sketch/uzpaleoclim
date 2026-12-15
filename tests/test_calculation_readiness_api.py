@@ -70,6 +70,40 @@ class CalculationReadinessApiTests(unittest.TestCase):
         self.assertTrue(unknown)
         self.assertIn("does not prove absence", result["data_analysis"]["interpretation"])
 
+    def test_talisman_age_bp_coverage_is_counted_for_ce_period(self):
+        result = assess_calculation_readiness({"start": ["300"], "end": ["400"]})
+        datasets = result["data_analysis"]["datasets"]
+        expected_coverage = {
+            "UZPAC-TALISMAN-F11-ISOTOPES-TAN2024": (-5824, 1294),
+            "UZPAC-TALISMAN-F11-TRACE-TAN2024": (-5813, 1233),
+            "UZPAC-TALISMAN-F11-PUBLISHED-DROUGHT-INDEX-TAN2024": (-5810, 1234),
+        }
+        for dataset_id, (start, end) in expected_coverage.items():
+            record = next(item for item in datasets if item["dataset_id"] == dataset_id)
+            self.assertEqual((record["coverage_start_ce"], record["coverage_end_ce"]), (start, end))
+            self.assertEqual(record["coverage_for_requested_period"], "OVERLAP")
+        # The parent archive is a container for the three component series and
+        # has no independent time range; counting it would duplicate coverage.
+        parent = next(
+            item for item in datasets
+            if item["dataset_id"] == "UZPAC-TALISMAN-F11-2024"
+        )
+        self.assertEqual(parent["coverage_for_requested_period"], "NOT_DOCUMENTED")
+        self.assertEqual(
+            sum(item["coverage_for_requested_period"] == "OVERLAP" for item in datasets),
+            5,
+        )
+
+    def test_formula_diagnostics_keep_status_and_permission_distinct(self):
+        result = assess_calculation_readiness({
+            "mode": ["data_analysis"],
+            "formula_ids": ["GHG-005"],
+        })
+        formula = result["formula_diagnostics"][0]
+        self.assertEqual(formula["permission"], "DIAGNOSTICS_ONLY")
+        self.assertEqual(formula["status"], "UNVERIFIED_AND_VALIDATION_LEAKAGE_RISK")
+        self.assertIn("ridge penalty parameter lambda", formula["finding"])
+
     def test_exploratory_mode_requires_opt_in_and_formula_allowlist(self):
         result = assess_calculation_readiness({
             "mode": ["exploratory_reconstruction"],

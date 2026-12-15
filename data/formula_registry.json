@@ -747,7 +747,7 @@
       "units": "Response depends on proxy units; CO2 ratio dimensionless",
       "status": "UNVERIFIED_AND_VALIDATION_LEAKAGE_RISK",
       "execution_policy": "BLOCK_AS_SCIENTIFIC_FORECAST",
-      "finding": "Some scripts fit on all samples and report in-sample R²/RMSE; other paths use a split but do not establish chronological proxy-system calibration, physical causality or uncertainty. λ depends on feature scaling.",
+      "finding": "Some scripts fit on all samples and report in-sample R²/RMSE; other paths use a split but do not establish chronological proxy-system calibration, physical causality or uncertainty. The ridge penalty parameter lambda depends on feature scaling.",
       "case2_requirements": [
         "Chronologically aligned proxy, CO2 concentration and target records",
         "All feature scaling, lag selection and regression fitting confined to training folds",

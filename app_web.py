@@ -1917,7 +1917,7 @@ const I18N = {
   },
   en: {
     anom_badge: "Extremes & Outliers",
-    anom_title: "Distinct Climatic & Hydrological Anomalies (Anomaly Detection)",
+    anom_title: "Distinct Climatic & Hydrological Anomalies",
     anom_desc: "Shows statistical flags for cold/heat extremes, precipitation or river-flow deviations, and model spread in the selected analysis series. These are exploratory signals: they do not establish causes or replace independent validation.",
     anom_wait: "Anomalies are detected automatically once the analysis is complete.",
     anom_run: "Run anomaly detection",
@@ -3072,15 +3072,33 @@ function refreshExportPanel() {
 }
 
 
-function exportAllResultsPdf() {
+async function exportAllResultsPdf() {
   const isEn = currentLang === "en";
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
+  const legacySourceStatusHtml = `
+    <section class="source-status-note">
+      <h2>${isEn ? "Source provenance and legacy-output status" : "Manba kelib chiqishi va eski natijalar holati"}</h2>
+      <p><b>UNVERIFIED_LEGACY_OUTPUT</b>: ${isEn
+        ? "Historical generated files without complete run manifests and input lineage are not treated as current scientific results."
+        : "To‘liq ish manifesti va kirish ma’lumotlari kelib chiqishi mavjud bo‘lmagan tarixiy fayllar joriy ilmiy natija sifatida qabul qilinmaydi."}</p>
+      <p>${isEn
+        ? "Current retrieval rejects cache files without a validated sidecar; missing verified data returns unavailable."
+        : "Joriy olish mexanizmi tekshirilgan sidecar fayli bo‘lmagan keshni rad etadi; tasdiqlangan ma’lumot yo‘q bo‘lsa, natija mavjud emas deb qaytariladi."}</p>
+    </section>`;
   if (!hasSite && !hasCmp) {
     alert(isEn ? "Run site analysis or comparison first." : "Avval kamida bitta tahlil yoki solishtirishni bajaring.");
     return;
   }
 
+  // Open synchronously to avoid popup blockers; the registry is fetched below.
+  const win = window.open("", "_blank");
+  if (!win) {
+    alert(isEn ? "Allow pop-ups for localhost." : "Pop-up oynalarga ruxsat bering.");
+    return;
+  }
+  win.document.write("<!doctype html><title>UzPaC report</title><p>Preparing report and archaeological passports…</p>");
+  win.document.close();
 
   function localizeBotHtmlForReport(rawHtml, lang) {
     if (lang !== "en" || !rawHtml) return rawHtml || "";
@@ -3165,8 +3183,39 @@ function exportAllResultsPdf() {
       </tr>
     `).join("");
 
+    const normalizedSiteLabel=String(lastAnalysisData.label||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const isAfrosiyob=/afrosiyob|afrasiyab/.test(normalizedSiteLabel)
+      ||(Math.abs(Number(lastAnalysisData.lat)-39.67)<=0.02&&Math.abs(Number(lastAnalysisData.lon)-66.99)<=0.02);
+    const afrosiyobPeriodOverlap=Math.min(Number(lastAnalysisData.start),Number(lastAnalysisData.end))<=400
+      &&Math.max(Number(lastAnalysisData.start),Number(lastAnalysisData.end))>=300;
+    const afrosiyobPeriodText=isEn
+      ?"The archaeological synthesis reports contraction of the occupied area at Afrasiab during the 4th–5th centuries CE. At the wider Sogdiana scale, Chionite-linked changes are placed in the second half of the 4th century; Kidarites are dated after 437 CE and therefore fall outside 300–400 CE. These are regional political/settlement contexts, not evidence for a site-specific Xionite/Kidarite occupation phase or an urbanization boom at Afrosiyob."
+      :"Arxeologik umumlashtirish Afrosiyobning egallangan hududi milodiy IV–V asrlarda qisqarganini qayd etadi. Kengroq So‘g‘diyona miqyosida Xionitlar bilan bog‘liq o‘zgarishlar IV asrning ikkinchi yarmiga qo‘yiladi; Kidaritlar 437-yildan keyin sanalanadi va 300–400 davridan tashqarida qoladi. Bular mintaqaviy siyosiy/aholi joylashuvi konteksti bo‘lib, Afrosiyobning o‘zida Xionit/Kidaritlar bosqichi yoki urbanizatsiya kuchayganini isbotlamaydi.";
+    const afrosiyobPassportHtml=isAfrosiyob
+      ? '<section class="archaeological-passport"><h3>'+(isEn?"Afrosiyob archaeological passport":"Afrosiyob arxeologik pasporti")+'</h3>'
+        +'<table class="wide-table"><tbody>'
+        +'<tr><th>'+(isEn?"Canonical site ID":"Kanonik yodgorlik ID")+'</th><td>uzpac_site_004</td></tr>'
+        +'<tr><th>'+(isEn?"Site":"Yodgorlik")+'</th><td>Afrosiyob (Samarqand)</td></tr>'
+        +'<tr><th>'+(isEn?"Coordinates":"Koordinatalar")+'</th><td>39.67°N, 66.99°E</td></tr>'
+        +'<tr><th>'+(isEn?"Geographic unit":"Geografik birlik")+'</th><td>'+(isEn?"Samarkand Oasis — Middle Zarafshan Valley":"Samarqand vohasi — O‘rta Zarafshon vodiysi")+'</td></tr>'
+        +'<tr><th>'+(isEn?"Geographic classification":"Geografik tasnif")+'</th><td>'+(isEn?"Verified from UNESCO property record":"UNESCO yodgorlik tavsifi asosida tasdiqlangan")+'</td></tr>'
+        +'<tr><th>'+(isEn?"Occupation chronology status":"Mashg‘ulot xronologiyasi holati")+'</th><td>needs_review</td></tr>'
+        +'<tr><th>'+(isEn?"Documented registry phase":"Reyestrdagi hujjatlashtirilgan bosqich")+'</th><td>'+(isEn?"Foundation claim: 7th century BCE (UNESCO wording)":"Asos solinishi haqidagi da’vo: miloddan avvalgi VII asr (UNESCO manba ifodasi)")+'</td></tr>'
+        +'</tbody></table><p>'
+        +(isEn?"Afrasiab I–IV ceramic periodization is pre-Common Era: Afrasiab I (6th–4th c. BCE), Afrasiab II–III (4th–2nd c. BCE), and Afrasiab IV (2nd–1st c. BCE). These labels are not phases for the selected Common Era interval.":"Afrasiab I–IV sopol davrlashtirishi miloddan avvalgi davrga tegishli: Afrasiab I (mil. avv. VI–IV asrlar), Afrasiab II–III (mil. avv. IV–II asrlar), Afrasiab IV (mil. avv. II–I asrlar). Bu nomlar tanlangan milodiy davr bosqichlari sifatida qo‘llanmaydi.")
+        +'</p>'+(afrosiyobPeriodOverlap?'<p><b>'+(isEn?"300–400 CE regional context:":"300–400 milodiy yil mintaqaviy konteksti:")+'</b> '+afrosiyobPeriodText+'</p>':"")
+        +'<p>'+(isEn?"Sources: ":"Manbalar: ")
+        +'<a href="https://whc.unesco.org/en/list/603/">UNESCO — Samarkand: Crossroad of Cultures</a>; '
+        +'<a href="https://journals.ur.edu.pl/anabasis/article/download/10125/9178/19109">Lerner 2010 — Afrasiab I–IV chronology</a>; '
+        +'<a href="https://www.iranicaonline.org/articles/afrasiab-turanian-king/afrasiab-the-ruined-site/">Encyclopaedia Iranica — Afrasiab archaeological site</a>; '
+        +'<a href="https://www.iranicaonline.org/articles/sogdiana-iii-history-and-archaeology/">Encyclopaedia Iranica — Sogdiana history and archaeology</a>.</p>'
+        +'<p><b>'+(isEn?"Chronology caution:":"Xronologik ehtiyot chorasi:")+'</b> '
+        +(isEn?"The canonical registry does not currently document a bounded 300–400 CE occupation phase for this site; the analysis period is not treated as an archaeological occupation date.":"Kanonik reyestrda ushbu yodgorlik uchun 300–400 milodiy yilga tegishli chegaralangan mashg‘ulot bosqichi hozircha hujjatlashtirilmagan; tahlil davri arxeologik yashash sanasi sifatida qabul qilinmaydi.")
+        +'</p></section>'
+      : "";
     siteBlock = `
       <h2>1. ${translateSiteName(lastAnalysisData.label)} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})</h2>
+      ${afrosiyobPassportHtml}
       <p><b>${isEn ? "Coordinates:" : "Koordinatalar:"}</b> ${lastAnalysisData.lat}°N, ${lastAnalysisData.lon}°E |
       <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
       <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
@@ -3306,10 +3355,115 @@ function exportAllResultsPdf() {
     `;
   }
 
-  const win = window.open("", "_blank");
-  if (!win) {
-    alert(isEn ? "Allow pop-ups for localhost." : "Pop-up oynalarga ruxsat bering.");
-    return;
+  let allSitePassportsHtml = "";
+  const passportLabel = (uz, en) => isEn ? en : uz;
+  try {
+    const registryResponse = await fetch("/api/site_registry", { cache: "no-store" });
+    if (!registryResponse.ok) throw new Error("HTTP " + registryResponse.status);
+    const siteRegistry = await registryResponse.json();
+    const passportSites = Array.isArray(siteRegistry.sites) ? siteRegistry.sites : [];
+    const passportRegions = siteRegistry.regions && Array.isArray(siteRegistry.regions.regions)
+      ? siteRegistry.regions.regions : [];
+    const regionById = new Map(passportRegions.map(region => [region.id, region]));
+    const siteIds = new Set(passportSites.map(site => site.site_id));
+    if (passportSites.length !== 220 || siteIds.size !== 220 || passportSites.some(site => !/^uzpac_site_\d{3}$/.test(String(site.site_id || "")))) {
+      throw new Error("The canonical registry did not return 220 unique canonical site records.");
+    }
+    const passportValue = value => {
+      if (value === null || value === undefined || value === "") return "NOT_REPORTED";
+      if (Array.isArray(value)) return value.length ? value.map(passportValue).join("; ") : "NOT_REPORTED";
+      if (typeof value === "object") {
+        const localized = value[isEn ? "en" : "uz"] || value.en || value.uz || value.label || value.name;
+        return localized !== undefined ? passportValue(localized) : JSON.stringify(value);
+      }
+      return String(value);
+    };
+    const passportEscape = value => passportValue(value)
+      .replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+    const passportField = (label, value) => "<tr><th>" + passportEscape(label) + "</th><td>" + passportEscape(value) + "</td></tr>";
+    const passportLink = source => {
+      if (typeof source === "string") return passportEscape(source);
+      return source && typeof source.url === "string" && source.url.startsWith("https://")
+        ? '<a href="' + passportEscape(source.url) + '">' + passportEscape(source.reference || source.url) + "</a>"
+        : passportEscape(source && source.reference ? source.reference : "NOT_REPORTED");
+    };
+    const passportPhase = (phase, index) => {
+      const range = phase.date_range || {};
+      const date = range.precision || (
+        range.start !== undefined && range.end !== undefined
+          ? String(range.start) + "–" + String(range.end) + " " + String(range.convention || "")
+          : passportLabel("Chegaralangan sana ko‘rsatilmagan", "Date bounds not reported")
+      );
+      return '<tr><td>' + (index + 1) + ". " + passportEscape(phase.label || "NOT_REPORTED") +
+        "</td><td>" + passportEscape(date) + "</td><td>" + passportEscape(phase.status || "NOT_REPORTED") +
+        "</td><td>" + passportLink(phase.source) + "</td></tr>";
+    };
+    const passportRegion = site => {
+      const geography = site.geography || {};
+      const confirmed = (geography.confirmed_region_ids || []).map(id => {
+        const region = regionById.get(id);
+        return region && region.name ? (region.name[isEn ? "en" : "uz"] || region.name.en || region.name.uz || id) : id;
+      });
+      const candidates = (geography.candidate_regions || []).map(item => {
+        const region = regionById.get(item.region_id);
+        const name = region && region.name ? (region.name[isEn ? "en" : "uz"] || region.name.en || region.name.uz || item.region_id) : item.region_id;
+        return name + " (" + (isEn ? "candidate only" : "faqat nomzod") + ")";
+      });
+      return confirmed.length ? confirmed.join("; ") : candidates.length ? candidates.join("; ") : "NOT_REPORTED";
+    };
+    const passportCards = passportSites.map((site, index) => {
+      const chronology = site.occupation_chronology || {};
+      const phases = Array.isArray(chronology.phases) ? chronology.phases : [];
+      const geography = site.geography || {};
+      const classificationSource = geography.source || site.classification_source || {};
+      const notes = site.classification_note || {};
+      const note = typeof notes === "string" ? notes : (notes[isEn ? "en" : "uz"] || notes.en || notes.uz || "NOT_REPORTED");
+      const researchHistory = site.research_history || site.researchHistory || "NOT_REPORTED";
+      const stratigraphy = site.stratigraphy || site.cultural_layers || site.culturalLayers || "NOT_REPORTED";
+      const materialEvidence = site.material_evidence || site.materialEvidence || "NOT_REPORTED";
+      const archaeobotany = site.archaeobotanical_evidence || site.archaeobotany || "NOT_REPORTED";
+      const bibliography = Array.isArray(site.references) ? site.references : [];
+      return '<section class="archaeological-passport"><h3>' +
+        (index + 1) + ". " + passportEscape(site.name || "NOT_REPORTED") + "</h3><table class=\\\"wide-table\\\"><tbody>" +
+        passportField(passportLabel("Kanonik yodgorlik ID", "Canonical site ID"), site.site_id) +
+        passportField(passportLabel("Yodgorlik nomi", "Site name"), site.name) +
+        passportField(passportLabel("Koordinatalar (reyestr)", "Coordinates (registry)"), (site.lat === null || site.lat === undefined ? "NOT_REPORTED" : site.lat + "°N") + ", " + (site.lon === null || site.lon === undefined ? "NOT_REPORTED" : site.lon + "°E")) +
+        passportField(passportLabel("Arxeologik obyekt turi", "Archaeological site type"), site.type) +
+        passportField(passportLabel("Geografik birlik / voha", "Geographic unit / oasis"), passportRegion(site)) +
+        passportField(passportLabel("Geografik tasnif holati", "Geographic classification status"), geography.status || "unassigned") +
+        passportField(passportLabel("Geografik manba", "Geographic source"), classificationSource.reference || "NOT_REPORTED") +
+        passportField(passportLabel("Geografik izoh", "Geographic note"), note) +
+        passportField(passportLabel("Xronologiya holati", "Chronology status"), chronology.status || "unresolved") +
+        passportField(passportLabel("Tadqiqot tarixi", "Research history"), researchHistory) +
+        passportField(passportLabel("Stratigrafiya va madaniy qatlamlar", "Stratigraphy and cultural layers"), stratigraphy) +
+        passportField(passportLabel("Moddiy topilmalar", "Material evidence"), materialEvidence) +
+        passportField(passportLabel("Arxeobotanik dalillar", "Archaeobotanical evidence"), archaeobotany) +
+        passportField(passportLabel("Identifikatsiya tekshiruvi", "Identity review"), site.identity_review || "NOT_REPORTED") +
+        passportField(passportLabel("Koordinata tekshiruvi", "Coordinate review"), site.coordinate_review || "NOT_REPORTED") +
+        "</tbody></table><h4>" + passportLabel("Xronologik da’volar va manbalar", "Chronological claims and sources") +
+        "</h4><table class=\\\"wide-table\\\"><thead><tr><th>" + passportLabel("Bosqich / da’vo", "Phase / claim") +
+        "</th><th>" + passportLabel("Sana / aniqlik", "Date / precision") + "</th><th>" +
+        passportLabel("Holat", "Status") + "</th><th>" + passportLabel("Manba", "Source") +
+        "</th></tr></thead><tbody>" +
+        (phases.length ? phases.map(passportPhase).join("") :
+          '<tr><td colspan="4">' + passportLabel("Hujjatlashtirilgan xronologik bosqich mavjud emas", "No documented chronological phases") + "</td></tr>") +
+        "</tbody></table><p><b>" + passportLabel("Bibliografiya", "Bibliography") + ":</b> " +
+        (bibliography.length ? bibliography.map(item => passportLink(item)).join("; ") : "NOT_REPORTED") +
+        "</p><p><b>" + passportLabel("Ma’lumot to‘liqligi", "Data completeness") + ":</b> " +
+        passportLabel("Reyestrda mavjud bo‘lmagan tadqiqot tarixi, stratigrafiya, moddiy topilmalar yoki arxeobotanik ma’lumotlar taxmin bilan to‘ldirilmagan; NOT_REPORTED sifatida ko‘rsatilgan.",
+          "Research history, stratigraphy, material finds, or archaeobotanical details absent from the registry are not inferred; they are marked NOT_REPORTED.") +
+        "</p></section>";
+    }).join("");
+    allSitePassportsHtml = '<h2>' + passportLabel("Ilova A. O‘zbekistonning 220 arxeologik yodgorligi pasportlari", "Appendix A. Archaeological passports for all 220 sites in Uzbekistan") +
+      "</h2><p>" + passportLabel("Pasportlar kanonik yodgorliklar reyestridan avtomatik tuzildi. Tasdiqlanmagan tasnif va xronologiya alohida maqomda saqlandi.",
+        "Passports were generated from the canonical site registry. Unverified classification and chronology retain their explicit status.") +
+      "</p>" + passportCards;
+  } catch (error) {
+    allSitePassportsHtml = '<h2>' + passportLabel("Ilova A. Arxeologik yodgorliklar pasportlari", "Appendix A. Archaeological site passports") +
+      "</h2><p><b>" + passportLabel("Pasportlar to‘liq chiqarilmadi:", "Passports could not be generated:") +
+      "</b> " + String(error.message || error) + ". " +
+      passportLabel("220 ta to‘liq va noyob kanonik yozuv olinmagani sababli qisman ro‘yxat ilmiy to‘liq deb ko‘rsatilmaydi.",
+        "A partial list is not presented as complete because 220 unique canonical records were not retrieved.") + "</p>";
   }
 
   win.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC Report</title>
@@ -3319,23 +3473,36 @@ function exportAllResultsPdf() {
     h2 { font-size: 14px; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
     h3 { font-size: 12.5px; margin: 12px 0 6px 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    .report-charts { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
+    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
+    .report-charts { display: flex; flex-direction: column; }
     .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
     .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
     .wide-table { font-size: 8.5px; }
     .wide-table th, .wide-table td { padding: 3px 4px; overflow-wrap: anywhere; }
     .wide-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .archaeological-passport { break-inside: avoid; page-break-inside: avoid; margin: 10px 0 16px; }
+    .archaeological-passport h3 { border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
+    .archaeological-passport h4 { margin: 8px 0 4px; font-size: 10.5px; }
     th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }
     th { background: #f1f5f9; }
     .no-print { margin-bottom: 12px; }
-    @media print { .no-print { display: none; } body { margin: 8px; } }
+    @media print {
+      .no-print, input, select, textarea, button, .leaflet-container,
+      .leaflet-control-container { display: none !important; }
+      body { margin: 8px; }
+      .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
+      .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
+    }
   </style></head><body>
     <div class="no-print"><button onclick="window.print()" style="padding:8px 16px; font-weight:700;">PDF / Print</button></div>
     <h1>UzPaC — ${isEn ? "Analytical Report" : "Tahliliy Hisobot"}</h1>
     <div style="color:#64748b; margin-bottom:10px;">${new Date().toLocaleString()}</div>
+    ${legacySourceStatusHtml}
     ${siteBlock}
     ${chartBlock}
     ${cmpBlock}
+    ${allSitePassportsHtml}
     <h2>3. ${isEn ? "Anomaly detection" : "Anomaliyalarni aniqlash"}</h2>
     <p>${isEn
       ? "Anomalies are flagged using the thresholds implemented in the platform for the selected period. These flags identify statistical extremes in the available model outputs; they do not by themselves establish historical events or causes. Explanations shown with an anomaly are interpretations/hypotheses and require independent proxy, chronology and documentary evidence."
@@ -3354,7 +3521,7 @@ function exportAllResultsPdf() {
     <table class="wide-table">
       <thead><tr><th>${isEn ? "Input" : "Kirish ma’lumoti"}</th><th>${isEn ? "Role" : "Vazifasi"}</th><th>${isEn ? "Provenance / limitation" : "Kelib chiqishi / cheklov"}</th><th>${isEn ? "Reference" : "Manba"}</th></tr></thead>
       <tbody>
-        <tr><td>NOAA cave archives: TON-1, TON-2, KS06A-H, KS08-2-H, KS08-6; <code>scripts/build_speleothem_proxy_evidence.py</code></td><td>Published δ¹⁸O / δ¹³C proxy evidence for paleo interpretation; separate core/isotope series.</td><td>δ¹⁸O: precipitation-isotope, moisture-source and circulation signal. δ¹³C: local hydroecological signal. Neither is a direct °C or mm value; modern instrumental transfer calibration remains pending. The legacy cleaned CSV route is not used by the new proxy-evidence API.</td><td><a href="https://doi.org/10.1038/srep36975">Cheng et al. (2016)</a>; NOAA DOI <a href="https://doi.org/10.25921/73x9-kn53">10.25921/73x9-kn53</a></td></tr>
+        <tr><td>NOAA cave archives: TON-1, TON-2, KS06A-H, KS08-2-H, KS08-6; <code>scripts/build_speleothem_proxy_evidence.py</code></td><td>Published d18O / d13C proxy evidence for paleo interpretation; separate core/isotope series.</td><td>d18O: precipitation-isotope, moisture-source and circulation signal. d13C: local hydroecological signal. Neither is a direct degrees-C or mm value; modern instrumental transfer calibration remains pending. The legacy cleaned CSV route is not used by the new proxy-evidence API.</td><td><a href="https://doi.org/10.1038/srep36975">Cheng et al. (2016)</a>; NOAA DOI <a href="https://doi.org/10.25921/73x9-kn53">10.25921/73x9-kn53</a></td></tr>
         <tr><td>ERA5 / Open-Meteo archive API; <code>data/era5_master_*.csv</code></td><td>1950–2025 annual calibration/training baseline: T, apparent T, precipitation, ET₀.</td><td>Reanalysis and derived aggregates, not direct measurements at the archaeological site.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <a href="https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land">Copernicus ERA5-Land</a></td></tr>
         <tr><td>Seasonal cache: <code>data/era5_local_seasonal_*.json</code></td><td>Four-season temperature context.</td><td>Current retrieval rejects cache files without a validated sidecar and propagates network failure; the tested retrieval path does not create a synthetic series. Legacy cached files are not verified observations and are under separate quarantine review.</td><td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>; <code>tests/test_seasonal_fallback.py</code>.</td></tr>
         <tr><td>GloFAS / Open-Meteo Flood API; <code>data/external_sources/glofas_*.json</code></td><td>Modelled basin discharge context.</td><td>Current scientific input gates reject unverified legacy caches; missing verified data returns unavailable. The fixed 45.0 m³/s legacy substitution is not accepted. This is not a site gauge measurement.</td><td><a href="https://open-meteo.com/en/docs/flood-api">Open-Meteo Flood API</a>; <a href="https://www.globalfloods.eu/">Copernicus GloFAS</a>; <code>tests/test_scientific_fail_closed.py</code>.</td></tr>
@@ -3377,7 +3544,25 @@ function exportAllResultsPdf() {
   </body></html>`);
   win.document.close();
   win.focus();
-  setTimeout(() => { try { win.print(); } catch (e) {} }, 250);
+  setTimeout(() => {
+    try {
+      const seen = new Set();
+      win.document.querySelectorAll("h1,h2,h3,h4").forEach(heading => {
+        const key = heading.textContent.replace(/\s+/g, " ").trim().toLocaleLowerCase();
+        if (!key || ![
+          "data analysis — scientific results report",
+          "ma’lumotlar tahlili — ilmiy natijalar hisoboti",
+          "7-day weather forecast",
+          "7 kunlik ob-havo prognozi",
+          "distinct climatic & hydrological anomalies",
+          "alohida iqlimiy va gidrologik anomaliyalar"
+        ].includes(key)) return;
+        if (seen.has(key)) heading.remove();
+        else seen.add(key);
+      });
+      win.print();
+    } catch (e) {}
+  }, 250);
 }
 
 function downloadFullSessionJson() {
@@ -3478,13 +3663,23 @@ function renderDataAnalysisReport(data) {
   const inv=data.data_analysis||{},datasets=Array.isArray(inv.datasets)?inv.datasets:[],formulas=Array.isArray(data.formula_diagnostics)?data.formula_diagnostics:[];
   const en=currentLang==="en",tr=(uz,eng)=>en?eng:uz,esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fmt=v=>v==null||v===""?"—":typeof v==="number"?v.toLocaleString(en?"en-US":"uz-UZ",{maximumFractionDigits:3}):esc(v);
+  const formulaColumns=[
+    {key:"id",label:"ID"},
+    {key:"symbol",label:tr("Metod","Method")},
+    {key:"units",label:tr("Birlik","Units")},
+    {key:"status",label:tr("Maqom","Status")},
+    {key:"permission",label:tr("Ruxsat","Permission")},
+    {key:"finding",label:tr("Ilmiy izoh","Scientific note")}
+  ];
+  const formulaHeaders=formulaColumns.map(column=>'<th data-field="'+column.key+'">'+column.label+'</th>').join("");
+  const fr=formulas.map(formula=>'<tr>'+formulaColumns.map(column=>'<td data-field="'+column.key+'">'+esc(formula[column.key]??"—")+'</td>').join("")+'</tr>').join("");
   const counts=datasets.reduce((o,x)=>{const k=x.coverage_for_requested_period||"NOT_REPORTED";o[k]=(o[k]||0)+1;return o;},{});
   const p=inv.requested_period_ce||{},period=p.start!=null&&p.end!=null?formatCalendarYear(p.start)+"–"+formatCalendarYear(p.end):"—";
   const kinds=[["OVERLAP",tr("Davrga mos","Period overlap")],["NO_OVERLAP",tr("Mos emas","No overlap")],["NOT_DOCUMENTED",tr("Hujjatsiz","Undocumented")],["NOT_REPORTED",tr("Ko‘rsatilmagan","Not reported")]],max=Math.max(1,...kinds.map(x=>counts[x[0]]||0));
   const bars=kinds.map((x,i)=>{const n=counts[x[0]]||0,w=Math.round(n/max*390),y=24+i*38;return '<text x="0" y="'+(y+14)+'" font-size="12" fill="#334155">'+esc(x[1])+'</text><rect x="150" y="'+y+'" width="'+w+'" height="20" rx="4" fill="#287b83"/><text x="'+(158+w)+'" y="'+(y+14)+'" font-size="12" fill="#334155">'+n+'</text>';}).join("");
   const cov=v=>({OVERLAP:tr("Tanlangan davrga mos","Overlaps selected period"),NO_OVERLAP:tr("Davrga mos emas","Outside selected period"),NOT_DOCUMENTED:tr("Qamrov hujjatlashtirilmagan","Coverage not documented"),NOT_REPORTED:tr("Ko‘rsatilmagan","Not reported")}[v]||v||"—");
   const rows=datasets.map(x=>'<tr><td><strong>'+esc(x.dataset_id||"—")+'</strong><br><small>'+esc(x.path||"")+'</small></td><td>'+esc(x.source||x.provenance_class||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+fmt(x.rows)+'</td><td>'+esc(cov(x.coverage_for_requested_period))+'</td><td>'+esc((x.known_issues||[]).join("; ")||"—")+'</td></tr>').join("");
-  const fr=formulas.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.symbol||x.name||"—")+'</td><td>'+esc(x.units||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(x.permission||"—")+'</td><td>'+esc(x.finding||"—")+'</td></tr>').join("");
+
   const syn=data.analysis_conclusion||{},loc=syn.conclusions&&syn.conclusions[en?"en":"uz"]||{},cal=data.calibration_validation||{};
   const mlReadiness=data.ml_readiness||{},bayesianReadiness=cal.uncertainty?.bayesian_hierarchical_readiness||{};
   const archiveReadiness=cal.archive_specific_calibration||{},treeReadiness=archiveReadiness.tree_ring||{},speleoReadiness=archiveReadiness.speleothem_delta18o_delta13c||{};
@@ -3505,7 +3700,7 @@ function renderDataAnalysisReport(data) {
     '<h4>'+tr("Datasetlar jadvali","Dataset inventory table")+'</h4><div class="data-inventory-scroll"><table class="data-inventory-table"><colgroup><col><col><col><col><col><col></colgroup><thead><tr><th>Dataset / '+tr("fayl","file")+'</th><th>'+tr("Manba / provenance","Source / provenance")+'</th><th>'+tr("Holat","Status")+'</th><th>'+tr("Qatorlar","Rows")+'</th><th>'+tr("Davr qamrovi","Period coverage")+'</th><th>'+tr("Ma’lum cheklovlar","Known limitations")+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div>'+
     '<h4>'+tr("Ilmiy talqin va xulosa","Scientific interpretation and conclusion")+'</h4><p><strong>'+esc(loc.status_label||syn.status||"—")+'</strong></p><p class="scientific-conclusion-prose">'+esc(loc.text||tr("Mavjud dalillar faqat tanlangan davr bo‘yicha tavsifiy tahlilni qo‘llab-quvvatlaydi.","Available evidence supports descriptive analysis only for the selected period."))+'</p>'+
     '<p>'+tr("Ilmiy kalibrlangan transfer modellari:","Scientifically calibrated transfer models:")+' <strong>'+fmt(cal.scientifically_calibrated_models??0)+'</strong>. '+tr("Shu sababli hisobot qadimgi harorat yoki yog‘in qiymatlarini bermaydi.","Therefore this report does not provide numerical past temperature or precipitation estimates.")+'</p>'+
-    '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>'+tr("Metod","Method")+'</th><th>'+tr("Birlik","Units")+'</th><th>'+tr("Maqom","Status")+'</th><th>'+tr("Ruxsat","Permission")+'</th><th>'+tr("Ilmiy izoh","Scientific note")+'</th></tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
+    '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div style="overflow-x:auto"><table><thead><tr>'+formulaHeaders+'</tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
     '<details><summary>'+tr("Texnik tayyorlik va validatsiya holati","Technical readiness and validation status")+'</summary>'+readinessDetailsHtml+validationPipelineHtml+'<p>'+tr("Hisoblash bajarilgan:","Calculation executed:")+' '+String(!!data.calculation_executed)+' · '+tr("Ilmiy rekonstruksiya:","Scientific reconstruction:")+' '+String(!!data.scientific_reconstruction)+'</p><p class="scientific-note">'+tr("Hisoblashning texnik bajarilishi ilmiy rekonstruksiya tasdiqlandi degani emas.","Technical execution does not mean a scientific reconstruction has been validated.")+'</p></details>'+
     '<p class="scientific-note">'+tr("G‘or izotop arxivi ushbu yodgorlik tahliliga avtomatik qo‘shilmaydi. Uni alohida “Proksi dalillari” bo‘limida yadro, proksi turi va xronologiyasi bilan ko‘ring.","The cave-isotope archive is not automatically mixed into this site analysis. Review it separately in the Proxy Evidence section by core, proxy type and chronology.")+'</p></section>';
   panel.style.display="block";
@@ -4468,6 +4663,37 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
 <script src="/uzp_i18n.js?v=1.1.1" defer></script>
 <script src="/uzpac_workspace.js?v=1.0.0" defer></script>
+<script>
+(function(){
+  const reportTitles=new Set([
+    "data analysis — scientific results report",
+    "ma’lumotlar tahlili — ilmiy natijalar hisoboti",
+    "7-day weather forecast",
+    "7 kunlik ob-havo prognozi",
+    "distinct climatic & hydrological anomalies",
+    "alohida iqlimiy va gidrologik anomaliyalar"
+  ]);
+  let hiddenHeadings=[];
+  window.addEventListener("beforeprint",function(){
+    hiddenHeadings=[];
+    const seen=new Set();
+    document.querySelectorAll("h1,h2,h3,h4").forEach(function(heading){
+      const key=(heading.textContent||"").replace(/\s+/g," ").trim().toLocaleLowerCase();
+      if(!reportTitles.has(key)||!heading.getClientRects().length)return;
+      if(seen.has(key)){
+        hiddenHeadings.push([heading,heading.style.display]);
+        heading.style.display="none";
+      }else{
+        seen.add(key);
+      }
+    });
+  });
+  window.addEventListener("afterprint",function(){
+    hiddenHeadings.forEach(function(entry){entry[0].style.display=entry[1];});
+    hiddenHeadings=[];
+  });
+})();
+</script>
 <script>
 window.runAnomalyDetectionNow = function () {
   const box = document.getElementById("anomalyListBox");

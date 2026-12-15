@@ -37,6 +37,15 @@ class WorkspaceModuleContracts(unittest.TestCase):
         self.assertIn("button.dataset.downloadUrl", WORKSPACE_JS)
         self.assertIn("/api/workspace_reports/", APP)
 
+    def test_afrosiyob_site_analysis_pdf_includes_source_backed_archaeological_passport(self):
+        self.assertIn('item.site_id==="uzpac_site_004"', WORKSPACE_JS)
+        self.assertIn("Afrosiyob archaeological passport", WORKSPACE_JS)
+        self.assertIn("Afrasiab I–IV ceramic periodization belongs to the pre-Common Era", WORKSPACE_JS)
+        self.assertIn("Kidarites are dated after 437 CE", WORKSPACE_JS)
+        self.assertIn("not proof of a site-specific Xionite/Kidarite occupation phase", WORKSPACE_JS)
+        self.assertIn("afrasiab-the-ruined-site", WORKSPACE_JS)
+        self.assertIn("sogdiana-iii-history-and-archaeology", WORKSPACE_JS)
+
     def test_report_payload_uses_visible_page_cards_and_source_links(self):
         self.assertIn('root.querySelectorAll(".card, #uzpaleoclim-map-card")', WORKSPACE_JS)
         self.assertIn('querySelectorAll("a[href]")', WORKSPACE_JS)
