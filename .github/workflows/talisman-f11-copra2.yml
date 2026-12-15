@@ -1,30 +1,10 @@
-name: Talisman F11 COPRA2 chronology reproduction
+name: Talisman F11 COPRA2 chronology reproduction (manual)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feature/talisman-f11-copra2-ensemble
-    paths:
-      - ".github/workflows/talisman-f11-copra2.yml"
-      - "requirements-copra2.txt"
-      - "scripts/run_talisman_f11_copra2.py"
-      - "scripts/build_speleothem_proxy_evidence.py"
-      - "data/external_sources/talisman2024/**"
-  pull_request:
-    paths:
-      - ".github/workflows/talisman-f11-copra2.yml"
-      - "requirements-copra2.txt"
-      - "scripts/run_talisman_f11_copra2.py"
-      - "scripts/build_speleothem_proxy_evidence.py"
-      - "data/external_sources/talisman2024/**"
 
 permissions:
   contents: read
-
-concurrency:
-  group: talisman-f11-copra2-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 
 jobs:
   copra2-reproduction:
@@ -57,7 +37,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: talisman-f11-copra2-reproduction
+          name: talisman-f11-copra2-reproduction-manual
           path: ${{ runner.temp }}/talisman-f11-copra2/
           if-no-files-found: warn
           retention-days: 30
