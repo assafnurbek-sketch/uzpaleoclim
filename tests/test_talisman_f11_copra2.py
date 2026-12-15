@@ -52,19 +52,23 @@ class TalismanF11Copra2InputTests(unittest.TestCase):
             path = Path(temporary) / "proxy_ensemble.csv"
             path.write_text(
                 "age_calBP,proxy_1,proxy_2,proxy_3\n"
-                "100,1.0,1.1,0.9\n"
-                "104,1.2,1.3,1.1\n",
+                "100,1.0,1.1,nan\n"
+                "104,1.2,nan,1.1\n",
                 encoding="utf-8",
             )
-            output_name, row_count = compress_proxy_ensemble(path, 3)
+            output_name, row_count, missing_count, finite_fraction = compress_proxy_ensemble(path, 3)
             output_path = Path(temporary) / output_name
             self.assertFalse(path.exists())
             self.assertEqual(row_count, 2)
+            self.assertEqual(missing_count, 2)
+            self.assertAlmostEqual(finite_fraction, 4 / 6)
             import numpy as np
 
             with np.load(output_path) as data:
                 self.assertEqual(data["age_cal_bp"].tolist(), [100.0, 104.0])
                 self.assertEqual(data["proxy_draws"].shape, (2, 3))
+                self.assertTrue(np.isnan(data["proxy_draws"][0, 2]))
+                self.assertTrue(np.isnan(data["proxy_draws"][1, 1]))
 
     def test_copra2_ensemble_reader_preserves_all_realizations(self):
         with tempfile.TemporaryDirectory() as temporary:
