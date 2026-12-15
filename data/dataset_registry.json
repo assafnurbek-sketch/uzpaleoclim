@@ -583,13 +583,14 @@
         "Use source-specific NOAA DATA section parser; other Guliya variants remain disabled pending independent chronology review",
         "Verify exact age-interval convention and d18O interpretation before calibration",
         "The previous registry URL pointed to NOAA study 12894, which is the 9400-year cosmogenic isotope and solar activity reconstruction, not the Guliya ice-core dataset; that link has been replaced.",
-        "The legacy NOAA Guliya file path is cited in published supplementary material; current live accessibility and byte-for-byte identity with the archived repository copy have not yet been verified."
+        "The exact legacy NOAA file path is cited in published supplementary material; the current directory is discoverable, but the file's live accessibility and byte-for-byte identity with the archived repository copy have not been verified."
       ],
       "temporal_coverage": "1000-1990 CE; decadal mean d18O",
-      "source_url": "ftp://ftp.ncdc.noaa.gov/pub/data/paleo/icecore/trop/guliya/guliya-d18o.txt",
+      "source_url": "https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/guliya/",
       "citation": "Thompson, L.G. et al. (2004). Guliya, China Ice Core Oxygen Isotope Data. IGBP PAGES/WDC Paleo Data Contribution Series #2004-057; original reference Thompson et al. (1997), Science 276, 1821-1825.",
-      "source_url_status": "LEGACY_NOAA_ARCHIVE_PATH_CITED_IN_PUBLISHED_SUPPLEMENTARY_REFERENCE_NOT_LIVE_VERIFIED",
-      "source_file_integrity_status": "NOT_BYTE_VERIFIED_AGAINST_REMOTE_ARCHIVE"
+      "source_url_status": "OFFICIAL_NOAA_DIRECTORY_VERIFIED_LEGACY_FILE_PATH_CITED_BUT_NOT_LIVE_VERIFIED",
+      "source_file_integrity_status": "NOT_BYTE_VERIFIED_AGAINST_REMOTE_ARCHIVE",
+      "source_file_path": "ftp://ftp.ncdc.noaa.gov/pub/data/paleo/icecore/trop/guliya/guliya-d18o.txt"
     },
     {
       "dataset_id": "UZPAC-SOLAR-TSI",
