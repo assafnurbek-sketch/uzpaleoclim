@@ -11,6 +11,7 @@ from uzpac.api.historical_climate_anomalies import (
     _seasonal,
     historical_anomalies_csv,
     _validate_coordinate,
+    _validate_year,
 )
 
 
@@ -169,6 +170,11 @@ class HistoricalClimateAnomalyTests(unittest.TestCase):
         self.assertEqual(result[0]["CDD_days"], 15)
         self.assertEqual(result[0]["TXx_c"], 30.0)
 
+
+    def test_year_validation_reports_pre_1950_as_unavailable_era5_coverage(self):
+        with self.assertRaisesRegex(ValueError, "ERA5 coverage.*begins in 1950"):
+            _validate_year("1949", "Start year")
+        self.assertEqual(_validate_year("1950", "Start year"), 1950)
 
 if __name__ == "__main__":
     unittest.main()

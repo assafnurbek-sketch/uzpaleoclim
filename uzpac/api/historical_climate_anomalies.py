@@ -57,8 +57,15 @@ def _validate_year(value: Any, label: str) -> int:
         year = int(value)
     except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError(f"{label} must be a whole year.") from exc
-    if str(value).strip() not in {str(year), f"{year}.0"} or not 1950 <= year <= dt.date.today().year:
-        raise ValueError(f"{label} must be between 1950 and the current year.")
+    if str(value).strip() not in {str(year), f"{year}.0"}:
+        raise ValueError(f"{label} must be a whole calendar year.")
+    if year < 1950:
+        raise ValueError(
+            f"{label} is outside ERA5 coverage: this reanalysis series begins in 1950. "
+            "Pre-1950 climate values are not available from this endpoint."
+        )
+    if year > dt.date.today().year:
+        raise ValueError(f"{label} cannot be later than the current calendar year.")
     return year
 
 

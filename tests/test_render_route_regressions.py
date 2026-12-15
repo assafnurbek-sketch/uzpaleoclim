@@ -406,6 +406,32 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn("missing verified data returns unavailable", pdf)
 
 
+    def test_calendar_year_inputs_keep_a_usable_width_and_are_shared_by_analysis_panels(self):
+        self.assertIn(".calendar-year-controls input { flex: 1 1 0; min-width: 8rem; width: auto; }", app_web.HTML_PAGE)
+        self.assertIn(".calendar-year-controls select { flex: 0 0 76px; width: 76px; }", app_web.HTML_PAGE)
+        self.assertIn('id="start" type="number"', app_web.HTML_PAGE)
+        self.assertIn('id="end" type="number"', app_web.HTML_PAGE)
+        self.assertIn("function selectedCalendarPeriod()", app_web.HTML_PAGE)
+        self.assertIn("const period = selectedCalendarPeriod();", app_web.HTML_PAGE)
+        self.assertIn('fetch("/api/data_analysis?"', app_web.HTML_PAGE)
+        self.assertIn("Taqqoslash yuqoridagi asosiy tahlil oynasida tanlangan BCE/CE davridan foydalanadi.", app_web.HTML_PAGE)
+
+    def test_historical_climate_ui_explains_pre_1950_era5_limit_before_request(self):
+        self.assertIn("ERA5 reanalysis qatori 1950-yildan boshlanadi.", app_web.HTML_PAGE)
+        self.assertIn("1950-yilgacha bo‘lgan davr uchun bu bo‘lim hisoblamaydi", app_web.HTML_PAGE)
+
+    def test_speleothem_ui_handles_missing_series_and_uses_shared_period(self):
+        self.assertIn("const series = Array.isArray(data.series) ? data.series : [];", app_web.HTML_PAGE)
+        self.assertIn("if (!target) return;", app_web.HTML_PAGE)
+        self.assertIn("Speleothem API returned no series inventory.", app_web.HTML_PAGE)
+        self.assertIn("return new URLSearchParams({start: String(period.start), end: String(period.end)});", app_web.HTML_PAGE)
+
+    def test_scientific_status_audit_exposes_file_level_inventory(self):
+        self.assertIn('id="scientificFileAuditTable"', app_web.HTML_PAGE)
+        self.assertIn('id="scientificPhase1AuditDetails"', app_web.HTML_PAGE)
+        self.assertIn("phase1.files || []", app_web.HTML_PAGE)
+        self.assertIn('data.interpretation || ""', app_web.HTML_PAGE)
+
 class AnalysisErrorClassificationTests(unittest.TestCase):
     def test_proxy_coverage_failure_is_a_scientific_input_error(self):
         error = classify_analysis_exception(
