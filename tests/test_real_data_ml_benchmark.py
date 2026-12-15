@@ -39,15 +39,15 @@ class RealDataMLBenchmarkInputTests(unittest.TestCase):
         }
 
     def test_exact_annual_pairs_are_loaded_without_filling_missing_years(self):
-        path = self.write_csv([self.row(year) for year in range(1959, 1994)])
+        path = self.write_csv([self.row(year) for year in range(1959, 1995)])
         groups = load_site_target_series(path)
         pairs = contiguous_pairs(groups[("KYRG_TEST", "era5_temperature_jja_c")])
         self.assertIsNotNone(pairs)
         self.assertEqual(pairs[0][0][0], 1959)
-        self.assertEqual(pairs[0][-1], 1993)
+        self.assertEqual(pairs[0][-1], 1994)
 
     def test_year_gap_blocks_series_instead_of_imputation(self):
-        path = self.write_csv([self.row(year) for year in list(range(1959, 1975)) + list(range(1976, 1995))])
+        path = self.write_csv([self.row(year) for year in list(range(1959, 1975)) + list(range(1976, 1996))])
         groups = load_site_target_series(path)
         self.assertIsNone(contiguous_pairs(groups[("KYRG_TEST", "era5_temperature_jja_c")]))
 
