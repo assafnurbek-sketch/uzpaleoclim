@@ -30,6 +30,11 @@ from uzpac.api.weather_forecast import (
     WeatherForecastValidationError,
 )
 from uzpac.api.calibration_validation import build_calibration_validation_report
+from uzpac.api.workspace_pdf_reports import (
+    WorkspaceReportError,
+    create_workspace_pdf,
+    workspace_pdf_path,
+)
 from uzpac.science.exploratory_execution import run_exploratory_calculation, ExploratoryCalculationBlocked
 from uzpac.api.errors import (
     APIError,
@@ -4525,6 +4530,26 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
+        if _uzp_path.startswith("/api/workspace_reports/") and _uzp_path.endswith(".pdf"):
+            report_id = _uzp_path.rsplit("/", 1)[-1][:-4]
+            report_path = workspace_pdf_path(report_id)
+            if report_path is None:
+                self.send_error(404, "Generated workspace report not found or expired")
+                return
+            try:
+                pdf_bytes = report_path.read_bytes()
+            except OSError:
+                self.send_error(404, "Generated workspace report not found or expired")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/pdf")
+            self.send_header("Content-Disposition", f'attachment; filename="uzpac_report_{report_id[:8]}.pdf"')
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(pdf_bytes)))
+            self.end_headers()
+            self.wfile.write(pdf_bytes)
+            return
         if _uzp_path == "/healthz":
             body = json.dumps({"status": "ok", "version": __version__}).encode("utf-8")
             self.send_response(200)
@@ -5217,6 +5242,52 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/workspace_reports":
+            try:
+                content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip()
+                if content_type != "application/json":
+                    raise WorkspaceReportError("Workspace PDF export requires application/json.")
+                length = int(self.headers.get("Content-Length", "0"))
+                if length <= 0 or length > 1_048_576:
+                    raise WorkspaceReportError("Workspace PDF request size is invalid.")
+                try:
+                    request = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    raise WorkspaceReportError("Workspace PDF request must be valid UTF-8 JSON.") from exc
+                report_id, report_path, module = create_workspace_pdf(request)
+                response = {
+                    "ok": True,
+                    "module": module,
+                    "report_id": report_id,
+                    "download_url": f"/api/workspace_reports/{report_id}.pdf",
+                    "expires_after_seconds": 86400,
+                }
+                body = json.dumps(response, ensure_ascii=False).encode("utf-8")
+                self.send_response(201)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except (WorkspaceReportError, ValueError, TypeError) as exc:
+                body = json.dumps({"ok": False, "error": "invalid_workspace_report", "message": str(exc)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(422)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except Exception:
+                LOGGER.exception("Workspace PDF generation failed")
+                body = json.dumps({"ok": False, "error": "workspace_report_generation_failed", "message": "The PDF report could not be generated."}).encode("utf-8")
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            return
         if parsed.path == "/api/exploratory_calculate":
             try:
                 length = int(self.headers.get("Content-Length", 0))
