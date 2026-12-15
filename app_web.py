@@ -3424,7 +3424,7 @@ async function exportAllResultsPdf() {
       const archaeobotany = site.archaeobotanical_evidence || site.archaeobotany || "NOT_REPORTED";
       const bibliography = Array.isArray(site.references) ? site.references : [];
       return '<section class="archaeological-passport"><h3>' +
-        (index + 1) + ". " + passportEscape(site.name || "NOT_REPORTED") + "</h3><table class=\"wide-table\"><tbody>" +
+        (index + 1) + ". " + passportEscape(site.name || "NOT_REPORTED") + "</h3><table class=\\\"wide-table\\\"><tbody>" +
         passportField(passportLabel("Kanonik yodgorlik ID", "Canonical site ID"), site.site_id) +
         passportField(passportLabel("Yodgorlik nomi", "Site name"), site.name) +
         passportField(passportLabel("Koordinatalar (reyestr)", "Coordinates (registry)"), (site.lat === null || site.lat === undefined ? "NOT_REPORTED" : site.lat + "°N") + ", " + (site.lon === null || site.lon === undefined ? "NOT_REPORTED" : site.lon + "°E")) +
@@ -3441,7 +3441,7 @@ async function exportAllResultsPdf() {
         passportField(passportLabel("Identifikatsiya tekshiruvi", "Identity review"), site.identity_review || "NOT_REPORTED") +
         passportField(passportLabel("Koordinata tekshiruvi", "Coordinate review"), site.coordinate_review || "NOT_REPORTED") +
         "</tbody></table><h4>" + passportLabel("Xronologik da’volar va manbalar", "Chronological claims and sources") +
-        "</h4><table class=\"wide-table\"><thead><tr><th>" + passportLabel("Bosqich / da’vo", "Phase / claim") +
+        "</h4><table class=\\\"wide-table\\\"><thead><tr><th>" + passportLabel("Bosqich / da’vo", "Phase / claim") +
         "</th><th>" + passportLabel("Sana / aniqlik", "Date / precision") + "</th><th>" +
         passportLabel("Holat", "Status") + "</th><th>" + passportLabel("Manba", "Source") +
         "</th></tr></thead><tbody>" +
