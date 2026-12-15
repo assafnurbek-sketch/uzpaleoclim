@@ -669,6 +669,7 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
       <button type="button" onclick="runExploratoryCalculation()" style="margin-top:8px;">Run labelled exploratory calculation</button>
     </div>
   </div>
+  <div id="dataInventoryPanel" class="card" style="display:none; margin-top:14px; white-space:pre-wrap; overflow-wrap:anywhere; border-left:4px solid #0f766e;"></div>
   <div id="calculationReadinessPanel" class="card" style="display:none; margin-top:14px; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
   <div id="outputArea" style="display:none;">
@@ -2630,15 +2631,53 @@ document.addEventListener("click", (ev) => {
 
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
 <script>
+function renderDataInventory(data) {
+  const panel = document.getElementById("dataInventoryPanel");
+  if (!panel) return;
+  const inventory = data && data.data_analysis;
+  if (!inventory) {
+    panel.style.display = "none";
+    panel.textContent = "";
+    return;
+  }
+  const lines = [];
+  lines.push("DESCRIPTIVE DATA INVENTORY — NOT A CLIMATE RECONSTRUCTION");
+  lines.push("DATA INVENTORY: " + inventory.dataset_count + " registry entries");
+  lines.push("REQUESTED PERIOD: " + inventory.requested_period_ce.start + "–" + inventory.requested_period_ce.end + " CE");
+  lines.push("FORMULA REGISTRY: " + inventory.formula_registry.formula_count + " entries");
+  lines.push("SCIENTIFICALLY CALIBRATED MODELS: " + inventory.calibration.scientifically_calibrated_models);
+  lines.push("EXPLORATORY ALLOWLIST: " + (inventory.formula_registry.exploratory_allowlisted_count ?? "not reported") + "; runtime implementations: " + (inventory.formula_registry.runtime_implemented_count ?? "not reported"));
+  lines.push("ML READINESS: " + (data.ml_readiness?.status ?? "not reported"));
+  lines.push("PHASE 3/4: " + (data.calibration_validation?.scientific_status ?? "not reported"));
+  lines.push("SCIENTIFICALLY CALIBRATED MODELS: " + (data.calibration_validation?.scientifically_calibrated_models ?? 0));
+  lines.push("BAYESIAN READINESS: " + (data.calibration_validation?.uncertainty?.bayesian_hierarchical_readiness?.status ?? "not reported"));
+  for (const blocker of (data.ml_readiness?.blockers || [])) lines.push("  ML blocker: " + blocker);
+  for (const item of inventory.datasets || []) {
+    lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status);
+    lines.push("  Coverage: " + item.coverage_for_requested_period + " | rows: " + (item.rows ?? "not recorded"));
+    if (item.proxy_statistics) {
+      const ps = item.proxy_statistics;
+      lines.push("  CE coverage: " + ps.nominal_calendar_coverage.start + " to " + ps.nominal_calendar_coverage.end);
+      lines.push("  Statistics (" + ps.value_unit + "): " + JSON.stringify(ps.full_series_statistics));
+      lines.push("  Requested-period rows: " + ps.requested_period_rows_nominal);
+      lines.push("  Chronology uncertainty: " + ps.chronology_uncertainty);
+    }
+    for (const issue of item.known_issues || []) lines.push("  Limitation: " + issue);
+  }
+  lines.push("", inventory.interpretation || "Registry inventory only; no reconstruction has been executed.");
+  panel.textContent = lines.join("\n");
+  panel.style.display = "block";
+}
+
 async function runCalculationMode() {
   const button = document.getElementById("runBtn");
   const panel = document.getElementById("calculationReadinessPanel");
   const errorBox = document.getElementById("analysisErrorBox");
   const mode = document.getElementById("calculationMode").value;
-  const params = new URLSearchParams({
-    start: document.getElementById("start").value,
-    end: document.getElementById("end").value
-  });
+  const start = document.getElementById("start").value;
+  const end = document.getElementById("end").value;
+  const params = new URLSearchParams({ start, end });
+  const inventoryParams = new URLSearchParams({ start, end });
   const formulaIds = document.getElementById("calculationFormulaIds").value.trim();
   if (formulaIds) params.set("formula_ids", formulaIds);
   params.set("explicit_opt_in", document.getElementById("exploratoryOptIn").checked ? "true" : "false");
@@ -2646,12 +2685,27 @@ async function runCalculationMode() {
   button.textContent = currentLang === "en" ? "Analyzing..." : "Tahlil qilinmoqda...";
   errorBox.style.display = "none";
   panel.style.display = "none";
+  document.getElementById("dataInventoryPanel").style.display = "none";
   document.getElementById("outputArea").style.display = "none";
   try {
-    const endpoint = mode === "data_analysis" ? "/api/data_analysis?" : "/api/calculation_readiness?";
-    const response = await fetch(endpoint + params.toString(), { cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || data.error || data.ok === false) throw new Error(data.message || data.error || ("HTTP " + response.status));
+    // Descriptive source inventory is independent of scientific execution readiness.
+    // Always load and render it first, even when a reconstruction mode is BLOCKED.
+    const inventoryResponse = await fetch("/api/data_analysis?" + inventoryParams.toString(), { cache: "no-store" });
+    const inventoryData = await inventoryResponse.json();
+    if (!inventoryResponse.ok || inventoryData.error || inventoryData.ok === false) {
+      throw new Error(inventoryData.message || inventoryData.error || ("Data inventory HTTP " + inventoryResponse.status));
+    }
+    renderDataInventory(inventoryData);
+
+    let data = inventoryData;
+    if (mode !== "data_analysis") {
+      const readinessResponse = await fetch("/api/calculation_readiness?" + params.toString(), { cache: "no-store" });
+      data = await readinessResponse.json();
+      if (!readinessResponse.ok || data.error || data.ok === false) {
+        throw new Error(data.message || data.error || ("Calculation readiness HTTP " + readinessResponse.status));
+      }
+    }
+
     const lines = [];
     lines.push("MODE: " + data.mode);
     lines.push("SCIENTIFIC STATUS: " + data.scientific_status);
@@ -2662,33 +2716,6 @@ async function runCalculationMode() {
     lines.push("");
     lines.push("BLOCKERS:");
     lines.push(...((data.blockers || []).length ? data.blockers.map(x => "• " + x) : ["• No formula-policy blockers reported"]));
-    if (data.data_analysis) {
-      const inventory = data.data_analysis;
-      lines.push("");
-      lines.push("DATA INVENTORY: " + inventory.dataset_count + " registry entries");
-      lines.push("REQUESTED PERIOD: " + inventory.requested_period_ce.start + "–" + inventory.requested_period_ce.end + " CE");
-      lines.push("FORMULA REGISTRY: " + inventory.formula_registry.formula_count + " entries");
-      lines.push("SCIENTIFICALLY CALIBRATED MODELS: " + inventory.calibration.scientifically_calibrated_models);
-      lines.push("EXPLORATORY ALLOWLIST: " + (inventory.formula_registry.exploratory_allowlisted_count ?? "not reported") + "; runtime implementations: " + (inventory.formula_registry.runtime_implemented_count ?? "not reported"));
-      lines.push("ML READINESS: " + (data.ml_readiness?.status ?? "not reported"));
-      lines.push("PHASE 3/4: " + (data.calibration_validation?.scientific_status ?? "not reported"));
-      lines.push("SCIENTIFICALLY CALIBRATED MODELS: " + (data.calibration_validation?.scientifically_calibrated_models ?? 0));
-      lines.push("BAYESIAN READINESS: " + (data.calibration_validation?.uncertainty?.bayesian_hierarchical_readiness?.status ?? "not reported"));
-      for (const blocker of (data.ml_readiness?.blockers || [])) lines.push("  ML blocker: " + blocker);
-      for (const item of inventory.datasets || []) {
-        lines.push("• " + item.dataset_id + " | " + item.provenance_class + " | " + item.status);
-        lines.push("  Coverage: " + item.coverage_for_requested_period + " | rows: " + (item.rows ?? "not recorded"));
-        if (item.proxy_statistics) {
-          const ps = item.proxy_statistics;
-          lines.push("  CE coverage: " + ps.nominal_calendar_coverage.start + " to " + ps.nominal_calendar_coverage.end);
-          lines.push("  Statistics (" + ps.value_unit + "): " + JSON.stringify(ps.full_series_statistics));
-          lines.push("  Requested-period rows: " + ps.requested_period_rows_nominal);
-          lines.push("  Chronology uncertainty: " + ps.chronology_uncertainty);
-        }
-        for (const issue of item.known_issues || []) lines.push("  Limitation: " + issue);
-      }
-      lines.push("", inventory.interpretation);
-    }
     lines.push("", "FORMULA DIAGNOSTICS:");
     for (const item of (data.formula_diagnostics || [])) {
       lines.push("• " + item.id + " | " + item.status + " | " + item.permission + " | " + (item.finding || ""));
@@ -2696,6 +2723,7 @@ async function runCalculationMode() {
     panel.textContent = lines.join("\n");
     panel.style.display = "block";
   } catch (error) {
+    // Keep an already rendered inventory visible if calculation readiness fails.
     errorBox.textContent = (currentLang === "en" ? "Analysis unavailable: " : "Tahlil mavjud emas: ") + (error.message || String(error));
     errorBox.style.display = "block";
   } finally {
