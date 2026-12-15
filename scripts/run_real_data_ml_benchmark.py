@@ -24,7 +24,7 @@ TARGETS = {
     "era5_precipitation_jja_mm": ("mm", "June-August precipitation total"),
     "era5_precipitation_may_sep_mm": ("mm", "May-September precipitation total"),
 }
-MIN_YEARS = 35
+MIN_YEARS = 36
 
 
 def sha256_file(path: Path) -> str:
