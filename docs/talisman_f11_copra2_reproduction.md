@@ -13,9 +13,10 @@ This workflow creates a reproducible, exploratory COPRA2 age-depth ensemble for 
 
 ## COPRA2 settings
 
-- Pinned package: copra2==2.0.0rc11 (Python 3.12).
+- Pinned package: copra2==2.0.0rc11 (Python 3.12; GPL-3.0; pre-release). The package is installed as an external CLI dependency; no COPRA2 source code is vendored.
 - Monte Carlo realizations: 5,000, matching the count reported by the publication.
 - Interpolation: PCHIP.
+- Proxy-ensemble age grid: 4 years.
 - Random seed: 20261215.
 - Between-dating growth-rate variability: off.
 - No source measurements or chronology records are changed.
