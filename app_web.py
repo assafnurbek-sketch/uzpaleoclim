@@ -176,7 +176,7 @@ HTML_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <title>UzPaC — Paleoclimate &amp; Agroecology Research Workspace</title>
-<link rel="stylesheet" href="/uzpac_workspace.css?v=1.0.0">
+<link rel="stylesheet" href="/uzpac_workspace.css?v=2.0.0">
 <style>
   body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 20px; }
   .container { max-width: 1240px; margin: auto; }
@@ -859,7 +859,7 @@ initUzpSidebarAndInfo();
     <p data-t="hero_desc">Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.</p>
     <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
       <button class="hero-btn" onclick="openAnalysis()" data-t="btn_launch">Tahlil Platformasiga O‘tish →</button>
-      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (7 ta) →</button>
+      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (10 ta) →</button>
     </div>
   </div>
 
