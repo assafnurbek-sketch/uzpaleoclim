@@ -3386,7 +3386,7 @@ async function exportAllResultsPdf() {
       ? Number(row.soil_score).toFixed(1) + " / 100" : cmpMissingLabel;
     const cmpRows = lastCompareData.summary.map(r => `
       <tr>
-        <td><b>${translateSiteName(r.name)}</b><br><small>${cmpValue(r.lat, 4, "°N")}, ${cmpValue(r.lon, 4, "°E")}</small></td>
+        <td><b>${translateSiteName(r.name)}</b><br><small>${cmpHasNumber(r.lat) ? Number(r.lat).toFixed(4) + "°N" : cmpMissingLabel}, ${cmpHasNumber(r.lon) ? Number(r.lon).toFixed(4) + "°E" : cmpMissingLabel}</small></td>
         <td>${cmpScore(r)}</td>
         <td>${cmpValue(r.avg_T_C, 2, " °C")}</td>
         <td>${cmpValue(r.avg_Feels_C, 2, " °C")}</td>
