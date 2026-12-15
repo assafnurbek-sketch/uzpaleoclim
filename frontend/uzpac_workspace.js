@@ -188,6 +188,9 @@ function observeWorkspaceReportChanges(){
   });
   if(changed)invalidateCurrentWorkspacePdf();
  }).observe(root,{childList:true,subtree:true,characterData:true});
+ root.addEventListener("input",invalidateCurrentWorkspacePdf);
+ root.addEventListener("change",invalidateCurrentWorkspacePdf);
+ ["btnLangUz","btnLangEn"].forEach(function(id){var langButton=document.getElementById(id);if(langButton)langButton.addEventListener("click",invalidateCurrentWorkspacePdf)});
  root.dataset.uzpPdfObserver="1";
 }
 
