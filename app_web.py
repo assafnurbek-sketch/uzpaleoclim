@@ -176,7 +176,7 @@ HTML_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <title>UzPaC — Paleoclimate &amp; Agroecology Research Workspace</title>
-<link rel="stylesheet" href="/uzpac_workspace.css?v=1.0.0">
+<link rel="stylesheet" href="/uzpac_workspace.css?v=2.0.0">
 <style>
   body { font-family: system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; padding: 20px; }
   .container { max-width: 1240px; margin: auto; }
