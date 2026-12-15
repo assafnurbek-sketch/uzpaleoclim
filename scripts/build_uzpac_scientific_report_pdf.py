@@ -298,7 +298,12 @@ def build_pdf(
     if reproduction is not None:
         counts = reproduction.get("counts", {})
         scenarios = reproduction.get("scenarios", [])
-        scenario_names = ", ".join(item.get("scenario", "") for item in scenarios)
+        scenario_details = "; ".join(
+            f"{item.get('scenario')}: M={item.get('monte_carlo_realizations')}, "
+            f"mean 95% interval width={item.get('mean_95pct_age_interval_width_years')} years, "
+            f"growth variability={item.get('between_dating_growth_variability')}"
+            for item in scenarios
+        )
         story.append(Paragraph("3.2 COPRA2 F11 chronology reproduction", styles["UzPaCHeading"]))
         story.append(Paragraph(
             escape(
@@ -307,7 +312,7 @@ def build_pdf(
                 f"U-Th horizons: {counts.get('active_u_th_horizons')}; "
                 f"in-range δ18O samples: {counts.get('in_range_d18o_samples')}; "
                 f"excluded out-of-range samples: {counts.get('out_of_range_d18o_samples_excluded_from_run')}; "
-                f"scenarios: {scenario_names}. This is an exploratory COPRA2 reproduction, "
+                f"scenarios: {scenario_details}. This is an exploratory COPRA2 reproduction, "
                 "not the published posterior and not a climate reconstruction."
             ),
             styles["BodyText"],
