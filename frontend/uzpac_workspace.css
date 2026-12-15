@@ -63,3 +63,152 @@ body.uzp-pro-workspace{padding:0!important;margin:0!important;min-height:100vh;b
 .src-item h5{color:#173341!important}
 .src-item p{color:#526a75!important}
 #analysisView .uzp-route-hidden{display:none!important}
+
+
+/* 2026-12-15 frontend layout and readability patch — presentation only */
+.uzp-app-shell{
+  display:grid!important;
+  grid-template-columns:304px minmax(0,1fr)!important;
+  align-items:start!important;
+  width:100%!important;
+  min-height:100vh;
+}
+#uzpSidebar{
+  position:sticky!important;top:0!important;left:auto!important;bottom:auto!important;
+  width:304px!important;height:100vh!important;min-height:100vh;
+  transform:none!important;align-self:start;overflow-y:auto;
+}
+.uzp-app-main{
+  width:100%!important;min-width:0!important;max-width:none!important;
+  margin:0!important;padding:0 clamp(18px,2.4vw,38px) 48px!important;
+  box-sizing:border-box!important;
+}
+.uzp-app-main>#welcomeView,.uzp-app-main>#analysisView,
+.uzp-app-main>#sourcesView,.uzp-app-main>#sourceSingleView{
+  width:min(100%,1320px)!important;max-width:1320px!important;
+  margin-left:auto!important;margin-right:auto!important;min-width:0!important;
+}
+#analysisView .container,#analysisView .grid,#analysisView .kpi-row,
+#analysisView .charts,#analysisView .feat-grid{min-width:0}
+#analysisView .grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));
+}
+#analysisView .kpi-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+#analysisView input,#analysisView select,#analysisView textarea,
+#analysisView .calendar-period-field{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#analysisView .kpi .k-val,
+#analysisView #resTitle,
+#analysisView #speleothemProxySummary td:nth-child(2),
+#analysisView #speleothemProxySummary th:nth-child(2){overflow-wrap:anywhere}
+#analysisView .kpi .k-val{font-variant-numeric:tabular-nums}
+#historicalClimateCard .historical-year-grid{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;align-items:end
+}
+#historicalClimateCard .historical-year-grid>label{min-width:0}
+#historicalClimateCard .historical-year-grid>button{grid-column:1/-1;width:100%!important}
+#historicalClimateMap:empty,#historicalClimateSummary:empty,
+#historicalClimateChart:empty,#historicalClimateSeasonal:empty,
+#historicalClimateMonthly:empty,#historicalClimateTable:empty,
+#historicalClimateStatus:empty,#oasisEvidenceResultArea:empty{display:none!important}
+#historicalClimateCard .historical-year-grid input{width:100%;min-width:0}
+#speleothemProxySummary{min-width:0;overflow-x:auto}
+#speleothemProxySummary table{min-width:860px}
+#speleothemProxySummary th:nth-child(-n+4),
+#speleothemProxySummary td:nth-child(-n+4){white-space:nowrap}
+#speleothemProxySummary th:nth-child(2),
+#speleothemProxySummary td:nth-child(2){white-space:nowrap}
+#outputArea .kpi-row .kpi:nth-child(1) .k-val{white-space:nowrap}
+#analysisView pre,#analysisView code,
+#scientificStatusAuditCard td,#scientificStatusAuditCard th{
+  overflow-wrap:anywhere;word-break:break-word
+}
+#scientificStatusAuditCard details,
+#calculationReadinessPanel details{margin:8px 0}
+#scientificStatusAuditCard details>summary,
+#calculationReadinessPanel details>summary{
+  cursor:pointer;padding:9px 12px;border:1px solid var(--uzp-shell-line);
+  border-radius:9px;background:#f7fafb;color:var(--uzp-shell-ink);font-weight:650
+}
+#scientificStatusAuditCard details:not([open])>*:not(summary){display:none}
+#scientificStatusAuditCard code,#scientificStatusAuditCard .status-code{
+  display:inline-block;max-width:100%;padding:2px 6px;border-radius:5px;
+  background:#edf2f4;color:#405966;font:10.5px/1.45 ui-monospace,SFMono-Regular,monospace;
+  overflow-wrap:anywhere;word-break:break-word
+}
+#analysisView .badge-beta,.badge-beta{
+  display:inline-flex;align-items:center;vertical-align:middle;margin-left:6px;
+  padding:2px 7px;border-radius:999px;background:#e8f1f2;color:#17656a;
+  border:1px solid #c9dfe0;font-size:9px;font-weight:800;letter-spacing:.07em;
+  line-height:1.4
+}
+#analysisView .ack-box,#analysisView .card{min-width:0}
+#analysisView .ack-box{overflow-wrap:anywhere}
+#analysisView .historical-year-grid+div{min-width:0}
+#analysisView .src-grid,#analysisView .grid{min-width:0}
+#analysisView select,#analysisView input,#analysisView textarea{
+  text-overflow:clip;white-space:normal
+}
+#analysisView .calendar-year-controls input{min-width:0}
+#analysisView .calendar-year-controls select{flex:0 0 76px;min-width:76px}
+#analysisView #botQueryInput,#analysisView #botTopicSelect,
+#analysisView #feedbackCategory,#analysisView select{min-width:0;width:100%}
+#analysisView #botQueryInput{overflow:visible}
+#analysisView #scientificStatusAuditCard{max-width:100%;overflow:hidden}
+#analysisView #scientificStatusAuditCard table{min-width:0}
+#analysisView #scientificStatusAuditCard .table-wrap{overflow-x:auto}
+#analysisView .historical-year-grid{margin-bottom:4px}
+#analysisView #uzpaleoclim-map-card{width:100%!important;max-width:1320px!important;min-width:0}
+#analysisView #uzpaleoclim-map-card>div:first-child{min-width:0}
+#analysisView #uzpaleoclim-map-card span{overflow-wrap:anywhere}
+#analysisView .kpi .k-val{white-space:nowrap}
+#analysisView .kpi .k-val *{white-space:nowrap}
+#analysisView .sb-status-code{overflow-wrap:anywhere;word-break:break-word}
+#analysisView .empty-state{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#analysisView .empty-state:empty{display:none!important}
+#analysisView .card:has(> #historicalClimateMap:empty){padding-bottom:14px}
+#analysisView #historicalClimateCard #historicalClimateMap:empty{height:0!important;min-height:0!important;margin:0!important;border:0!important}
+#analysisView #historicalClimateCard [id^="historicalClimate"]:empty{margin:0!important}
+#analysisView .notice-banner,#welcomeView>[style*="#fffbeb"]{
+  background:#eef5f5!important;border:1px solid #d5e4e6!important;
+  border-left:3px solid #7daeb0!important;color:#36545e!important;
+  box-shadow:none!important
+}
+#uzpSidebar .sb-lang{display:none!important}
+#uzpSidebar .sb-link{gap:11px!important}
+#uzpSidebar .sb-icon{width:17px;height:17px;flex:0 0 17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#uzpSidebar .sb-link span{min-width:0;overflow-wrap:anywhere}
+#uzpSidebar .sb-section-label{overflow-wrap:anywhere}
+@media(min-width:1025px){
+  body.uzp-pro-workspace{width:100%!important;overflow-x:hidden}
+  .uzp-app-main{max-width:none!important}
+}
+@media(max-width:960px){
+  .uzp-app-shell{display:block!important}
+  #uzpSidebar{
+    position:fixed!important;top:0!important;left:0!important;bottom:0!important;
+    width:min(88vw,320px)!important;height:100dvh!important;min-height:0;
+    transform:translateX(-105%)!important;z-index:1380!important
+  }
+  #uzpSidebar.open{transform:translateX(0)!important}
+  #uzpSidebarToggle{display:inline-flex!important}
+  #uzpSidebarBackdrop.open{display:block!important}
+  .uzp-app-main{margin:0!important;width:100%!important;padding:0 14px 34px!important}
+  .uzp-topbar{margin:0 -14px 16px!important;padding:12px 14px!important;flex-wrap:wrap}
+  #analysisView .historical-year-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:520px){
+  #analysisView .historical-year-grid{grid-template-columns:1fr 1fr!important}
+  #analysisView .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #analysisView .kpi .k-val{font-size:15px!important}
+}
+@media print{
+  #uzpSidebar,#uzpSidebarToggle,#uzpSidebarBackdrop,#uzpInfoDrawerCard,
+  .uzp-topbar,.uzp-app-footer{display:none!important}
+  .uzp-app-shell{display:block!important;min-height:0!important}
+  .uzp-app-main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+  body.uzp-pro-workspace{padding:0!important;margin:0!important;background:#fff!important}
+  #welcomeView,#analysisView,#sourcesView,#sourceSingleView{
+    width:100%!important;max-width:none!important;margin:0!important;padding:0!important
+  }
+}
