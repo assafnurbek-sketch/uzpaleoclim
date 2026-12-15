@@ -158,6 +158,13 @@ def write_input_files(
     return dating_path, proxy_path
 
 
+def _number_allow_nan(value: Any, label: str) -> float:
+    if str(value).strip().lower() in {"", "nan", "na", "null"}:
+        return float("nan")
+    result = _number(value, label)
+    return result
+
+
 def read_age_model_ensemble(path: Path, expected_realizations: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream)
@@ -188,7 +195,7 @@ def read_age_model_ensemble(path: Path, expected_realizations: int) -> tuple[np.
     return np.asarray(depths)[order], np.asarray(proxy_values)[order], matrix[order]
 
 
-def compress_proxy_ensemble(path: Path, expected_realizations: int) -> tuple[str, int]:
+def compress_proxy_ensemble(path: Path, expected_realizations: int) -> tuple[str, int, int, float]:
     with path.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream)
         header = next(reader, None)
@@ -206,16 +213,22 @@ def compress_proxy_ensemble(path: Path, expected_realizations: int) -> tuple[str
             if len(row) != len(header):
                 raise ValueError(f"Unexpected proxy-ensemble column count at {path}:{line_number}.")
             ages.append(_number(row[0], "proxy ensemble age"))
-            values.append([_number(value, "proxy ensemble value") for value in row[1:]])
+            values.append([_number_allow_nan(value, "proxy ensemble value") for value in row[1:]])
     matrix = np.asarray(values, dtype=float)
     if matrix.ndim != 2 or matrix.shape[1] != expected_realizations:
         raise ValueError("COPRA2 proxy ensemble has an unexpected shape.")
-    if not np.isfinite(matrix).all():
-        raise ValueError("COPRA2 proxy ensemble contains missing or non-finite values.")
+    if np.isinf(matrix).any():
+        raise ValueError("COPRA2 proxy ensemble contains infinite values.")
+    if not np.isfinite(matrix).any():
+        raise ValueError("COPRA2 proxy ensemble contains no finite proxy values.")
+    if any(not np.isfinite(matrix[:, column]).any() for column in range(matrix.shape[1])):
+        raise ValueError("At least one COPRA2 proxy realization contains no finite values.")
+    missing_count = int(np.isnan(matrix).sum())
+    finite_fraction = float(np.isfinite(matrix).mean())
     output_path = path.with_name("proxy_ensemble_full_age_axis.npz")
     np.savez_compressed(output_path, age_cal_bp=np.asarray(ages), proxy_draws=matrix)
     path.unlink(missing_ok=True)
-    return output_path.name, len(ages)
+    return output_path.name, len(ages), missing_count, finite_fraction
 
 
 def summarize_scenario(
@@ -239,9 +252,12 @@ def summarize_scenario(
     depths, proxy_values, age_draws = read_age_model_ensemble(
         ensemble_path, expected_realizations
     )
-    proxy_ensemble_file, proxy_ensemble_rows = compress_proxy_ensemble(
-        proxy_ensemble_path, expected_realizations
-    )
+    (
+        proxy_ensemble_file,
+        proxy_ensemble_rows,
+        proxy_ensemble_missing_count,
+        proxy_ensemble_finite_fraction,
+    ) = compress_proxy_ensemble(proxy_ensemble_path, expected_realizations)
     horizon_draws: list[np.ndarray] = []
     for horizon in horizons:
         matches = np.flatnonzero(np.abs(depths - horizon.depth_mm) <= 1e-8)
@@ -335,6 +351,8 @@ def summarize_scenario(
         "age_model_ensemble_full_file": ensemble_npz_path.name,
         "proxy_ensemble_full_file": proxy_ensemble_file,
         "proxy_ensemble_rows": proxy_ensemble_rows,
+        "proxy_ensemble_missing_value_count": proxy_ensemble_missing_count,
+        "proxy_ensemble_finite_fraction": proxy_ensemble_finite_fraction,
         "proxy_ensemble_dt_years": 4,
         "age_model_ensemble_at_horizons_file": horizon_ensemble_path.name,
         "age_model_summary_file": summary_path.name,
