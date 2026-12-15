@@ -1,28 +1,8 @@
 name: Case 17–19 evidence and scientific closure
 
+# Automated Case 17–19 reporting now runs inside scientific-validation.yml after Phase-6 and COPRA2 outputs are available.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "data/independent_reconstruction_registry.json"
-      - "data/archaeobotanical_literature_registry.json"
-      - "schemas/independent_reconstruction_registry.schema.json"
-      - "schemas/archaeobotanical_literature_registry.schema.json"
-      - "scripts/run_case17_19_evidence_closure.py"
-      - "tests/test_case17_19_evidence_closure.py"
-      - ".github/workflows/case17-19-evidence-closure.yml"
-  push:
-    branches:
-      - feature/case17-19-independent-comparison-evidence-report
-    paths:
-      - "data/independent_reconstruction_registry.json"
-      - "data/archaeobotanical_literature_registry.json"
-      - "schemas/independent_reconstruction_registry.schema.json"
-      - "schemas/archaeobotanical_literature_registry.schema.json"
-      - "scripts/run_case17_19_evidence_closure.py"
-      - "tests/test_case17_19_evidence_closure.py"
-      - ".github/workflows/case17-19-evidence-closure.yml"
-
+  workflow_dispatch:
 jobs:
   audit:
     runs-on: ubuntu-latest
