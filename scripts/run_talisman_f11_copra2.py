@@ -404,23 +404,23 @@ def run_scenario(
             f"{uncertainty_check.stdout}\n{uncertainty_check.stderr}"
         )
     run_args = [
-            copra_cli,
-            "run",
-            "--dating",
-            str(dating_path),
-            "--proxy",
-            str(proxy_path),
-            "--M",
-            str(realizations),
-            "--interp",
-            "pchip",
-            "--dt",
-            "4",
-            "--seed",
-            str(seed),
-            "--output-dir",
-            str(scenario_dir),
-        ]
+        copra_cli,
+        "run",
+        "--dating",
+        str(dating_path),
+        "--proxy",
+        str(proxy_path),
+        "--M",
+        str(realizations),
+        "--interp",
+        "pchip",
+        "--dt",
+        "4",
+        "--seed",
+        str(seed),
+        "--output-dir",
+        str(scenario_dir),
+    ]
     if interp_uncertainty_factor is not None:
         run_args.extend(["--interp-uncertainty", str(interp_uncertainty_factor)])
     run = subprocess.run(
