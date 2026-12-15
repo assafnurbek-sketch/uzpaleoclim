@@ -81,6 +81,68 @@ function installSidebarControl(){
  sync();toggle.dataset.uzpControl="1";
 }
 
-function init(){var sidebar=document.getElementById("uzpSidebar"),toggle=document.getElementById("uzpSidebarToggle"),backdrop=document.getElementById("uzpSidebarBackdrop"),drawer=document.getElementById("uzpInfoDrawerCard");if(!sidebar)return;MODULES.forEach(function(m){var b=Array.prototype.find.call(document.querySelectorAll("#uzpSidebar .sb-link"),function(x){return x.getAttribute("onclick")&&x.getAttribute("onclick").indexOf("uzpNavTo('"+m.section+"')")!==-1});if(b){b.dataset.uzpSection=m.section;b.addEventListener("click",function(){setActive(m.section);setTitle(m.section)})}});var previousNav=window.uzpNavTo;window.uzpNavTo=function(section){if(section==="top"){if(typeof window.showWelcome==="function")window.showWelcome();window.scrollTo({top:0,behavior:"smooth"});}else if(typeof previousNav==="function"){previousNav(section);}setActive(section);setTitle(section);closeMobile()};var shell=node("div","uzp-app-shell"),main=node("main","uzp-app-main");document.body.classList.add("uzp-pro-workspace");var keep=new Set([sidebar,toggle,backdrop,drawer]);Array.prototype.slice.call(document.body.childNodes).forEach(function(n){if(!keep.has(n))main.appendChild(n)});shell.appendChild(sidebar);shell.appendChild(main);document.body.appendChild(shell);topbar(main);overview();var footer=node("footer","uzp-app-footer");footer.appendChild(node("span","",t("UzPaC · Paleoiqlim va arxeologik tadqiqotlar","UzPaC · Paleoclimate and archaeological research")));footer.appendChild(node("span","",t("Manba va hisoblash cheklovlari natijalar bilan birga ko‘rsatiladi","Evidence and calculation limitations remain visible")));main.appendChild(footer);if(toggle)toggle.setAttribute("aria-label",t("Yon menyuni ochish","Open navigation"));if(backdrop)backdrop.addEventListener("click",closeMobile);["btnLangUz","btnLangEn"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(function(){var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en);localizeSidebar();setTitle(document.querySelector("#uzpSidebar .sb-link[aria-current=page]")?.dataset.uzpSection||"top")},50)})});enhanceSidebarIcons();localizeSidebar();applyVisualIdentity();installSidebarControl();setActive("top");setTitle("top");var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en)}
+function collectModuleReportPayload(module){
+ var root=document.getElementById("analysisView"),header=document.getElementById("uzpModulePageHeader");
+ if(!root||!header)throw new Error("Analysis workspace is not open.");
+ var cards=Array.prototype.slice.call(root.querySelectorAll(".card")).filter(function(card){
+  if(card.classList.contains("uzp-route-hidden"))return false;
+  if(window.getComputedStyle(card).display==="none"||!card.getClientRects().length)return false;
+  var parent=card.parentElement.closest(".card");
+  return !parent||parent.classList.contains("uzp-route-hidden")||window.getComputedStyle(parent).display==="none";
+ });
+ var sections=[];
+ cards.forEach(function(card,index){
+  var clone=card.cloneNode(true),tables=[],links=[];
+  clone.querySelectorAll("table").forEach(function(table){
+   var rows=Array.prototype.slice.call(table.rows).slice(0,1001).map(function(row){
+    return Array.prototype.slice.call(row.cells).slice(0,16).map(function(cell){return (cell.innerText||cell.textContent||"").trim().slice(0,2000)});
+   });
+   if(rows.length)tables.push(rows);
+  });
+  clone.querySelectorAll("a[href]").forEach(function(a){
+   var href=a.href||"",label=(a.innerText||a.textContent||"").trim();
+   if(/^https?:\/\//i.test(href))links.push({label:label||href,url:href});
+  });
+  clone.querySelectorAll("table,button,input,select,textarea,script,style,.no-print").forEach(function(el){el.remove()});
+  var heading=clone.querySelector("h2,h3,h4"),title=heading?(heading.innerText||heading.textContent||"").trim():"";
+  var text=(clone.innerText||clone.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
+  if(text||tables.length||links.length)sections.push({heading:title||("Section "+(index+1)),text:text.slice(0,60000),tables:tables,links:links.slice(0,100)});
+ });
+ if(!sections.length)throw new Error(lang()==="en"?"There is no report content in this workspace yet.":"Ushbu oynada hozircha PDF uchun mazmun mavjud emas.");
+ return {
+  module:module,
+  title:(header.querySelector("#uzpModulePageTitle")||{}).textContent||"UzPaC analysis report",
+  language:lang(),
+  generated_at:new Date().toISOString(),
+  sections:sections
+ };
+}
+async function exportCurrentModulePdf(module,button){
+ if(!button||button.disabled)return;
+ var status=document.getElementById("uzpModulePdfStatus");
+ if(button.dataset.downloadUrl){
+  window.location.assign(button.dataset.downloadUrl);
+  return;
+ }
+ button.disabled=true;
+ button.textContent=lang()==="en"?"Generating PDF…":"PDF yaratilmoqda…";
+ if(status)status.textContent="";
+ try{
+  var payload=collectModuleReportPayload(module);
+  var response=await fetch("/api/workspace_reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+  var data=await response.json();
+  if(!response.ok||!data.ok)throw new Error(data.message||("HTTP "+response.status));
+  button.dataset.reportId=data.report_id;
+  button.dataset.downloadUrl=data.download_url;
+  button.textContent=lang()==="en"?"Download PDF":"PDF yuklab olish";
+  if(status)status.textContent=lang()==="en"?"PDF created. Click again to download the generated file.":"PDF yaratildi. Tayyor faylni yuklab olish uchun tugmani yana bosing.";
+ }catch(error){
+  button.textContent=lang()==="en"?"Create PDF report":"PDF hisobot yaratish";
+  if(status)status.textContent=(lang()==="en"?"PDF generation failed: ":"PDF yaratishda xato: ")+(error.message||String(error));
+ }finally{button.disabled=false;}
+}
+window.uzpExportCurrentModulePdf=exportCurrentModulePdf;
+
+function init(){var sidebar=document.getElementById("uzpSidebar"),toggle=document.getElementById("uzpSidebarToggle"),backdrop=document.getElementById("uzpSidebarBackdrop"),drawer=document.getElementById("uzpInfoDrawerCard");if(!sidebar)return;MODULES.forEach(function(m){var b=Array.prototype.find.call(document.querySelectorAll("#uzpSidebar .sb-link"),function(x){return x.getAttribute("onclick")&&x.getAttribute("onclick").indexOf("uzpNavTo('"+m.section+"')")!==-1});if(b){b.dataset.uzpSection=m.section;b.addEventListener("click",function(){setActive(m.section);setTitle(m.section)})}});var previousNav=window.uzpNavTo;window.uzpNavTo=function(section){if(section==="top"){if(typeof window.showWelcome==="function")window.showWelcome();window.scrollTo({top:0,behavior:"smooth"});}else if(typeof previousNav==="function"){previousNav(section);}setActive(section);setTitle(section);closeMobile()};var shell=node("div","uzp-app-shell"),main=node("main","uzp-app-main");document.body.classList.add("uzp-pro-workspace");var keep=new Set([sidebar,toggle,backdrop,drawer]);Array.prototype.slice.call(document.body.childNodes).forEach(function(n){if(!keep.has(n))main.appendChild(n)});shell.appendChild(sidebar);shell.appendChild(main);document.body.appendChild(shell);topbar(main);overview();var footer=node("footer","uzp-app-footer");footer.appendChild(node("span","",t("UzPaC · Paleoiqlim va arxeologik tadqiqotlar","UzPaC · Paleoclimate and archaeological research")));footer.appendChild(node("span","",t("Manba va hisoblash cheklovlari natijalar bilan birga ko‘rsatiladi","Evidence and calculation limitations remain visible")));main.appendChild(footer);if(toggle)toggle.setAttribute("aria-label",t("Yon menyuni ochish","Open navigation"));if(backdrop)backdrop.addEventListener("click",closeMobile);["btnLangUz","btnLangEn"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(function(){var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en);localizeSidebar();setTitle(document.querySelector("#uzpSidebar .sb-link[aria-current=page]")?.dataset.uzpSection||"top")},50)})});enhanceSidebarIcons();localizeSidebar();applyVisualIdentity();installSidebarControl();var originalOpenAnalysis=window.openAnalysis;if(typeof originalOpenAnalysis==="function"&&!window.__uzpacOpenAnalysisWrapped){window.openAnalysis=function(){originalOpenAnalysis.apply(this,arguments);if(!window.__uzpacModuleRouting&&typeof window.uzpNavTo==="function")window.uzpNavTo("analysis")};window.__uzpacOpenAnalysisWrapped=true;}setActive("top");setTitle("top");var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
