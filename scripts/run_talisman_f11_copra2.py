@@ -510,6 +510,13 @@ def main() -> None:
         "dataset_id": "UZPAC-TALISMAN-F11-TAN-2024",
         "publication_doi": PUBLICATION_DOI,
         "dataset_doi": DATASET_DOI,
+        "copra2_package": {
+            "name": "copra2",
+            "version": COPRA2_VERSION,
+            "license": "GPL-3.0",
+            "release_status": "PRE_RELEASE",
+            "execution": "external CLI dependency; no COPRA2 source code is vendored",
+        },
         "published_method": "COPRA with 5,000 Monte Carlo simulations",
         "published_posterior_imported": False,
         "reproduction_status": "EXPLORATORY_COPRA2_REPRODUCTION_WITH_EXPLICIT_ERROR_SCENARIOS",
