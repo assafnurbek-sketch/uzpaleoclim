@@ -1,0 +1,759 @@
+{
+  "schema_version": "1.0",
+  "audit_id": "UZPAC-GLOFAS-ARCHIVE-AUDIT-2026-12-15",
+  "generated_from_commit": "6098abeb98f0027722c4d42a8f509db9bd88f861",
+  "dataset_id": "UZPAC-HYDROLOGY",
+  "provenance_class": "MODELLED",
+  "provider_candidate": "Open-Meteo Global Flood API",
+  "source_documentation_url": "https://open-meteo.com/en/docs/flood-api",
+  "api_endpoint_candidate": "https://flood-api.open-meteo.com/v1/flood",
+  "endpoint_status": "INFERRED_FROM_JSON_SHAPE_AND_LEGACY_DOWNLOADER; NO_PER_RUN_REQUEST_LOG",
+  "documented_default_model": "GloFAS v4 Seamless",
+  "model_selection_status": "NOT_CAPTURED_IN_REQUEST_OR_RESPONSE; DOCUMENTED_DEFAULT_ONLY",
+  "documented_resolution": "0.05 degrees (~5 km), daily",
+  "documented_source_coverage": "1984-01-01 onward",
+  "acquisition_integrity": {
+    "retrieval_timestamp_utc": null,
+    "original_request_urls_captured": false,
+    "tls_verification_status": "NOT_PROVEN",
+    "note": "The legacy download_open_sources.py uses ssl._create_unverified_context(); no per-file retrieval log proves whether or how each of these 16 files was fetched. Hashes do not authenticate the upstream source."
+  },
+  "request_scope": {
+    "requested_start": "1984-01-01",
+    "requested_end": "2024-12-31",
+    "variable": "river_discharge",
+    "timezone": "GMT (response)",
+    "model_parameter": "NOT_RECORDED",
+    "cell_selection_parameter": "NOT_RECORDED"
+  },
+  "aggregate_validation": {
+    "files": 16,
+    "response_rows_per_file": 14976,
+    "date_axis": "1984-01-01 through 2024-12-31; continuous and unique in all 16 files",
+    "non_null_coverage": "1997-01-01 through 2024-12-31",
+    "non_null_rows_per_file": 10227,
+    "null_rows_per_file": 4749,
+    "null_interval": "1984-01-01 through 1996-12-31",
+    "null_fraction_percent": 31.71,
+    "negative_values": 0,
+    "scientific_acceptance_status": "NOT_ACCEPTED_PENDING_SECURE_REDOWNLOAD_MODEL_VERSION_AND_BASIN_VALIDATION"
+  },
+  "interpretation": {
+    "units": "m³/s",
+    "meaning": "Simulated discharge from the largest river selected within the provider's 5 km grid area; not a local gauge measurement.",
+    "limitations": [
+      "All 16 series contain 4,749 null daily values for 1984-01-01 through 1996-12-31; only 1997-01-01 through 2024-12-31 contains non-null values.",
+      "The API documentation warns that the closest river may not be selected correctly at 5 km resolution.",
+      "Returned grid-cell coordinates differ from requested coordinates and must be retained.",
+      "The exact GloFAS model version was not captured in the original request or response.",
+      "No basin/catchment or named-channel identity validation has been completed.",
+      "No per-file source request URL or retrieval timestamp was retained."
+    ]
+  },
+  "records": [
+    {
+      "file_path": "data/external_sources/glofas_37.65_66.95.json",
+      "file_size_bytes": 269834,
+      "sha256": "76b2cd0f304241cb8d3d2f5fb8ec5b8b0b058ba12bf8c6230bd94bfcaeeb50f7",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 37.65,
+        "lon": 66.95,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 37.675003,
+        "longitude": 66.925,
+        "elevation_m": 391,
+        "offset_km": 3.546
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 5567,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 0.22
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_38.10_67.86.json",
+      "file_size_bytes": 283562,
+      "sha256": "54bb828a6b052c4481488b0d207c1aa992a4ef5b59619f25a7421d26ddd96eec",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 38.1,
+        "lon": 67.86,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 38.125,
+        "longitude": 67.875015,
+        "elevation_m": 469,
+        "offset_km": 3.075
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 0,
+        "negative_rows": 0,
+        "min": 31.14,
+        "max": 329.37
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_38.22_67.91.json",
+      "file_size_bytes": 282500,
+      "sha256": "c216e781ba18ddd172d109c7d9acfecea98e6de8cd08f3e0a97bf35681ed9769",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 38.22,
+        "lon": 67.91,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 38.225006,
+        "longitude": 67.925,
+        "elevation_m": 503,
+        "offset_km": 1.424
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 0,
+        "negative_rows": 0,
+        "min": 24.06,
+        "max": 244.47
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_39.40_67.36.json",
+      "file_size_bytes": 269835,
+      "sha256": "a13303dfc85179d8c7efbf77ef57a71bfa502b3239dd4e3a3ba0c4117f786e5c",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 39.4,
+        "lon": 67.36,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 39.375,
+        "longitude": 67.375015,
+        "elevation_m": 1045,
+        "offset_km": 3.065
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 3103,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 1.47
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_39.46_67.43.json",
+      "file_size_bytes": 269835,
+      "sha256": "3fa05f944974a6a64dd1dda32010e3c273cce5bd6d6eca7c51891908b8424420",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 39.46,
+        "lon": 67.43,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 39.475006,
+        "longitude": 67.425,
+        "elevation_m": 1000,
+        "offset_km": 1.723
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 3121,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 2.37
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_39.58_64.01.json",
+      "file_size_bytes": 269836,
+      "sha256": "4755b59898f02e300b71ca398a5dcc247a0f49f38c4bd452acdb446ba6a8777f",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 39.58,
+        "lon": 64.01,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 39.575005,
+        "longitude": 64.02501,
+        "elevation_m": 202,
+        "offset_km": 1.401
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 9108,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 1.75
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_39.67_66.99.json",
+      "file_size_bytes": 269837,
+      "sha256": "87d4d3a9e3b81ad053f20d15d9bf5e32219705824fb24b213abb5fe93ab4b59e",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 39.67,
+        "lon": 66.99,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 39.675003,
+        "longitude": 66.975006,
+        "elevation_m": 710,
+        "offset_km": 1.399
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 0,
+        "negative_rows": 0,
+        "min": 0.05,
+        "max": 7.63
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_40.25_69.63.json",
+      "file_size_bytes": 292193,
+      "sha256": "451ee67420e8ac5256c67f980c591a64a71ae99b9dba376026f92630423c591b",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 40.25,
+        "lon": 69.63,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 40.275,
+        "longitude": 69.625015,
+        "elevation_m": 368,
+        "offset_km": 2.812
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 0,
+        "negative_rows": 0,
+        "min": 205.54,
+        "max": 2031.36
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_40.71_72.64.json",
+      "file_size_bytes": 270685,
+      "sha256": "ec2c61b4c166a0376a3b0ce4c80a093e7cade76cce45e4285b3fec942b1a0d83",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 40.71,
+        "lon": 72.64,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 40.725006,
+        "longitude": 72.625015,
+        "elevation_m": 677,
+        "offset_km": 2.093
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 0,
+        "negative_rows": 0,
+        "min": 0.59,
+        "max": 37.02
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_40.75_72.72.json",
+      "file_size_bytes": 269833,
+      "sha256": "6ef0d482de76614807ff41fb23c06a2305faf58ffbe2916bfc16d9057e39718c",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 40.75,
+        "lon": 72.72,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 40.775,
+        "longitude": 72.725006,
+        "elevation_m": 670,
+        "offset_km": 2.812
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 980,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 0.85
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_40.76_71.98.json",
+      "file_size_bytes": 269834,
+      "sha256": "1a5db55ed0d927e1090f21bba043c4da41859191fb2e91ea7aafea582080dc07",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 40.76,
+        "lon": 71.98,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 40.775,
+        "longitude": 71.975006,
+        "elevation_m": 431,
+        "offset_km": 1.72
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 0,
+        "negative_rows": 0,
+        "min": 0.02,
+        "max": 3.61
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_41.74_61.12.json",
+      "file_size_bytes": 269836,
+      "sha256": "4c32cefa205fb8d92a90043bbbb0fd38838a0c78babea1114bdc78e7f4568138",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 41.74,
+        "lon": 61.12,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 41.725006,
+        "longitude": 61.125015,
+        "elevation_m": 99,
+        "offset_km": 1.718
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 10194,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 0.06
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_42.40_59.38.json",
+      "file_size_bytes": 269836,
+      "sha256": "89c5b025c533bed0d35693d6096e24396eaee46c19391106612d7365dc5560e0",
+      "label": "Requested coordinate inferred from filename",
+      "requested_coordinates": {
+        "lat": 42.4,
+        "lon": 59.38,
+        "method": "INFERRED_FROM_FILENAME"
+      },
+      "returned_grid_cell": {
+        "latitude": 42.425003,
+        "longitude": 59.375015,
+        "elevation_m": 72,
+        "offset_km": 2.81
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 6800,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 0.94
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_Axsikent_Sirdaryo.json",
+      "file_size_bytes": 291261,
+      "sha256": "fb0407af3a5a04a17cd904d37bc9f1b2783b74c39af3c234accb6657e465a8bc",
+      "label": "Axsikent — Sirdaryo (requested coordinate from legacy downloader)",
+      "requested_coordinates": {
+        "lat": 40.88,
+        "lon": 71.45,
+        "method": "DECLARED_IN_LEGACY_DOWNLOAD_SCRIPT"
+      },
+      "returned_grid_cell": {
+        "latitude": 40.875,
+        "longitude": 71.425,
+        "elevation_m": 379,
+        "offset_km": 2.174
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 0,
+        "negative_rows": 0,
+        "min": 158.59,
+        "max": 1697.24
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_Chilhujra_Tog.json",
+      "file_size_bytes": 269834,
+      "sha256": "eba9baf4fe37190f817ec4b5c06a933254fdb5218fa026c0aed3b09c3bcfb319",
+      "label": "Chilhujra — Tog‘ (requested coordinate from legacy downloader)",
+      "requested_coordinates": {
+        "lat": 39.75,
+        "lon": 68.78,
+        "method": "DECLARED_IN_LEGACY_DOWNLOAD_SCRIPT"
+      },
+      "returned_grid_cell": {
+        "latitude": 39.775,
+        "longitude": 68.77501,
+        "elevation_m": 1534,
+        "offset_km": 2.812
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 2519,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 9
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    },
+    {
+      "file_path": "data/external_sources/glofas_Qanqa_Ohangaron.json",
+      "file_size_bytes": 269833,
+      "sha256": "b33d0a2d3546f1dd1a8a159c2a85095882a90844b287caeee80a1969299e6975",
+      "label": "Qanqa — Ohangaron (requested coordinate from legacy downloader)",
+      "requested_coordinates": {
+        "lat": 40.87,
+        "lon": 69,
+        "method": "DECLARED_IN_LEGACY_DOWNLOAD_SCRIPT"
+      },
+      "returned_grid_cell": {
+        "latitude": 40.875,
+        "longitude": 69.02501,
+        "elevation_m": 291,
+        "offset_km": 2.175
+      },
+      "response_timezone": "GMT",
+      "utc_offset_seconds": 0,
+      "daily_unit": "m³/s",
+      "response_date_axis": {
+        "start": "1984-01-01",
+        "end": "2024-12-31",
+        "rows": 14976,
+        "unique_dates": 14976,
+        "continuous_daily": true
+      },
+      "value_quality": {
+        "non_null_rows": 10227,
+        "null_rows": 4749,
+        "null_intervals": [
+          {
+            "start": "1984-01-01",
+            "end": "1996-12-31"
+          }
+        ],
+        "zero_rows": 893,
+        "negative_rows": 0,
+        "min": 0,
+        "max": 1.5
+      },
+      "modelled_data": true,
+      "river_identity_status": "NOT_VALIDATED_TO_NAMED_CHANNEL_OR_BASIN",
+      "sha256_status": "HASH_FROM_MAIN_COMMIT_PHASE1_AUDIT_ARTIFACT"
+    }
+  ]
+}
