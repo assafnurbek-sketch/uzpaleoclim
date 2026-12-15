@@ -201,6 +201,11 @@ def summarize_scenario(
     run_output: str,
     interp_uncertainty_factor: float | None,
 ) -> dict[str, Any]:
+    (scenario_dir / "copra_check.log").write_text(check_output, encoding="utf-8")
+    (scenario_dir / "copra_uncertainty_check.log").write_text(
+        uncertainty_check_output, encoding="utf-8"
+    )
+    (scenario_dir / "copra_run.log").write_text(run_output, encoding="utf-8")
     depths, proxy_values, age_draws = read_age_model_ensemble(
         ensemble_path, expected_realizations
     )
@@ -276,6 +281,9 @@ def summarize_scenario(
         "between_dating_growth_variability": (
             "OFF" if interp_uncertainty_factor is None else f"ON factor {interp_uncertainty_factor:g}"
         ),
+        "dating_depth_error": "NOT_PROVIDED; COPRA2 default fixed dating depths",
+        "proxy_sample_width": "NOT_PROVIDED; COPRA2 point-sample default",
+        "proxy_value_error": "NOT_PROVIDED_PER_SAMPLE; no proxy error column supplied",
         "interp_uncertainty_factor": interp_uncertainty_factor,
         "reported_age_error_field": "age_corr_2s_yr",
         "reported_error_is_2sigma": True,
@@ -455,6 +463,9 @@ def main() -> None:
         "input_files": {
             str(HORIZONS_PATH): sha256(ROOT / HORIZONS_PATH),
             str(PROXY_PATH): sha256(ROOT / PROXY_PATH),
+            "data/external_sources/talisman2024/source_manifest.json": sha256(
+                ROOT / "data/external_sources/talisman2024/source_manifest.json"
+            ),
         },
         "counts": {
             "active_u_th_horizons": len(horizons),
@@ -466,8 +477,10 @@ def main() -> None:
         "scenarios": results,
         "interpretation_limits": [
             "This is a new COPRA2 reproduction, not the published COPRA posterior.",
-            "The primary scenario assumes symmetric Gaussian errors when converting reported 2σ widths to 1σ.",
-            "The second scenario is a sensitivity run and is not treated as a calibrated probability distribution.",
+            "The baseline assumes symmetric Gaussian errors when converting reported 2σ widths to 1σ, as required by COPRA2.",
+            "The growth-variability run is a COPRA2 sensitivity at factor 1.0; it is not automatically selected as the preferred model.",
+            "The full-2σ-as-1σ run is a deliberately wider sensitivity and is not a calibrated probability distribution.",
+            "No dating-depth error, proxy sample width, or per-sample proxy-value error was supplied; COPRA2 defaults are used and reported.",
             "No climate transfer function, temperature, precipitation, or drought reconstruction is produced.",
             "No scientifically validated climate model is accepted by this chronology experiment.",
         ],
