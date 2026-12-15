@@ -3263,8 +3263,13 @@ async function exportAllResultsPdf() {
       .replace("da ", " at ");
   }
 
-  const botHtml = localizeBotHtmlForReport(document.getElementById("botOutputBox")?.innerHTML || "", currentLang);
-  const anomHtml = document.getElementById("anomalyListBox")?.innerHTML || "";
+  const botHtml = analysisApproved
+    ? localizeBotHtmlForReport(document.getElementById("botOutputBox")?.innerHTML || "", currentLang)
+    : `<p>${isEn ? "No scientifically validated interpretation is available; narrative output is withheld." : "Ilmiy tasdiqlangan talqin mavjud emas; matnli natija ko‘rsatilmaydi."}</p>`;
+  const anomalyApproved = String(lastAnalysisData?.anomaly_scientific_status || lastAnalysisData?.anomaly_status || "").toUpperCase() === "VERIFIED";
+  const anomHtml = anomalyApproved
+    ? (document.getElementById("anomalyListBox")?.innerHTML || "")
+    : `<p>${isEn ? "No source-verified anomaly results are available; anomaly claims are withheld." : "Manbasi tasdiqlangan anomaliya natijalari mavjud emas; anomaliya xulosalari ko‘rsatilmaydi."}</p>`;
 
   // Capture the three site-analysis SVG charts so the exported report preserves
   // the visual evidence shown in the analysis dashboard.
