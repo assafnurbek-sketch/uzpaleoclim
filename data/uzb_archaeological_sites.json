@@ -4914,7 +4914,25 @@
       "reference": "Shishkin, V.A. Varakhsha. Moscow: Izdatelystvo Akademii Nauk, 1963, 250 pp. English abstract by Shamsiddin Kamoliddin, published in Cities as Built and Lived Environments: Scholarship from Muslim Contexts, 1875 to 2011 (Edinburgh University Press, 2014).",
       "url": "https://www.archnet.org/publications/12682",
       "citation_status": "verified",
-      "notes": "The Archnet abstract identifies Varakhsha as an urban settlement in the Bukhara oasis and describes the 1963 archaeological monograph. Site name and submitted UNESCO Tentative List coordinates are consistent with this record; the UNESCO list is a State Party submission, not independent endorsement."
+      "notes": "The Archnet abstract identifies Varakhsha as an urban settlement in the Bukhara oasis and describes the 1963 archaeological monograph. Site name and submitted UNESCO Tentative List coordinates are consistent with this record; the UNESCO list is a State Party submission, not independent endorsement.",
+      "corrobating_sources": [
+        {
+          "type": "institutional_research_project",
+          "publisher": "Smithsonian Institution, National Museum of Asian Art",
+          "title": "The (Re)discovery of the Sogdians — Varakhsha",
+          "url": "https://sogdians.si.edu/the-rediscovery-of-the-sogdians/",
+          "citation_status": "verified",
+          "notes": "Identifies the palace at Varakhsha as one of the significant Sogdian finds in the Bukhara oasis and describes its relationship with Bukhara."
+        },
+        {
+          "type": "institutional_research_project",
+          "publisher": "Smithsonian Institution, National Museum of Asian Art",
+          "title": "The Sogdians at Home — Varakhsha",
+          "url": "https://sogdians.si.edu/the-sogdians-at-home/",
+          "citation_status": "verified",
+          "notes": "Describes Varakhsha as the fortified country palace of the rulers of the Bukhara city-state and a contact zone of the Bukhara oasis."
+        }
+      ]
     },
     "classification_note": {
       "uz": "Shishkinning 1963-yilgi Varaxsha monografiyasi annotatsiyasi hamda Smithsonian Institutionning The Sogdians loyihasi Varaxshani Buxoro vohasi bilan bog‘laydi. Tasnif manba bilan tasdiqlangan; xronologiya alohida tekshiruv holatida qoladi.",
