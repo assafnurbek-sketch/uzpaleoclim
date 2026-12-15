@@ -81,6 +81,145 @@ function installSidebarControl(){
  sync();toggle.dataset.uzpControl="1";
 }
 
-function init(){var sidebar=document.getElementById("uzpSidebar"),toggle=document.getElementById("uzpSidebarToggle"),backdrop=document.getElementById("uzpSidebarBackdrop"),drawer=document.getElementById("uzpInfoDrawerCard");if(!sidebar)return;MODULES.forEach(function(m){var b=Array.prototype.find.call(document.querySelectorAll("#uzpSidebar .sb-link"),function(x){return x.getAttribute("onclick")&&x.getAttribute("onclick").indexOf("uzpNavTo('"+m.section+"')")!==-1});if(b){b.dataset.uzpSection=m.section;b.addEventListener("click",function(){setActive(m.section);setTitle(m.section)})}});var previousNav=window.uzpNavTo;window.uzpNavTo=function(section){if(section==="top"){if(typeof window.showWelcome==="function")window.showWelcome();window.scrollTo({top:0,behavior:"smooth"});}else if(typeof previousNav==="function"){previousNav(section);}setActive(section);setTitle(section);closeMobile()};var shell=node("div","uzp-app-shell"),main=node("main","uzp-app-main");document.body.classList.add("uzp-pro-workspace");var keep=new Set([sidebar,toggle,backdrop,drawer]);Array.prototype.slice.call(document.body.childNodes).forEach(function(n){if(!keep.has(n))main.appendChild(n)});shell.appendChild(sidebar);shell.appendChild(main);document.body.appendChild(shell);topbar(main);overview();var footer=node("footer","uzp-app-footer");footer.appendChild(node("span","",t("UzPaC · Paleoiqlim va arxeologik tadqiqotlar","UzPaC · Paleoclimate and archaeological research")));footer.appendChild(node("span","",t("Manba va hisoblash cheklovlari natijalar bilan birga ko‘rsatiladi","Evidence and calculation limitations remain visible")));main.appendChild(footer);if(toggle)toggle.setAttribute("aria-label",t("Yon menyuni ochish","Open navigation"));if(backdrop)backdrop.addEventListener("click",closeMobile);["btnLangUz","btnLangEn"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(function(){var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en);localizeSidebar();setTitle(document.querySelector("#uzpSidebar .sb-link[aria-current=page]")?.dataset.uzpSection||"top")},50)})});enhanceSidebarIcons();localizeSidebar();applyVisualIdentity();installSidebarControl();setActive("top");setTitle("top");var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en)}
+async function collectModuleReportPayload(module){
+ var root=document.getElementById("analysisView"),header=document.getElementById("uzpModulePageHeader");
+ if(!root||!header)throw new Error("Analysis workspace is not open.");
+ var cards=Array.prototype.slice.call(root.querySelectorAll(".card, #uzpaleoclim-map-card")).filter(function(card){
+  if(card.classList.contains("uzp-route-hidden"))return false;
+  if(window.getComputedStyle(card).display==="none"||!card.getClientRects().length)return false;
+  var parent=card.parentElement.closest(".card");
+  return !parent||parent.classList.contains("uzp-route-hidden")||window.getComputedStyle(parent).display==="none";
+ });
+ var sections=[];
+ cards.forEach(function(card,index){
+  var clone=card.cloneNode(true),tables=[],links=[];
+  clone.querySelectorAll("table").forEach(function(table){
+   var rows=Array.prototype.slice.call(table.rows).slice(0,1001).map(function(row){
+    return Array.prototype.slice.call(row.cells).slice(0,16).map(function(cell){return (cell.innerText||cell.textContent||"").trim().slice(0,2000)});
+   });
+   if(rows.length)tables.push(rows);
+  });
+  clone.querySelectorAll("a[href]").forEach(function(a){
+   var href=a.href||"",label=(a.innerText||a.textContent||"").trim();
+   if(/^https?:\/\//i.test(href))links.push({label:label||href,url:href});
+  });
+  clone.querySelectorAll("table,button,input,select,textarea,script,style,.no-print").forEach(function(el){el.remove()});
+  var heading=clone.querySelector("h2,h3,h4"),title=heading?(heading.innerText||heading.textContent||"").trim():"";
+  var text=(clone.innerText||clone.textContent||"").replace(/\n{3,}/g,"\n\n").trim();
+  if(text||tables.length||links.length)sections.push({heading:title||("Section "+(index+1)),text:text.slice(0,60000),tables:tables,links:links.slice(0,100)});
+ });
+ var context=[];
+ function addField(id,label){
+  var field=document.getElementById(id);
+  if(!field)return;
+  var value=field.value;
+  if(value!==undefined&&String(value).trim()!=="")context.push(label+": "+String(value).trim());
+ }
+ if(module==="site-analysis"){
+  addField("siteName",lang()==="en"?"Site":"Yodgorlik");
+  addField("lat",lang()==="en"?"Latitude":"Kenglik");
+  addField("lon",lang()==="en"?"Longitude":"Uzunlik");
+  addField("start",lang()==="en"?"Start year":"Boshlanish yili");
+  addField("end",lang()==="en"?"End year":"Tugash yili");
+  addField("step",lang()==="en"?"Step (years)":"Qadam (yil)");
+ }
+ if(["site-analysis","proxy-evidence","oasis-comparison"].indexOf(module)!==-1){
+  if(module!=="site-analysis"){
+   addField("startYear",lang()==="en"?"Start year":"Boshlanish yili");
+   addField("endYear",lang()==="en"?"End year":"Tugash yili");
+  }
+ }
+ if(module==="oasis-comparison"){
+  addField("cmpRegionFilter",lang()==="en"?"Region filter":"Hudud filtri");
+  addField("cmpRegionMode",lang()==="en"?"Comparison mode":"Taqqoslash rejimi");
+  var selected=document.getElementById("selectedChips");
+  if(selected&&(selected.innerText||"").trim())context.push((lang()==="en"?"Selected sites":"Tanlangan yodgorliklar")+": "+selected.innerText.trim());
+ }
+ if(context.length)sections.unshift({heading:lang()==="en"?"Selected analysis context":"Tanlangan tahlil parametrlari",text:context.join("\n"),tables:[],links:[]});
+ if(module==="site-map"){
+  try{
+   var registryResponse=await fetch("/api/site_registry",{cache:"no-store"});
+   if(!registryResponse.ok)throw new Error("HTTP "+registryResponse.status);
+   var registry=await registryResponse.json(),sites=Array.isArray(registry.sites)?registry.sites:[];
+   var siteValue=function(value){if(value===null||value===undefined||value==="")return "NOT_REPORTED";if(typeof value==="object"){var candidate=value.uz||value.en||value.name||value.id||value;return typeof candidate==="object"?JSON.stringify(candidate):String(candidate)}return String(value)};
+   var siteRows=[[lang()==="en"?"Site ID":"Yodgorlik ID",lang()==="en"?"Site name":"Yodgorlik nomi",lang()==="en"?"Latitude":"Kenglik",lang()==="en"?"Longitude":"Uzunlik",lang()==="en"?"Region / oasis":"Hudud / voha"]];
+   sites.forEach(function(site){
+    siteRows.push([
+     siteValue(site.id||site.site_id||site.code),
+     siteValue(site.name||site.site_name),
+     siteValue(site.lat),
+     siteValue(site.lon),
+     siteValue(site.region||site.oasis||site.geo_unit)
+    ]);
+   });
+   sections.unshift({heading:lang()==="en"?"Archaeological site registry":"Arxeologik yodgorliklar reyestri",text:(lang()==="en"?"Registry records: ":"Reyestr yozuvlari: ")+sites.length+". "+(lang()==="en"?"Missing coordinates and region assignments remain explicitly unreported.":"Koordinatalari yoki hududiy biriktirilishi yo‘q yozuvlar ko‘rsatilmagan holatda saqlanadi."),tables:[siteRows],links:[]});
+  }catch(error){
+   sections.unshift({heading:lang()==="en"?"Site registry availability":"Yodgorliklar reyestri holati",text:(lang()==="en"?"The site registry could not be retrieved at PDF generation time: ":"PDF yaratilayotgan paytda yodgorliklar reyestrini olish imkoni bo‘lmadi: ")+(error.message||String(error)),tables:[],links:[]});
+  }
+ }
+ if(!sections.length)throw new Error(lang()==="en"?"There is no report content in this workspace yet.":"Ushbu oynada hozircha PDF uchun mazmun mavjud emas.");
+ return {
+  module:module,
+  title:(header.querySelector("#uzpModulePageTitle")||{}).textContent||"UzPaC analysis report",
+  language:lang(),
+  generated_at:new Date().toISOString(),
+  sections:sections
+ };
+}
+async function exportCurrentModulePdf(module,button){
+ if(!button||button.disabled)return;
+ var status=document.getElementById("uzpModulePdfStatus");
+ if(button.dataset.downloadUrl){
+  window.location.assign(button.dataset.downloadUrl);
+  return;
+ }
+ var reportRevision=window.__uzpWorkspaceRevision||0;
+ button.disabled=true;
+ button.textContent=lang()==="en"?"Generating PDF…":"PDF yaratilmoqda…";
+ if(status)status.textContent="";
+ try{
+  var payload=await collectModuleReportPayload(module);
+  var response=await fetch("/api/workspace_reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+  var data=await response.json();
+  if(!response.ok||!data.ok)throw new Error(data.message||("HTTP "+response.status));
+  var currentHeader=document.getElementById("uzpModulePageHeader");
+  if(!currentHeader||currentHeader.dataset.module!==module)return;
+  if((window.__uzpWorkspaceRevision||0)!==reportRevision){button.textContent=lang()==="en"?"Create PDF report":"PDF hisobot yaratish";if(status)status.textContent=lang()==="en"?"Analysis changed while the PDF was being prepared. Create it again.":"PDF tayyorlanayotgan paytda tahlil o‘zgardi. Qaytadan yarating.";return;}
+  button.dataset.reportId=data.report_id;
+  button.dataset.downloadUrl=data.download_url;
+  button.textContent=lang()==="en"?"Download PDF":"PDF yuklab olish";
+  if(status)status.textContent=lang()==="en"?"PDF created. Click again to download the generated file.":"PDF yaratildi. Tayyor faylni yuklab olish uchun tugmani yana bosing.";
+ }catch(error){
+  button.textContent=lang()==="en"?"Create PDF report":"PDF hisobot yaratish";
+  if(status)status.textContent=(lang()==="en"?"PDF generation failed: ":"PDF yaratishda xato: ")+(error.message||String(error));
+ }finally{button.disabled=false;}
+}
+window.uzpExportCurrentModulePdf=exportCurrentModulePdf;
+
+function invalidateCurrentWorkspacePdf(){
+ window.__uzpWorkspaceRevision=(window.__uzpWorkspaceRevision||0)+1;
+ var button=document.getElementById("uzpModulePdfButton"),status=document.getElementById("uzpModulePdfStatus");
+ if(!button||!button.dataset.downloadUrl)return;
+ delete button.dataset.reportId;delete button.dataset.downloadUrl;
+ button.textContent=lang()==="en"?"Create PDF report":"PDF hisobot yaratish";
+ if(status)status.textContent=lang()==="en"?"Analysis changed; create a fresh PDF.":"Tahlil ma’lumotlari yangilandi; yangi PDF yarating.";
+}
+function observeWorkspaceReportChanges(){
+ var root=document.getElementById("analysisView");
+ if(!root||root.dataset.uzpPdfObserver==="1"||typeof MutationObserver==="undefined")return;
+ new MutationObserver(function(records){
+  var changed=records.some(function(record){
+   var target=record.target&&record.target.nodeType===1?record.target:record.target&&record.target.parentElement;
+   return target&&!target.closest("#uzpModulePageHeader");
+  });
+  if(changed)invalidateCurrentWorkspacePdf();
+ }).observe(root,{childList:true,subtree:true,characterData:true});
+ root.addEventListener("input",invalidateCurrentWorkspacePdf);
+ root.addEventListener("change",invalidateCurrentWorkspacePdf);
+ ["btnLangUz","btnLangEn"].forEach(function(id){var langButton=document.getElementById(id);if(langButton)langButton.addEventListener("click",invalidateCurrentWorkspacePdf)});
+ root.dataset.uzpPdfObserver="1";
+}
+
+function init(){var sidebar=document.getElementById("uzpSidebar"),toggle=document.getElementById("uzpSidebarToggle"),backdrop=document.getElementById("uzpSidebarBackdrop"),drawer=document.getElementById("uzpInfoDrawerCard");if(!sidebar)return;MODULES.forEach(function(m){var b=Array.prototype.find.call(document.querySelectorAll("#uzpSidebar .sb-link"),function(x){return x.getAttribute("onclick")&&x.getAttribute("onclick").indexOf("uzpNavTo('"+m.section+"')")!==-1});if(b){b.dataset.uzpSection=m.section;b.addEventListener("click",function(){setActive(m.section);setTitle(m.section)})}});var previousNav=window.uzpNavTo;window.uzpNavTo=function(section){if(section==="top"){if(typeof window.showWelcome==="function")window.showWelcome();window.scrollTo({top:0,behavior:"smooth"});}else if(typeof previousNav==="function"){previousNav(section);}setActive(section);setTitle(section);closeMobile()};var shell=node("div","uzp-app-shell"),main=node("main","uzp-app-main");document.body.classList.add("uzp-pro-workspace");var keep=new Set([sidebar,toggle,backdrop,drawer]);Array.prototype.slice.call(document.body.childNodes).forEach(function(n){if(!keep.has(n))main.appendChild(n)});shell.appendChild(sidebar);shell.appendChild(main);document.body.appendChild(shell);topbar(main);overview();var footer=node("footer","uzp-app-footer");footer.appendChild(node("span","",t("UzPaC · Paleoiqlim va arxeologik tadqiqotlar","UzPaC · Paleoclimate and archaeological research")));footer.appendChild(node("span","",t("Manba va hisoblash cheklovlari natijalar bilan birga ko‘rsatiladi","Evidence and calculation limitations remain visible")));main.appendChild(footer);if(toggle)toggle.setAttribute("aria-label",t("Yon menyuni ochish","Open navigation"));if(backdrop)backdrop.addEventListener("click",closeMobile);["btnLangUz","btnLangEn"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",function(){setTimeout(function(){var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en);localizeSidebar();setTitle(document.querySelector("#uzpSidebar .sb-link[aria-current=page]")?.dataset.uzpSection||"top")},50)})});enhanceSidebarIcons();localizeSidebar();applyVisualIdentity();installSidebarControl();observeWorkspaceReportChanges();var originalOpenAnalysis=window.openAnalysis;if(typeof originalOpenAnalysis==="function"&&!window.__uzpacOpenAnalysisWrapped){window.openAnalysis=function(){originalOpenAnalysis.apply(this,arguments);if(!window.__uzpacModuleRouting&&typeof window.uzpNavTo==="function")window.uzpNavTo("analysis")};window.__uzpacOpenAnalysisWrapped=true;}setActive("top");setTitle("top");var en=lang()==="en";document.getElementById("btnLangUz")?.classList.toggle("active",!en);document.getElementById("btnLangEn")?.classList.toggle("active",en)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
