@@ -451,6 +451,7 @@ class FullReportArchaeologicalPassportTests(unittest.TestCase):
         self.assertIn("crop_suitability_status", app_web.HTML_PAGE)
         self.assertIn("cropSuitabilityVerified", app_web.HTML_PAGE)
         self.assertIn("analysisApproved", app_web.HTML_PAGE)
+        self.assertIn("const analysisApproved = String(lastAnalysisData?.scientific_reconstruction_status", app_web.HTML_PAGE)
         self.assertIn("No scientifically validated model output is available", app_web.HTML_PAGE)
         self.assertIn("anomalyApproved", app_web.HTML_PAGE)
         self.assertIn("No source-verified anomaly results are available", app_web.HTML_PAGE)
