@@ -18,8 +18,8 @@ Additional filename patterns:
 
 - 67 filenames include the period label `300_400_CE`.
 - 25 filenames include a negative-year range.
-- 10 files use the `MASTER_` prefix.
-- 64 files use the `SEASONAL_` prefix.
+- 7 files use the `MASTER_` prefix.
+- 56 files use the `SEASONAL_` prefix.
 - No per-file or directory-wide manifest/provenance file was found under `results/`.
 
 These counts describe filenames and file types, not scientific validity.
