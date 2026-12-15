@@ -3356,7 +3356,7 @@ async function exportAllResultsPdf() {
       ? siteRegistry.regions.regions : [];
     const regionById = new Map(passportRegions.map(region => [region.id, region]));
     const siteIds = new Set(passportSites.map(site => site.site_id));
-    if (passportSites.length !== 220 || siteIds.size !== 220 || passportSites.some(site => !/^uzpac_site_\\d{3}$/.test(String(site.site_id || "")))) {
+    if (passportSites.length !== 220 || siteIds.size !== 220 || passportSites.some(site => !/^uzpac_site_\d{3}$/.test(String(site.site_id || "")))) {
       throw new Error("The canonical registry did not return 220 unique canonical site records.");
     }
     const passportValue = value => {
