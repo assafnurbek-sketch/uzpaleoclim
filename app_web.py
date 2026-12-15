@@ -470,7 +470,7 @@ body{
 #welcomeView,#analysisView,#sourcesView,#sourceSingleView{
  width:min(100%,1480px)!important;max-width:1480px!important;margin:0 auto!important;
 }
-#welcomeView{padding:18px 12px 48px!important}
+#welcomeView{display:flex;flex-direction:column;gap:32px;padding:18px 12px 48px!important}
 #analysisView{padding:20px 12px 56px!important}
 .hero{
  position:relative;overflow:hidden;isolation:isolate;
@@ -612,13 +612,13 @@ tbody tr:hover td{background:#f8fbfb}
 
 
 /* UI polish: global navigation, compact report accordions and readable diagnostic columns. */
-.uzp-global-navbar{position:sticky;top:0;z-index:9998;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:-20px -20px 20px;padding:10px 20px;background:#0f172a;color:#f8fafc;border-bottom:1px solid #334155;box-shadow:0 4px 14px rgba(15,23,42,.16)}
-.uzp-global-brand{display:flex;align-items:baseline;gap:9px;color:#fff;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap}
+.uzp-global-navbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;min-width:0;margin:-20px -20px 20px;padding:10px 20px 10px 68px;background:#0f172a;color:#f8fafc;border-bottom:1px solid #334155;box-shadow:0 4px 14px rgba(15,23,42,.16)}
+.uzp-global-brand{display:flex;align-items:baseline;gap:9px;flex:0 0 auto;color:#fff;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap}
 .uzp-global-brand small{font-size:10px;font-weight:500;color:#cbd5e1}
-.uzp-global-links{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.uzp-global-links button,.uzp-global-languages button{width:auto!important;background:transparent;color:#e2e8f0;border:1px solid transparent;padding:7px 9px;border-radius:7px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.uzp-global-links{display:flex;align-items:center;gap:14px;flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.uzp-global-links button,.uzp-global-languages button{flex:0 0 auto;width:auto!important;background:transparent;color:#e2e8f0;border:1px solid transparent;padding:7px 9px;border-radius:7px;font-size:11.5px;font-weight:650;white-space:nowrap}
 .uzp-global-links button:hover{background:#1e293b;border-color:#475569}
-.uzp-global-languages{display:flex;gap:3px;padding:3px;border:1px solid #475569;border-radius:18px}
+.uzp-global-languages{display:flex;flex:0 0 auto;gap:3px;padding:3px;border:1px solid #475569;border-radius:18px}
 .uzp-global-languages button{min-width:36px;padding:5px 9px;border-radius:14px}
 .uzp-global-languages button[aria-pressed="true"]{background:#f59e0b;color:#0f172a}
 .report-accordion{margin:10px 0;border:1px solid #dbe3ec;border-radius:9px;background:#fff;overflow:hidden}
@@ -629,9 +629,32 @@ tbody tr:hover td{background:#f8fbfb}
 .formula-diagnostics-table th,.formula-diagnostics-table td{padding:8px 10px;vertical-align:top}
 .formula-diagnostics-table th[data-field="id"],.formula-diagnostics-table td[data-field="id"]{width:78px;min-width:78px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
 .formula-diagnostics-table th[data-field="permission"],.formula-diagnostics-table td[data-field="permission"]{width:150px;min-width:150px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
-@media(max-width:900px){.uzp-global-navbar{align-items:flex-start}.uzp-global-links{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.uzp-global-brand small{display:none}}
-@media(max-width:560px){.uzp-global-navbar{margin:-12px -12px 14px;padding:9px 12px}.uzp-global-links button{font-size:10.5px;padding:6px 7px}.uzp-global-languages button{min-width:31px}}
+@media(max-width:900px){.uzp-global-navbar{align-items:center;gap:10px}.uzp-global-brand small{display:none}.uzp-global-links{gap:12px}}
+@media(max-width:560px){.uzp-global-navbar{margin:-12px -12px 14px;padding:9px 10px 9px 68px;gap:7px}.uzp-global-brand{font-size:16px}.uzp-global-links{gap:10px}.uzp-global-links button{font-size:10.5px;padding:6px 7px}.uzp-global-languages{gap:1px;padding:2px}.uzp-global-languages button{min-width:29px;padding:4px 6px}}
 
+/* Frontend-only layout and drawer stacking corrections. */
+#uzpSidebarToggle{z-index:10000!important}
+#uzpSidebarBackdrop{z-index:9990!important}
+#uzpSidebar{top:0!important;z-index:9995!important;padding-top:72px!important}
+.uzp-global-navbar{z-index:1000!important}
+.uzp-global-links,.uzp-global-links button,.uzp-global-brand{white-space:nowrap}
+.uzp-global-links{gap:14px!important}
+#welcomeView{display:flex;flex-direction:column;gap:32px!important}
+#welcomeView .hero-badge{margin-bottom:22px!important}
+#welcomeView .hero h1{margin-bottom:20px!important}
+#welcomeView .hero p{margin-bottom:0!important}
+.uzp-home-sources-action{display:flex;align-items:center;flex-wrap:wrap;gap:14px!important;margin:0!important}
+.uzp-home-sources-action button{margin:0!important}
+#welcomeView>div[style*="background:#fffbeb"]{margin:0!important}
+#welcomeView .feat-grid{gap:20px!important;margin:0!important}
+#welcomeView>.card{margin:0!important}
+#welcomeView>div[style*="margin-top:18px"]{margin-top:0!important}
+#welcomeView .ack-box{width:100%}
+.uzp-beta-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:999px;background:#fff1cf;border:1px solid #f4d28a;color:#86520b;font-size:10px;font-weight:800;letter-spacing:.09em;line-height:1.2}
+.uzp-module-page-header{scroll-margin-top:84px}
+.uzp-module-page-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.uzp-module-home-button{background:#fff!important;color:#163b49!important;border:1px solid rgba(255,255,255,.55)!important}
+@media(max-width:640px){#welcomeView{gap:26px!important}.uzp-home-sources-action{align-items:stretch}.uzp-home-sources-action button{flex:1 1 100%}.uzp-module-page-actions{width:100%}}
 </style>
 <script id="uzpGlobalFmtScore">
 window.uzpFmtScore = function(v) {
@@ -886,6 +909,10 @@ function initUzpSidebarAndInfo() {
       copy.append(title, description);
       const actions = document.createElement("div");
       actions.className = "uzp-module-page-actions";
+      const homeButton = document.createElement("button");
+      homeButton.type = "button";
+      homeButton.className = "back-btn uzp-module-home-button";
+      homeButton.addEventListener("click", function () { if (typeof window.showWelcome === "function") window.showWelcome(); });
       const button = document.createElement("button");
       button.type = "button";
       button.id = "uzpModulePdfButton";
@@ -899,13 +926,15 @@ function initUzpSidebarAndInfo() {
       status.id = "uzpModulePdfStatus";
       status.setAttribute("role", "status");
       status.setAttribute("aria-live", "polite");
-      actions.append(button, status);
+      actions.append(homeButton, button, status);
       header.append(copy, actions);
       root.insertBefore(header, root.firstChild);
     }
     header.dataset.module = meta[4];
     header.querySelector("#uzpModulePageTitle").textContent = currentLang === "en" ? meta[1] : meta[0];
     header.querySelector("#uzpModulePageDescription").textContent = currentLang === "en" ? meta[3] : meta[2];
+    const homeButton = header.querySelector(".uzp-module-home-button");
+    homeButton.textContent = currentLang === "en" ? "← Back to Home" : "← Bosh sahifaga qaytish";
     const button = header.querySelector("#uzpModulePdfButton");
     button.textContent = currentLang === "en" ? "Create PDF report" : "PDF hisobot yaratish";
     button.disabled = false;
@@ -997,12 +1026,12 @@ initUzpSidebarAndInfo();
 <header class="uzp-global-navbar" role="banner">
   <a class="uzp-global-brand" href="/" aria-label="UzPaC home">UzPaC <small>Evidence-led paleoclimate research</small></a>
   <nav class="uzp-global-links" aria-label="Main navigation">
-    <button type="button" onclick="showWelcome()">Bosh sahifa / Home</button>
-    <button type="button" onclick="uzpNavTo('analysis')">Nuqta tahlili / Site analysis</button>
-    <button type="button" onclick="uzpNavTo('compare')">Vohalar / Oases</button>
-    <button type="button" onclick="uzpNavTo('sources')">Manbalar / Sources</button>
-    <button type="button" onclick="uzpNavTo('audit')">Audit</button>
-    <button type="button" onclick="uzpNavTo('export')">Hisobot / Reports</button>
+    <button type="button" data-nav-uz="Bosh sahifa" data-nav-en="Home" onclick="showWelcome()">Bosh sahifa</button>
+    <button type="button" data-nav-uz="Nuqta tahlili" data-nav-en="Site analysis" onclick="uzpNavTo('analysis')">Nuqta tahlili</button>
+    <button type="button" data-nav-uz="Vohalar" data-nav-en="Oases" onclick="uzpNavTo('compare')">Vohalar</button>
+    <button type="button" data-nav-uz="Manbalar" data-nav-en="Sources" onclick="uzpNavTo('sources')">Manbalar</button>
+    <button type="button" data-nav-uz="Audit" data-nav-en="Audit" onclick="uzpNavTo('audit')">Audit</button>
+    <button type="button" data-nav-uz="Hisobot" data-nav-en="Reports" onclick="uzpNavTo('export')">Hisobot</button>
   </nav>
   <div class="uzp-global-languages" aria-label="Language">
     <button type="button" id="btnLangUz" onclick="setLang('uz')">UZ</button>
@@ -1052,7 +1081,7 @@ initUzpSidebarAndInfo();
   <div class="card" style="margin-top:22px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
       <h3 style="margin:0; font-size:17px; color:#0f172a;" data-t="wfb_title">Komment va Izohlar (Ma’lumotlarni Boyitish Bo‘yicha Takliflar)</h3>
-      <span style="font-size:12px; background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:12px; font-weight:600;" data-t="wfb_badge">O‘quv-Amaliyot Platformasi</span>
+      <span class="uzp-beta-badge" aria-label="Beta">BETA</span>
     </div>
     <p style="margin:0 0 12px 0; font-size:13px; color:#475569;" data-t="wfb_desc">Ushbu o‘quv-amaliyot loyihasi bo‘yicha fikrlaringiz, yangi yodgorlik koordinatalari yoki ma’lumotlarni boyitish bo‘yicha komment yozib qoldiring:</p>
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
@@ -1888,7 +1917,7 @@ const I18N = {
     f4_t: "4. Ochiq Yodgorliklar Bazasi & Qiyoslash",
     f4_d: "OpenStreetMap va Wikidata’dan yuklangan O‘zbekiston yodgorliklari ro‘yxatidan bir nechta vohani tanlab, barcha iqlimiy va agroekologik ko‘rsatkichlarni yonma-yon solishtiradi.",
     wfb_title: "Komment va Izohlar (Ma’lumotlarni Boyitish Bo‘yicha Takliflar)",
-    wfb_badge: "O‘quv-Amaliyot Platformasi",
+    wfb_badge: "BETA",
     wfb_desc: "Ushbu o‘quv-amaliyot loyihasi bo‘yicha fikrlaringiz, yangi yodgorlik koordinatalari yoki ma’lumotlarni boyitish bo‘yicha komment yozib qoldiring:",
     lbl_author: "Ismingiz / Lavozimingiz",
     lbl_wcat: "Mavzu / Yo‘nalish",
@@ -1910,7 +1939,7 @@ const I18N = {
     card_link_lbl: "Batafsil va Link →",
     an_title: "UzPaC — Yagona Paleoiqlim, 4 Fasl va Agroekologiya Platformasi",
     an_sub: "Multi-Proxy (Speleotem + Tyan-Shan daraxt halqalari + Guliya muz o'zagi + Quyosh/Vulqon) • Top-3 ML Ansambl • ERA5-Land 4 Fasl • Self-Healing SoilGrids & GloFAS",
-    btn_welcome: "← Tanishuv sahifasi",
+    btn_welcome: "← Bosh sahifaga qaytish",
     lbl_preset: "O'zbekiston yodgorligi (Preset)",
     lbl_name: "Joy nomi",
     lbl_lat: "Kenglik (Lat °N)",
@@ -2015,7 +2044,7 @@ const I18N = {
     f4_t: "4. Open Sites Database & Multi-Site Comparison",
     f4_d: "Selects multiple oases from Uzbekistan's archaeological sites loaded via OpenStreetMap and Wikidata to compare all climatic and agro-ecological metrics side by side.",
     wfb_title: "Comments & Suggestions (Enriching Dataset & Methodology)",
-    wfb_badge: "Educational Practice Platform",
+    wfb_badge: "BETA",
     wfb_desc: "Leave your feedback on this educational practice project, new archaeological site coordinates, or suggestions to enrich the dataset:",
     lbl_author: "Your Name / Affiliation",
     lbl_wcat: "Topic / Category",
@@ -2037,7 +2066,7 @@ const I18N = {
     card_link_lbl: "Details & Direct Link →",
     an_title: "UzPaC — Unified Paleoclimate, 4-Season & Agroecology Platform",
     an_sub: "Multi-Proxy (Speleothems + Tien Shan Tree Rings + Guliya Ice Core + Solar/Volcanic) • Top-3 ML Ensemble • ERA5-Land 4 Seasons • Self-Healing SoilGrids & GloFAS",
-    btn_welcome: "← Welcome Page",
+    btn_welcome: "← Back to Home",
     lbl_preset: "Uzbekistan Archaeological Site (Preset)",
     lbl_name: "Site Name",
     lbl_lat: "Latitude (Lat °N)",
@@ -2643,6 +2672,12 @@ function renderSiteClassificationDetails() {
   ].join(" · ");
 }
 
+function updateGlobalNavLabels(lang) {
+  document.querySelectorAll(".uzp-global-links [data-nav-uz][data-nav-en]").forEach(function (item) {
+    item.textContent = lang === "en" ? item.dataset.navEn : item.dataset.navUz;
+  });
+}
+
 function setLang(lang) {
   currentLang = lang;
   localStorage.setItem("uzpaleoclim_lang", lang);
@@ -2651,6 +2686,7 @@ function setLang(lang) {
   document.getElementById("btnLangEn").style.background = lang === "en" ? "#f59e0b" : "transparent";
   document.getElementById("btnLangEn").style.color = lang === "en" ? "#0f172a" : "#e2e8f0";
   applyLangToDom();
+  updateGlobalNavLabels(lang);
   renderRegionFilter();
   renderCompareSiteOptions();
 }
@@ -2914,7 +2950,7 @@ function showWelcome() {
   document.getElementById("analysisView").style.display = "none";
   document.getElementById("sourcesView").style.display = "none";
   document.getElementById("sourceSingleView").style.display = "none";
-  document.getElementById("welcomeView").style.display = "block";
+  document.getElementById("welcomeView").style.display = "flex";
   setWorkspacePageState("top", currentLang === "en" ? "Overview" : "Bosh sahifa");
   loadFeedback();
   window.scrollTo({ top: 0, behavior: "smooth" });
