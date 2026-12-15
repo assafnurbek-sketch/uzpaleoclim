@@ -97,6 +97,7 @@ def build_release_gate(
         "case18_status": case18.get("status"),
         "case19_status": case19.get("scientific_release_status"),
         "chronology_reconciliation": case19.get("chronology_reconciliation"),
+        "chronology_reproduction": case19.get("chronology_reproduction"),
         "f11_archive_id": f11_registry.get("archive", {}).get("archive_id"),
         "scientific_policy": [
             "Report compilation does not validate a model.",
@@ -289,6 +290,25 @@ def build_pdf(
                 f"{reconciliation['clean_derivative_audit_total']:,}; difference: "
                 f"{reconciliation['difference_raw_minus_clean']}. "
                 f"{reconciliation['note']}"
+            ),
+            styles["BodyText"],
+        ))
+
+    reproduction = case19.get("chronology_reproduction")
+    if reproduction is not None:
+        counts = reproduction.get("counts", {})
+        scenarios = reproduction.get("scenarios", [])
+        scenario_names = ", ".join(item.get("scenario", "") for item in scenarios)
+        story.append(Paragraph("3.2 COPRA2 F11 chronology reproduction", styles["UzPaCHeading"]))
+        story.append(Paragraph(
+            escape(
+                f"Status: {reproduction.get('status')}; published posterior imported: "
+                f"{reproduction.get('published_posterior_imported')}; "
+                f"U-Th horizons: {counts.get('active_u_th_horizons')}; "
+                f"in-range δ18O samples: {counts.get('in_range_d18o_samples')}; "
+                f"excluded out-of-range samples: {counts.get('out_of_range_d18o_samples_excluded_from_run')}; "
+                f"scenarios: {scenario_names}. This is an exploratory COPRA2 reproduction, "
+                "not the published posterior and not a climate reconstruction."
             ),
             styles["BodyText"],
         ))
