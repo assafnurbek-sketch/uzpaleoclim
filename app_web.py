@@ -4164,8 +4164,8 @@ function runFreeAiBot() {
     out.textContent = (isEn
       ? "LOCAL ANALYSIS — no model output is available yet. Run site analysis first. If execution is blocked, the reasons below are taken directly from the readiness and data-inventory panels; no values are invented."
       : "MAHALLIY TAHLIL — hozircha model natijasi mavjud emas. Avval Nuqta tahlilini ishga tushiring. Hisoblash bloklangan bo‘lsa, quyidagi sabablar readiness va ma’lumotlar inventari panellaridan olinadi; qiymatlar to‘qib chiqarilmaydi.")
-      + (readiness ? "\n\n" + readiness : "")
-      + (inventory ? "\n\n" + inventory : "");
+      + (readiness ? "\\n\\n" + readiness : "")
+      + (inventory ? "\\n\\n" + inventory : "");
     return;
   }
 
