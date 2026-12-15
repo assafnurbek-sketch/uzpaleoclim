@@ -808,50 +808,125 @@ function initUzpSidebarAndInfo() {
     setTimeout(syncSbLangButtons, 40);
   };
 
+  function ensureWorkspaceModuleHeader(root, section) {
+    const labels = {
+      analysis: ["Yodgorlik tahlili", "Archaeological site analysis", "Tanlangan yodgorlik, davr, xarita va unga tegishli tahlil natijalari.", "Selected site, period, map and related analysis results.", "site-analysis"],
+      map: ["Yodgorliklar xaritasi", "Archaeological site map", "Yodgorliklar joylashuvi va mavjud geografik ma’lumotlar.", "Site locations and available geographic information.", "site-map"],
+      proxies: ["Proksi dalillari", "Proxy evidence", "Proksi arxivlari, xronologiya va manba kuzatuvlari.", "Proxy archives, chronology and source observations.", "proxy-evidence"],
+      compare: ["Vohalararo tahlil", "Oasis comparison", "Tanlangan davr bo‘yicha hududiy dalillar va taqqoslash tayyorligi.", "Regional evidence and comparison readiness for the selected period.", "oasis-comparison"],
+      audit: ["Ilmiy audit", "Scientific audit", "Datasetlar, formulalar, validatsiya va ilmiy cheklovlar.", "Datasets, formulas, validation and scientific limitations.", "scientific-audit"],
+      export: ["Hisobotlar", "Reports", "Mavjud tahlil natijalari va eksportlar.", "Available analysis results and exports.", "reports"]
+    };
+    const meta = labels[section];
+    if (!meta) return null;
+    let header = root.querySelector("#uzpModulePageHeader");
+    if (!header) {
+      header = document.createElement("section");
+      header.id = "uzpModulePageHeader";
+      header.className = "uzp-module-page-header";
+      header.setAttribute("aria-label", "Analysis workspace");
+      const copy = document.createElement("div");
+      copy.className = "uzp-module-page-copy";
+      const title = document.createElement("h1");
+      title.id = "uzpModulePageTitle";
+      const description = document.createElement("p");
+      description.id = "uzpModulePageDescription";
+      copy.append(title, description);
+      const actions = document.createElement("div");
+      actions.className = "uzp-module-page-actions";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.id = "uzpModulePdfButton";
+      button.className = "uzp-module-pdf-button";
+      button.addEventListener("click", function () {
+        if (typeof window.uzpExportCurrentModulePdf === "function") {
+          window.uzpExportCurrentModulePdf(header.dataset.module, button);
+        }
+      });
+      const status = document.createElement("span");
+      status.id = "uzpModulePdfStatus";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      actions.append(button, status);
+      header.append(copy, actions);
+      root.insertBefore(header, root.firstChild);
+    }
+    header.dataset.module = meta[4];
+    header.querySelector("#uzpModulePageTitle").textContent = currentLang === "en" ? meta[1] : meta[0];
+    header.querySelector("#uzpModulePageDescription").textContent = currentLang === "en" ? meta[3] : meta[2];
+    const button = header.querySelector("#uzpModulePdfButton");
+    button.textContent = currentLang === "en" ? "Create PDF report" : "PDF hisobot yaratish";
+    button.disabled = false;
+    button.dataset.reportId = "";
+    header.querySelector("#uzpModulePdfStatus").textContent = "";
+    header.classList.remove("uzp-route-hidden");
+    return header;
+  }
+
   window.uzpNavTo = function(section) {
     window.uzpCloseAllSidebars();
     if (section === "sources") { if (typeof window.openSourcesView === "function") window.openSourcesView(); return; }
     if (section === "top") {
+      const header = document.getElementById("uzpModulePageHeader");
+      if (header) header.style.display = "none";
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    if (section === "analysis" && typeof window.openAnalysis === "function") window.openAnalysis();
-    const selectors = {
-      analysis: ["#analysisView", "#runBtn", "#siteName"],
-      map: ["#uzpaleoclim-map-card", "#uzpaleoclim-leaflet-map"],
-      proxies: ["#speleothemProxySummary", "#speleothemAnalyzeBtn"],
-      anomalies: ["#anomalyDetectorCard", "#aiArticleBotCard"],
-      compare: ["#cmpRegionFilter", "#cmpBtn", "#compareResultArea"],
-      audit: ["#scientificStatusAuditCard", "#scientificStatusAuditBtn"],
-      export: ["#allResultsExportCard", "#allExportButtons"]
-    };
-    if (section !== "top" && section !== "analysis" && typeof window.openAnalysis === "function") {
-      var analysisRoot = document.getElementById("analysisView");
+    if (typeof window.openAnalysis === "function") {
+      const analysisRoot = document.getElementById("analysisView");
       if (analysisRoot && analysisRoot.style.display === "none") window.openAnalysis();
     }
-    var analysisRoot = document.getElementById("analysisView");
+    const analysisRoot = document.getElementById("analysisView");
+    if (!analysisRoot) return;
+    const selectors = {
+      analysis: ["#runBtn", "#uzpaleoclim-map-card", "#analysisErrorBox", "#calculationReadinessPanel", "#outputArea", "#historicalClimateCard", "#weatherForecastCard", "#anomalyDetectorCard", "#aiArticleBotCard"],
+      map: ["#uzpaleoclim-map-card"],
+      proxies: ["#speleothemProxyExportControls", "#exploratoryControls"],
+      anomalies: ["#anomalyDetectorCard", "#aiArticleBotCard"],
+      compare: ["#cmpRegionFilter", "#compareResultArea", "#regionalProxyCalcBtn", "#regionalProxyCalcArea"],
+      audit: ["#scientificStatusAuditCard"],
+      export: ["#allResultsExportCard"]
+    };
+    const header = ensureWorkspaceModuleHeader(analysisRoot, section);
+    if (!header) return;
+    header.style.display = "flex";
+    const keep = new Set([header]);
+    const keepBranch = node => { while (node && node !== analysisRoot) { keep.add(node); node = node.parentElement; } };
+    const keepTree = node => { if (!node) return; keep.add(node); node.querySelectorAll("*").forEach(child => keep.add(child)); };
+    let matched = 0;
+    (selectors[section] || []).forEach(selector => {
+      const target = analysisRoot.querySelector(selector);
+      if (!target) return;
+      matched++;
+      const panel = target.closest(".card") || target;
+      keepBranch(panel);
+      keepTree(panel);
+    });
     if (section === "analysis") {
-      if (analysisRoot) analysisRoot.querySelectorAll(".uzp-route-hidden").forEach(el => el.classList.remove("uzp-route-hidden"));
-      return;
-    }
-    const targetSelector = (selectors[section] || [])[0];
-    const target = targetSelector ? document.querySelector(targetSelector) : null;
-    if (analysisRoot && target) {
-      const modulePanel = target.closest(".card") || target;
       const runButton = analysisRoot.querySelector("#runBtn");
       const sharedContextPanel = runButton ? runButton.closest(".card") : null;
-      const keep = new Set();
-      const keepBranch = node => { while (node && node !== analysisRoot) { keep.add(node); node = node.parentElement; } };
-      const keepTree = node => { if (!node) return; keep.add(node); node.querySelectorAll("*").forEach(child => keep.add(child)); };
-      keepBranch(modulePanel); keepTree(modulePanel);
-      keepBranch(sharedContextPanel); keepTree(sharedContextPanel);
-      analysisRoot.querySelectorAll("*").forEach(el => {
-        if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
-        el.classList.toggle("uzp-route-hidden", !keep.has(el));
-      });
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (section === "map") setTimeout(() => window.dispatchEvent(new Event("resize")), 120);
-      return;
+      keepBranch(sharedContextPanel);
+      keepTree(sharedContextPanel);
+    }
+    analysisRoot.querySelectorAll("*").forEach(el => {
+      if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+      el.classList.toggle("uzp-route-hidden", !keep.has(el));
+    });
+    let empty = analysisRoot.querySelector("#uzpModuleEmptyNotice");
+    if (!empty) {
+      empty = document.createElement("p");
+      empty.id = "uzpModuleEmptyNotice";
+      empty.className = "uzp-module-empty";
+      header.after(empty);
+    }
+    empty.style.display = matched ? "none" : "block";
+    empty.textContent = currentLang === "en"
+      ? "This workspace has no available panel in the current application version."
+      : "Ushbu ish oynasi uchun hozirgi dastur versiyasida tegishli panel topilmadi.";
+    header.classList.remove("uzp-route-hidden");
+    header.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (section === "map" || section === "analysis") {
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 120);
     }
   };
 
