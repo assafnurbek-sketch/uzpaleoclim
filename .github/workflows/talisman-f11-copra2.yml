@@ -2,6 +2,15 @@ name: Talisman F11 COPRA2 chronology reproduction
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/talisman-f11-copra2-ensemble
+    paths:
+      - ".github/workflows/talisman-f11-copra2.yml"
+      - "requirements-copra2.txt"
+      - "scripts/run_talisman_f11_copra2.py"
+      - "scripts/build_speleothem_proxy_evidence.py"
+      - "data/external_sources/talisman2024/**"
   pull_request:
     paths:
       - ".github/workflows/talisman-f11-copra2.yml"
