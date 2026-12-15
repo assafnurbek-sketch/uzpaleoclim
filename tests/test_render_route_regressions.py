@@ -449,6 +449,9 @@ class FullReportArchaeologicalPassportTests(unittest.TestCase):
         self.assertIn("Site / region / period", app_web.HTML_PAGE)
         self.assertIn("Dominant crop", app_web.HTML_PAGE)
         self.assertIn("crop_suitability_status", app_web.HTML_PAGE)
+        self.assertIn("cropSuitabilityVerified", app_web.HTML_PAGE)
+        self.assertIn("Modelled crop candidate", app_web.HTML_PAGE)
+        self.assertIn("not archaeobotanical occurrence", app_web.HTML_PAGE)
         self.assertIn("soil_score_status", app_web.HTML_PAGE)
 
 class AnalysisErrorClassificationTests(unittest.TestCase):
