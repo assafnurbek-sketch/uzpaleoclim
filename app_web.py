@@ -31,6 +31,7 @@ from uzpac.api.weather_forecast import (
 )
 from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.api.workspace_pdf_reports import (
+    MAX_REPORT_BYTES,
     WorkspaceReportError,
     create_workspace_pdf,
     workspace_pdf_path,
@@ -5326,7 +5327,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 if content_type != "application/json":
                     raise WorkspaceReportError("Workspace PDF export requires application/json.")
                 length = int(self.headers.get("Content-Length", "0"))
-                if length <= 0 or length > 1_048_576:
+                if length <= 0 or length > MAX_REPORT_BYTES:
                     raise WorkspaceReportError("Workspace PDF request size is invalid.")
                 try:
                     request = json.loads(self.rfile.read(length).decode("utf-8"))
