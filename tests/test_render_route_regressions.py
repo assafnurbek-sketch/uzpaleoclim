@@ -452,6 +452,9 @@ class FullReportArchaeologicalPassportTests(unittest.TestCase):
         self.assertIn("cropSuitabilityVerified", app_web.HTML_PAGE)
         self.assertIn("Modelled crop candidate", app_web.HTML_PAGE)
         self.assertIn("not archaeobotanical occurrence", app_web.HTML_PAGE)
+        self.assertIn("const cmpApproved", app_web.HTML_PAGE)
+        self.assertIn("Numerical values, rankings and charts are withheld", app_web.HTML_PAGE)
+        self.assertIn("Comparison source files are withheld", app_web.HTML_PAGE)
         self.assertIn("soil_score_status", app_web.HTML_PAGE)
 
 class AnalysisErrorClassificationTests(unittest.TestCase):
