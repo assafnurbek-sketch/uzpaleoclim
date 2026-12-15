@@ -133,8 +133,9 @@ def load_presets_and_options():
                 "country_code": s.get("country_code", "UZ"),
             }
             presets[k] = record
+            display_name = str(s["name"]).strip().rstrip("(").strip()
             opts.append(
-                f'<option value="{html.escape(k, quote=True)}">{html.escape(s["name"])} '
+                f'<option value="{html.escape(k, quote=True)}">{html.escape(display_name)} '
                 f'({s["lat"]}°N, {s["lon"]}°E)</option>'
             )
     else:
@@ -1054,7 +1055,7 @@ initUzpSidebarAndInfo();
 <div id="uzpaleoclim-map-card" style="display:block !important;grid-column:1 / -1 !important;width:100% !important;max-width:1280px;margin:18px auto;box-sizing:border-box;padding:16px 18px;background:#ffffff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,0.07);border:1px solid #e2e8f0;font-family:system-ui,-apple-system,sans-serif;">
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
     <div>
-      <span style="font-size:15px;font-weight:700;color:#0f172a;">Yodgorliklar Interaktiv Xaritasi (220 ta Arxeologik Obyekt)</span>
+      <span style="font-size:15px;font-weight:700;color:#0f172a;">Yodgorliklar interaktiv xaritasi (220 ta arxeologik obyekt)</span>
       <span id="map-count-badge" style="margin-left:8px;font-size:11px;background:#e0f2fe;color:#0369a1;padding:3px 8px;border-radius:999px;font-weight:600;">Yuklanmoqda...</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
@@ -1251,7 +1252,7 @@ initUzpSidebarAndInfo();
   <section id="historicalClimateCard" class="card" style="border:1px solid #99b4d8;">
     <h3 style="margin:0 0 6px;color:#0f172a;">Tarixiy iqlim va anomaliyalar — ERA5</h3>
     <p style="margin:0 0 12px;color:#64748b;font-size:12.5px;">1950-yildan mavjud reanalysis ma'lumotlari. Stansiya kuzatuvi yoki qadimgi paleoiqlim rekonstruksiyasi emas. Bazaviy davr har bir kalendar oy uchun alohida hisoblanadi.</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
+    <div class="historical-year-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
       <label>Yil boshidan <input id="histStartYear" type="number" min="1950" max="2026" value="1950"></label>
       <label>Yil oxirigacha <input id="histEndYear" type="number" min="1950" max="2026" value="2025"></label>
       <label>Bazaviy davr boshi <input id="histBaselineStart" type="number" min="1950" max="2026" value="1991"></label>
@@ -1273,6 +1274,15 @@ initUzpSidebarAndInfo();
   <script>
   let historicalClimateLastQuery = null;
   let historicalClimateMap = null;
+  function friendlyServiceError(error, english) {
+    const message = String(error && (error.message || error) || "");
+    if (/HTTP\s*(502|503|504)|502|503|504|Open-Meteo|Failed to fetch|NetworkError|Load failed|timed? out|ECONN/i.test(message)) {
+      return english
+        ? "The data service is temporarily unavailable. Please try again later."
+        : "Ma’lumot xizmati vaqtincha ishlamayapti. Birozdan so‘ng qayta urinib ko‘ring.";
+    }
+    return message || (english ? "The request could not be completed." : "So‘rovni bajarib bo‘lmadi.");
+  }
   async function runHistoricalClimateAnomalies() {
     const status = document.getElementById("historicalClimateStatus");
     const button = document.getElementById("historicalClimateRun");
@@ -1304,7 +1314,7 @@ initUzpSidebarAndInfo();
       }
       if (endYear - startYear > 100) throw new Error("Bir so‘rovda ko‘pi bilan 101 yillik ERA5 qatori olinadi.");
     } catch (error) {
-      status.textContent = "Hisoblash bajarilmadi: " + (error.message || String(error));
+      status.textContent = "Hisoblash bajarilmadi: " + friendlyServiceError(error, false);
       button.disabled = false;
       return;
     }
@@ -1462,7 +1472,7 @@ initUzpSidebarAndInfo();
       status.textContent = result.scientific_note;
     } catch (error) {
       status.textContent = (lang === "en" ? "Forecast unavailable: " : "Prognozni olib bo‘lmadi: ") +
-        String(error.message || error);
+        friendlyServiceError(error, lang === "en");
     } finally {
       button.disabled = false;
       button.style.opacity = "1";
@@ -1597,7 +1607,7 @@ initUzpSidebarAndInfo();
     <button type="button" id="scientificStatusAuditBtn" onclick="runScientificStatusAudit()" style="width:auto;background:#0f766e;">Ilmiy holatni tekshirish</button>
     <div id="scientificStatusAuditArea" style="display:none;margin-top:12px;">
       <p id="scientificStatusAuditSummary" role="status" style="font-size:13px;font-weight:600;"></p>
-      <details open><summary><b>Datasetlar — manba, sifat, davr va hududiy bog‘liqlik</b></summary><div id="scientificDatasetAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
+      <details><summary><b>Datasetlar — manba, sifat, davr va hududiy bog‘liqlik</b></summary><div id="scientificDatasetAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
       <details><summary><b>48 ta formula — ilmiy maqom va cheklovlar</b></summary><div id="scientificFormulaAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
       <details><summary><b>Runtime implementatsiyalar</b></summary><div id="scientificRuntimeAuditTable" style="overflow-x:auto;margin-top:8px;"></div></details>
       <details><summary><b>ML training matrix</b></summary><pre id="scientificMLAudit" style="white-space:pre-wrap;overflow-wrap:anywhere;"></pre></details>
@@ -3835,7 +3845,7 @@ async function runAll() {
     renderDataAnalysisReport(data);
     renderSpeleothemProxySummary(data.speleothem_proxy_evidence || {});
   } catch (error) {
-    errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + (error.message || String(error));
+    errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + friendlyServiceError(error, currentLang === "en");
     errorBox.style.display = "block";
   } finally {
     btn.disabled = false;
