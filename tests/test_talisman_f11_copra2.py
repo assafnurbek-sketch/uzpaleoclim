@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+import csv
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.run_talisman_f11_copra2 import (
+    ROOT,
+    load_inputs,
+    read_age_model_ensemble,
+    write_input_files,
+)
+
+
+class TalismanF11Copra2InputTests(unittest.TestCase):
+    def test_published_inputs_are_complete_and_in_range(self):
+        horizons, proxy, out_of_range = load_inputs(ROOT)
+        self.assertEqual(len(horizons), 33)
+        self.assertEqual(len(proxy), 1926)
+        self.assertEqual(out_of_range, 75)
+        self.assertEqual(len({item.depth_mm for item in proxy}), len(proxy))
+        self.assertEqual(
+            sum(
+                any(abs(item.depth_mm - horizon.depth_mm) <= 1e-8 for item in proxy)
+                for horizon in horizons
+            ),
+            33,
+        )
+
+    def test_reported_2sigma_conversion_is_explicit(self):
+        horizons, proxy, _ = load_inputs(ROOT)
+        with tempfile.TemporaryDirectory() as temporary:
+            normal_path, _ = write_input_files(
+                Path(temporary) / "normal", horizons, proxy, sigma_divisor=2.0
+            )
+            conservative_path, _ = write_input_files(
+                Path(temporary) / "wide", horizons, proxy, sigma_divisor=1.0
+            )
+            with normal_path.open(newline="", encoding="utf-8") as stream:
+                normal_rows = list(csv.DictReader(stream))
+            with conservative_path.open(newline="", encoding="utf-8") as stream:
+                conservative_rows = list(csv.DictReader(stream))
+        self.assertAlmostEqual(
+            float(normal_rows[0]["age_error_1sigma_years"]) * 2.0,
+            float(conservative_rows[0]["age_error_1sigma_years"]),
+        )
+
+    def test_copra2_ensemble_reader_preserves_all_realizations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "ensemble.csv"
+            path.write_text(
+                "depth_mm,proxy,age_1,age_2,age_3\n"
+                "1,0.5,100,101,99\n"
+                "2,0.6,110,111,109\n",
+                encoding="utf-8",
+            )
+            depths, proxy, ages = read_age_model_ensemble(path, 3)
+        self.assertEqual(depths.tolist(), [1.0, 2.0])
+        self.assertEqual(proxy.tolist(), [0.5, 0.6])
+        self.assertEqual(ages.shape, (2, 3))
+        self.assertEqual(ages[0].tolist(), [100.0, 101.0, 99.0])
+
+
+if __name__ == "__main__":
+    unittest.main()
