@@ -3088,6 +3088,7 @@ async function exportAllResultsPdf() {
     return;
   }
   win.document.write("<!doctype html><title>UzPaC report</title><p>Preparing report and archaeological passports…</p>");
+  win.document.close();
 
   function localizeBotHtmlForReport(rawHtml, lang) {
     if (lang !== "en" || !rawHtml) return rawHtml || "";
