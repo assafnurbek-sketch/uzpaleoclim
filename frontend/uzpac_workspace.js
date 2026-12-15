@@ -136,6 +136,64 @@ async function collectModuleReportPayload(module){
   if(selected&&(selected.innerText||"").trim())context.push((lang()==="en"?"Selected sites":"Tanlangan yodgorliklar")+": "+selected.innerText.trim());
  }
  if(context.length)sections.unshift({heading:lang()==="en"?"Selected analysis context":"Tanlangan tahlil parametrlari",text:context.join("\n"),tables:[],links:[]});
+ if(module==="site-analysis"){
+  try{
+   var passportResponse=await fetch("/api/site_registry",{cache:"no-store"});
+   if(!passportResponse.ok)throw new Error("HTTP "+passportResponse.status);
+   var passportRegistry=await passportResponse.json();
+   var passportSites=Array.isArray(passportRegistry.sites)?passportRegistry.sites:[];
+   var passportRegions=passportRegistry.regions&&Array.isArray(passportRegistry.regions.regions)?passportRegistry.regions.regions:[];
+   var selectedName=(document.getElementById("siteName")||{}).value||"";
+   var normalizedName=function(value){return String(value||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();};
+   var selectedLat=Number((document.getElementById("lat")||{}).value),selectedLon=Number((document.getElementById("lon")||{}).value);
+   var selectedIsAfrosiyob=/afrosiyob|afrasiyab/.test(normalizedName(selectedName))
+    ||(Number.isFinite(selectedLat)&&Number.isFinite(selectedLon)&&Math.abs(selectedLat-39.67)<=0.02&&Math.abs(selectedLon-66.99)<=0.02);
+   if(selectedIsAfrosiyob){
+    var site=passportSites.find(function(item){return item.site_id==="uzpac_site_004";});
+    if(!site)throw new Error("Canonical site record uzpac_site_004 was not returned.");
+    var region=passportRegions.find(function(item){return item.id==="samarkand_zarafshan";});
+    var regionName=region&&region.name?(region.name[lang()]||region.name.en||region.name.uz):"Samarqand vohasi — Zarafshon vodiysi";
+    var chronology=site.occupation_chronology||{status:"unresolved",phases:[]};
+    var phaseRows=[[lang()==="en"?"Chronological claim":"Xronologik da’vo",lang()==="en"?"Date / status":"Sana / holat"]];
+    (Array.isArray(chronology.phases)?chronology.phases:[]).forEach(function(phase){
+     var range=phase.date_range||{},dateText=range.precision||((range.start!==undefined&&range.end!==undefined)?String(range.start)+"–"+String(range.end)+" "+String(range.convention||""):"date not bounded");
+     phaseRows.push([String(phase.label||"Unlabelled phase"),dateText+"; "+String(phase.status||"not reported")]);
+    });
+    if(phaseRows.length===1)phaseRows.push([lang()==="en"?"No documented bounded phase":"Hozircha chegaralangan hujjatlashtirilgan bosqich yo‘q","NOT_REPORTED"]);
+    var passportRows=[
+     [lang()==="en"?"Passport field":"Pasport maydoni",lang()==="en"?"Verified registry value":"Reyestrdagi tasdiqlangan qiymat"],
+     [lang()==="en"?"Canonical site ID":"Kanonik yodgorlik ID",String(site.site_id||"NOT_REPORTED")],
+     [lang()==="en"?"Site":"Yodgorlik",String(site.name||"Afrosiyob (Samarqand)")],
+     [lang()==="en"?"Coordinates":"Koordinatalar",String(site.lat)+"°N, "+String(site.lon)+"°E"],
+     [lang()==="en"?"Geographic unit":"Geografik birlik",String(regionName)],
+     [lang()==="en"?"Geographic classification":"Geografik tasnif",String((site.geography||{}).status||"unassigned")+"; "+String((site.geography||{}).citation_status||"unverified")],
+     [lang()==="en"?"Occupation chronology status":"Mashg‘ulot xronologiyasi holati",String(chronology.status||"unresolved")]
+    ];
+    var links=[],geographySource=(site.geography||{}).source||{};
+    if(geographySource.url)links.push({label:"UNESCO — Samarkand: Crossroad of Cultures",url:geographySource.url});
+    (Array.isArray(chronology.phases)?chronology.phases:[]).forEach(function(phase){if(phase.source&&phase.source.url)links.push({label:String(phase.source.reference||phase.label||"Chronology source"),url:phase.source.url});});
+    var passportText=lang()==="en"
+     ?"The canonical registry confirms site identity and Samarkand–Zarafshan oasis association. Overall occupation chronology status: "+String(chronology.status||"unresolved")+". Only explicitly documented registry phases are listed; no 300–400 CE occupation interval is inferred."
+     :"Kanonik reyestr yodgorlik identifikatsiyasi va Samarqand–Zarafshon vohasi bilan bog‘liqligini tasdiqlaydi. Umumiy mashg‘ulot xronologiyasi holati: "+String(chronology.status||"unresolved")+". Faqat reyestrda ochiq hujjatlashtirilgan bosqichlar keltiriladi; 300–400 milodiy yil oralig‘i avtomatik ravishda mashg‘ulot davri deb olinmaydi.";
+    var startYear=Number((document.getElementById("start")||{}).value),endYear=Number((document.getElementById("end")||{}).value);
+    if(Number.isFinite(startYear)&&Number.isFinite(endYear)&&Math.min(startYear,endYear)<=400&&Math.max(startYear,endYear)>=300){
+     passportText+="\n\n"+(lang()==="en"?"Chronological interpretation for 300–400 CE: ":"300–400 milodiy yil davri uchun xronologik izoh: ")+(lang()==="en"
+      ?"The Afrasiab I–IV ceramic periodization belongs to the pre-Common Era: Afrasiab I (6th–4th c. BCE), Afrasiab II–III (4th–2nd c. BCE), and Afrasiab IV (2nd–1st c. BCE); it must not label 300–400 CE. For the 4th–5th c. CE, the archaeological synthesis describes contraction of the occupied area at Afrasiab. At the wider Sogdiana scale, Chionite-linked changes are placed in the second half of the 4th c.; Kidarites are dated after 437 CE and fall outside 300–400 CE. These are regional historical contexts, not proof of a site-specific Xionite/Kidarite occupation phase or an urbanization boom at Afrosiyob."
+      :"Afrasiab I–IV sopol davrlashtirishi miloddan avvalgi davrga tegishli: Afrasiab I (mil. avv. VI–IV asrlar), Afrasiab II–III (mil. avv. IV–II asrlar), Afrasiab IV (mil. avv. II–I asrlar); bu davr nomlarini 300–400 milodiy yilga qo‘llash mumkin emas. Milodiy IV–V asrlar uchun arxeologik umumlashtirish Afrosiyobning egallangan hududi qisqarganini qayd etadi. Kengroq So‘g‘diyona miqyosida Xionitlar bilan bog‘liq o‘zgarishlar IV asrning ikkinchi yarmiga qo‘yiladi; Kidaritlar esa 437-yildan keyin sanalanadi va 300–400 davridan tashqarida qoladi. Bular mintaqaviy tarixiy kontekst bo‘lib, Afrosiyobning o‘zida Xionit/Kidaritlar hukmronligi yoki urbanizatsiya kuchayganini isbotlamaydi."));
+     links.push(
+      {label:"Lerner 2010 — Afrasiab I–IV ceramic chronology",url:"https://journals.ur.edu.pl/anabasis/article/download/10125/9178/19109"},
+      {label:"Encyclopaedia Iranica — Afrasiab archaeological site",url:"https://www.iranicaonline.org/articles/afrasiab-turanian-king/afrasiab-the-ruined-site/"},
+      {label:"Encyclopaedia Iranica — Sogdiana history and archaeology",url:"https://www.iranicaonline.org/articles/sogdiana-iii-history-and-archaeology/"}
+     );
+    }
+    sections.unshift({heading:lang()==="en"?"Afrosiyob archaeological passport":"Afrosiyob arxeologik pasporti",text:passportText,tables:[passportRows,phaseRows],links:links});
+   }
+  }catch(error){
+   if(/afrosiyob|afrasiyab/.test(String((document.getElementById("siteName")||{}).value||"").toLowerCase())){
+    sections.unshift({heading:lang()==="en"?"Afrosiyob archaeological passport unavailable":"Afrosiyob arxeologik pasporti mavjud emas",text:(lang()==="en"?"The canonical site registry could not be retrieved. No chronology or regional classification was inferred: ":"Kanonik yodgorliklar reyestrini olib bo‘lmadi. Xronologiya yoki hududiy tasnif taxmin qilinmadi: ")+(error.message||String(error)),tables:[],links:[]});
+   }
+  }
+ }
  if(module==="site-map"){
   try{
    var registryResponse=await fetch("/api/site_registry",{cache:"no-store"});
