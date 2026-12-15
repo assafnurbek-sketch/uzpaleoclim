@@ -3299,11 +3299,11 @@ async function exportAllResultsPdf() {
     const summerValues = sn.map(row => row.Yoz_max).filter(hasNumber).map(Number);
     const winterMin = winterValues.length ? Math.min(...winterValues) : null;
     const summerMax = summerValues.length ? Math.max(...summerValues) : null;
+    const cropSuitabilityVerified = String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED";
     const cropCounts = new Map();
     ml.forEach(row => { const crop = String(row.Best_Crop ?? "").trim(); if (crop && !["NOT_REPORTED", "N/A", "-"].includes(crop.toUpperCase())) cropCounts.set(crop, (cropCounts.get(crop) || 0) + 1); });
     const dominantCrop = cropSuitabilityVerified ? (Array.from(cropCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || missingLabel) : missingLabel;
     const soilScoreText = String(lastAnalysisData.soil_score_status || "").toUpperCase() === "VERIFIED" && hasNumber(lastAnalysisData.soil_score) ? fmtNumber(lastAnalysisData.soil_score, 1) + " / 100" : missingLabel;
-    const cropSuitabilityVerified = String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED";
     const cropScoreText = cropSuitabilityVerified && hasNumber(lastAnalysisData.crop_suitability_score) ? fmtNumber(lastAnalysisData.crop_suitability_score, 1) + " / 100" : missingLabel;
     const regionValue = [lastAnalysisData.region_name, lastAnalysisData.region, lastAnalysisData.oasis].find(value => typeof value === "string" && value.trim());
     const regionLabel = htmlEscape(regionValue || (isEn ? "See passport appendix for geography status" : "Geografik holat uchun pasport ilovasiga qarang"));
