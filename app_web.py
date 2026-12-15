@@ -891,6 +891,7 @@ function initUzpSidebarAndInfo() {
     if (!header) return;
     header.style.display = "flex";
     const keep = new Set([header]);
+    keepTree(header);
     const keepBranch = node => { while (node && node !== analysisRoot) { keep.add(node); node = node.parentElement; } };
     const keepTree = node => { if (!node) return; keep.add(node); node.querySelectorAll("*").forEach(child => keep.add(child)); };
     let matched = 0;
@@ -5330,7 +5331,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                     request = json.loads(self.rfile.read(length).decode("utf-8"))
                 except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                     raise WorkspaceReportError("Workspace PDF request must be valid UTF-8 JSON.") from exc
-                report_id, report_path, module = create_workspace_pdf(request)
+                report_id, _, module = create_workspace_pdf(request)
                 response = {
                     "ok": True,
                     "module": module,
