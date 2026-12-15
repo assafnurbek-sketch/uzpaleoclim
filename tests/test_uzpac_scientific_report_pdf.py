@@ -8,33 +8,6 @@ from scripts.build_uzpac_scientific_report_pdf import build_pdf, build_release_g
 
 
 def fixtures():
-    case11 = {
-        "report_id": "UZPAC-REPORT-TEST",
-        "created_at_utc": "2026-12-14T00:00:00+00:00",
-        "code_version": "test-sha",
-        "requested_period_ce": {"start": 900, "end": 1200},
-        "parameters": {"site_ids": ["uzpac_site_001", "uzpac_site_002"]},
-        "limitations": ["Sample-level archaeobotanical data are unavailable."],
-        "analyses": {
-            "archaeological_site_integration": {
-                "sites": [{
-                    "site_id": "uzpac_site_001",
-                    "name": "Axsikent",
-                    "regional_attribution": {"membership_status": "UNRESOLVED"},
-                    "archaeobotany": {
-                        "status": "NOT_PRESENT_IN_REPOSITORY_INVENTORY",
-                        "sample_record_count": None,
-                    },
-                    "climate_context": {"status": "PRESENT_PROVENANCE_REVIEW_REQUIRED"},
-                }]
-            },
-            "cross_oasis_comparison": {
-                "status": "BLOCKED",
-                "scientific_reconstruction": False,
-                "result": {"comparison_allowed": False},
-            },
-        },
-    }
     case14 = {
         "audit_id": "CASE14-16",
         "scientific_release_status": "BLOCKED",
@@ -74,14 +47,9 @@ def fixtures():
         }],
     }
     case18 = {
-        "status": "GAPS_REMAIN",
-        "axsikent_qanqa_repository_gaps": {
-            "uzpac_site_001": {
-                "site_name": "Axsikent",
-                "repository_status": "NOT_PRESENT",
-                "sample_record_count": None,
-            }
-        },
+        "status": "REGIONAL_ARCHAEOBOTANICAL_LITERATURE_REVIEW_COMPLETE",
+        "literature_record_count": 8,
+        "regional_archaeobotanical_site_count": 3,
     }
     case19 = {
         "scientific_release_status": "BLOCKED",
@@ -138,7 +106,7 @@ def fixtures():
             "exact_depth_matches_to_reported_u_th_horizons": 33,
         }],
     }
-    return case11, case14, case17, case18, case19, f11
+    return case14, case17, case18, case19, f11
 
 
 class ScientificReportPdfTests(unittest.TestCase):
@@ -147,7 +115,6 @@ class ScientificReportPdfTests(unittest.TestCase):
         self.assertEqual(gate["scientific_release_status"], "BLOCKED")
         self.assertEqual(gate["model_acceptance_status"], "NO_MODEL_ACCEPTED")
         self.assertEqual(gate["scientifically_validated_model_count"], 0)
-        self.assertTrue(any("Axsikent" in item for item in gate["release_blockers"]))
         self.assertEqual(gate["chronology_reconciliation"]["difference_raw_minus_clean"], 1)
         self.assertFalse(gate["chronology_reproduction"]["published_posterior_imported"])
         self.assertEqual(gate["chronology_reproduction"]["counts"]["active_u_th_horizons"], 33)

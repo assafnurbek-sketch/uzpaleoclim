@@ -129,19 +129,6 @@ class ScientificFormulaPolicyTests(unittest.TestCase):
                 with self.assertRaises(ScientificFormulaBlocked):
                     call()
 
-    def test_site_comparison_cannot_publish_unverified_reconstruction(self):
-        from compare_sites import run_multi_site_comparison
-
-        with self.assertRaises(ScientificFormulaBlocked) as caught:
-            run_multi_site_comparison(
-                ["uzpac_site_001", "uzpac_site_002"],
-                300,
-                400,
-                10,
-            )
-        self.assertIn("Scientific reconstruction blocked", str(caught.exception))
-        self.assertIn("ISO-001", str(caught.exception))
-
     def test_api_reports_scientific_gate_as_unavailable_not_internal_error(self):
         from app_web import classify_analysis_exception
         from uzpac.api.errors import ScientificInputUnavailable

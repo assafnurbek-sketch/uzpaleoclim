@@ -123,52 +123,10 @@ class RenderRouteRegressionTests(unittest.TestCase):
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertEqual(payload["error"], "registry_editor_disabled")
 
-    def test_compare_period_filter_fails_closed_for_unresolved_chronology(self):
-        handler = FakeHandler(
-            "/api/compare?sites=uzpac_site_001,uzpac_site_003"
-            "&start=300&end=400&step=10"
-            "&occupation_convention=BCE&occupation_start=100&occupation_end=50"
-        )
-        with patch.object(app_web, "run_multi_site_comparison") as compare:
-            UnifiedPaleoHandler.do_GET(handler)
-        payload = json.loads(handler.body.getvalue().decode("utf-8"))
-        self.assertEqual(handler.status, 422)
-        self.assertEqual(payload["error"], "scientific_input_unavailable")
-        self.assertIn("Legacy site comparison is disabled", payload["message"])
-        compare.assert_not_called()
-
-    def test_compare_period_filter_accepts_documented_phases_in_partial_chronology(self):
-        site = {
-            "site_id": "uzpac_site_001",
-            "occupation_chronology": {
-                "status": "needs_review",
-                "phases": [{
-                    "status": "documented",
-                    "date_range": {
-                        "convention": "BCE",
-                        "start": 100,
-                        "end": 50,
-                    },
-                }],
-            },
-        }
-        handler = FakeHandler(
-            "/api/compare?sites=uzpac_site_001"
-            "&start=300&end=400&step=10"
-            "&occupation_convention=BCE&occupation_start=100&occupation_end=50"
-        )
-        with (
-            patch.object(app_web, "load_site_registry", return_value=([site], {})),
-            patch.object(
-                app_web, "run_multi_site_comparison",
-                return_value=("<p>ok</p>", "csv", [], {}),
-            ) as compare,
-        ):
-            UnifiedPaleoHandler.do_GET(handler)
-        self.assertEqual(handler.status, 422)
-        payload = json.loads(handler.body.getvalue().decode("utf-8"))
-        self.assertIn("Legacy site comparison is disabled", payload["message"])
-        compare.assert_not_called()
+    def test_legacy_compare_endpoint_is_removed(self):
+        handler = FakeHandler("/api/compare?sites=uzpac_site_001,uzpac_site_002")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 404)
 
     def test_data_analysis_api_returns_descriptive_inventory_only(self):
         handler = FakeHandler("/api/data_analysis?start=650&end=700")

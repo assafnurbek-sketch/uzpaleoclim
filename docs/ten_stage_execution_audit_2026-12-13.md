@@ -130,7 +130,7 @@ Keyingi ish: pollen, plant macrofossil, charcoal, soil profile va hydrology qato
 
 Repository dalillari:
 - `data/archaeobotanical_literature_registry.json` mavjud.
-- `data/archaeological_evidence_catalog.json` holati `INVENTORY_ONLY`.
+- Axsikent va Qanqa canonical yodgorlik reyestrida alohida site ID bilan saqlanadi.
 - Axsikent va Qanqa uchun katalogda kontekst, stratigrafiya, namuna xronologiyasi va archaeobotanical sample-level yozuvlari repository inventarida mavjud emas deb qayd etilgan.
 
 Cheklovlar:
@@ -181,7 +181,7 @@ Keyingi ish: CMIP6/SSP ma’lumotlarini versiya, model, ssenariy, bias-correctio
 Repository dalillari:
 - Calculation mode/readiness API va UI.
 - Case 8 integration manifest.
-- Case 11 archaeological reporting.
+- Case 17–19 literature and independent proxy evidence closure.
 - Case 14–16 integrated scientific validation.
 - Case 17–19 evidence closure.
 - Scientific validation GitHub Actions workflow.

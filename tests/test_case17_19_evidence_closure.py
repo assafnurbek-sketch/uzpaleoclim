@@ -60,15 +60,10 @@ class Case1719Tests(unittest.TestCase):
         )
         self.assertFalse(case17["numeric_comparison_performed"])
         self.assertEqual(case17["comparator_count"], 4)
-        self.assertIsNone(
-            case18["axsikent_qanqa_repository_gaps"]["uzpac_site_001"][
-                "sample_record_count"
-            ]
-        )
         self.assertEqual(case18["regional_archaeobotanical_site_count"], 3)
         self.assertEqual(case19["scientific_release_status"], "BLOCKED")
         self.assertEqual(case19["scientifically_calibrated_model_count"], 0)
-        self.assertEqual(case19["case_status_count"], 19)
+        self.assertEqual(case19["case_status_count"], 18)
         chronology = case19["chronology_evidence"]
         proxy_records, _proxy_manifest = build_proxy_records(ROOT)
         counts = {

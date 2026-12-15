@@ -13,7 +13,6 @@ from pathlib import Path
 
 from uzpaleoclim import UZB_PRESETS
 # Compatibility patch points for tests and external integrations; current UI routes do not call these legacy calculations.
-from compare_sites import run_multi_site_comparison  # noqa: F401
 from ml_paleo_ensemble import run_ml_reconstruction  # noqa: F401
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
@@ -5174,12 +5173,6 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 "Legacy all-in-one reconstruction is disabled. Use /api/data_analysis for "
                 "descriptive real-data inventory and /api/exploratory_calculate for explicitly "
                 "allowlisted, labelled exploratory calculations."
-            ))
-            return
-        elif parsed.path == "/api/compare":
-            self._send_api_error(ScientificInputUnavailable(
-                "Legacy site comparison is disabled because it depended on unvalidated reconstruction outputs. "
-                "Use /api/oasis_comparison for evidence-based regional comparison."
             ))
             return
         elif parsed.path == "/api/feedback":

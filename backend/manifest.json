@@ -5,7 +5,6 @@
   "frontend_entry": "app_web.py::HTML_PAGE",
   "api_endpoints": [
     "/api/run_all",
-    "/api/compare",
     "/api/site_registry",
     "/api/sites_map",
     "/api/feedback",
