@@ -3165,8 +3165,39 @@ function exportAllResultsPdf() {
       </tr>
     `).join("");
 
+    const normalizedSiteLabel=String(lastAnalysisData.label||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+    const isAfrosiyob=/afrosiyob|afrasiyab/.test(normalizedSiteLabel)
+      ||(Math.abs(Number(lastAnalysisData.lat)-39.67)<=0.02&&Math.abs(Number(lastAnalysisData.lon)-66.99)<=0.02);
+    const afrosiyobPeriodOverlap=Math.min(Number(lastAnalysisData.start),Number(lastAnalysisData.end))<=400
+      &&Math.max(Number(lastAnalysisData.start),Number(lastAnalysisData.end))>=300;
+    const afrosiyobPeriodText=isEn
+      ?"The archaeological synthesis reports contraction of the occupied area at Afrasiab during the 4th–5th centuries CE. At the wider Sogdiana scale, Chionite-linked changes are placed in the second half of the 4th century; Kidarites are dated after 437 CE and therefore fall outside 300–400 CE. These are regional political/settlement contexts, not evidence for a site-specific Xionite/Kidarite occupation phase or an urbanization boom at Afrosiyob."
+      :"Arxeologik umumlashtirish Afrosiyobning egallangan hududi milodiy IV–V asrlarda qisqarganini qayd etadi. Kengroq So‘g‘diyona miqyosida Xionitlar bilan bog‘liq o‘zgarishlar IV asrning ikkinchi yarmiga qo‘yiladi; Kidaritlar 437-yildan keyin sanalanadi va 300–400 davridan tashqarida qoladi. Bular mintaqaviy siyosiy/aholi joylashuvi konteksti bo‘lib, Afrosiyobning o‘zida Xionit/Kidaritlar bosqichi yoki urbanizatsiya kuchayganini isbotlamaydi.";
+    const afrosiyobPassportHtml=isAfrosiyob
+      ? '<section class="archaeological-passport"><h3>'+(isEn?"Afrosiyob archaeological passport":"Afrosiyob arxeologik pasporti")+'</h3>'
+        +'<table class="wide-table"><tbody>'
+        +'<tr><th>'+(isEn?"Canonical site ID":"Kanonik yodgorlik ID")+'</th><td>uzpac_site_004</td></tr>'
+        +'<tr><th>'+(isEn?"Site":"Yodgorlik")+'</th><td>Afrosiyob (Samarqand)</td></tr>'
+        +'<tr><th>'+(isEn?"Coordinates":"Koordinatalar")+'</th><td>39.67°N, 66.99°E</td></tr>'
+        +'<tr><th>'+(isEn?"Geographic unit":"Geografik birlik")+'</th><td>'+(isEn?"Samarkand Oasis — Middle Zarafshan Valley":"Samarqand vohasi — O‘rta Zarafshon vodiysi")+'</td></tr>'
+        +'<tr><th>'+(isEn?"Geographic classification":"Geografik tasnif")+'</th><td>'+(isEn?"Verified from UNESCO property record":"UNESCO yodgorlik tavsifi asosida tasdiqlangan")+'</td></tr>'
+        +'<tr><th>'+(isEn?"Occupation chronology status":"Mashg‘ulot xronologiyasi holati")+'</th><td>needs_review</td></tr>'
+        +'<tr><th>'+(isEn?"Documented registry phase":"Reyestrdagi hujjatlashtirilgan bosqich")+'</th><td>'+(isEn?"Foundation claim: 7th century BCE (UNESCO wording)":"Asos solinishi haqidagi da’vo: miloddan avvalgi VII asr (UNESCO manba ifodasi)")+'</td></tr>'
+        +'</tbody></table><p>'
+        +(isEn?"Afrasiab I–IV ceramic periodization is pre-Common Era: Afrasiab I (6th–4th c. BCE), Afrasiab II–III (4th–2nd c. BCE), and Afrasiab IV (2nd–1st c. BCE). These labels are not phases for the selected Common Era interval.":"Afrasiab I–IV sopol davrlashtirishi miloddan avvalgi davrga tegishli: Afrasiab I (mil. avv. VI–IV asrlar), Afrasiab II–III (mil. avv. IV–II asrlar), Afrasiab IV (mil. avv. II–I asrlar). Bu nomlar tanlangan milodiy davr bosqichlari sifatida qo‘llanmaydi.")
+        +'</p>'+(afrosiyobPeriodOverlap?'<p><b>'+(isEn?"300–400 CE regional context:":"300–400 milodiy yil mintaqaviy konteksti:")+'</b> '+afrosiyobPeriodText+'</p>':"")
+        +'<p>'+(isEn?"Sources: ":"Manbalar: ")
+        +'<a href="https://whc.unesco.org/en/list/603/">UNESCO — Samarkand: Crossroad of Cultures</a>; '
+        +'<a href="https://journals.ur.edu.pl/anabasis/article/download/10125/9178/19109">Lerner 2010 — Afrasiab I–IV chronology</a>; '
+        +'<a href="https://www.iranicaonline.org/articles/afrasiab-turanian-king/afrasiab-the-ruined-site/">Encyclopaedia Iranica — Afrasiab archaeological site</a>; '
+        +'<a href="https://www.iranicaonline.org/articles/sogdiana-iii-history-and-archaeology/">Encyclopaedia Iranica — Sogdiana history and archaeology</a>.</p>'
+        +'<p><b>'+(isEn?"Chronology caution:":"Xronologik ehtiyot chorasi:")+'</b> '
+        +(isEn?"The canonical registry does not currently document a bounded 300–400 CE occupation phase for this site; the analysis period is not treated as an archaeological occupation date.":"Kanonik reyestrda ushbu yodgorlik uchun 300–400 milodiy yilga tegishli chegaralangan mashg‘ulot bosqichi hozircha hujjatlashtirilmagan; tahlil davri arxeologik yashash sanasi sifatida qabul qilinmaydi.")
+        +'</p></section>'
+      : "";
     siteBlock = `
       <h2>1. ${translateSiteName(lastAnalysisData.label)} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})</h2>
+      ${afrosiyobPassportHtml}
       <p><b>${isEn ? "Coordinates:" : "Koordinatalar:"}</b> ${lastAnalysisData.lat}°N, ${lastAnalysisData.lon}°E |
       <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
       <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
