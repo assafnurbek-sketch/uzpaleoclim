@@ -51,7 +51,7 @@ jobs:
             ghg_primap_module.py uz_paleo_forecast.py multi_step_forecast.py \
             predict_baseline.py build_holocene_composite.py build_dual_ssp_dashboard.py \
             train_co2_ssp_model.py build_final_dashboard.py agro_ghg_220.py \
-            provenance_runtime.py soil_self_healing.py uzpac tests scripts/run_case8_final_integration.py scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py scripts/run_case14_16_scientific_validation.py scripts/build_speleothem_proxy_evidence.py scripts/audit_talisman_f11_source_access.py scripts/import_talisman_f11_sources.py
+            provenance_runtime.py soil_self_healing.py uzpac tests scripts/run_case8_final_integration.py scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/run_real_data_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py scripts/run_case14_16_scientific_validation.py scripts/build_speleothem_proxy_evidence.py scripts/audit_talisman_f11_source_access.py scripts/import_talisman_f11_sources.py
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
       - name: Audit Talisman F11 published source access
@@ -150,6 +150,19 @@ jobs:
           python scripts/run_phase4_independent_backtest.py \
             --input-dir "$RUNNER_TEMP/phase3-instrumental-calibration" \
             --output-dir "$RUNNER_TEMP/phase4-independent-backtest"
+      - name: Run real-data RF/GBR/GPR exploratory benchmark
+        run: |
+          python scripts/run_real_data_ml_benchmark.py \
+            --input-csv "$RUNNER_TEMP/phase3-instrumental-calibration/pages2k_backtest_inputs.csv" \
+            --output-json "$RUNNER_TEMP/phase3-instrumental-calibration/real_data_ml_benchmark.json" \
+            --source-commit "$GITHUB_SHA"
+      - name: Upload real-data ML benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-data-ml-benchmark
+          path: ${{ runner.temp }}/phase3-instrumental-calibration/real_data_ml_benchmark.json
+          if-no-files-found: error
+          retention-days: 90
       - name: Upload phase 3 calibration data and results
         uses: actions/upload-artifact@v4
         with:
@@ -209,12 +222,12 @@ jobs:
           python -m ruff check \
             uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
             tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
-            tests/test_formula_registry.py tests/test_calculation_modes.py tests/test_ml_readiness.py tests/test_ml_benchmark.py tests/test_calibration_audit.py tests/test_oasis_geography.py tests/test_oasis_source_radar.py tests/test_oasis_dem_metrics.py tests/test_historical_map_georeferencing.py \
+            tests/test_formula_registry.py tests/test_calculation_modes.py tests/test_ml_readiness.py tests/test_ml_benchmark.py tests/test_calibration_audit.py tests/test_real_data_ml_benchmark.py tests/test_oasis_geography.py tests/test_oasis_source_radar.py tests/test_oasis_dem_metrics.py tests/test_historical_map_georeferencing.py \
             tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
             tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py tests/test_chronology_evidence_resolution.py tests/test_phase7_pseudoproxy_experiments.py tests/test_formula_policy.py tests/test_fao56.py tests/test_era5_acquisition.py tests/test_crop_water_balance.py tests/test_catchment_water_balance.py tests/test_radiative_forcing.py \
             uzpac/science/fao56.py uzpac/science/crop_water_balance.py uzpac/science/catchment_water_balance.py uzpac/science/radiative_forcing.py scripts/fetch_era5_daily_sites.py uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/run_phase4_independent_backtest.py scripts/audit_phase1_data.py \
             scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
-            scripts/run_phase3_pages2k_calibration.py \
+            scripts/run_phase3_pages2k_calibration.py scripts/run_real_data_ml_benchmark.py \
             scripts/validate_contracts.py scripts/validate_formula_registry.py \
             scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py uzpac/science/chronology_evidence.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py \
             scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py \
