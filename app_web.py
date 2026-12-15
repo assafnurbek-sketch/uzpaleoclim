@@ -899,7 +899,7 @@ function initUzpSidebarAndInfo() {
       const target = analysisRoot.querySelector(selector);
       if (!target) return;
       matched++;
-      const panel = target.closest(".card") || target;
+      const panel = selector === "#uzpaleoclim-map-card" ? target : (target.closest(".card") || target);
       keepBranch(panel);
       keepTree(panel);
     });
