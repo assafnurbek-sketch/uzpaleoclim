@@ -91,7 +91,7 @@ def build_report(input_csv: Path, source_commit: str = "UNKNOWN") -> dict[str, A
                 "site_id": site_id,
                 "target": target_name,
                 "status": "NOT_RUN",
-                "reason": "Fewer than 35 complete consecutive annual proxy/reanalysis pairs; no gap filling.",
+                "reason": "Fewer than 36 complete consecutive annual proxy/reanalysis pairs; no gap filling.",
                 "available_pair_count": len(series),
             })
             continue
