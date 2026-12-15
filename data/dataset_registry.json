@@ -677,8 +677,18 @@
       "provenance_class": "MODELLED",
       "status": "source URL, product/version, coordinates, units, coverage and SHA-256 sidecar required",
       "known_issues": [
-        "modelled discharge is not equivalent to a local river-gauge observation"
-      ]
+        "modelled discharge is not equivalent to a local river-gauge observation",
+        "Archive audit: all 16 JSON files have a continuous 1984-01-01 to 2024-12-31 daily date axis (14,976 rows), but 4,749 values per file are null from 1984-01-01 through 1996-12-31; non-null coverage begins 1997-01-01.",
+        "The response provides actual grid-cell coordinates and elevation; requested coordinates are explicit only for the three named sites in the legacy downloader and inferred from filenames for the other 13 files.",
+        "The documented API default is GloFAS v4 Seamless, but the original request did not capture a model parameter or per-run URL; exact model selection is unverified.",
+        "The legacy downloader uses ssl._create_unverified_context(); per-file TLS verification and retrieval timestamps are not proven.",
+        "The API warns that the largest river in the 5 km area may not be the intended river; named-channel and basin identity have not been validated.",
+        "SHA-256 hashes and file sizes are recorded in the audit manifest, but hashes authenticate only the current repository snapshots, not the upstream source."
+      ],
+      "audit_manifest_path": "data/external_sources/glofas_archive_audit_manifest.json",
+      "source_documentation_url": "https://open-meteo.com/en/docs/flood-api",
+      "api_endpoint_candidate": "https://flood-api.open-meteo.com/v1/flood",
+      "provenance_audit_status": "PARTIALLY_AUDITED_NOT_ACCEPTED"
     },
     {
       "dataset_id": "UZPAC-SOIL",
