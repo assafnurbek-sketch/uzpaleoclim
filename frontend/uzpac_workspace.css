@@ -388,3 +388,34 @@ body.uzp-pro-workspace{background:#f2f4f6!important;color:#172f43!important}
   #welcomeView .hero{min-height:0!important}
   .uzp-hero-illustration{display:none!important}
 }
+
+
+/* Independent module workspaces and server-generated PDF exports. */
+.uzp-module-page-header{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  flex-wrap:wrap;margin:0 0 18px;padding:18px 20px;
+  border:1px solid #dce5e8;border-left:4px solid #d9944d;border-radius:14px;
+  background:linear-gradient(110deg,#fff 0%,#f2f6f7 100%);
+  box-shadow:0 7px 22px rgba(18,45,65,.045);
+}
+.uzp-module-page-copy{flex:1 1 360px;min-width:0}
+.uzp-module-page-copy h1{margin:0 0 5px!important;color:#173f63!important;font-size:clamp(19px,2vw,25px)!important;line-height:1.2!important}
+.uzp-module-page-copy p{margin:0!important;color:#5d7280;font-size:12.5px;line-height:1.55}
+.uzp-module-page-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.uzp-module-pdf-button{
+  width:auto!important;min-height:40px;padding:9px 15px!important;
+  border:1px solid #d6a56d!important;border-radius:10px!important;
+  background:#173f63!important;color:#fff!important;font-size:12px!important;
+  font-weight:750!important;white-space:nowrap;cursor:pointer!important;
+}
+.uzp-module-pdf-button:hover{background:#245978!important}
+.uzp-module-pdf-button:disabled{opacity:.65;cursor:wait!important}
+#uzpModulePdfStatus{max-width:260px;color:#526a75;font-size:11px;line-height:1.4}
+.uzp-module-empty{padding:18px;border:1px dashed #cbd8dd;border-radius:12px;color:#647985;background:#f8fafb;font-size:13px}
+#analysisView .uzp-module-page-header{position:relative;z-index:2}
+@media(max-width:640px){
+ .uzp-module-page-header{padding:14px;gap:12px}
+ .uzp-module-page-actions{width:100%;align-items:flex-start}
+ .uzp-module-pdf-button{width:100%!important}
+ #uzpModulePdfStatus{max-width:none}
+}
