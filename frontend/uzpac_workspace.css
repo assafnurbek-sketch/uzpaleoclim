@@ -516,7 +516,7 @@ body.uzp-pro-workspace{background:#f2f4f6!important;color:#172f43!important}
 }
 
 /* Home banner order, dedicated entry points, map frame and explicit disclosure arrows. */
-.uzp-home-sources-action{display:flex;justify-content:flex-start;margin:14px 0 22px}
+.uzp-home-sources-action{display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 22px}
 .uzp-home-sources-action button{width:auto!important;padding:10px 18px!important;border:1px solid #d5e0e4!important;border-radius:10px!important;background:#fff!important;color:#244b60!important;font-weight:700!important}
 .uzp-home-sources-action button:hover{background:#f5f8f8!important;border-color:#b9cdd2!important}
 #welcomeView .uzp-hero-secondary{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.36)!important;box-shadow:none!important}
