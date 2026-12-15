@@ -47,6 +47,7 @@ def test_glofas_archive_manifest_matches_all_legacy_files():
         non_null_indexes = [index for index, value in enumerate(values) if value is not None]
         assert len(null_indexes) == 4749
         assert len(non_null_indexes) == 10227
+        assert null_indexes == list(range(4749))
         assert dates[null_indexes[0]] == date(1984, 1, 1)
         assert dates[null_indexes[-1]] == date(1996, 12, 31)
         assert dates[non_null_indexes[0]] == date(1997, 1, 1)
