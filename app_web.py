@@ -428,6 +428,165 @@ HTML_PAGE = """<!doctype html>
 }
 /* === END UZPALEO LEFT SIDEBAR LAYOUT === */
 
+
+/* UzPaC unified scientific workspace design — 2026 */
+:root{
+ --uzp-ink:#142b3a;--uzp-ink-soft:#385365;--uzp-muted:#647987;
+ --uzp-teal:#087f83;--uzp-teal-dark:#06666b;--uzp-gold:#c18a32;
+ --uzp-bg:#f3f6f7;--uzp-surface:#ffffff;--uzp-line:#dce5e8;
+ --uzp-soft:#edf4f4;--uzp-shadow:0 8px 26px rgba(20,43,58,.07);
+ --uzp-radius:16px;
+}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+ color:var(--uzp-ink)!important;background:var(--uzp-bg)!important;
+ background-image:none!important;margin:0!important;padding:24px!important;
+ font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased
+}
+#welcomeView,#analysisView,#sourcesView,#sourceSingleView{
+ width:min(100%,1480px)!important;max-width:1480px!important;margin:0 auto!important;
+}
+#welcomeView{padding:18px 12px 48px!important}
+#analysisView{padding:20px 12px 56px!important}
+.hero{
+ position:relative;overflow:hidden;isolation:isolate;
+ background:linear-gradient(120deg,#102d3b 0%,#15545a 58%,#087f83 100%)!important;
+ border:1px solid rgba(255,255,255,.12);border-radius:24px!important;
+ padding:clamp(30px,5vw,62px)!important;
+ box-shadow:0 18px 44px rgba(13,49,61,.17)!important;
+}
+.hero:after{
+ content:"";position:absolute;z-index:-1;width:420px;height:420px;right:-110px;top:-180px;
+ border:1px solid rgba(255,255,255,.12);border-radius:50%;
+ box-shadow:0 0 0 42px rgba(255,255,255,.035),0 0 0 88px rgba(255,255,255,.025)
+}
+.hero h1{max-width:900px!important;font-size:clamp(28px,4vw,43px)!important;line-height:1.13!important;letter-spacing:-.035em!important}
+.hero p{max-width:900px!important;font-size:16px!important;line-height:1.75!important;color:#d9e8e9!important}
+.hero-badge{background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.24)!important;letter-spacing:.04em}
+.hero-btn{background:#e8b75f!important;color:#172d37!important;box-shadow:0 6px 18px rgba(8,24,31,.18)!important}
+.hero-btn:hover{background:#f2c879!important;transform:translateY(-1px)}
+.feat-grid{gap:16px!important;margin-top:20px!important}
+.feat-card,.card,.ack-box,.src-item,.chart-box,.kpi{
+ background:var(--uzp-surface)!important;border:1px solid var(--uzp-line)!important;
+ border-radius:var(--uzp-radius)!important;box-shadow:var(--uzp-shadow)!important;
+}
+.feat-card{padding:22px!important;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.feat-card:hover{transform:translateY(-2px);border-color:#b5d2d3!important;box-shadow:0 12px 30px rgba(20,43,58,.1)!important}
+.feat-card h4{font-size:15px!important;line-height:1.4;color:var(--uzp-ink)!important}
+.feat-card p{font-size:14px!important;line-height:1.65;color:var(--uzp-ink-soft)!important}
+.card{padding:clamp(18px,2.4vw,28px)!important;margin:0 0 18px!important}
+.header{background:linear-gradient(120deg,#102d3b,#15545a)!important;border-radius:18px!important;padding:24px 28px!important;box-shadow:var(--uzp-shadow)}
+.header h1{font-size:clamp(21px,2.4vw,29px)!important;letter-spacing:-.02em}
+h1,h2,h3,h4,h5{color:var(--uzp-ink);line-height:1.3}
+h2{font-size:clamp(19px,2vw,24px)!important;letter-spacing:-.02em}
+h3{font-size:18px}
+p{line-height:1.65}
+label{font-size:13px!important;font-weight:650!important;color:#405967!important;margin-bottom:7px!important}
+select,input,textarea{
+ min-height:44px!important;padding:10px 12px!important;border:1px solid #c8d7dc!important;
+ border-radius:10px!important;background:#fff!important;color:var(--uzp-ink)!important;
+ font:inherit!important;font-size:14px!important;box-shadow:inset 0 1px 2px rgba(20,43,58,.025);
+}
+textarea{min-height:110px!important;resize:vertical}
+select:focus,input:focus,textarea:focus{
+ outline:3px solid rgba(8,127,131,.15)!important;border-color:var(--uzp-teal)!important
+}
+button{
+ min-height:42px;border-radius:10px!important;font-family:inherit!important;font-size:14px!important;
+ font-weight:650!important;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(8,127,131,.42)!important;outline-offset:3px}
+button:hover{filter:brightness(1.035)}
+button:active{transform:translateY(1px)}
+.grid{gap:16px!important}
+.calendar-period-field{padding:2px 0}
+.calendar-year-controls{gap:9px!important}
+.calendar-year-controls input{min-width:8rem!important}
+.kpi-row{gap:14px!important;margin:18px 0!important}
+.kpi{padding:16px 18px!important;background:linear-gradient(180deg,#fff,#f8fbfb)!important}
+.kpi .k-lbl{font-size:12px!important;letter-spacing:.025em;text-transform:uppercase}
+.kpi .k-val{font-size:clamp(20px,2.2vw,26px)!important;color:var(--uzp-teal-dark)!important}
+.charts{gap:16px!important}
+.chart-box{padding:16px!important;background:#fff!important}
+.chart-title{font-size:14px!important;color:var(--uzp-ink)!important}
+.tabs{gap:8px!important;border-bottom:1px solid var(--uzp-line)!important}
+.tab-btn{border:1px solid var(--uzp-line)!important;background:#f2f6f7!important;color:#3c5664!important}
+.tab-btn.active{background:var(--uzp-ink)!important;color:#fff!important;border-color:var(--uzp-ink)!important}
+table{font-size:13px!important;border-collapse:separate!important;border-spacing:0!important}
+th,td{padding:10px 12px!important;border:0!important;border-bottom:1px solid #e3eaed!important;text-align:left!important;vertical-align:top}
+th{background:#eef4f5!important;color:#294654!important;font-size:12px!important;font-weight:750!important;letter-spacing:.02em}
+tr:last-child td{border-bottom:0!important}
+tbody tr:hover td{background:#f8fbfb}
+.src-grid{gap:16px!important}
+.src-item{padding:18px!important;border-left:3px solid var(--uzp-teal)!important}
+.src-tag{background:#e5f3f2!important;color:#086b70!important}
+.ack-box{padding:22px!important}
+.ack-card{border:1px solid var(--uzp-line)!important;border-radius:12px!important;background:#f8fbfb!important}
+#uzpSidebarToggle{
+ top:16px!important;left:16px!important;width:46px!important;height:46px!important;
+ border-radius:13px!important;background:#fff!important;border:1px solid var(--uzp-line)!important;
+ box-shadow:0 6px 18px rgba(20,43,58,.12)!important
+}
+#uzpSidebarToggle span{background:#1b4653!important}
+#uzpSidebar{
+ width:304px!important;background:#102d3b!important;color:#eaf3f3!important;
+ border:0!important;padding:76px 18px 20px!important;box-shadow:12px 0 40px rgba(8,28,38,.22)!important
+}
+#uzpSidebar .sb-brand{font-size:23px!important;letter-spacing:-.04em;color:#fff!important}
+#uzpSidebar .sb-sub{font-size:12px!important;color:#b5cccf!important}
+#uzpSidebar .sb-section-label{color:#8eafb4!important;font-size:10px!important;letter-spacing:.12em!important;margin-top:22px!important}
+#uzpSidebar .sb-link{
+ color:#d5e4e5!important;border:1px solid transparent!important;padding:11px 12px!important;
+ border-radius:10px!important;font-size:13px!important
+}
+#uzpSidebar .sb-link:hover,#uzpSidebar .sb-link.active{
+ background:rgba(255,255,255,.10)!important;border-color:rgba(255,255,255,.10)!important;color:#fff!important
+}
+#uzpSidebar .sb-lang{background:rgba(255,255,255,.09)!important}
+#uzpSidebar .sb-lang button{color:#d5e4e5!important}
+#uzpSidebar .sb-lang button.active{background:#e8b75f!important;color:#18323c!important}
+#uzpSidebar .sb-footer{border-color:rgba(255,255,255,.16)!important;color:#b5cccf!important}
+#uzpInfoDrawerCard{border:1px solid var(--uzp-line)!important;border-radius:16px!important;box-shadow:0 20px 55px rgba(8,28,38,.2)!important}
+#uzpInfoDrawerCard ul{line-height:1.7!important}
+#uzpSidebarBackdrop.open{background:rgba(7,25,34,.48)!important;backdrop-filter:blur(2px)}
+#btnLangUz,#btnLangEn{
+ min-height:34px!important;border-radius:18px!important;font-size:12px!important;
+ box-shadow:none!important
+}
+#analysisView [id$="Status"],#analysisView [role="status"]{line-height:1.55}
+#uzpaleoclim-leaflet-map{border:1px solid var(--uzp-line)!important;border-radius:14px!important;overflow:hidden}
+#scientificStatusAuditCard table{min-width:720px}
+#outputArea{scroll-margin-top:20px}
+@media(max-width:980px){
+ body{padding:12px!important}
+ #welcomeView,#analysisView{padding:12px 4px 36px!important}
+ .hero{padding:30px 24px!important;border-radius:18px!important}
+ .charts{grid-template-columns:1fr!important}
+ .feat-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
+ #uzpInfoDrawerCard{left:12px!important;right:12px!important;width:auto!important}
+}
+@media(max-width:640px){
+ body{padding:8px!important;font-size:14px}
+ #welcomeView,#analysisView{padding:8px 2px 28px!important}
+ .hero{padding:26px 19px!important;border-radius:16px!important}
+ .hero h1{font-size:27px!important}
+ .hero p{font-size:14px!important}
+ .hero-btn{width:100%!important}
+ .feat-grid,.src-grid{grid-template-columns:1fr!important}
+ .card{padding:16px!important;border-radius:13px!important}
+ .grid{grid-template-columns:1fr!important}
+ .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .kpi{padding:12px!important}
+ .kpi .k-val{font-size:19px!important}
+ table{display:block!important;max-width:100%;overflow-x:auto!important;white-space:nowrap}
+ #uzpSidebar{width:min(88vw,320px)!important}
+ #btnLangUz,#btnLangEn{min-width:34px!important;padding:4px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style>
 <script id="uzpGlobalFmtScore">
 window.uzpFmtScore = function(v) {
@@ -478,12 +637,22 @@ window.openAnalysis = function openAnalysis() {
     <nav class="sb-nav">
       <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('sources')">🌐 <span>Ochiq Manbalar</span></button>
       <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('methodology')">🔬 <span>Metodologiya</span></button>
-      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('siteinfo')">ℹ️ <span>Sayt Haqida (Info)</span></button>
+      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('siteinfo')">ℹ️ <span>Sayt haqida / About</span></button>
+    </nav>
+    <div class="sb-section-label">Tadqiqot ish joyi / Research workspace</div>
+    <nav class="sb-nav" aria-label="Research workspace">
+      <button type="button" class="sb-link" onclick="uzpNavTo('top')">⌂ <span>Bosh sahifa / Home</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('analysis')">◈ <span>Hisoblash / Analysis</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('map')">⌖ <span>Yodgorliklar xaritasi / Site map</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('proxies')">◉ <span>Proksi dalillari / Proxy evidence</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('compare')">⇄ <span>Vohalararo tahlil / Oasis comparison</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('audit')">✓ <span>Ilmiy audit / Scientific audit</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('export')">⇩ <span>Hisobot va eksport / Reports</span></button>
     </nav>
   </div>
   <div class="sb-footer">
-    <div><strong>220</strong> Arxeologik Obyekt</div>
-    <div>Multi-Proxy • Top-3 ML • PRIMAP</div>
+    <div><strong>220</strong> Arxeologik obyekt / Archaeological sites</div>
+    <div>Paleoclimate • Archaeology • Evidence provenance</div>
   </div>
 </aside>
 
@@ -621,12 +790,20 @@ function initUzpSidebarAndInfo() {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
+    if (section === "analysis" && typeof window.openAnalysis === "function") window.openAnalysis();
     const selectors = {
-      analysis: ["#btnRun", "#siteSelect", ".hero-card"],
-      map: ["#map", "#sitesMap"],
-      anomalies: ["[data-t='anom_title']", "#aiInput"],
-      compare: ["#compareSiteSelect", "#btnCompare"]
+      analysis: ["#analysisView", "#runBtn", "#siteName"],
+      map: ["#uzpaleoclim-map-card", "#uzpaleoclim-leaflet-map"],
+      proxies: ["#speleothemProxySummary", "#speleothemAnalyzeBtn"],
+      anomalies: ["#anomalyDetectorCard", "#aiArticleBotCard"],
+      compare: ["#cmpRegionFilter", "#cmpBtn", "#compareResultArea"],
+      audit: ["#scientificStatusAuditCard", "#scientificStatusAuditBtn"],
+      export: ["#allResultsExportCard", "#allExportButtons"]
     };
+    if (section !== "top" && section !== "analysis" && typeof window.openAnalysis === "function") {
+      var analysisRoot = document.getElementById("analysisView");
+      if (analysisRoot && analysisRoot.style.display === "none") window.openAnalysis();
+    }
     for (const sel of (selectors[section] || [])) {
       const el = document.querySelector(sel);
       if (el) {
