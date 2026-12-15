@@ -141,7 +141,7 @@ async function collectModuleReportPayload(module){
    var registryResponse=await fetch("/api/site_registry",{cache:"no-store"});
    if(!registryResponse.ok)throw new Error("HTTP "+registryResponse.status);
    var registry=await registryResponse.json(),sites=Array.isArray(registry.sites)?registry.sites:[];
-   var siteValue=function(value){if(value===null||value===undefined||value==="")return "NOT_REPORTED";if(typeof value==="object")return value.uz||value.en||value.name||value.id||JSON.stringify(value);return String(value)};
+   var siteValue=function(value){if(value===null||value===undefined||value==="")return "NOT_REPORTED";if(typeof value==="object"){var candidate=value.uz||value.en||value.name||value.id||value;return typeof candidate==="object"?JSON.stringify(candidate):String(candidate)}return String(value)};
    var siteRows=[[lang()==="en"?"Site ID":"Yodgorlik ID",lang()==="en"?"Site name":"Yodgorlik nomi",lang()==="en"?"Latitude":"Kenglik",lang()==="en"?"Longitude":"Uzunlik",lang()==="en"?"Region / oasis":"Hudud / voha"]];
    sites.forEach(function(site){
     siteRows.push([
