@@ -160,6 +160,8 @@ async function exportCurrentModulePdf(module,button){
   var response=await fetch("/api/workspace_reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
   var data=await response.json();
   if(!response.ok||!data.ok)throw new Error(data.message||("HTTP "+response.status));
+  var currentHeader=document.getElementById("uzpModulePageHeader");
+  if(!currentHeader||currentHeader.dataset.module!==module)return;
   button.dataset.reportId=data.report_id;
   button.dataset.downloadUrl=data.download_url;
   button.textContent=lang()==="en"?"Download PDF":"PDF yuklab olish";
