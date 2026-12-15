@@ -434,8 +434,17 @@ def run_scenario(
         raise RuntimeError(
             f"COPRA2 run failed for {scenario}:\n{run.stdout}\n{run.stderr}"
         )
-    ensemble_files = sorted(scenario_dir.glob("*_agemodel_ensemble_*.csv"))
-    proxy_ensemble_files = sorted(scenario_dir.glob("*_proxy_ensemble_dt*_*.csv"))
+    csv_outputs = sorted(scenario_dir.glob("*.csv"))
+    ensemble_files = [
+        path for path in csv_outputs
+        if "ensemble" in path.name.lower()
+        and "age" in path.name.lower()
+        and "proxy" not in path.name.lower()
+    ]
+    proxy_ensemble_files = [
+        path for path in csv_outputs
+        if "ensemble" in path.name.lower() and "proxy" in path.name.lower()
+    ]
     if len(ensemble_files) != 1:
         raise RuntimeError(
             f"Expected one COPRA2 age-model ensemble in {scenario_dir}; found {len(ensemble_files)}."
