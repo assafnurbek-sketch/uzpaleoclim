@@ -306,11 +306,13 @@ class RenderRouteRegressionTests(unittest.TestCase):
         payload = json.loads(handler.body.getvalue().decode("utf-8"))
         self.assertIn("Latitude and longitude are required", payload["message"])
 
-    def test_weather_forecast_ui_is_separate_from_paleoclimate_calculation(self):
-        self.assertIn('id="weatherForecastCard"', app_web.HTML_PAGE)
-        self.assertIn('onclick="loadWeatherForecast()"', app_web.HTML_PAGE)
-        self.assertIn('fetch("/api/weather_forecast?"', app_web.HTML_PAGE)
-        self.assertIn("weather_title", app_web.HTML_PAGE)
+    def test_nonfunctional_weather_forecast_is_not_exposed_in_analysis_ui(self):
+        # The 7-day forecast was removed from the active UI because its
+        # integration was nonfunctional. It must not be presented as a
+        # working feature or be coupled to paleoclimate calculations.
+        self.assertNotIn('id="weatherForecastCard"', app_web.HTML_PAGE)
+        self.assertNotIn('onclick="loadWeatherForecast()"', app_web.HTML_PAGE)
+        self.assertNotIn('fetch("/api/weather_forecast?"', app_web.HTML_PAGE)
 
     def test_health_route_reports_running_version(self):
         handler = FakeHandler("/healthz")
