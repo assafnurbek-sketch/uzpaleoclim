@@ -541,3 +541,10 @@ body.uzp-pro-workspace{background:#f2f4f6!important;color:#172f43!important}
 #calculationReadinessPanel th,#calculationReadinessPanel td,#formulaDiagnosisPanel th,#formulaDiagnosisPanel td{padding:8px 10px;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
 #calculationReadinessPanel{overflow-x:auto!important}
 @media(max-width:700px){#uzpaleoclim-leaflet-map{aspect-ratio:4/3!important;min-height:300px!important}.uzp-home-sources-action{justify-content:center}.uzp-anomaly-actions button{width:100%!important}}
+
+.readiness-status-item{margin:10px 0;padding:12px 14px;border:1px solid #d9e4e7;border-radius:10px;background:#f8fbfc}
+.readiness-status-item h4{margin:0 0 7px;font-size:13px;color:#173f54}
+.readiness-status-item p{margin:5px 0;font-size:12px;line-height:1.5}
+.readiness-status-item ul{margin:6px 0 4px 20px;padding:0}
+.readiness-status-item li{margin:4px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.readiness-status-item code{font-size:11px;white-space:normal;overflow-wrap:anywhere}
