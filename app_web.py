@@ -3345,6 +3345,7 @@ async function exportAllResultsPdf() {
   }
 
   let allSitePassportsHtml = "";
+  const passportLabel = (uz, en) => isEn ? en : uz;
   try {
     const registryResponse = await fetch("/api/site_registry", { cache: "no-store" });
     if (!registryResponse.ok) throw new Error("HTTP " + registryResponse.status);
@@ -3359,7 +3360,6 @@ async function exportAllResultsPdf() {
     }
     const passportEscape = value => String(value === null || value === undefined || value === "" ? "NOT_REPORTED" : value)
       .replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
-    const passportLabel = (uz, en) => isEn ? en : uz;
     const passportField = (label, value) => "<tr><th>" + passportEscape(label) + "</th><td>" + passportEscape(value) + "</td></tr>";
     const passportLink = source => source && typeof source.url === "string" && source.url.startsWith("https://")
       ? '<a href="' + passportEscape(source.url) + '">' + passportEscape(source.reference || source.url) + "</a>"
@@ -3404,7 +3404,7 @@ async function exportAllResultsPdf() {
         (index + 1) + ". " + passportEscape(site.name || "NOT_REPORTED") + "</h3><table class=\"wide-table\"><tbody>" +
         passportField(passportLabel("Kanonik yodgorlik ID", "Canonical site ID"), site.site_id) +
         passportField(passportLabel("Yodgorlik nomi", "Site name"), site.name) +
-        passportField(passportLabel("Koordinatalar (reyestr)", "Coordinates (registry)"), site.lat + "°N, " + site.lon + "°E") +
+        passportField(passportLabel("Koordinatalar (reyestr)", "Coordinates (registry)"), (site.lat === null || site.lat === undefined ? "NOT_REPORTED" : site.lat + "°N") + ", " + (site.lon === null || site.lon === undefined ? "NOT_REPORTED" : site.lon + "°E")) +
         passportField(passportLabel("Arxeologik obyekt turi", "Archaeological site type"), site.type) +
         passportField(passportLabel("Geografik birlik / voha", "Geographic unit / oasis"), passportRegion(site)) +
         passportField(passportLabel("Geografik tasnif holati", "Geographic classification status"), geography.status || "unassigned") +
@@ -3443,7 +3443,7 @@ async function exportAllResultsPdf() {
         "A partial list is not presented as complete because 220 unique canonical records were not retrieved.") + "</p>";
   }
 
-  win.document.write(`<!doctype html<html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC Report</title>
+  win.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC Report</title>
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 20px; font-size: 11.5px; }
     h1 { font-size: 19px; margin: 0 0 6px 0; }
