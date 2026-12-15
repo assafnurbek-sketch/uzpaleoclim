@@ -16,9 +16,9 @@ from urllib.parse import urlparse
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+import reportlab
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     KeepTogether,
@@ -126,6 +126,7 @@ def validate_workspace_report(payload: Any) -> dict[str, Any]:
 
 
 def _register_fonts() -> tuple[str, str]:
+    reportlab_fonts = Path(reportlab.__file__).resolve().parent / "fonts"
     candidates = [
         (
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
@@ -135,6 +136,7 @@ def _register_fonts() -> tuple[str, str]:
             "/Library/Fonts/DejaVuSans.ttf",
             "/Library/Fonts/DejaVuSans-Bold.ttf",
         ),
+        (str(reportlab_fonts / "Vera.ttf"), str(reportlab_fonts / "VeraBd.ttf")),
     ]
     for regular, bold in candidates:
         if Path(regular).is_file() and Path(bold).is_file():
