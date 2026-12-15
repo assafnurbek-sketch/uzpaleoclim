@@ -41,6 +41,8 @@ class WorkspaceModuleContracts(unittest.TestCase):
         self.assertIn('root.querySelectorAll(".card, #uzpaleoclim-map-card")', WORKSPACE_JS)
         self.assertIn('querySelectorAll("a[href]")', WORKSPACE_JS)
         self.assertIn('tables:tables', WORKSPACE_JS)
+        self.assertIn('fetch("/api/site_registry"', WORKSPACE_JS)
+        self.assertIn("Archaeological site registry", WORKSPACE_JS)
 
 
 if __name__ == "__main__":
