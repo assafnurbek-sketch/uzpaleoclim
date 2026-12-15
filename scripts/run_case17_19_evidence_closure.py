@@ -299,7 +299,7 @@ def build_case18(root: Path) -> dict[str, Any]:
     }
 
 
-def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any], phase6_summary: dict[str, Any] | None = None) -> dict[str, Any]:
+def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any], phase6_summary: dict[str, Any] | None = None, copra2_report: dict[str, Any] | None = None, copra2_report_sha256: str | None = None) -> dict[str, Any]:
     calibration = read_json(root, "data/calibration_registry.json")
     formulas = read_json(root, "data/formula_registry.json")
     datasets = read_json(root, "data/dataset_registry.json")
@@ -343,6 +343,36 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any], pha
     sr_ca_rows = proxy_groups.get("SPELEOTHEM_SR_CA", [])
     linked = sum(row.get("age_uncertainty_2sigma_years") is not None for row in proxy_records)
     total_proxy_observations = len(proxy_records)
+    chronology_reproduction = None
+    if copra2_report is not None:
+        chronology_reproduction = {
+            "status": copra2_report.get("reproduction_status"),
+            "published_posterior_imported": copra2_report.get("published_posterior_imported"),
+            "scientific_release_status": copra2_report.get("scientific_release_status"),
+            "copra2_package": copra2_report.get("copra2_package", {}),
+            "input_files": copra2_report.get("input_files", {}),
+            "counts": copra2_report.get("counts", {}),
+            "scenarios": [
+                {
+                    key: scenario.get(key)
+                    for key in (
+                        "scenario",
+                        "status",
+                        "monte_carlo_realizations",
+                        "interpolation",
+                        "between_dating_growth_variability",
+                        "interp_uncertainty_factor",
+                        "sigma_divisor",
+                        "error_interpretation",
+                        "age_depth_covariance_dimension",
+                        "mean_95pct_age_interval_width_years",
+                    )
+                }
+                for scenario in copra2_report.get("scenarios", [])
+            ],
+            "interpretation_limits": copra2_report.get("interpretation_limits", []),
+            "report_sha256": copra2_report_sha256,
+        }
     chronology_reconciliation = None
     if phase6_summary is not None:
         clean_linked = int(phase6_summary["observations_with_reported_2sigma_interval"])
@@ -426,6 +456,7 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any], pha
         "case_status_count": len(case_rows),
         "case_status": case_rows,
         "chronology_reconciliation": chronology_reconciliation,
+        "chronology_reproduction": chronology_reproduction,
         "chronology_evidence": {
             "d18o_source_value_matches": "6443/6443",
             "d18o_total_observations": len(d18o_rows),
@@ -630,6 +661,29 @@ def render_case19(report: dict[str, Any]) -> str:
         "- Bayesian hierarchical readiness: BLOCKED; only marginal reported 2σ intervals are available, without cross-depth covariance.",
         "",
     ])
+    reproduction = report.get("chronology_reproduction")
+    if reproduction is not None:
+        counts = reproduction.get("counts", {})
+        scenarios = reproduction.get("scenarios", [])
+        scenario_details = [
+            f"{item.get('scenario')}: M={item.get('monte_carlo_realizations')}, "
+            f"mean 95% interval width={item.get('mean_95pct_age_interval_width_years')} years, "
+            f"growth variability={item.get('between_dating_growth_variability')}"
+            for item in scenarios
+        ]
+        lines.extend([
+            "",
+            "## COPRA2 F11 chronology reproduction",
+            "",
+            f"- Status: {reproduction.get('status')}.",
+            f"- Published posterior imported: {reproduction.get('published_posterior_imported')}.",
+            f"- COPRA2 package: {reproduction.get('copra2_package', {}).get('version')} ({reproduction.get('copra2_package', {}).get('license')}; {reproduction.get('copra2_package', {}).get('release_status')}).",
+            f"- U-Th horizons: {counts.get('active_u_th_horizons')}; in-range δ18O samples: {counts.get('in_range_d18o_samples')}; excluded out-of-range samples: {counts.get('out_of_range_d18o_samples_excluded_from_run')}.",
+            f"- Scenarios: {', '.join(item.get('scenario', '') for item in scenarios)}.",
+            f"- Scenario details: {'; '.join(scenario_details)}.",
+            f"- Report SHA-256: {reproduction.get('report_sha256')}.",
+            "- This is an exploratory COPRA2 reproduction, not the published posterior and not a climate reconstruction.",
+        ])
     reconciliation = report.get("chronology_reconciliation")
     if reconciliation is not None:
         lines.extend([
@@ -696,14 +750,14 @@ def write_reports(
     )
 
 
-def build_reports(root: Path = ROOT, phase6_summary: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+def build_reports(root: Path = ROOT, phase6_summary: dict[str, Any] | None = None, copra2_report: dict[str, Any] | None = None, copra2_report_sha256: str | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     root = root.resolve()
     for relative in INPUTS:
         if not (root / relative).is_file():
             raise FileNotFoundError(f"Required Case 17–19 input is missing: {relative}")
     case17 = build_case17(root)
     case18 = build_case18(root)
-    case19 = build_case19(root, case17, case18, phase6_summary)
+    case19 = build_case19(root, case17, case18, phase6_summary, copra2_report, copra2_report_sha256)
     return case17, case18, case19
 
 
@@ -711,12 +765,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--phase6-json", type=Path, help="Previously generated Phase-6 JSON; read it without rerunning the audit.")
+    parser.add_argument("--copra2-json", type=Path, help="COPRA2 reproduction summary generated earlier in this workflow.")
     args = parser.parse_args()
     phase6_summary = None
     if args.phase6_json is not None:
         phase6_document = json.loads(args.phase6_json.read_text(encoding="utf-8"))
         phase6_summary = phase6_document["summary"]
-    reports = build_reports(phase6_summary=phase6_summary)
+    copra2_report = None
+    copra2_report_sha256 = None
+    if args.copra2_json is not None:
+        copra2_report = json.loads(args.copra2_json.read_text(encoding="utf-8"))
+        copra2_report_sha256 = sha256(args.copra2_json)
+    reports = build_reports(
+        phase6_summary=phase6_summary,
+        copra2_report=copra2_report,
+        copra2_report_sha256=copra2_report_sha256,
+    )
     write_reports(ROOT, args.output_dir, *reports)
     print(
         "Case 17–19 reports written; "
