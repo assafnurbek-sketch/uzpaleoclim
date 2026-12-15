@@ -29,7 +29,7 @@ function applyVisualIdentity(){
   brand.appendChild(node("span","uzp-hero-brand-note",t("Paleoiqlim · Agroekologiya · Arxeologiya","Paleoclimate · Agroecology · Archaeology")));
   var badge=hero.querySelector(".hero-badge");hero.insertBefore(brand,badge||hero.firstChild);
  }
- var headings=document.querySelectorAll("#analysisView .card > h2,#analysisView .card > h3,#analysisView .card > h4,#sourcesView .card > h2,#sourcesView .card > h3,#sourcesView .card > h4,#sourceSingleView .card > h2,#sourceSingleView .card > h3,#sourceSingleView .card > h4,#welcomeView .feat-card > h4");
+ var headings=document.querySelectorAll("#analysisView .card h2,#analysisView .card h3,#analysisView .card h4,#sourcesView .card h2,#sourcesView .card h3,#sourcesView .card h4,#sourceSingleView .card h2,#sourceSingleView .card h3,#sourceSingleView .card h4,#analysisView .header h1,#sourcesView .header h1,#sourceSingleView .header h1,#welcomeView .feat-card h4");
  var tone=0;headings.forEach(function(h){if(h.classList.contains("uzp-heading-band"))return;h.classList.add("uzp-heading-band");h.dataset.uzpTone=String(tone%4);tone++});
 }
 function installSidebarControl(){
