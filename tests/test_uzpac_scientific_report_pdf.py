@@ -86,6 +86,21 @@ def fixtures():
     case19 = {
         "scientific_release_status": "BLOCKED",
         "scientifically_calibrated_model_count": 0,
+        "chronology_reproduction": {
+            "status": "EXPLORATORY_COPRA2_REPRODUCTION_WITH_EXPLICIT_ERROR_SCENARIOS",
+            "published_posterior_imported": False,
+            "counts": {
+                "active_u_th_horizons": 33,
+                "in_range_d18o_samples": 1926,
+                "out_of_range_d18o_samples_excluded_from_run": 75,
+            },
+            "scenarios": [
+                {"scenario": "gaussian_2sigma_to_1sigma_baseline"},
+                {"scenario": "gaussian_2sigma_to_1sigma_growth_variability"},
+                {"scenario": "reported_2sigma_as_1sigma_sensitivity"},
+            ],
+            "report_sha256": "copra2-report-sha256",
+        },
         "chronology_reconciliation": {
             "status": "EXPLAINED_ONE_AMBIGUOUS_CLEAN_DERIVATIVE_LINK",
             "raw_source_proxy_links": 269,
@@ -130,6 +145,8 @@ class ScientificReportPdfTests(unittest.TestCase):
         self.assertEqual(gate["scientifically_validated_model_count"], 0)
         self.assertTrue(any("Axsikent" in item for item in gate["release_blockers"]))
         self.assertEqual(gate["chronology_reconciliation"]["difference_raw_minus_clean"], 1)
+        self.assertFalse(gate["chronology_reproduction"]["published_posterior_imported"])
+        self.assertEqual(gate["chronology_reproduction"]["counts"]["active_u_th_horizons"], 33)
 
     def test_pdf_is_created_with_release_gate_sidecar(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
