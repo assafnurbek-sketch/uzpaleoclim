@@ -874,7 +874,7 @@ function initUzpSidebarAndInfo() {
     }
     if (typeof window.openAnalysis === "function") {
       const analysisRoot = document.getElementById("analysisView");
-      if (analysisRoot && analysisRoot.style.display === "none") window.openAnalysis();
+      if (analysisRoot && analysisRoot.style.display === "none") { window.__uzpacModuleRouting = true; try { window.openAnalysis(); } finally { window.__uzpacModuleRouting = false; } }
     }
     const analysisRoot = document.getElementById("analysisView");
     if (!analysisRoot) return;
@@ -919,6 +919,7 @@ function initUzpSidebarAndInfo() {
       empty.className = "uzp-module-empty";
       header.after(empty);
     }
+    empty.classList.remove("uzp-route-hidden");
     empty.style.display = matched ? "none" : "block";
     empty.textContent = currentLang === "en"
       ? "This workspace has no available panel in the current application version."
