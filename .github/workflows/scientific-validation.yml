@@ -42,10 +42,10 @@ jobs:
       - name: Compile supported runtime and new package
         run: |
           python -m compileall -q \
-            app_web.py compare_sites.py audit_site_registry.py audit_data_registry.py \
+            app_web.py audit_site_registry.py audit_data_registry.py \
             paleo_master_cli.py multi_proxy_paleo_engine.py paleo_agro_system.py ml_paleo_ensemble.py \
             integrate_all_external_sources.py seasonal_paleo.py paleo_query.py \
-            paleo_feels_like_system.py site_paleo_analyzer.py reconstruct_historical_era.py \
+            paleo_feels_like_system.py reconstruct_historical_era.py \
             core_calibration_220.py build_and_calibrate_220.py calibrate_and_export.py \
             calibrate_uzb_meteo.py integrate_treerings.py ghg_multi_gas_model.py \
             ghg_primap_module.py uz_paleo_forecast.py multi_step_forecast.py \
