@@ -807,7 +807,7 @@ function initUzpSidebarAndInfo() {
       var analysisRoot = document.getElementById("analysisView");
       if (analysisRoot && analysisRoot.style.display === "none") window.openAnalysis();
     }
-    const analysisRoot = document.getElementById("analysisView");
+    var analysisRoot = document.getElementById("analysisView");
     if (section === "analysis") {
       if (analysisRoot) analysisRoot.querySelectorAll(".uzp-route-hidden").forEach(el => el.classList.remove("uzp-route-hidden"));
       return;
