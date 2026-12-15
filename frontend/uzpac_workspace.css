@@ -388,3 +388,56 @@ body.uzp-pro-workspace{background:#f2f4f6!important;color:#172f43!important}
   #welcomeView .hero{min-height:0!important}
   .uzp-hero-illustration{display:none!important}
 }
+
+
+/* Analysis disclosure controls: explicit, legible triangle indicators. */
+#analysisView details > summary{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  list-style:none!important;cursor:pointer!important;
+}
+#analysisView details > summary::-webkit-details-marker{display:none!important}
+#analysisView details > summary::before{
+  content:"▶";display:inline-block;flex:0 0 1em;width:1em;
+  color:#0f766e;font-size:12px;line-height:1;text-align:center;
+}
+#analysisView details[open] > summary::before{content:"▼"}
+#analysisView details > summary:focus-visible{
+  outline:3px solid rgba(37,99,235,.35);outline-offset:2px;
+}
+
+/* Keep wide analytical tables readable instead of squeezing headings into
+   one-character columns. Wrappers provide horizontal scrolling on narrow screens. */
+#calculationReadinessPanel .analysis-report div[style*="overflow-x:auto"],
+#calculationReadinessPanel .analysis-report .data-inventory-scroll,
+#oasisEvidenceResultArea .analysis-report div[style*="overflow-x:auto"],
+#speleothemProxySummary{
+  width:100%;max-width:100%;overflow-x:auto!important;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+}
+#calculationReadinessPanel .analysis-report table,
+#oasisEvidenceResultArea .analysis-report table{
+  width:100%;min-width:680px;table-layout:auto;
+}
+#calculationReadinessPanel .analysis-report th,
+#calculationReadinessPanel .analysis-report td,
+#oasisEvidenceResultArea .analysis-report th,
+#oasisEvidenceResultArea .analysis-report td{
+  white-space:normal!important;overflow-wrap:anywhere!important;
+  word-break:normal!important;vertical-align:top!important;
+}
+#calculationReadinessPanel .analysis-report .data-inventory-table{
+  width:100%!important;min-width:0!important;table-layout:fixed!important;
+}
+#calculationReadinessPanel .analysis-report .data-inventory-table col:nth-child(1){width:19%}
+#calculationReadinessPanel .analysis-report .data-inventory-table col:nth-child(2){width:15%}
+#calculationReadinessPanel .analysis-report .data-inventory-table col:nth-child(3){width:12%}
+#calculationReadinessPanel .analysis-report .data-inventory-table col:nth-child(4){width:7%}
+#calculationReadinessPanel .analysis-report .data-inventory-table col:nth-child(5){width:14%}
+#calculationReadinessPanel .analysis-report .data-inventory-table col:nth-child(6){width:33%}
+#calculationReadinessPanel .analysis-report .data-inventory-table th,
+#calculationReadinessPanel .analysis-report .data-inventory-table td{
+  padding:8px 7px!important;overflow-wrap:anywhere!important;word-break:normal!important;
+}
+@media(max-width:700px){
+  #calculationReadinessPanel .analysis-report .data-inventory-table{min-width:780px!important}
+}
