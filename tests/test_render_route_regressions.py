@@ -444,6 +444,12 @@ class FullReportArchaeologicalPassportTests(unittest.TestCase):
         self.assertIn(' / 100', app_web.HTML_PAGE)
         self.assertIn('isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q"', app_web.HTML_PAGE)
 
+        self.assertIn("class='kpi-row'", app_web.HTML_PAGE)
+        self.assertEqual(app_web.HTML_PAGE.count("<div class='kpi'>"), 4)
+        self.assertIn("Site / region / period", app_web.HTML_PAGE)
+        self.assertIn("Dominant crop", app_web.HTML_PAGE)
+        self.assertIn("crop_suitability_status", app_web.HTML_PAGE)
+        self.assertIn("soil_score_status", app_web.HTML_PAGE)
 
 class AnalysisErrorClassificationTests(unittest.TestCase):
     def test_proxy_coverage_failure_is_a_scientific_input_error(self):
