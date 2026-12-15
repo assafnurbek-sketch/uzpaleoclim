@@ -259,7 +259,8 @@ jobs:
       - name: Build Case 17–19 evidence closure for the Scientific Report
         run: |
           python scripts/run_case17_19_evidence_closure.py \
-            --output-dir "$RUNNER_TEMP/case17-19-evidence-closure"
+            --output-dir "$RUNNER_TEMP/case17-19-evidence-closure" \
+            --phase6-json "$RUNNER_TEMP/phase6-chronology-uncertainty.json"
       - name: Build Case 26 UzPaC Scientific Report PDF and release gate
         run: |
           mkdir -p "$RUNNER_TEMP/case26-scientific-report"
