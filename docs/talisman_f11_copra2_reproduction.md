@@ -35,7 +35,9 @@ The original Phase-6 audit continues to preserve the reported 2σ widths without
 Each scenario produces:
 
 - The full age-model ensemble at all in-range proxy depths, stored as a compressed NPZ file.
+- The full proxy ensemble on a four-year age grid, stored as a compressed NPZ file.
 - The 33 × 33 sample covariance matrix across ages at the U-Th horizon depths.
+- The leave-one-out dating-uncertainty check output for each scenario.
 - The full ensemble at the 33 U-Th horizon depths.
 - Median age and 95% interval summaries at every in-range proxy depth.
 - COPRA2 reversal/hiatus check and leave-one-out uncertainty-check logs, run logs, and a JSON manifest with input SHA-256 hashes and model settings.
