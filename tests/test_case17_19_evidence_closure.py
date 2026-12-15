@@ -17,7 +17,37 @@ from scripts.run_case17_19_evidence_closure import (
 
 class Case1719Tests(unittest.TestCase):
     def test_real_registries_validate_and_fail_closed(self) -> None:
-        case17, case18, case19 = build_reports(ROOT, phase6_summary={"total_observations": 18964, "observations_with_reported_2sigma_interval": 268})
+        case17, case18, case19 = build_reports(
+            ROOT,
+            phase6_summary={"total_observations": 18964, "observations_with_reported_2sigma_interval": 268},
+            copra2_report={
+                "reproduction_status": "EXPLORATORY_COPRA2_REPRODUCTION_WITH_EXPLICIT_ERROR_SCENARIOS",
+                "published_posterior_imported": False,
+                "scientific_release_status": "BLOCKED",
+                "input_files": {"source_manifest": "test-sha256"},
+                "counts": {
+                    "active_u_th_horizons": 33,
+                    "in_range_d18o_samples": 1926,
+                    "out_of_range_d18o_samples_excluded_from_run": 75,
+                },
+                "scenarios": [
+                    {
+                        "scenario": "gaussian_2sigma_to_1sigma_baseline",
+                        "status": "EXPLORATORY_REPRODUCTION_NOT_PUBLISHED_POSTERIOR",
+                        "monte_carlo_realizations": 5000,
+                        "interpolation": "pchip",
+                        "between_dating_growth_variability": "OFF",
+                        "interp_uncertainty_factor": None,
+                        "sigma_divisor": 2.0,
+                        "error_interpretation": "Gaussian approximation",
+                        "age_depth_covariance_dimension": 33,
+                        "mean_95pct_age_interval_width_years": 20.0,
+                    }
+                ],
+                "interpretation_limits": ["Not the published posterior."],
+            },
+            copra2_report_sha256="copra2-report-sha256",
+        )
         self.assertFalse(case17["numeric_comparison_performed"])
         self.assertEqual(case17["comparator_count"], 4)
         self.assertIsNone(
@@ -66,6 +96,14 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(reconciliation["clean_derivative_audit_links"], 268)
         self.assertEqual(reconciliation["difference_raw_minus_clean"], 1)
         self.assertIn("58,965 cal yr BP", reconciliation["note"])
+        reproduction = case19["chronology_reproduction"]
+        self.assertEqual(
+            reproduction["status"],
+            "EXPLORATORY_COPRA2_REPRODUCTION_WITH_EXPLICIT_ERROR_SCENARIOS",
+        )
+        self.assertFalse(reproduction["published_posterior_imported"])
+        self.assertEqual(reproduction["counts"]["active_u_th_horizons"], 33)
+        self.assertEqual(reproduction["report_sha256"], "copra2-report-sha256")
         self.assertEqual(
             chronology["observations_with_reported_2sigma_interval"],
             sum(
