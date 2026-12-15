@@ -437,8 +437,7 @@ def run_scenario(
     ensemble_files = [
         path for path in csv_outputs
         if "ensemble" in path.name.lower()
-        and "age" in path.name.lower()
-        and "proxy" not in path.name.lower()
+        and ("agemodel" in path.name.lower() or "age_model" in path.name.lower())
     ]
     proxy_ensemble_files = [
         path for path in csv_outputs
