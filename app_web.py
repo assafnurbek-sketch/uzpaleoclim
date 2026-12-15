@@ -1674,7 +1674,7 @@ initUzpSidebarAndInfo();
     <p style="font-size:12px;color:#64748b;margin:0 0 8px;">Hudud ro‘yxati milliy geografik reyestrdan olinadi. Yodgorliklar faqat manbada tasdiqlangan bo‘lsa biriktiriladi; koordinata bo‘yicha moslik nomzod bo‘lib qoladi. Yetarli dalil bo‘lmasa sonli voha reytingi chiqarilmaydi.</p>
     <div id="oasisEvidenceResultArea" style="display:none;margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
       <b>Tanlangan hududlar: tarixiy-geografik va arxeologik dalillar qiyosi</b>
-      <pre id="oasisEvidenceOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,monospace;"></pre>
+      <div id="oasisEvidenceOutput" style="white-space:normal;overflow-wrap:anywhere;font:13px/1.55 system-ui,sans-serif;"></div>
     </div>
     <p id="siteClassificationDetails" style="margin:0 0 12px;color:#475569;font-size:12px;"></p>
     <div id="selectedChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
@@ -3405,245 +3405,54 @@ async function readApiJson(resp) {
 }
 
 function renderDataAnalysisReport(data) {
-  const panel = document.getElementById("calculationReadinessPanel");
-  const inventory = data.data_analysis || {};
-  const datasets = inventory.datasets || [];
-  const formulas = data.formula_diagnostics || [];
-  const proxy = data.speleothem_proxy_evidence || {};
-  const calibration = data.calibration_validation || {};
-  const isEn = currentLang === "en";
-  const tr = (uz, en) => isEn ? en : uz;
-  const periodObj = inventory.requested_period_ce || proxy.requested_period_ce || {};
-  const period = periodObj.start != null && periodObj.end != null
-    ? formatCalendarYear(periodObj.start) + "–" + formatCalendarYear(periodObj.end) : "—";
-  const counts = datasets.reduce((out, item) => {
-    const key = item.coverage_for_requested_period || "NOT_REPORTED";
-    out[key] = (out[key] || 0) + 1;
-    return out;
-  }, {});
-  const overlapping = datasets.filter(item => item.coverage_for_requested_period === "OVERLAP");
-  const selectedSeries = (proxy.series || []).filter(item => Number(item.selected_observations) > 0);
-  const formulaSummary = inventory.formula_registry || {};
-  const esc = value => String(value ?? "").replace(/[&<>"']/g, c =>
-    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-  const fmt = value => value == null ? "—" : Number(value).toLocaleString(isEn ? "en-US" : "uz-UZ", {maximumFractionDigits:3});
-  const statusText = value => ({
-    "BLOCKED_NO_VERIFIED_TRAINING_MATRIX": tr("Tasdiqlangan o‘quv ma’lumotlari to‘plami mavjud emas","No verified training dataset is available"),
-    "UNVERIFIED_HEURISTIC_BLOCKED": tr("Tasdiqlanmagan evristika — hisoblash bloklangan","Unvalidated heuristic — calculation blocked"),
-    "MODELLED_PROPERTIES_ONLY_BONITET_BLOCKED": tr("SoilGrids model prognozi; bonitet balli bloklangan","SoilGrids model predictions only; bonitet score blocked"),
-    "SOURCE_MATCH_AND_22_YEAR_PARSER_VERIFIED_FOR_DESCRIPTIVE_FORCING_ONLY": tr("TSI manbasi saqlangan; 22 yillik tavsifiy qator, iqlim kalibrlashi yo‘q","TSI source preserved; descriptive 22-year series, no climate calibration"),
-    "SOURCE_FILES_PRESENT_CHRONOLOGY_AND_STANDARDIZATION_NOT_VERIFIED": tr("NOAA xom RWL fayllari bor; xronologiya va standartlashtirish tekshirilmagan","NOAA raw RWL files present; chronology and standardization unverified"),
-    "BLOCKED_LEGACY_POINTS_SOURCE_UNITS_AND_INTERPOLATION_UNVERIFIED": tr("Legacy vulqon forcing bloklangan; manba, birlik va interpolatsiya tasdiqlanmagan","Legacy volcanic forcing blocked; source, units and interpolation unverified"),
-    "EXPLORATORY_ONLY_NOT_SCIENTIFICALLY_VALIDATED": tr("Faqat tajribaviy; ilmiy tasdiqlanmagan","Exploratory only; not scientifically validated"),
-    "PENDING_TARGET_SITE_MODERN_MONITORING_AND_INDEPENDENT_VALIDATION": tr("Zamonaviy monitoring va mustaqil validatsiya kutilmoqda","Pending modern monitoring and independent validation"),
-    "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION": tr("Paleoiqlim proksisi sifatida talqin qilish mumkin","Available for palaeoclimate proxy interpretation"),
-    "OVERLAP": tr("Davr bilan qamrov mos","Period overlap"),
-    "NO_OVERLAP": tr("Tanlangan davr bilan mos emas","Outside selected period"),
-    "NOT_DOCUMENTED": tr("Qamrov hujjatlashtirilmagan","Coverage not documented"),
-    "NOT_REPORTED": tr("Ko‘rsatilmagan","Not reported")
-  })[value] || value || "—";
-
-  const summaryCards = [
-    [tr("Tanlangan davr","Selected period"), period],
-    [tr("Ro‘yxatdagi datasetlar","Registered datasets"), fmt(inventory.dataset_count ?? datasets.length)],
-    [tr("Davr bilan mos datasetlar","Datasets overlapping period"), fmt(counts.OVERLAP || 0)],
-    [tr("Tanlangan davrdagi speleotem qaydlari","Speleothem records in selected period"), fmt(proxy.requested_period_observations ?? 0)]
-  ];
-  const evidenceRows = overlapping.map(item =>
-    "<li><b>" + esc(item.dataset_id) + "</b> — " +
-    tr("qaydlar: ","records: ") + esc(item.rows ?? "—") +
-    (item.proxy_statistics ? "; " + tr("tanlangan davr qaydlari: ","selected-period records: ") +
-      esc(item.proxy_statistics.requested_period_rows_nominal ?? "—") : "") + "</li>"
-  );
-  const seriesRows = selectedSeries.map(item =>
-    "<li><b>" + esc(item.core_id) + " / " + esc(item.proxy_id) + "</b>: " +
-    esc(fmt(item.selected_observations)) + " / " + esc(fmt(item.available_observations)) +
-    " " + tr("qayd","records") + "</li>"
-  );
-  const interpretation = tr(
-    "δ18O qadimgi yog‘in suvi izotop tarkibi, namlik manbai va atmosfera sirkulyatsiyasi haqida dalil beradi. δ13C mahalliy gidroekologik sharoitlar haqida ma’lumot beradi. Bu ko‘rsatkichlar bevosita harorat (°C) yoki yog‘in miqdori (mm) emas.",
-    "δ18O provides evidence about past precipitation-water isotopic composition, moisture source and atmospheric circulation. δ13C reflects local hydroecological conditions. Neither proxy is a direct measurement of temperature (°C) or precipitation amount (mm)."
-  );
-  const synthesis = data.analysis_conclusion || {};
-  const localizedSynthesis = synthesis.conclusions?.[isEn ? "en" : "uz"] || {};
-  const synthesisText = localizedSynthesis.text || "";
-  const synthesisHtml = synthesisText ? '<p class="scientific-conclusion-prose">' + esc(synthesisText) + '</p>' : "";
-
-  const detailsDatasets = datasets.map(item => {
-    const issues = (item.known_issues || []).map(issue => "<li>" + esc(issue) + "</li>").join("");
-    return "<li><b>" + esc(item.dataset_id) + "</b> — " + esc(statusText(item.coverage_for_requested_period)) +
-      "; " + tr("holat: ","status: ") + esc(item.status || "—") +
-      "; " + tr("qatorlar: ","rows: ") + esc(item.rows ?? "—") +
-      (issues ? "<ul>" + issues + "</ul>" : "") + "</li>";
-  }).join("");
-  const formulaDetails = formulas.map(item =>
-    "<li><b>" + esc(item.id) + "</b> — " + esc(item.status) + " / " + esc(item.permission) +
-    "<br>" + esc(item.finding || "") + "</li>"
-  ).join("");
-  const technical = [
-    "ML: " + (data.ml_readiness?.status || "—"),
-    "Phase 3/4: " + (calibration.scientific_status || "—"),
-    "Bayesian: " + (calibration.uncertainty?.bayesian_hierarchical_readiness?.status || "—"),
-    "Formula registry: " + (formulaSummary.formula_count ?? formulas.length),
-    "Exploratory allowlist: " + (formulaSummary.exploratory_allowlisted_count ?? "—"),
-    "Runtime implementations: " + (formulaSummary.runtime_implemented_count ?? "—")
-  ].join("\\n");
-
-  panel.innerHTML =
-    '<section class="analysis-report">' +
-      '<h3>' + tr("Tahlil natijalari","Analysis results") + '</h3>' +
-      '<div class="kpi-row">' + summaryCards.map(([label,value]) =>
-        '<div class="kpi"><div class="k-lbl">' + esc(label) + '</div><div class="k-val">' + esc(value) + '</div></div>'
-      ).join("") + '</div>' +
-      '<h4>' + tr("Dalillar va ma’lumotlar qamrovi","Evidence and data coverage") + '</h4>' +
-      '<p>' + tr("Mos qamrov: ","Matching coverage: ") + (counts.OVERLAP || 0) +
-      ' · ' + tr("mos emas: ","no overlap: ") + (counts.NO_OVERLAP || 0) +
-      ' · ' + tr("hujjatlashtirilmagan: ","not documented: ") + (counts.NOT_DOCUMENTED || 0) + '</p>' +
-      '<ul>' + (evidenceRows.length ? evidenceRows.join("") :
-        '<li>' + tr("Tanlangan davrga mos dalil qayd etilmagan.","No matching evidence is registered for the selected period.") + '</li>') + '</ul>' +
-      '<h4>' + tr("Proksi dalillari va ularning talqini","Proxy evidence and interpretation") + '</h4>' +
-      '<p>' + esc(statusText(proxy.status)) + ' · ' + tr("Jami arxiv qaydlari: ","Total archive records: ") +
-      esc(fmt(proxy.total_source_observations)) + ' · ' + tr("mustaqil qatorlar: ","independent series: ") +
-      esc(fmt(proxy.total_core_isotope_series)) + '</p>' +
-      '<p>' + esc(interpretation) + '</p><ul>' + (seriesRows.length ? seriesRows.join("") :
-        '<li>' + tr("Tanlangan davrda mos proksi qatori yo‘q.","No matching proxy series in the selected period.") + '</li>') + '</ul>' +
-      '<h4>' + tr("Algoritm asosida tahlil va xulosa","Algorithmic analysis and conclusion") + '</h4>' +
-      '<p><b>' + esc(localizedSynthesis.status_label || "—") + '</b></p>' +
-      synthesisHtml +
-      '<p><b>' + tr("Hisoblash holati: ","Calculation status: ") + '</b>' +
-      esc(data.calculation_executed ? tr("Hisoblash bajarilgan","Calculation executed") : tr("Tavsifiy tahlil; paleoiqlim rekonstruksiyasi bajarilmagan","Descriptive analysis; no palaeoclimate reconstruction performed")) + '</p>' +
-      '<details><summary>' + tr("To‘liq dataset reyestri","Full dataset registry") + ' (' + datasets.length + ')</summary><ul>' + detailsDatasets + '</ul></details>' +
-      '<details><summary>' + tr("Formula diagnostikasi va metodik cheklovlar","Formula diagnostics and methodological limitations") + ' (' + formulas.length + ')</summary><ul>' + formulaDetails + '</ul></details>' +
-      '<details><summary>' + tr("Texnik tayyorlik holati","Technical readiness status") + '</summary><pre>' + esc(technical) + '</pre></details>' +
-    '</section>';
-  panel.style.display = "block";
+  const panel=document.getElementById("calculationReadinessPanel");if(!panel)return;
+  const inv=data.data_analysis||{},datasets=Array.isArray(inv.datasets)?inv.datasets:[],formulas=Array.isArray(data.formula_diagnostics)?data.formula_diagnostics:[];
+  const en=currentLang==="en",tr=(uz,eng)=>en?eng:uz,esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmt=v=>v==null||v===""?"—":typeof v==="number"?v.toLocaleString(en?"en-US":"uz-UZ",{maximumFractionDigits:3}):esc(v);
+  const counts=datasets.reduce((o,x)=>{const k=x.coverage_for_requested_period||"NOT_REPORTED";o[k]=(o[k]||0)+1;return o;},{});
+  const p=inv.requested_period_ce||{},period=p.start!=null&&p.end!=null?formatCalendarYear(p.start)+"–"+formatCalendarYear(p.end):"—";
+  const kinds=[["OVERLAP",tr("Davrga mos","Period overlap")],["NO_OVERLAP",tr("Mos emas","No overlap")],["NOT_DOCUMENTED",tr("Hujjatsiz","Undocumented")],["NOT_REPORTED",tr("Ko‘rsatilmagan","Not reported")]],max=Math.max(1,...kinds.map(x=>counts[x[0]]||0));
+  const bars=kinds.map((x,i)=>{const n=counts[x[0]]||0,w=Math.round(n/max*390),y=24+i*38;return '<text x="0" y="'+(y+14)+'" font-size="12" fill="#334155">'+esc(x[1])+'</text><rect x="150" y="'+y+'" width="'+w+'" height="20" rx="4" fill="#287b83"/><text x="'+(158+w)+'" y="'+(y+14)+'" font-size="12" fill="#334155">'+n+'</text>';}).join("");
+  const cov=v=>({OVERLAP:tr("Tanlangan davrga mos","Overlaps selected period"),NO_OVERLAP:tr("Davrga mos emas","Outside selected period"),NOT_DOCUMENTED:tr("Qamrov hujjatlashtirilmagan","Coverage not documented"),NOT_REPORTED:tr("Ko‘rsatilmagan","Not reported")}[v]||v||"—");
+  const rows=datasets.map(x=>'<tr><td><strong>'+esc(x.dataset_id||"—")+'</strong><br><small>'+esc(x.path||"")+'</small></td><td>'+esc(x.source||x.provenance_class||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+fmt(x.rows)+'</td><td>'+esc(cov(x.coverage_for_requested_period))+'</td><td>'+esc((x.known_issues||[]).join("; ")||"—")+'</td></tr>').join("");
+  const fr=formulas.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.symbol||x.name||"—")+'</td><td>'+esc(x.units||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(x.permission||"—")+'</td><td>'+esc(x.finding||"—")+'</td></tr>').join("");
+  const syn=data.analysis_conclusion||{},loc=syn.conclusions&&syn.conclusions[en?"en":"uz"]||{},cal=data.calibration_validation||{};
+  panel.innerHTML='<section class="analysis-report"><h3>'+tr("Ma’lumotlar tahlili — ilmiy natijalar hisoboti","Data analysis — scientific results report")+'</h3><p><strong>'+tr("Natija turi:","Result type:")+'</strong> '+tr("Tavsifiy ma’lumotlar tahlili; iqlim rekonstruksiyasi bajarilmadi.","Descriptive data analysis; no climate reconstruction was performed.")+'</p>'+
+    '<div class="kpi-row">'+[[tr("Tanlangan davr","Selected period"),period],[tr("Reyestrdagi datasetlar","Registered datasets"),fmt(inv.dataset_count??datasets.length)],[tr("Davrga mos datasetlar","Datasets overlapping period"),fmt(counts.OVERLAP||0)],[tr("Qamrovi hujjatsiz","Coverage undocumented"),fmt(counts.NOT_DOCUMENTED||0)]].map(x=>'<div class="kpi"><div class="k-lbl">'+esc(x[0])+'</div><div class="k-val">'+esc(x[1])+'</div></div>').join("")+'</div>'+
+    '<div class="chart-box"><div class="chart-title">'+tr("Tanlangan davr bo‘yicha dataset qamrovi","Dataset coverage for selected period")+'</div><svg viewBox="0 0 620 190" role="img" aria-label="'+esc(tr("Dataset qamrovi taqsimoti","Dataset coverage distribution"))+'" style="width:100%;height:auto;max-width:680px"><line x1="150" y1="12" x2="150" y2="170" stroke="#cbd5e1"/>'+bars+'</svg><small style="color:#64748b">'+tr("Grafik qamrov holatini ko‘rsatadi, iqlim qiymatlarini emas.","This chart shows coverage status, not climate values.")+'</small></div>'+
+    '<h4>'+tr("Datasetlar jadvali","Dataset inventory table")+'</h4><div style="overflow-x:auto"><table><thead><tr><th>Dataset / '+tr("fayl","file")+'</th><th>'+tr("Manba / provenance","Source / provenance")+'</th><th>'+tr("Holat","Status")+'</th><th>'+tr("Qatorlar","Rows")+'</th><th>'+tr("Davr qamrovi","Period coverage")+'</th><th>'+tr("Ma’lum cheklovlar","Known limitations")+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div>'+
+    '<h4>'+tr("Ilmiy talqin va xulosa","Scientific interpretation and conclusion")+'</h4><p><strong>'+esc(loc.status_label||syn.status||"—")+'</strong></p><p class="scientific-conclusion-prose">'+esc(loc.text||tr("Mavjud dalillar faqat tanlangan davr bo‘yicha tavsifiy tahlilni qo‘llab-quvvatlaydi.","Available evidence supports descriptive analysis only for the selected period."))+'</p>'+
+    '<p>'+tr("Ilmiy kalibrlangan transfer modellari:","Scientifically calibrated transfer models:")+' <strong>'+fmt(cal.scientifically_calibrated_models??0)+'</strong>. '+tr("Shu sababli hisobot qadimgi harorat yoki yog‘in qiymatlarini bermaydi.","Therefore this report does not provide numerical past temperature or precipitation estimates.")+'</p>'+
+    '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>'+tr("Metod","Method")+'</th><th>'+tr("Birlik","Units")+'</th><th>'+tr("Maqom","Status")+'</th><th>'+tr("Ruxsat","Permission")+'</th><th>'+tr("Ilmiy izoh","Scientific note")+'</th></tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
+    '<details><summary>'+tr("Texnik tayyorlik va validatsiya holati","Technical readiness and validation status")+'</summary><p>ML: '+esc(data.ml_readiness?.status||"—")+' · Bayesian: '+esc(cal.uncertainty?.bayesian_hierarchical_readiness?.status||"—")+'</p><p>'+tr("Hisoblash bajarilgan:","Calculation executed:")+' '+String(!!data.calculation_executed)+' · '+tr("Ilmiy rekonstruksiya:","Scientific reconstruction:")+' '+String(!!data.scientific_reconstruction)+'</p></details>'+
+    '<p class="scientific-note">'+tr("G‘or izotop arxivi ushbu yodgorlik tahliliga avtomatik qo‘shilmaydi. Uni alohida “Proksi dalillari” bo‘limida yadro, proksi turi va xronologiyasi bilan ko‘ring.","The cave-isotope archive is not automatically mixed into this site analysis. Review it separately in the Proxy Evidence section by core, proxy type and chronology.")+'</p></section>';
+  panel.style.display="block";
 }
 function renderOasisEvidenceReport(data) {
-  const area = document.getElementById("oasisEvidenceResultArea");
-  const output = document.getElementById("oasisEvidenceOutput");
-  const isEn = currentLang === "en";
-  const tr = (uz, en) => isEn ? en : uz;
-  const period = data.requested_period_ce || {};
-  const periodLabel = period.start != null && period.end != null
-    ? formatCalendarYear(period.start) + "–" + formatCalendarYear(period.end) : "—";
-  const statusLabels = {
-    EVIDENCE_INVENTORY_ONLY: tr("Dalillar mavjudligi reyestri", "Evidence availability inventory"),
-    NOT_SCIENTIFICALLY_VALIDATED: tr("Ilmiy validatsiya yakunlanmagan", "Not scientifically validated"),
-    unresolved: tr("Aniqlanmagan", "Unresolved"),
-    candidate: tr("Nomzod", "Candidate"),
-    confirmed_with_citation: tr("Manba bilan tasdiqlangan", "Confirmed with citation"),
-    coarse_candidate_screening_only: tr("Faqat dastlabki hududiy saralash", "Coarse candidate screening only"),
-    not_yet_fixed: tr("Tarixiy davr chegarasi belgilanmagan", "Historical period scope not fixed"),
-    partially_documented_text_only: tr("Faqat matnli dalillar qisman hujjatlashtirilgan", "Partially documented text evidence"),
-    missing_authoritative_polygons: tr("Tasdiqlangan tarixiy poligonlar mavjud emas", "No authoritative historical polygons"),
-    inventory_required: tr("Ma’lumotlar inventarizatsiyasi talab qilinadi", "Evidence inventory required"),
-    no_regionally_validated_common_proxy_series: tr("Hududiy tasdiqlangan umumiy proksi qatorlari yo‘q", "No regionally validated common proxy series"),
-    not_established: tr("Aniqlanmagan", "Not established"),
-    NOT_ESTABLISHED: tr("Hududiy bog‘liqlik aniqlanmagan", "Regional assignment not established"),
-    UNRESOLVED_CANDIDATE_ONLY: tr("Faqat nomzod; hududiy mansublik tasdiqlanmagan", "Candidate only; regional membership unconfirmed"),
-    BLOCKED_UNTIL_REGIONALLY_ASSIGNED_EVIDENCE_EXISTS: tr("Hududiy biriktirilgan dalillar bo‘lmaguncha bloklangan", "Blocked until regionally assigned evidence exists"),
-    historical_geography: tr("Tarixiy geografiya", "Historical geography"),
-    gis_geometry: tr("GIS geometriyasi", "GIS geometry"),
-    site_membership: tr("Yodgorliklarning hududiy mansubligi", "Site membership"),
-    climate_hydrology_soil: tr("Iqlim, gidrologiya va tuproq", "Climate, hydrology and soil"),
-    proxy_and_chronology: tr("Proksilar va xronologiya", "Proxies and chronology"),
-    common_time_window: tr("Umumiy vaqt oralig‘i", "Common time window"),
-    OVERLAPS_REQUESTED_CE_PERIOD: tr("Tanlangan davr bilan kesishadi", "Overlaps selected period"),
-    REPORTED_YEAR_WITHIN_REQUESTED_CE_PERIOD: tr("Manbada ko‘rsatilgan yil tanlangan davr ichida", "Reported year falls within selected period"),
-    OUTSIDE_REQUESTED_CE_PERIOD: tr("Tanlangan davrdan tashqarida", "Outside selected period"),
-    PERIOD_UNRESOLVED: tr("Davrni aniqlash uchun ma’lumot yetarli emas", "Insufficient information to determine period"),
-    lead_requires_full_text_and_map_review: tr("To‘liq matn va xarita tekshiruvi talab qilinadi", "Full text and map review required"),
-    abstract_reviewed_full_text_and_maps_required: tr("Annotatsiya ko‘rilgan; to‘liq matn va xaritalar kerak", "Abstract reviewed; full text and maps required"),
-    abstract_reviewed_full_text_and_geospatial_outputs_required: tr("Annotatsiya ko‘rilgan; to‘liq matn va geofazoviy natijalar kerak", "Abstract reviewed; full text and geospatial outputs required"),
-    chapter_source_lead: tr("Bob bo‘yicha manba topilmasi; tekshiruv talab qilinadi", "Chapter source lead; review required"),
-    candidate_dataset_not_yet_extracted_for_oasis_polygons: tr("Nomzod ma’lumot; voha poligonlari uchun hali ajratilmagan", "Candidate dataset; not yet extracted for oasis polygons"),
-    candidate_dataset_requires_period_and_land_use_caveat: tr("Nomzod ma’lumot; davr va yer foydalanish cheklovi bor", "Candidate dataset; period and land-use caveat required"),
-    candidate_modern_hydrography_not_historical_channel_evidence: tr("Zamonaviy gidrografiya; tarixiy o‘zan dalili emas", "Modern hydrography; not evidence of historical channels")
-  };
-  const label = value => {
-    if (value == null || value === "") return tr("Ma’lumot berilmagan", "Not reported");
-    return statusLabels[value] || String(value).replace(/_/g, " ").toLowerCase();
-  };
-  const lines = [
-    tr("HUDUDIY DALILLAR TAHLILI", "REGIONAL EVIDENCE ANALYSIS"),
-    tr("Tanlangan davr: ", "Selected period: ") + periodLabel,
-    tr("Holat: ", "Status: ") + label(data.status),
-    tr("Ilmiy maqom: ", "Scientific status: ") + label(data.scientific_status),
-    "",
-    tr("QISQA XULOSA", "EXECUTIVE CONCLUSION"),
-    data.comparison_allowed
-      ? tr("Hududiy taqqoslashga ruxsat berilgan. Tafsilotlar va cheklovlar quyida keltirilgan.",
-          "Regional comparison is permitted. Details and limitations are listed below.")
-      : tr("Hozircha vohalar o‘rtasida sonli iqlim taqqoslash yoki reyting berish mumkin emas. Tarixiy chegaralar, yodgorliklarning hududiy mansubligi, hududga tegishli proksi ma’lumotlari va umumiy vaqt oralig‘i yetarlicha tasdiqlanmagan.",
-          "A numerical climate comparison or ranking between oasis units is not currently supported. Historical boundaries, site membership, regionally representative proxy data and a common time window are not sufficiently established."),
-    tr("Bu hisobot dalillar va ma’lumotlar tayyorligini tavsiflaydi; u paleoiqlim rekonstruksiyasi emas.",
-       "This report describes evidence and data readiness; it is not a paleoclimate reconstruction."),
-    "",
-    tr("HUDUDIY BIRLIKLAR", "REGIONAL UNITS")
-  ];
-  const oasisSynthesis = data.analysis_conclusion?.conclusions?.[isEn ? "en" : "uz"];
-  if (oasisSynthesis) {
-    lines.push("", tr("ILMIY TAHLIL VA XULOSA", "SCIENTIFIC ANALYSIS AND CONCLUSION"));
-    lines.push(oasisSynthesis.status_label || "");
-    if (oasisSynthesis.text) lines.push(oasisSynthesis.text);
-  }
-  for (const unit of (data.comparison_units || [])) {
-    const name = isEn ? (unit.name?.en || unit.id) : (unit.name?.uz || unit.id);
-    const candidates = unit.site_candidates || [];
-    const groups = unit.evidence_groups || [];
-    lines.push("", "• " + name);
-    lines.push("  " + tr("Hududiy mansublik: ", "Site membership: ") + label(unit.site_membership_status));
-    lines.push("  " + tr("Tarixiy davr: ", "Historical period: ") + label(unit.historical_period_scope));
-    lines.push("  " + tr("Chegara/geometriya: ", "Boundary/geometry: ") + label(unit.geometry_status));
-    lines.push("  " + tr("Tasdiqlangan poligon: ", "Confirmed polygon: ") + (unit.confirmed_polygon_available ? tr("mavjud", "available") : tr("mavjud emas", "not available")));
-    lines.push("  " + tr("Nomzod yodgorliklar soni: ", "Candidate sites: ") + candidates.length);
-    for (const site of candidates) {
-      lines.push("    – " + site.name + " (" + site.site_id + "): " + label(site.membership_status));
-    }
-    lines.push("  " + tr("Dalil yo‘nalishlari:", "Evidence categories:"));
-    for (const group of groups) lines.push("    – " + label(group.id) + ": " + label(group.status));
-    for (const note of (unit.notes || [])) lines.push("  " + tr("Izoh: ", "Note: ") + note);
-  }
-  const counts = data.regional_evidence_period_counts || {};
-  lines.push("", tr("TANLANGAN DAVRGA OID MANBALAR", "SOURCES RELEVANT TO THE SELECTED PERIOD"));
-  lines.push(tr("Davrga mos manbalar: ", "Period-matched sources: ") + (counts.matched ?? 0));
-  lines.push(tr("Tanlangan davrdan tashqarida: ", "Outside selected period: ") + (counts.outside ?? 0));
-  lines.push(tr("Davri aniqlanmagan: ", "Period unresolved: ") + (counts.period_unresolved ?? 0));
-  for (const source of (data.regional_evidence_records || [])) {
-    lines.push("• " + source.id + " — " + label(source.selected_period_status) + " — " + (source.citation || ""));
-  }
-  if ((data.regional_evidence_outside_requested_period || []).length) {
-    lines.push("", tr("TANLANGAN DAVRDAN TASHQARI MANBALAR", "SOURCES OUTSIDE THE SELECTED PERIOD"));
-    for (const source of data.regional_evidence_outside_requested_period) lines.push("• " + source.id + " — " + label(source.selected_period_status));
-  }
-  if ((data.regional_evidence_period_unresolved || []).length) {
-    lines.push("", tr("DAVRI ANIQLANMAGAN MANBALAR", "SOURCES WITH UNRESOLVED DATES"));
-    for (const source of data.regional_evidence_period_unresolved) lines.push("• " + source.id + " — " + label(source.selected_period_status) + " — " + (source.study_period || tr("davr ko‘rsatilmagan", "period not reported")));
-  }
-  const unassigned = (data.dataset_evidence || []).filter(item => !item.region_assignment || item.region_assignment === "NOT_ESTABLISHED");
-  lines.push("", tr("MA’LUMOTLAR QAMROVI", "DATA COVERAGE"));
-  lines.push(tr("Reyestrdagi ma’lumotlar to‘plami: ", "Registered datasets: ") + (data.dataset_evidence || []).length);
-  lines.push(tr("Hududga ishonchli biriktirilmagan: ", "Without an established regional assignment: ") + unassigned.length);
-  lines.push(tr("Hududiy biriktirish koordinata yoki taxminiy chegaraga qarab avtomatik bajarilmaydi.",
-    "Regional assignment is not inferred automatically from coordinates or approximate boundaries."));
-  lines.push("", tr("ILMIY CHEKLOVLAR", "SCIENTIFIC LIMITATIONS"));
-  lines.push("• " + tr("Tarixiy voha chegaralari davrga xos birlamchi manba va tekshirilgan xarita bilan asoslanishi kerak.",
-    "Historical oasis boundaries require period-specific primary sources and reviewed maps."));
-  lines.push("• " + tr("Har bir yodgorlikning vohaga mansubligi alohida manba va xronologiya bilan tasdiqlanishi kerak.",
-    "Each site's oasis membership must be supported by its own source and chronology."));
-  lines.push("• " + tr("Turli proksi turlari va hududlar tasdiqlangan kalibrlashsiz yagona iqlim ko‘rsatkichiga birlashtirilmaydi.",
-    "Different proxy types and regions must not be combined into one climate indicator without validated calibration."));
-  lines.push("• " + tr("Yetishmayotgan qiymatlar noma’lum deb saqlanadi; nol yoki taxminiy qiymat bilan almashtirilmaydi.",
-    "Missing values remain unknown; they are not replaced with zero or guessed values."));
-  lines.push("", tr("TEXNIK VA MANBA REYESTRI", "TECHNICAL AND SOURCE REGISTER"));
-  lines.push(tr("Manbalar katalogi: ", "Source catalogue: ") + (data.source_catalog || []).length);
-  for (const source of (data.source_catalog || [])) {
-    lines.push("• " + source.source_id + " | " + source.title + " | " + (source.year || "—") + " | " + label(source.review_status) + " | " + (source.url || source.doi || ""));
-  }
-  lines.push("", tr("Tizim sababi: ", "System rationale: ") + (data.reason || "—"));
-  lines.push(tr("Eski model natijalari ishlatilgan: ", "Legacy model outputs used: ") + (data.legacy_model_outputs_used ? tr("ha", "yes") : tr("yo‘q", "no")));
-  output.textContent = lines.join("\\n");
-  area.style.display = "block";
+  const area=document.getElementById("oasisEvidenceResultArea"),output=document.getElementById("oasisEvidenceOutput");if(!area||!output)return;
+  const en=currentLang==="en",tr=(uz,eng)=>en?eng:uz,esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const label=v=>v==null||v===""?tr("Ko‘rsatilmagan","Not reported"):String(v).replace(/_/g," ").toLowerCase();
+  const units=data.comparison_units||[],matched=data.regional_evidence_records||[],outside=data.regional_evidence_outside_requested_period||[],unresolved=data.regional_evidence_period_unresolved||[],datasets=data.dataset_evidence||[],catalog=data.source_catalog||[],maps=data.historical_map_catalog||[];
+  const unassigned=datasets.filter(x=>!x.region_assignment||x.region_assignment==="NOT_ESTABLISHED").length,p=data.requested_period_ce||{},period=p.start!=null&&p.end!=null?formatCalendarYear(p.start)+"–"+formatCalendarYear(p.end):"—";
+  const unitRows=units.map(u=>{const name=en?(u.name?.en||u.id):(u.name?.uz||u.id),groups=u.evidence_groups||[],confirmed=groups.filter(g=>["VERIFIED","CONFIRMED"].includes(String(g.status||"").toUpperCase())).length;return '<tr><td><strong>'+esc(name)+'</strong><br><small>'+esc(u.id)+'</small></td><td>'+esc(label(u.site_membership_status))+'</td><td>'+esc(label(u.geometry_status))+'</td><td>'+(u.confirmed_polygon_available?tr("Ha","Yes"):tr("Yo‘q","No"))+'</td><td>'+(u.site_candidates||[]).length+'</td><td>'+confirmed+' / '+groups.length+'</td></tr>';}).join("");
+  const sourceRows=matched.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.study_period||"—")+'</td><td>'+esc(label(x.selected_period_status))+'</td><td>'+esc(x.citation||"—")+'</td></tr>').join("");
+  const datasetRows=datasets.map(x=>'<tr><td>'+esc(x.dataset_id)+'</td><td>'+esc(x.provenance_class||"—")+'</td><td>'+esc(label(x.coverage_for_requested_period))+'</td><td>'+esc(x.region_assignment||"NOT_ESTABLISHED")+'</td></tr>').join("");
+  const catalogRows=catalog.map(x=>{const url=x.url||x.doi||"",safe=/^https?:\/\//i.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(url)+'</a>':esc(url||"—");return '<tr><td>'+esc(x.source_id||"—")+'</td><td>'+esc(x.title||"—")+'</td><td>'+esc(x.year||"—")+'</td><td>'+esc(label(x.review_status))+'</td><td>'+safe+'</td></tr>';}).join("");
+  const outsideRows=outside.map(x=>'<li>'+esc(x.id)+' — '+esc(x.study_period||"—")+' — '+esc(label(x.selected_period_status))+'</li>').join("");
+  const unresolvedRows=unresolved.map(x=>'<li>'+esc(x.id)+' — '+esc(x.study_period||tr("davr ko‘rsatilmagan","period not reported"))+'</li>').join("");
+  const mapRows=maps.map(x=>'<tr><td>'+esc(x.map_id||x.id||"—")+'</td><td>'+esc(x.title||"—")+'</td><td>'+esc(x.year||"—")+'</td><td>'+esc(label(x.review_status||x.status))+'</td><td>'+esc(x.url||x.doi||"—")+'</td></tr>').join("");
+  output.innerHTML='<section class="analysis-report"><h3>'+tr("Vohalararo dalillar taqqoslanishi","Cross-oasis evidence comparison")+'</h3><p><strong>'+tr("Tanlangan davr:","Selected period:")+'</strong> '+esc(period)+' · <strong>'+tr("Ilmiy maqom:","Scientific status:")+'</strong> '+esc(label(data.scientific_status))+'</p>'+
+    '<div class="kpi-row">'+[[tr("Hududiy birliklar","Regional units"),units.length],[tr("Davrga mos manbalar","Period-matched sources"),matched.length],[tr("Davri aniqlanmagan","Unresolved dates"),unresolved.length],[tr("Hududga biriktirilmagan datasetlar","Unassigned datasets"),unassigned]].map(x=>'<div class="kpi"><div class="k-lbl">'+esc(x[0])+'</div><div class="k-val">'+x[1]+'</div></div>').join("")+'</div>'+
+    '<div class="chart-box"><strong>'+tr("Taqqoslash maqomi","Comparison status")+'</strong><p>'+(data.comparison_allowed?tr("Hududiy taqqoslashga ruxsat berilgan.","Regional comparison is permitted."):tr("Sonli iqlim reytingi bloklangan. Jadval faqat geografik va daliliy tayyorlikni taqqoslaydi.","Numerical climate ranking is blocked. The table compares geographic and evidence readiness only."))+'</p><p>'+esc(data.reason||"—")+'</p></div>'+
+    '<h4>'+tr("Hududlar bo‘yicha tayyorlik matritsasi","Regional readiness matrix")+'</h4><div style="overflow-x:auto"><table><thead><tr><th>'+tr("Hudud","Region")+'</th><th>'+tr("Yodgorlik mansubligi","Site membership")+'</th><th>'+tr("Geometriya","Geometry")+'</th><th>'+tr("Poligon","Polygon")+'</th><th>'+tr("Nomzod yodgorliklar","Candidate sites")+'</th><th>'+tr("Tasdiqlangan dalil guruhlari","Confirmed evidence groups")+'</th></tr></thead><tbody>'+(unitRows||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div>'+
+    '<h4>'+tr("Tanlangan davrga mos manbalar","Sources matching selected period")+'</h4><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>'+tr("Tadqiqot davri","Study period")+'</th><th>'+tr("Davr holati","Period status")+'</th><th>'+tr("Iqtibos","Citation")+'</th></tr></thead><tbody>'+(sourceRows||'<tr><td colspan="4">'+tr("Mos manba qayd etilmagan.","No matching sources registered.")+'</td></tr>')+'</tbody></table></div>'+
+    '<p>'+tr("Davrdan tashqaridagi manbalar:","Sources outside period:")+' '+outside.length+' · '+tr("davri aniqlanmagan:","unresolved dates:")+' '+unresolved.length+'</p>'+
+    '<details><summary>'+tr("Davrdan tashqari va sanasi aniqlanmagan manbalar","Out-of-period and undated sources")+'</summary><h5>'+tr("Tanlangan davrdan tashqari","Outside selected period")+'</h5><ul>'+(outsideRows||'<li>—</li>')+'</ul><h5>'+tr("Davri aniqlanmagan","Unresolved dates")+'</h5><ul>'+(unresolvedRows||'<li>—</li>')+'</ul></details>'+
+    '<details><summary>'+tr("Datasetlarning hududiy biriktirilishi","Regional assignment of datasets")+' ('+datasets.length+')</summary><div style="overflow-x:auto"><table><thead><tr><th>Dataset</th><th>Provenance</th><th>'+tr("Davr qamrovi","Period coverage")+'</th><th>'+tr("Hududiy biriktirish","Regional assignment")+'</th></tr></thead><tbody>'+(datasetRows||'<tr><td colspan="4">—</td></tr>')+'</tbody></table></div></details>'+
+    '<details><summary>'+tr("Manbalar katalogi va havolalar","Source catalogue and links")+' ('+catalog.length+')</summary><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>'+tr("Manba","Source")+'</th><th>'+tr("Yil","Year")+'</th><th>'+tr("Ko‘rib chiqish holati","Review status")+'</th><th>URL / DOI</th></tr></thead><tbody>'+(catalogRows||'<tr><td colspan="5">—</td></tr>')+'</tbody></table></div></details>'+
+    '<details><summary>'+tr("Tarixiy xaritalar katalogi","Historical map catalogue")+' ('+maps.length+')</summary><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>'+tr("Xarita","Map")+'</th><th>'+tr("Yil","Year")+'</th><th>'+tr("Holat","Status")+'</th><th>URL / DOI</th></tr></thead><tbody>'+(mapRows||'<tr><td colspan="5">—</td></tr>')+'</tbody></table></div></details>'+
+    '<p class="scientific-note">'+tr("Nomzod yodgorliklar tasdiqlangan hududiy mansublik sifatida talqin qilinmaydi. Turli proksi qatorlari kalibrlashsiz birlashtirilmaydi; koordinata yoki taxminiy chegara asosida sonli voha reytingi tuzilmaydi.","Candidate sites are not treated as confirmed regional assignments. Proxy series are not combined without calibration, and no numerical oasis ranking is inferred from coordinates or approximate boundaries.")+'</p></section>';
+  area.style.display="block";
 }
 async function runExploratoryCalculation() {
   const button = document.querySelector("#exploratoryControls button");
@@ -3729,41 +3538,28 @@ function speleothemPeriodQuery() {
 }
 
 function renderSpeleothemProxySummary(data) {
-  const target = document.getElementById("speleothemProxySummary");
-  if (!target) return;
-  data = data && typeof data === "object" ? data : {};
-  const series = Array.isArray(data.series) ? data.series : [];
-  const coverage = data.archive_coverage_ce_envelope || null;
-  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;", [String.fromCharCode(34)]:"&quot;", "'":"&#39;"
-  })[char]);
-  const period = data.requested_period_ce
-    ? formatCalendarYear(data.requested_period_ce.start) + "–" + formatCalendarYear(data.requested_period_ce.end)
-    : "barcha mavjud nashr qilingan davrlar";
-  const number = value => value == null ? "—" : Number(value).toLocaleString(undefined, {maximumFractionDigits:3});
-  const rows = series.map(item => `<tr>
-    <td>${escapeHtml(item.site_id)}</td>
-    <td>${escapeHtml(item.core_id)}</td>
-    <td>${escapeHtml(item.proxy_id)}</td>
-    <td style="text-align:right">${number(item.selected_observations)} / ${number(item.available_observations)}</td>
-    <td>${escapeHtml(formatCalendarYear(item.available_period_ce.start) + "–" + formatCalendarYear(item.available_period_ce.end))}</td>
-    <td>${item.selected_period_ce ? escapeHtml(formatCalendarYear(item.selected_period_ce.start) + "–" + formatCalendarYear(item.selected_period_ce.end)) : "—"}</td>
-    <td>${item.mean_value == null ? "—" : number(item.mean_value) + " " + escapeHtml(item.measurement_unit)}</td>
-    <td>${item.population_sd == null ? "—" : number(item.population_sd)}</td>
-    <td>${item.minimum_value == null ? "—" : number(item.minimum_value) + " … " + number(item.maximum_value)}</td>
-  </tr>`).join("");
-  target.innerHTML = `
-    <p><strong>Tanlangan qamrov:</strong> ${escapeHtml(period)} · <strong>qatorlar:</strong> ${number(data.requested_period_observations)} / ${number(data.total_source_observations)} · <strong>mustaqil qatorlar:</strong> ${number(data.total_core_isotope_series)}</p>
-    <p><strong>Arxiv qamrovi:</strong> ${coverage && coverage.start != null && coverage.end != null ? formatCalendarYear(coverage.start) + "–" + formatCalendarYear(coverage.end) : "manbada ko‘rsatilmagan"} (umumiy tashqi chegaralar; uzluksiz qamrovni anglatmaydi).</p>
-    <p>${escapeHtml(data.interpretation_note || "Har bir proksi qatori alohida saqlanadi; iqlim o‘zgaruvchilariga transfer-kalibrlash mavjud emas.")} Transfer-kalibrlangan modellar: <strong>${number(data.scientifically_calibrated_transfer_functions)}</strong>.</p>
-    <table style="width:100%;border-collapse:collapse;font-size:11px;">
-      <thead><tr style="text-align:left;border-bottom:1px solid #cbd5e1;">
-        <th>G‘or</th><th>Yadro</th><th>Proksi</th><th style="text-align:right">Tanlangan / jami</th><th>Mavjud qamrov</th><th>Tanlangan qamrov</th><th>O‘rtacha</th><th>SD</th><th>Min–max</th>
-      </tr></thead><tbody>${rows}</tbody>
-    </table>
-    <p style="color:#64748b;margin-top:8px;">Statistikalar har bir yadro–izotop qatori ichida alohida hisoblangan. Qatorlar birlashtirilmagan; natijalar harorat yoki yog‘in miqdori emas.</p>`;
+  const target=document.getElementById("speleothemProxySummary");if(!target)return;data=data&&typeof data==="object"?data:{};
+  const series=Array.isArray(data.series)?data.series:[],records=Array.isArray(data.records)?data.records:[],en=currentLang==="en",tr=(uz,eng)=>en?eng:uz;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num=v=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString(en?"en-US":"uz-UZ",{maximumFractionDigits:3});
+  const coverage=data.archive_coverage_ce_envelope||null,period=data.requested_period_ce?formatCalendarYear(data.requested_period_ce.start)+"–"+formatCalendarYear(data.requested_period_ce.end):tr("barcha nashr qilingan davrlar","all published periods");
+  const grouped=new Map();
+  records.forEach(r=>{const k=[r.site_id,r.core_id,r.proxy_id].join("|"),v=Number(r.measurement_value),y=Number(r.year_astronomical??r.year_CE);if(!Number.isFinite(v)||!Number.isFinite(y))return;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push({v,y,unit:r.measurement_unit});});
+  const charts=Array.from(grouped.entries()).sort((a,b)=>b[1].length-a[1].length).slice(0,6).map(([key,pts])=>{
+    pts.sort((a,b)=>a.y-b.y);const vals=pts.map(p=>p.v),lo=Math.min(...vals),hi=Math.max(...vals),yr0=pts[0].y,yr1=pts[pts.length-1].y,ys=hi-lo||1,xs=yr1-yr0||1;
+    const poly=pts.map(p=>(40+(p.y-yr0)/xs*560).toFixed(1)+","+(170-(p.v-lo)/ys*135).toFixed(1)).join(" ");
+    const bins=8,counts=new Array(bins).fill(0);vals.forEach(v=>counts[hi===lo?0:Math.min(bins-1,Math.floor((v-lo)/(hi-lo)*bins))]++);
+    const maxBin=Math.max(1,...counts),bars=counts.map((n,i)=>'<rect x="'+(12+i*34)+'" y="'+(104-Math.round(n/maxBin*86))+'" width="25" height="'+Math.round(n/maxBin*86)+'" rx="2" fill="#b77937"><title>'+n+'</title></rect>').join("");
+    const name=key.split("|").join(" / ");
+    return '<div class="chart-box"><div class="chart-title">'+esc(name)+' · n='+pts.length+'</div><div style="font-size:11px;color:#64748b">'+tr("Sanasi ko‘rsatilgan manba kuzatuvlari","Dated source observations")+'</div><svg viewBox="0 0 620 205" role="img" aria-label="'+esc(name)+'" style="width:100%;height:auto"><line x1="40" y1="170" x2="600" y2="170" stroke="#94a3b8"/><line x1="40" y1="25" x2="40" y2="170" stroke="#94a3b8"/><polyline points="'+poly+'" fill="none" stroke="#1d6f86" stroke-width="2.4"/><text x="40" y="190" font-size="11" fill="#475569">'+yr0.toFixed(0)+'</text><text x="600" y="190" text-anchor="end" font-size="11" fill="#475569">'+yr1.toFixed(0)+'</text><text x="8" y="22" font-size="10" fill="#475569">'+esc(pts[0].unit||"")+'</text></svg><div style="font-size:11px;color:#64748b">'+tr("Kuzatilgan qiymatlar gistogrammasi (8 interval)","Observed-value histogram (8 bins)")+'</div><svg viewBox="0 0 300 116" role="img" aria-label="Proxy value histogram" style="width:100%;height:auto"><line x1="8" y1="104" x2="292" y2="104" stroke="#94a3b8"/>'+bars+'<text x="8" y="114" font-size="9" fill="#64748b">'+num(lo)+'</text><text x="292" y="114" text-anchor="end" font-size="9" fill="#64748b">'+num(hi)+'</text></svg></div>';
+  }).join("");
+  const rows=series.map(x=>'<tr><td>'+esc(x.site_id)+'</td><td>'+esc(x.core_id)+'</td><td>'+esc(x.proxy_id)+'</td><td>'+num(x.selected_observations)+' / '+num(x.available_observations)+'</td><td>'+esc(formatCalendarYear(x.available_period_ce.start)+"–"+formatCalendarYear(x.available_period_ce.end))+'</td><td>'+(x.selected_period_ce?esc(formatCalendarYear(x.selected_period_ce.start)+"–"+formatCalendarYear(x.selected_period_ce.end)):"—")+'</td><td>'+(x.mean_value==null?"—":num(x.mean_value)+" "+esc(x.measurement_unit))+'</td><td>'+num(x.population_sd)+'</td><td>'+(x.minimum_value==null?"—":num(x.minimum_value)+" … "+num(x.maximum_value))+'</td></tr>').join("");
+  target.innerHTML='<p><strong>'+tr("Tanlangan davr: ","Selected period: ")+'</strong>'+esc(period)+' · <strong>'+tr("Qaydlar: ","Observations: ")+'</strong>'+num(data.requested_period_observations)+' / '+num(data.total_source_observations)+' · <strong>'+tr("Mustaqil qatorlar: ","Independent series: ")+'</strong>'+num(data.total_core_isotope_series)+'</p>'+
+    '<p><strong>'+tr("Arxiv qamrovi: ","Archive coverage: ")+'</strong>'+(coverage?formatCalendarYear(coverage.start)+"–"+formatCalendarYear(coverage.end):"—")+' ('+tr("umumiy tashqi chegara; uzluksiz qamrov emas","union envelope, not continuous coverage")+'). '+tr("Kalibrlangan transfer modellari: ","Calibrated transfer models: ")+'<strong>'+num(data.scientifically_calibrated_transfer_functions)+'</strong>.</p>'+
+    '<h4>'+tr("Kuzatuv qatorlari grafiklari va gistogrammalar","Observed-series charts and histograms")+'</h4>'+(charts||'<p class="scientific-note">'+tr("Grafik uchun sanasi va sonli qiymati bor qayd topilmadi; qiymatlar taxmin qilinmadi.","No dated numeric observations are available to plot; no values were inferred.")+'</p>')+
+    '<h4>'+tr("Proksi qatorlari statistik jadvali","Proxy-series statistics table")+'</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th>'+tr("G‘or","Site")+'</th><th>'+tr("Yadro","Core")+'</th><th>'+tr("Proksi","Proxy")+'</th><th>'+tr("Tanlangan / jami","Selected / total")+'</th><th>'+tr("Mavjud davr","Available period")+'</th><th>'+tr("Tanlangan davr","Selected period")+'</th><th>'+tr("O‘rtacha","Mean")+'</th><th>SD</th><th>Min–max</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p style="color:#64748b;margin-top:8px">'+tr("Har bir yadro–proksi qatori alohida hisoblangan. O‘lchovlar harorat yoki yog‘in bahosi emas; grafiklar faqat manba kuzatuvlaridan tuzilgan.","Each core–proxy series is summarized independently. These measurements are not temperature or precipitation estimates; plots use source observations only.")+'</p>';
 }
-
 async function analyzeSpeleothemProxyEvidence() {
   const button = document.getElementById("speleothemAnalyzeBtn");
   const target = document.getElementById("speleothemProxySummary");
@@ -3843,7 +3639,6 @@ async function runAll() {
     const resp = await fetch("/api/data_analysis?" + q.toString(), {cache:"no-store"});
     const data = await readApiJson(resp);
     renderDataAnalysisReport(data);
-    renderSpeleothemProxySummary(data.speleothem_proxy_evidence || {});
   } catch (error) {
     errorBox.textContent = (currentLang === "en" ? "Data analysis unavailable: " : "Ma’lumotlar tahlili mavjud emas: ") + friendlyServiceError(error, currentLang === "en");
     errorBox.style.display = "block";
@@ -3994,117 +3789,31 @@ function renderScientificAuditTable(host, columns, rows) {
 }
 
 async function runScientificStatusAudit() {
-  const button = document.getElementById("scientificStatusAuditBtn");
-  const area = document.getElementById("scientificStatusAuditArea");
-  const summary = document.getElementById("scientificStatusAuditSummary");
-  if (!button || !area || !summary) return;
-  button.disabled = true;
-  button.textContent = "Audit bajarilmoqda...";
-  try {
-    const response = await fetch("/api/scientific_status_audit", {cache:"no-store"});
-    const data = await readApiJson(response);
-    const ds = data.dataset_summary || {};
-    const fs = data.formula_summary || {};
-    const rs = data.runtime_summary || {};
-    const phase1 = data.phase1_data_audit || {};
-    summary.textContent =
-      "Datasetlar: " + ds.registered_count + " | Hududga tasdiqlangan bog‘lanish: " +
-      ds.regional_assignment_confirmed_count + " | Fayl auditi: " + phase1.data_file_count +
-      " ta | Parse xatosi: " + phase1.parse_failure_count + " | NOT_VERIFIED fayl: " +
-      phase1.not_verified_file_count + " | Formulalar: " + fs.registered_count +
-      " (tasdiqlangan: " + fs.scientifically_confirmed_count + ") | Runtime: " +
-      rs.implemented_count + " | ML: " + data.ml.status + " | Bayesian: " + data.bayesian.status;
-
-    renderScientificAuditTable(
-      document.getElementById("scientificDatasetAuditTable"),
-      [
-        {label:"Dataset ID",value:x=>x.dataset_id},
-        {label:"Yo‘l",value:x=>x.path},
-        {label:"Manba",value:x=>x.source},
-        {label:"Provenance sinfi",value:x=>x.provenance_class},
-        {label:"Domen",value:x=>x.domain},
-        {label:"Davr va xronologiya",value:x=>x.period},
-        {label:"Hududiy aloqa",value:x=>x.regional_link},
-        {label:"Sifat holati",value:x=>x.review_status + " / " + x.declared_status},
-        {label:"Fayl mosligi",value:x=>x.matched_file_count},
-        {label:"Fayl auditi",value:x=>x.file_quality},
-        {label:"Cheklovlar",value:x=>(x.limitations || []).join(" | ")},
-        {label:"Izohlar",value:x=>(x.quality_notes || []).join(" | ")}
-      ],
-      data.datasets || []
-    );
-    renderScientificAuditTable(
-      document.getElementById("scientificFormulaAuditTable"),
-      [
-        {label:"ID",value:x=>x.id},
-        {label:"Formula / metod",value:x=>x.symbol},
-        {label:"Ifoda",value:x=>x.expression},
-        {label:"Birliklar",value:x=>x.units},
-        {label:"Maqom",value:x=>x.review_category + " / " + x.review_explanation},
-        {label:"Reyestr statusi",value:x=>x.registry_status},
-        {label:"Ijro siyosati",value:x=>x.execution_policy},
-        {label:"Mode permissions",value:x=>x.mode_permissions},
-        {label:"Case-2 gate",value:x=>x.case2_gate},
-        {label:"Ilmiy izoh",value:x=>x.finding},
-        {label:"Talablar",value:x=>(x.requirements || []).join(" | ")}
-      ],
-      data.formulas || []
-    );
-    renderScientificAuditTable(
-      document.getElementById("scientificRuntimeAuditTable"),
-      [
-        {label:"Formula ID",value:x=>x.formula_id},
-        {label:"Handler",value:x=>x.handler},
-        {label:"Handler mavjud",value:x=>x.handler_registered ? "HA" : "YO‘Q"},
-        {label:"Allowlist",value:x=>x.exploratory_allowlisted ? "HA" : "YO‘Q"},
-        {label:"Test fayli",value:x=>x.test_file},
-        {label:"Test metodlari",value:x=>(x.test_methods || []).join(" | ")},
-        {label:"Unit/regression",value:x=>x.unit_regression_suite},
-        {label:"Ilmiy maqom",value:x=>x.scientific_validation},
-        {label:"Natija yorlig‘i",value:x=>x.result_label}
-      ],
-      data.runtime_implementations || []
-    );
-    const ml = data.ml || {};
-    document.getElementById("scientificMLAudit").textContent =
-      "Holat: " + ml.status + "\\n" +
-      "Training matrix yaratilgan: " + ml.training_matrix_created + "\\n" +
-      "Ilmiy kalibrlangan modellar: " + ml.scientifically_calibrated_models + "\\n\\n" +
-      "To‘siqlar:\\n- " + (ml.blockers || []).join("\\n- ");
-    const bayes = data.bayesian || {};
-    document.getElementById("scientificBayesianAudit").textContent =
-      "Holat: " + bayes.status + "\\n" +
-      "Faollashtirilgan: " + bayes.activated + "\\n" +
-      "Xronologiya inventari: " + bayes.chronology_inventory + "\\n\\n" +
-      "To‘siqlar:\\n- " + (bayes.blockers || []).join("\\n- ");
-    renderScientificAuditTable(
-      document.getElementById("scientificFileAuditTable"),
-      [
-        {label:"Fayl",value:x=>x.path}, {label:"Format",value:x=>x.format},
-        {label:"Hajm (B)",value:x=>x.size_bytes}, {label:"SHA-256",value:x=>x.sha256},
-        {label:"Audit",value:x=>x.audit_status}, {label:"Parse",value:x=>x.parse_status},
-        {label:"Qatorlar",value:x=>x.row_count}, {label:"Belgilar",value:x=>(x.flags || []).join(" | ")}
-      ], phase1.files || []
-    );
-    document.getElementById("scientificPhase1AuditDetails").textContent = JSON.stringify({
-      total_bytes: phase1.total_bytes, format_counts: phase1.format_counts,
-      parse_failures: phase1.parse_failures, dataset_registry: phase1.dataset_registry,
-      archaeological_site_registry: phase1.archaeological_site_registry,
-      d18o_source_audit: phase1.d18o_source_audit, d13c_source_audit: phase1.d13c_source_audit,
-      tree_ring_sources: phase1.tree_ring_sources, era5_findings: phase1.era5_findings,
-      required_dataset_fields: ml.required_dataset_fields, required_method_fields: ml.required_method_fields
-    }, null, 2);
-    document.getElementById("scientificAuditInterpretation").textContent = data.interpretation || "";
-    area.style.display = "block";
-  } catch (error) {
-    summary.textContent = "Audit xatosi: " + (error.message || String(error));
-    area.style.display = "block";
-  } finally {
-    button.disabled = false;
-    button.textContent = "Ilmiy holatni tekshirish";
-  }
+  const button=document.getElementById("scientificStatusAuditBtn"),area=document.getElementById("scientificStatusAuditArea"),summary=document.getElementById("scientificStatusAuditSummary");if(!button||!area||!summary)return;
+  button.disabled=true;button.textContent=currentLang==="en"?"Running audit...":"Audit bajarilmoqda...";
+  try{
+    const response=await fetch("/api/scientific_status_audit",{cache:"no-store"}),data=await readApiJson(response);
+    const ds=data.dataset_summary||{},fs=data.formula_summary||{},phase=data.phase1_data_audit||{},ml=data.ml||{},bayes=data.bayesian||{};
+    const en=currentLang==="en",tr=(uz,eng)=>en?eng:uz,esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const findings=[];
+    if((ml.scientifically_calibrated_models||0)===0)findings.push([tr("Tasdiqlangan kalibrlash modeli yo‘q","No scientifically calibrated model"),tr("Natijalarni paleoiqlim rekonstruksiyasi deb ko‘rsatib bo‘lmaydi. Proksi–iqlim transfer-kalibrlashi va mustaqil back-test talab qilinadi.","Outputs cannot be presented as palaeoclimate reconstructions. Proxy-to-climate transfer calibration and independent back-testing are required.")]);
+    if((phase.parse_failure_count||0)>0)findings.push([tr("Fayllarni o‘qishda xatolar bor","File parsing failures"),tr(phase.parse_failure_count+" ta faylni parser o‘qiy olmadi; ularni alohida tekshirish kerak.",phase.parse_failure_count+" file(s) could not be parsed and require separate review.")]);
+    if((phase.not_verified_file_count||0)>0)findings.push([tr("Tekshirilmagan manbalar qolgan","Unverified source files remain"),tr(phase.not_verified_file_count+" ta fayl NOT_VERIFIED holatida. Manba, birlik, xronologiya va qamrovni tasdiqlash zarur.",phase.not_verified_file_count+" files remain NOT_VERIFIED. Source, units, chronology and coverage need confirmation.")]);
+    if((ds.regional_assignment_confirmed_count||0)===0)findings.push([tr("Hududiy biriktirish tasdiqlanmagan","Regional assignments are not confirmed"),tr("Yodgorlik va datasetlar koordinata yoki taxminiy chegaraga qarab vohaga avtomatik biriktirilmaydi.","Sites and datasets are not automatically assigned to oases by coordinates or approximate boundaries.")]);
+    if((fs.scientifically_confirmed_count||0)<(fs.registered_count||0))findings.push([tr("Formulalarning bir qismi tekshiruvdan o‘tmagan","Some formulas remain unverified"),tr(fs.scientifically_confirmed_count+" / "+fs.registered_count+" formula tasdiqlangan. Qolganlari uchun birlik, taxmin, manba va validatsiya talablari zarur.",fs.scientifically_confirmed_count+" of "+fs.registered_count+" formulas are confirmed. Remaining methods need documented units, assumptions, sources and validation.")]);
+    findings.push([tr("ML va Bayesian modullari","ML and Bayesian modules"),"ML: "+(ml.status||"—")+"; Bayesian: "+(bayes.status||"—")+". "+(ml.blockers||[]).concat(bayes.blockers||[]).join(" ")]);
+    summary.innerHTML='<div class="kpi-row">'+[[tr("Datasetlar","Datasets"),ds.registered_count??"—"],[tr("Tasdiqlangan formulalar","Confirmed formulas"),(fs.scientifically_confirmed_count??0)+" / "+(fs.registered_count??0)],[tr("Parse xatolari","Parse failures"),phase.parse_failure_count??0],[tr("NOT_VERIFIED fayllar","NOT_VERIFIED files"),phase.not_verified_file_count??0]].map(x=>'<div class="kpi"><div class="k-lbl">'+esc(x[0])+'</div><div class="k-val">'+esc(x[1])+'</div></div>').join("")+'</div><h4>'+tr("Auditning asosiy xulosalari","Key audit findings")+'</h4><div class="audit-findings">'+findings.map(x=>'<article class="chart-box"><strong>'+esc(x[0])+'</strong><p>'+esc(x[1])+'</p></article>').join("")+'</div>';
+    renderScientificAuditTable(document.getElementById("scientificDatasetAuditTable"),[{label:"Dataset ID",value:x=>x.dataset_id},{label:tr("Manba / fayl","Source / file"),value:x=>x.source+" | "+x.path},{label:tr("Davr","Period"),value:x=>x.period},{label:tr("Hududiy aloqa","Regional assignment"),value:x=>x.regional_link},{label:tr("Tekshiruv holati","Review status"),value:x=>x.review_status+" / "+x.declared_status},{label:tr("Cheklovlar","Limitations"),value:x=>(x.limitations||[]).join("; ")}],data.datasets||[]);
+    renderScientificAuditTable(document.getElementById("scientificFormulaAuditTable"),[{label:"ID",value:x=>x.id},{label:tr("Formula / metod","Formula / method"),value:x=>x.symbol+" | "+x.expression},{label:tr("Birliklar","Units"),value:x=>x.units},{label:tr("Maqom / izoh","Status / note"),value:x=>x.review_category+" | "+x.review_explanation+" | "+x.finding},{label:tr("Talablar","Requirements"),value:x=>(x.requirements||[]).join("; ")}],data.formulas||[]);
+    renderScientificAuditTable(document.getElementById("scientificRuntimeAuditTable"),[{label:"Formula ID",value:x=>x.formula_id},{label:tr("Ijrochi","Handler"),value:x=>x.handler},{label:tr("Kod / test","Code / test"),value:x=>(x.handler_registered?"registered":"missing")+" / "+x.unit_regression_suite},{label:tr("Ilmiy maqom","Scientific status"),value:x=>x.scientific_validation},{label:tr("Natija yorlig‘i","Result label"),value:x=>x.result_label}],data.runtime_implementations||[]);
+    renderScientificAuditTable(document.getElementById("scientificFileAuditTable"),[{label:tr("Fayl","File"),value:x=>x.path},{label:"Format",value:x=>x.format},{label:"Audit",value:x=>x.audit_status},{label:"Parse",value:x=>x.parse_status},{label:tr("Qatorlar","Rows"),value:x=>x.row_count},{label:tr("Belgilar","Flags"),value:x=>(x.flags||[]).join("; ")}],phase.files||[]);
+    document.getElementById("scientificMLAudit").textContent="Status: "+(ml.status||"—")+"\\nTraining matrix: "+ml.training_matrix_created+"\\nScientifically calibrated models: "+ml.scientifically_calibrated_models+"\\n\\nBlockers:\\n- "+(ml.blockers||[]).join("\\n- ");
+    document.getElementById("scientificBayesianAudit").textContent="Status: "+(bayes.status||"—")+"\\nActivated: "+bayes.activated+"\\nChronology inventory: "+bayes.chronology_inventory+"\\n\\nBlockers:\\n- "+(bayes.blockers||[]).join("\\n- ");
+    document.getElementById("scientificPhase1AuditDetails").textContent=JSON.stringify({total_bytes:phase.total_bytes,format_counts:phase.format_counts,parse_failures:phase.parse_failures,dataset_registry:phase.dataset_registry,archaeological_site_registry:phase.archaeological_site_registry,d18o_source_audit:phase.d18o_source_audit,d13c_source_audit:phase.d13c_source_audit,tree_ring_sources:phase.tree_ring_sources,era5_findings:phase.era5_findings,required_dataset_fields:ml.required_dataset_fields,required_method_fields:ml.required_method_fields},null,2);
+    document.getElementById("scientificAuditInterpretation").textContent=data.interpretation||"";area.style.display="block";
+  }catch(error){summary.textContent=error.message||String(error);area.style.display="block";}
+  finally{button.disabled=false;button.textContent=currentLang==="en"?"Check scientific status":"Ilmiy holatni tekshirish";}
 }
-
 async function runRegionalProxyCalculation() {
   const button = document.getElementById("regionalProxyCalcBtn");
   const area = document.getElementById("regionalProxyCalcArea");
