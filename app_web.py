@@ -858,6 +858,7 @@ function initUzpSidebarAndInfo() {
     button.textContent = currentLang === "en" ? "Create PDF report" : "PDF hisobot yaratish";
     button.disabled = false;
     button.dataset.reportId = "";
+    button.dataset.downloadUrl = "";
     header.querySelector("#uzpModulePdfStatus").textContent = "";
     header.classList.remove("uzp-route-hidden");
     return header;
@@ -891,9 +892,9 @@ function initUzpSidebarAndInfo() {
     if (!header) return;
     header.style.display = "flex";
     const keep = new Set([header]);
-    keepTree(header);
     const keepBranch = node => { while (node && node !== analysisRoot) { keep.add(node); node = node.parentElement; } };
     const keepTree = node => { if (!node) return; keep.add(node); node.querySelectorAll("*").forEach(child => keep.add(child)); };
+    keepTree(header);
     let matched = 0;
     (selectors[section] || []).forEach(selector => {
       const target = analysisRoot.querySelector(selector);
