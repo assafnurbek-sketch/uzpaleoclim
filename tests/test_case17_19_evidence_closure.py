@@ -24,6 +24,12 @@ class Case1719Tests(unittest.TestCase):
                 "reproduction_status": "EXPLORATORY_COPRA2_REPRODUCTION_WITH_EXPLICIT_ERROR_SCENARIOS",
                 "published_posterior_imported": False,
                 "scientific_release_status": "BLOCKED",
+                "copra2_package": {
+                    "name": "copra2",
+                    "version": "2.0.0rc11",
+                    "license": "GPL-3.0",
+                    "release_status": "PRE_RELEASE",
+                },
                 "input_files": {"source_manifest": "test-sha256"},
                 "counts": {
                     "active_u_th_horizons": 33,
@@ -104,6 +110,7 @@ class Case1719Tests(unittest.TestCase):
         self.assertFalse(reproduction["published_posterior_imported"])
         self.assertEqual(reproduction["counts"]["active_u_th_horizons"], 33)
         self.assertEqual(reproduction["report_sha256"], "copra2-report-sha256")
+        self.assertEqual(reproduction["copra2_package"]["version"], "2.0.0rc11")
         self.assertEqual(
             chronology["observations_with_reported_2sigma_interval"],
             sum(
