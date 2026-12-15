@@ -86,6 +86,15 @@ def fixtures():
     case19 = {
         "scientific_release_status": "BLOCKED",
         "scientifically_calibrated_model_count": 0,
+        "chronology_reconciliation": {
+            "status": "EXPLAINED_ONE_AMBIGUOUS_CLEAN_DERIVATIVE_LINK",
+            "raw_source_proxy_links": 269,
+            "raw_source_proxy_total": 18964,
+            "clean_derivative_audit_links": 268,
+            "clean_derivative_audit_total": 18964,
+            "difference_raw_minus_clean": 1,
+            "note": "The raw TON-1 δ13C source retains depth where the clean derivative has duplicate exact age/value matches at 58,965 cal yr BP.",
+        },
         "release_blockers": ["Scientific approval is absent."],
     }
     f11 = {
@@ -120,6 +129,7 @@ class ScientificReportPdfTests(unittest.TestCase):
         self.assertEqual(gate["model_acceptance_status"], "NO_MODEL_ACCEPTED")
         self.assertEqual(gate["scientifically_validated_model_count"], 0)
         self.assertTrue(any("Axsikent" in item for item in gate["release_blockers"]))
+        self.assertEqual(gate["chronology_reconciliation"]["difference_raw_minus_clean"], 1)
 
     def test_pdf_is_created_with_release_gate_sidecar(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -129,6 +139,7 @@ class ScientificReportPdfTests(unittest.TestCase):
             self.assertTrue(output.is_file())
             self.assertTrue(output.read_bytes().startswith(b"%PDF"))
             self.assertGreater(output.stat().st_size, 1000)
+            self.assertEqual(gate["chronology_reconciliation"]["raw_source_proxy_links"], 269)
 
 
 if __name__ == "__main__":

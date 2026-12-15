@@ -17,7 +17,7 @@ from scripts.run_case17_19_evidence_closure import (
 
 class Case1719Tests(unittest.TestCase):
     def test_real_registries_validate_and_fail_closed(self) -> None:
-        case17, case18, case19 = build_reports(ROOT)
+        case17, case18, case19 = build_reports(ROOT, phase6_summary={"total_observations": 18964, "observations_with_reported_2sigma_interval": 268})
         self.assertFalse(case17["numeric_comparison_performed"])
         self.assertEqual(case17["comparator_count"], 4)
         self.assertIsNone(
@@ -60,6 +60,12 @@ class Case1719Tests(unittest.TestCase):
             ),
         )
         self.assertEqual(chronology["total_proxy_observations"], len(proxy_records))
+        self.assertEqual(chronology["observations_with_reported_2sigma_interval"], 269)
+        reconciliation = case19["chronology_reconciliation"]
+        self.assertEqual(reconciliation["raw_source_proxy_links"], 269)
+        self.assertEqual(reconciliation["clean_derivative_audit_links"], 268)
+        self.assertEqual(reconciliation["difference_raw_minus_clean"], 1)
+        self.assertIn("58,965 cal yr BP", reconciliation["note"])
         self.assertEqual(
             chronology["observations_with_reported_2sigma_interval"],
             sum(

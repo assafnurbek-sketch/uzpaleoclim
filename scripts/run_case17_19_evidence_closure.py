@@ -299,7 +299,7 @@ def build_case18(root: Path) -> dict[str, Any]:
     }
 
 
-def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> dict[str, Any]:
+def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any], phase6_summary: dict[str, Any] | None = None) -> dict[str, Any]:
     calibration = read_json(root, "data/calibration_registry.json")
     formulas = read_json(root, "data/formula_registry.json")
     datasets = read_json(root, "data/dataset_registry.json")
@@ -343,6 +343,29 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
     sr_ca_rows = proxy_groups.get("SPELEOTHEM_SR_CA", [])
     linked = sum(row.get("age_uncertainty_2sigma_years") is not None for row in proxy_records)
     total_proxy_observations = len(proxy_records)
+    chronology_reconciliation = None
+    if phase6_summary is not None:
+        clean_linked = int(phase6_summary["observations_with_reported_2sigma_interval"])
+        clean_total = int(phase6_summary["total_observations"])
+        difference = linked - clean_linked
+        note = (
+            "The one-link difference is retained rather than forced away. The raw NOAA TON-1 "
+            "δ13C source has duplicate exact age/value matches at 58,965 cal yr BP; the clean "
+            "derivative cannot assign one of those rows to a unique source depth, while the raw "
+            "source retains depth. Therefore the raw-source proxy index and clean-derivative "
+            "ingestion audit have different, explicitly labelled link scopes."
+            if difference == 1 and total_proxy_observations == clean_total
+            else "Raw-source and clean-derivative link counts are reported separately; any difference requires source-row reconciliation."
+        )
+        chronology_reconciliation = {
+            "status": "EXPLAINED_ONE_AMBIGUOUS_CLEAN_DERIVATIVE_LINK" if difference == 1 and total_proxy_observations == clean_total else "COUNTS_REPORTED_SEPARATELY",
+            "raw_source_proxy_links": linked,
+            "raw_source_proxy_total": total_proxy_observations,
+            "clean_derivative_audit_links": clean_linked,
+            "clean_derivative_audit_total": clean_total,
+            "difference_raw_minus_clean": difference,
+            "note": note,
+        }
     f11_groups = {
         "delta18o": [row for row in d18o_rows if row["core_id"] == "F11"],
         "delta13c": [row for row in d13c_rows if row["core_id"] == "F11"],
@@ -402,6 +425,7 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any]) -> 
         "dataset_registry_count": len(datasets.get("datasets", [])),
         "case_status_count": len(case_rows),
         "case_status": case_rows,
+        "chronology_reconciliation": chronology_reconciliation,
         "chronology_evidence": {
             "d18o_source_value_matches": "6443/6443",
             "d18o_total_observations": len(d18o_rows),
@@ -605,9 +629,20 @@ def render_case19(report: dict[str, Any]) -> str:
         f"{report['chronology_evidence']['tree_ring_site_records_missing_elevation']} site records lack elevation.",
         "- Bayesian hierarchical readiness: BLOCKED; only marginal reported 2σ intervals are available, without cross-depth covariance.",
         "",
-        "## Release blockers",
-        "",
     ])
+    reconciliation = report.get("chronology_reconciliation")
+    if reconciliation is not None:
+        lines.extend([
+            "",
+            "## Clean-derivative and raw-source reconciliation",
+            "",
+            f"- Raw-source proxy index: {reconciliation['raw_source_proxy_links']}/{reconciliation['raw_source_proxy_total']:,} links.",
+            f"- Clean-derivative Phase-6 audit: {reconciliation['clean_derivative_audit_links']}/{reconciliation['clean_derivative_audit_total']:,} links.",
+            f"- Difference (raw minus clean): {reconciliation['difference_raw_minus_clean']}.",
+            f"- Reconciliation status: {reconciliation['status']}.",
+            f"- Note: {reconciliation['note']}",
+        ])
+    lines.extend(["", "## Release blockers", ""])
     lines.extend(f"- {item}" for item in report["release_blockers"])
     lines.extend(["", "## Preservation guarantees", ""])
     lines.extend(f"- {item}" for item in report["preservation_guarantees"])
@@ -661,22 +696,27 @@ def write_reports(
     )
 
 
-def build_reports(root: Path = ROOT) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+def build_reports(root: Path = ROOT, phase6_summary: dict[str, Any] | None = None) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
     root = root.resolve()
     for relative in INPUTS:
         if not (root / relative).is_file():
             raise FileNotFoundError(f"Required Case 17–19 input is missing: {relative}")
     case17 = build_case17(root)
     case18 = build_case18(root)
-    case19 = build_case19(root, case17, case18)
+    case19 = build_case19(root, case17, case18, phase6_summary)
     return case17, case18, case19
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--phase6-json", type=Path, help="Previously generated Phase-6 JSON; read it without rerunning the audit.")
     args = parser.parse_args()
-    reports = build_reports()
+    phase6_summary = None
+    if args.phase6_json is not None:
+        phase6_document = json.loads(args.phase6_json.read_text(encoding="utf-8"))
+        phase6_summary = phase6_document["summary"]
+    reports = build_reports(phase6_summary=phase6_summary)
     write_reports(ROOT, args.output_dir, *reports)
     print(
         "Case 17–19 reports written; "

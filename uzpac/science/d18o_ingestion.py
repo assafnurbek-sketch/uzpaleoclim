@@ -227,6 +227,12 @@ def _uncertainty_by_depth(
     if not has_uncertainty_column:
         return {}, False
     for row in chronology:
+        # Match chronology_evidence.build_horizons(): unused dates and hiatus
+        # boundaries are not dated horizons and must not transfer uncertainty.
+        if str(row.get("date_used") or "").strip().lower() == "no":
+            continue
+        if str(row.get("date_type") or "").strip().lower() == "hiatus":
+            continue
         depth = _finite_number(row.get("depth_top_mm"))
         uncertainty = _finite_number(row.get(spec.uncertainty_column))
         if depth is not None and uncertainty is not None:

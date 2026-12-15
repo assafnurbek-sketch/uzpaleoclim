@@ -96,6 +96,7 @@ def build_release_gate(
         "case17_status": case17.get("status"),
         "case18_status": case18.get("status"),
         "case19_status": case19.get("scientific_release_status"),
+        "chronology_reconciliation": case19.get("chronology_reconciliation"),
         "f11_archive_id": f11_registry.get("archive", {}).get("archive_id"),
         "scientific_policy": [
             "Report compilation does not validate a model.",
@@ -277,6 +278,20 @@ def build_pdf(
          case16.get("pseudoproxy_interval_coverage_90_range", "NOT_REPORTED")],
     ]
     story.extend(_table("3. Methods and validation summary", validation_rows, styles, [62 * mm, 110 * mm]))
+    reconciliation = case19.get("chronology_reconciliation")
+    if reconciliation is not None:
+        story.append(Paragraph("3.1 Chronology-link reconciliation", styles["UzPaCHeading"]))
+        story.append(Paragraph(
+            escape(
+                f"Raw-source proxy index: {reconciliation['raw_source_proxy_links']}/"
+                f"{reconciliation['raw_source_proxy_total']:,}; clean-derivative Phase-6 audit: "
+                f"{reconciliation['clean_derivative_audit_links']}/"
+                f"{reconciliation['clean_derivative_audit_total']:,}; difference: "
+                f"{reconciliation['difference_raw_minus_clean']}. "
+                f"{reconciliation['note']}"
+            ),
+            styles["BodyText"],
+        ))
 
     story.append(Paragraph("4. Archaeological integration", styles["UzPaCHeading"]))
     case11_sites = (

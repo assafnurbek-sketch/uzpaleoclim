@@ -132,7 +132,7 @@ def build_report(root: Path) -> dict[str, Any]:
         "scientific_limits": [
             "The NOAA exports provide marginal dated-horizon uncertainty, not a documented cross-depth age covariance matrix.",
             "The inspected NOAA Age_Model_Method field is empty; a defensible age-depth model cannot be reconstructed from these exports alone.",
-            "Uncertainty is linked only to unique exact-depth matches; it is not interpolated to undated depths.",
+            "Uncertainty is linked only to unique exact-depth matches at active dated horizons; date_used=no and hiatus rows are excluded, and no uncertainty is interpolated to undated depths.",
             "Reported 2-sigma widths are retained as bounds; no Gaussian probability interpretation is assumed.",
             "No Monte Carlo chronology ensemble or Bayesian proxy fit is run while required chronology and calibration evidence is absent.",
             "Talisman F11 has 33 exact-depth marginal 2σ links per raw series; bracketed and outside-range observations receive no age uncertainty.",
