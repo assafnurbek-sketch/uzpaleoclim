@@ -422,7 +422,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
 
     def test_speleothem_ui_handles_missing_series_and_uses_shared_period(self):
         self.assertIn("const series=Array.isArray(data.series)?data.series:[]", app_web.HTML_PAGE)
-        self.assertIn("if (!target) return;", app_web.HTML_PAGE)
+        self.assertIn("if(!target)return;", app_web.HTML_PAGE)
         self.assertIn("Speleothem API returned no series inventory.", app_web.HTML_PAGE)
         self.assertIn("return new URLSearchParams({start: String(period.start), end: String(period.end)});", app_web.HTML_PAGE)
 
@@ -430,7 +430,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn('id="scientificFileAuditTable"', app_web.HTML_PAGE)
         self.assertIn('id="scientificPhase1AuditDetails"', app_web.HTML_PAGE)
         self.assertIn("phase.files||[]", app_web.HTML_PAGE)
-        self.assertIn('data.interpretation || ""', app_web.HTML_PAGE)
+        self.assertIn('data.interpretation||""', app_web.HTML_PAGE)
 
 class AnalysisErrorClassificationTests(unittest.TestCase):
     def test_proxy_coverage_failure_is_a_scientific_input_error(self):
