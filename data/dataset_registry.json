@@ -1288,6 +1288,31 @@
         "The index is dimensionless and is not precipitation in mm or temperature in degrees C.",
         "It has a separate time coverage of 7760–716 cal yr BP and must not be forced onto the isotope or trace time grid."
       ]
+    },
+    {
+      "dataset_id": "UZPAC-CROP-REFERENCE-PARAMETERS",
+      "path": "data/external_sources/fao_ecocrop_central_asia.csv",
+      "provenance_class": "UNAVAILABLE",
+      "domain": "agroecological_crop_thresholds",
+      "status": "PROVISIONAL_HAND_CURATED_NOT_OFFICIAL_FAO_ECOCROP_EXPORT",
+      "temporal_coverage": "NOT_APPLICABLE",
+      "temporal_resolution": "NOT_APPLICABLE",
+      "variables": [
+        "t_min_C",
+        "t_opt_min_C",
+        "t_opt_max_C",
+        "p_min_mm",
+        "p_opt_mm",
+        "gdd_req"
+      ],
+      "retrieval_script": "download_open_sources.py",
+      "known_issues": [
+        "The six crop rows are hard-coded in download_open_sources.py; the repository contains no source URL, DOI, dataset version, per-crop citations, or extraction log for these parameter values.",
+        "The filename contains FAO EcoCrop, but the file is not demonstrated to be an official FAO EcoCrop export and must not be described as verified FAO data.",
+        "The current PDF source map states that the runtime crop calculation uses an internal temperature/water formula and does not directly load FAO EcoCrop.",
+        "Do not use these thresholds as validated training data or scientific crop-suitability scores until each crop parameter is traced to an authoritative source and locally validated."
+      ],
+      "provenance_class_note": "Reference parameter values are present, but source provenance is unavailable; this record is not an observed or validated crop dataset."
     }
   ]
 }
