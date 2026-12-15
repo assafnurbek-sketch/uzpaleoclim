@@ -644,12 +644,12 @@ window.uzpFmtScore = function(v) {
 (function(){
   function normalizeScientificText(value){
     return String(value)
-      .replace(/\b8180\b/g,"δ¹⁸O")
-      .replace(/\b813C\b/gi,"δ¹³C")
+      .replace(/\\b8180\\b/g,"δ¹⁸O")
+      .replace(/\\b813C\\b/gi,"δ¹³C")
       .replace(/%%/g,"‰")
       .replace(/☒be/gi,"BETA")
-      .replace(/\b20(?=\s*(?:sigma|σ|uncertainty|confidence|interval|CI)\b)/gi,"2σ")
-      .replace(/\$([^$\n]+)\$/g,"$1");
+      .replace(/\\b20(?=\\s*(?:sigma|σ|uncertainty|confidence|interval|CI)\\b)/gi,"2σ")
+      .replace(/\\$([^$\\n]+)\\$/g,"$1");
   }
   function visit(root){
     if(!root)return;
