@@ -48,6 +48,10 @@ class Case1719Tests(unittest.TestCase):
                         "error_interpretation": "Gaussian approximation",
                         "age_depth_covariance_dimension": 33,
                         "mean_95pct_age_interval_width_years": 20.0,
+                        "proxy_ensemble_rows": 1940,
+                        "proxy_ensemble_missing_value_count": 100,
+                        "proxy_ensemble_finite_fraction": 0.99,
+                        "proxy_ensemble_dt_years": 4,
                     }
                 ],
                 "interpretation_limits": ["Not the published posterior."],
@@ -111,6 +115,7 @@ class Case1719Tests(unittest.TestCase):
         self.assertEqual(reproduction["counts"]["active_u_th_horizons"], 33)
         self.assertEqual(reproduction["report_sha256"], "copra2-report-sha256")
         self.assertEqual(reproduction["copra2_package"]["version"], "2.0.0rc11")
+        self.assertEqual(reproduction["scenarios"][0]["proxy_ensemble_missing_value_count"], 100)
         self.assertEqual(
             chronology["observations_with_reported_2sigma_interval"],
             sum(
