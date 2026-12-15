@@ -198,8 +198,14 @@ def benchmark_exploratory_models(
         np.asarray([y[np.flatnonzero(year == item["year"] - 1)[0]] for item in fold["predictions"]])
         for fold in ensemble_records
     ])
+    readiness_report = dict(readiness)
+    readiness_report["note"] = (
+        "Readiness checks passed and RF/GBR/GPR exploratory models were fitted "
+        "using the reported chronological blocked folds. Predictions and metrics "
+        "are exploratory only; scientific approval and production execution remain disabled."
+    )
     return {
-        "status": "EXPLORATORY_BENCHMARK_COMPLETE", "readiness": readiness,
+        "status": "EXPLORATORY_BENCHMARK_COMPLETE", "readiness": readiness_report,
         "target": {key: target_metadata[key] for key in ("source_id", "unit", "spatial_support", "temporal_support")},
         "feature_ids": ids, "years": [int(year[0]), int(year[-1])],
         "fold_count": len(readiness["folds"]), "models": results,
