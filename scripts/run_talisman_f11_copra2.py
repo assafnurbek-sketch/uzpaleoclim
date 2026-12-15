@@ -221,7 +221,6 @@ def compress_proxy_ensemble(path: Path, expected_realizations: int) -> tuple[str
 def summarize_scenario(
     scenario_dir: Path,
     horizons: list[Horizon],
-    proxy: list[ProxySample],
     ensemble_path: Path,
     proxy_ensemble_path: Path,
     expected_realizations: int,
@@ -456,7 +455,6 @@ def run_scenario(
     return summarize_scenario(
         scenario_dir,
         horizons,
-        proxy,
         ensemble_files[0],
         proxy_ensemble_files[0],
         realizations,
