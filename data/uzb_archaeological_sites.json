@@ -4907,8 +4907,8 @@
     "country_code": "UZ",
     "region_id": "bukhara_lower_zarafshan",
     "candidate_region_ids": [],
-    "classification_status": "needs_review",
-    "classification_confidence": "internal_conflict_requires_source_review",
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
       "type": "archaeological_monograph_abstract",
       "reference": "Shishkin, V.A. Varakhsha. Moscow: Izdatelystvo Akademii Nauk, 1963, 250 pp. English abstract by Shamsiddin Kamoliddin, published in Cities as Built and Lived Environments: Scholarship from Muslim Contexts, 1875 to 2011 (Edinburgh University Press, 2014).",
@@ -4917,8 +4917,8 @@
       "notes": "The Archnet abstract identifies Varakhsha as an urban settlement in the Bukhara oasis and describes the 1963 archaeological monograph. Site name and submitted UNESCO Tentative List coordinates are consistent with this record; the UNESCO list is a State Party submission, not independent endorsement."
     },
     "classification_note": {
-      "uz": "Hududiy mansublik birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Avvalgi verified maqomi ichki izohga zid bo‘lgani uchun tasnif qayta ko‘rib chiqilmaguncha needs_review deb belgilandi. Asl nom va koordinatalar saqlanadi.",
-      "en": "Regional attribution is not confirmed by a primary or scholarly source. The previous verified status contradicted the record's own note, so this classification is marked needs_review pending source review. The original name and coordinates are preserved."
+      "uz": "Shishkinning 1963-yilgi Varaxsha monografiyasi annotatsiyasi hamda Smithsonian Institutionning The Sogdians loyihasi Varaxshani Buxoro vohasi bilan bog‘laydi. Tasnif manba bilan tasdiqlangan; xronologiya alohida tekshiruv holatida qoladi.",
+      "en": "Shishkin’s 1963 Varakhsha monograph abstract and the Smithsonian Institution’s The Sogdians project identify Varakhsha with the Bukhara oasis. Geographic classification is source-supported; chronology remains separately under review."
     },
     "occupation_chronology": {
       "status": "needs_review",
