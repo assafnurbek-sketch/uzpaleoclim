@@ -23,6 +23,24 @@ class ScientificStatusReportTests(unittest.TestCase):
             "TASDIQLANGAN", "PARTIALLY_VERIFIED", "NOT_VERIFIED"
         } for item in self.report["datasets"]))
 
+    def test_every_registered_dataset_has_a_descriptive_domain_label(self) -> None:
+        registry = json.loads((Path(__file__).resolve().parents[1] / "data/dataset_registry.json").read_text(encoding="utf-8"))
+        self.assertTrue(all(item.get("domain") for item in registry["datasets"]))
+        self.assertEqual(
+            {
+                item["dataset_id"]: item["domain_classification_status"]
+                for item in registry["datasets"]
+                if item.get("domain_classification_status")
+            },
+            {
+                "UZPAC-CLIMATE-ANNUAL": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED",
+                "UZPAC-SEASONAL-BASELINE": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED",
+                "UZPAC-HYDROLOGY": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED",
+                "UZPAC-SOIL": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED",
+                "UZPAC-ANOMALIES-220": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED",
+            },
+        )
+
     def test_all_48_formulas_receive_one_of_four_review_categories(self) -> None:
         self.assertEqual(self.report["formula_summary"]["registered_count"], 48)
         self.assertEqual(len(self.report["formulas"]), 48)
