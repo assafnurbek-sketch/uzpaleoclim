@@ -121,7 +121,7 @@ const OPEN_SOURCES_EN = [
     role: "Normalizes centennial-scale thermal trends (Roman Warm Period, Late Antique Little Ice Age, Medieval Climate Anomaly).",
     links: [
       { label: "NOAA Ice Core Paleoclimatology Archive ↗", url: "https://www.ncei.noaa.gov/products/paleoclimatology/ice-core" },
-      { label: "Guliya Ice Core δ¹⁸O Data (Thompson et al.) ↗", url: "https://www.ncei.noaa.gov/access/paleo-search/study/14116" }
+      { label: "NOAA/WDS Guliya archive directory — 2004-057 legacy file path not live-verified", url: "https://www.ncei.noaa.gov/pub/data/paleo/icecore/trop/guliya/" }
     ]
   },
   {
