@@ -188,11 +188,42 @@ def read_age_model_ensemble(path: Path, expected_realizations: int) -> tuple[np.
     return np.asarray(depths)[order], np.asarray(proxy_values)[order], matrix[order]
 
 
+def compress_proxy_ensemble(path: Path, expected_realizations: int) -> tuple[str, int]:
+    with path.open("r", encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream)
+        header = next(reader, None)
+        if header is None or len(header) < 2:
+            raise ValueError(f"Invalid COPRA2 proxy-ensemble header in {path}.")
+        if len(header) - 1 != expected_realizations:
+            raise ValueError(
+                f"Expected {expected_realizations} proxy realizations; found {len(header) - 1}."
+            )
+        ages: list[float] = []
+        values: list[list[float]] = []
+        for line_number, row in enumerate(reader, start=2):
+            if not row:
+                continue
+            if len(row) != len(header):
+                raise ValueError(f"Unexpected proxy-ensemble column count at {path}:{line_number}.")
+            ages.append(_number(row[0], "proxy ensemble age"))
+            values.append([_number(value, "proxy ensemble value") for value in row[1:]])
+    matrix = np.asarray(values, dtype=float)
+    if matrix.ndim != 2 or matrix.shape[1] != expected_realizations:
+        raise ValueError("COPRA2 proxy ensemble has an unexpected shape.")
+    if not np.isfinite(matrix).all():
+        raise ValueError("COPRA2 proxy ensemble contains missing or non-finite values.")
+    output_path = path.with_name("proxy_ensemble_full_age_axis.npz")
+    np.savez_compressed(output_path, age_cal_bp=np.asarray(ages), proxy_draws=matrix)
+    path.unlink(missing_ok=True)
+    return output_path.name, len(ages)
+
+
 def summarize_scenario(
     scenario_dir: Path,
     horizons: list[Horizon],
     proxy: list[ProxySample],
     ensemble_path: Path,
+    proxy_ensemble_path: Path,
     expected_realizations: int,
     scenario: str,
     sigma_divisor: float,
@@ -208,6 +239,9 @@ def summarize_scenario(
     (scenario_dir / "copra_run.log").write_text(run_output, encoding="utf-8")
     depths, proxy_values, age_draws = read_age_model_ensemble(
         ensemble_path, expected_realizations
+    )
+    proxy_ensemble_file, proxy_ensemble_rows = compress_proxy_ensemble(
+        proxy_ensemble_path, expected_realizations
     )
     horizon_draws: list[np.ndarray] = []
     for horizon in horizons:
@@ -300,6 +334,9 @@ def summarize_scenario(
         "age_depth_covariance_dimension": int(covariance.shape[0]),
         "age_depth_covariance_file": covariance_path.name,
         "age_model_ensemble_full_file": ensemble_npz_path.name,
+        "proxy_ensemble_full_file": proxy_ensemble_file,
+        "proxy_ensemble_rows": proxy_ensemble_rows,
+        "proxy_ensemble_dt_years": 4,
         "age_model_ensemble_at_horizons_file": horizon_ensemble_path.name,
         "age_model_summary_file": summary_path.name,
         "mean_95pct_age_interval_width_years": float(np.mean(upper - lower)),
@@ -377,6 +414,8 @@ def run_scenario(
             str(realizations),
             "--interp",
             "pchip",
+            "--dt",
+            "4",
             "--seed",
             str(seed),
             "--output-dir",
@@ -396,15 +435,21 @@ def run_scenario(
             f"COPRA2 run failed for {scenario}:\n{run.stdout}\n{run.stderr}"
         )
     ensemble_files = sorted(scenario_dir.glob("*_agemodel_ensemble_*.csv"))
+    proxy_ensemble_files = sorted(scenario_dir.glob("*_proxy_ensemble_dt*_*.csv"))
     if len(ensemble_files) != 1:
         raise RuntimeError(
             f"Expected one COPRA2 age-model ensemble in {scenario_dir}; found {len(ensemble_files)}."
+        )
+    if len(proxy_ensemble_files) != 1:
+        raise RuntimeError(
+            f"Expected one COPRA2 proxy ensemble in {scenario_dir}; found {len(proxy_ensemble_files)}."
         )
     return summarize_scenario(
         scenario_dir,
         horizons,
         proxy,
         ensemble_files[0],
+        proxy_ensemble_files[0],
         realizations,
         scenario,
         sigma_divisor,
