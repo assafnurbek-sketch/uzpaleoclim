@@ -2803,10 +2803,9 @@ window.runAnomalyDetectionNow = function () {
     return;
   }
   detectAndRenderAnomalies(lastAnalysisData);
-  const count = box ? box.querySelectorAll(":scope > div").length : 0;
   if (status) status.textContent = en
-    ? "Detection rerun on " + lastAnalysisData.ml_records.length + " analysis rows; displayed flags: " + count + ". Exploratory indicators, not independently validated climate events."
-    : lastAnalysisData.ml_records.length + " ta tahlil qatori tekshirildi; ko‘rsatilgan belgilar: " + count + ". Bu exploratory indikatorlar, mustaqil tasdiqlangan iqlimiy hodisalar emas.";
+    ? "Detection rerun on " + lastAnalysisData.ml_records.length + " analysis rows. Exploratory indicators, not independently validated climate events."
+    : lastAnalysisData.ml_records.length + " ta tahlil qatori qayta tekshirildi. Bu exploratory indikatorlar, mustaqil tasdiqlangan iqlimiy hodisalar emas.";
 };
 </script>
 </body>
