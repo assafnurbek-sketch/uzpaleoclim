@@ -3375,38 +3375,46 @@ async function exportAllResultsPdf() {
   let cmpBlock = "";
   let cmpChartBlock = "";
   if (hasCmp) {
+    const cmpMissingLabel = isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q";
+    const cmpHasNumber = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+    const cmpApproved = String(lastCompareData.scientific_status || lastCompareData.status || "").toUpperCase() === "VERIFIED"
+      && Array.isArray(lastCompareData.summary)
+      && lastCompareData.summary.length > 0
+      && lastCompareData.summary.every(row => String(row.scientific_status || row.status || "").toUpperCase() === "VERIFIED");
+    const cmpValue = (value, digits, unit) => cmpApproved && cmpHasNumber(value) ? Number(value).toFixed(digits) + unit : cmpMissingLabel;
+    const cmpScore = row => cmpApproved && String(row.soil_score_status || "").toUpperCase() === "VERIFIED" && cmpHasNumber(row.soil_score)
+      ? Number(row.soil_score).toFixed(1) + " / 100" : cmpMissingLabel;
     const cmpRows = lastCompareData.summary.map(r => `
       <tr>
-        <td><b>${translateSiteName(r.name)}</b><br><small>${r.lat}°N, ${r.lon}°E</small></td>
-        <td>${uzpFmtScore(r.soil_score)}/100</td>
-        <td>${r.avg_T_C}°C</td>
-        <td>${r.avg_Feels_C}°C</td>
-        <td>${r.qish_min_C}° / ${r.qish_mean_C}°</td>
-        <td>${r.bahor_mean_C}°C</td>
-        <td>${r.yoz_mean_C}° / ${r.yoz_max_C}°</td>
-        <td>${r.kuz_mean_C}°C</td>
-        <td>${r.avg_P_mm} mm</td>
-        <td>${r.avg_River_Q} m³/s</td>
-        <td>${translateCrop(r.best_crop)}</td>
+        <td><b>${translateSiteName(r.name)}</b><br><small>${cmpValue(r.lat, 4, "°N")}, ${cmpValue(r.lon, 4, "°E")}</small></td>
+        <td>${cmpScore(r)}</td>
+        <td>${cmpValue(r.avg_T_C, 2, " °C")}</td>
+        <td>${cmpValue(r.avg_Feels_C, 2, " °C")}</td>
+        <td>${cmpValue(r.qish_min_C, 1, "°")} / ${cmpValue(r.qish_mean_C, 1, "°")}</td>
+        <td>${cmpValue(r.bahor_mean_C, 1, " °C")}</td>
+        <td>${cmpValue(r.yoz_mean_C, 1, "°")} / ${cmpValue(r.yoz_max_C, 1, "°")}</td>
+        <td>${cmpValue(r.kuz_mean_C, 1, " °C")}</td>
+        <td>${cmpValue(r.avg_P_mm, 1, " mm")}</td>
+        <td>${cmpValue(r.avg_River_Q, 3, " m³/s")}</td>
+        <td>${cmpApproved && String(r.crop_suitability_status || "").toUpperCase() === "VERIFIED" ? translateCrop(r.best_crop) : cmpMissingLabel}</td>
       </tr>
     `).join("");
 
-    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteId, series]) =>
+    const seriesRows = cmpApproved ? Object.entries(lastCompareData.series || {}).flatMap(([siteId, series]) =>
       (series.years || []).map((year, i) => `
         <tr>
           <td>${translateSiteName(series.name || siteId)}</td><td>${reportCalendarYear(year)}</td>
-          <td>${series.T?.[i] ?? "—"}°C</td>
-          <td>${series.Feels?.[i] ?? "—"}°C</td>
-          <td>${series.P?.[i] ?? "—"} mm</td>
-          <td>${series.Q?.[i] ?? "—"} m³/s</td>
-          <td>${series.QishMin?.[i] ?? "—"}°C</td>
-          <td>${series.BahorMean?.[i] ?? "—"}°C</td>
-          <td>${series.YozMax?.[i] ?? "—"}°C</td>
-          <td>${series.KuzMean?.[i] ?? "—"}°C</td>
+          <td>${cmpValue(series.T?.[i], 2, " °C")}</td>
+          <td>${cmpValue(series.Feels?.[i], 2, " °C")}</td>
+          <td>${cmpValue(series.P?.[i], 1, " mm")}</td>
+          <td>${cmpValue(series.Q?.[i], 3, " m³/s")}</td>
+          <td>${cmpValue(series.QishMin?.[i], 1, " °C")}</td>
+          <td>${cmpValue(series.BahorMean?.[i], 1, " °C")}</td>
+          <td>${cmpValue(series.YozMax?.[i], 1, " °C")}</td>
+          <td>${cmpValue(series.KuzMean?.[i], 1, " °C")}</td>
         </tr>
       `)
-    ).join("");
-
+    ).join("") : "";
     // Descriptive comparison only: derive rankings and ranges from the actual
     // summary rows; do not infer causes from these modelled/site-level values.
     const comparisonMetrics = [
@@ -3415,7 +3423,7 @@ async function exportAllResultsPdf() {
       ["avg_River_Q", isEn ? "River discharge" : "Daryo oqimi", " m³/s"],
       ["soil_score", isEn ? "SoilGrids model prediction" : "SoilGrids model prognozi", "/100"]
     ];
-    const comparisonFindings = comparisonMetrics.map(([key, label, unit]) => {
+    const comparisonFindings = cmpApproved ? comparisonMetrics.filter(([key]) => key !== "soil_score").map(([key, label, unit]) => {
       const valid = lastCompareData.summary
         .filter(row => Number.isFinite(Number(row[key])))
         .map(row => ({ name: translateSiteName(row.name), value: Number(row[key]) }));
@@ -3425,24 +3433,24 @@ async function exportAllResultsPdf() {
       const spread = high.value - low.value;
       const decimals = key === "avg_P_mm" || key === "avg_River_Q" ? 1 : 2;
       return `<li><b>${label}:</b> ${isEn ? "lowest" : "eng past"} — ${low.name} (${low.value.toFixed(decimals)}${unit}); ${isEn ? "highest" : "eng yuqori"} — ${high.name} (${high.value.toFixed(decimals)}${unit}); ${isEn ? "range" : "tafovut"} — ${spread.toFixed(decimals)}${unit}.</li>`;
-    }).filter(Boolean).join("");
+    }).filter(Boolean).join("") : "";
     const cropCounts = {};
-    lastCompareData.summary.forEach(row => {
+    if (cmpApproved) lastCompareData.summary.forEach(row => {
+      if (String(row.crop_suitability_status || "").toUpperCase() !== "VERIFIED") return;
       const crop = translateCrop(row.best_crop || "");
       if (crop && crop !== "—") cropCounts[crop] = (cropCounts[crop] || 0) + 1;
     });
     const dominantCropEntry = Object.entries(cropCounts).sort((a, b) => b[1] - a[1])[0];
     const cropFinding = dominantCropEntry
-      ? `<li><b>${isEn ? "Most frequent recommended crop" : "Eng ko‘p tavsiya qilingan ekin"}:</b> ${dominantCropEntry[0]} (${dominantCropEntry[1]}/${lastCompareData.summary.length} ${isEn ? "sites" : "yodgorlik"}).</li>`
+      ? `<li><b>${isEn ? "Most frequent modelled crop candidate" : "Eng ko‘p uchragan model ekin nomzodi"}:</b> ${dominantCropEntry[0]} (${dominantCropEntry[1]}/${lastCompareData.summary.length} ${isEn ? "sites" : "yodgorlik"}).</li>`
       : "";
-    const cmpInterpretation = `
+    const cmpInterpretation = cmpApproved ? `
       <h3>${isEn ? "Descriptive comparative interpretation" : "Solishtirma natijalarning tavsifiy talqini"}</h3>
       <p>${isEn
-        ? "The findings below summarize differences among the selected sites using the reported summary values. They are descriptive rankings, not evidence of causal relationships; temperature, precipitation and river-flow values are model outputs and should be interpreted with their data and model limitations."
-        : "Quyidagi xulosalar tanlangan yodgorliklar bo‘yicha hisobotdagi umumlashtirilgan qiymatlardan hisoblangan tavsifiy taqqoslashdir. Ular sabab-oqibat munosabatini isbotlamaydi; harorat, yog‘ingarchilik va daryo oqimi qiymatlari model natijalari bo‘lib, ma’lumotlar hamda model cheklovlari bilan birga talqin qilinishi kerak."}</p>
+        ? "The findings below summarize differences among source-verified selected sites. They are descriptive rankings, not evidence of causal relationships."
+        : "Quyidagi xulosalar manbasi tasdiqlangan tanlangan yodgorliklar orasidagi farqlarni tavsiflaydi. Ular sabab-oqibat munosabatini isbotlamaydi."}</p>
       <ul>${comparisonFindings}${cropFinding}</ul>
-    `;
-
+    ` : `<p>${isEn ? "No source-verified oasis comparison is available for this period. Numerical values, rankings and charts are withheld." : "Bu davr uchun manbasi tasdiqlangan vohalararo taqqoslash mavjud emas. Sonli qiymatlar, reytinglar va grafiklar ko‘rsatilmaydi."}</p>`;
     const cmpChartDefinitions = [
       ["cmpTempSvg", document.getElementById("cmpLeftTitle")?.innerText || (isEn ? "Comparison metric 1" : "Solishtirma ko‘rsatkich 1")],
       ["cmpPrecipSvg", document.getElementById("cmpRightTitle")?.innerText || (isEn ? "Comparison metric 2" : "Solishtirma ko‘rsatkich 2")]
@@ -3453,16 +3461,18 @@ async function exportAllResultsPdf() {
         ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
         : "";
     }).filter(Boolean);
-    cmpChartBlock = cmpChartCards.length
-      ? `<h3>${isEn ? "Selected comparative diagrams" : "Tanlangan solishtirma diagrammalar"}</h3><div class="report-charts">${cmpChartCards.join("")}</div>`
-      : `<p>${isEn ? "No comparative chart data were available at export time." : "Eksport vaqtida solishtirma diagramma ma’lumotlari mavjud emas edi."}</p>`;
+    cmpChartBlock = !cmpApproved
+      ? `<p>${isEn ? "No source-verified comparison charts are available." : "Manbasi tasdiqlangan solishtirma grafiklar mavjud emas."}</p>`
+      : cmpChartCards.length
+        ? `<h3>${isEn ? "Selected comparative diagrams" : "Tanlangan solishtirma diagrammalar"}</h3><div class="report-charts">${cmpChartCards.join("")}</div>`
+        : `<p>${isEn ? "No comparative chart data were available at export time." : "Eksport vaqtida solishtirma diagramma ma’lumotlari mavjud emas edi."}</p>`;
 
     cmpBlock = `
       <h2>2. ${isEn ? "Cross-Oasis Comparison" : "Vohalararo Qiyosiy Tahlil"} (${reportPeriodLabel(lastCompareData.start, lastCompareData.end)})</h2>
-      <p>${isEn ? "Source files:" : "Natijalarning manba fayllari:"}
+      ${cmpApproved ? `<p>${isEn ? "Source files:" : "Natijalarning manba fayllari:"}
         <a href="/download?file=${encodeURIComponent(lastCompareData.csv || "")}">${isEn ? "Download comparison CSV" : "Solishtirma CSV faylini yuklab olish"}</a> |
         <a href="/download?file=${encodeURIComponent(lastCompareData.html || "")}" target="_blank">${isEn ? "Open comparison HTML report" : "Solishtirma HTML hisobotini ochish"}</a>
-      </p>
+      </p>` : `<p>${isEn ? "Comparison source files are withheld until the data are verified." : "Taqqoslash manba fayllari ma’lumotlar tasdiqlanmaguncha ko‘rsatilmaydi."}</p>`}
       <h3>${isEn ? "Summary by archaeological site" : "Arxeologik yodgorliklar bo‘yicha umumiy jadval"}</h3>
       <table class="wide-table">
         <thead><tr>
