@@ -38,7 +38,7 @@ class WorkspaceModuleContracts(unittest.TestCase):
         self.assertIn("/api/workspace_reports/", APP)
 
     def test_afrosiyob_site_analysis_pdf_includes_source_backed_archaeological_passport(self):
-        self.assertIn('site.site_id==="uzpac_site_004"', WORKSPACE_JS)
+        self.assertIn('item.site_id==="uzpac_site_004"', WORKSPACE_JS)
         self.assertIn("Afrosiyob archaeological passport", WORKSPACE_JS)
         self.assertIn("Afrasiab I–IV ceramic periodization belongs to the pre-Common Era", WORKSPACE_JS)
         self.assertIn("Kidarites are dated after 437 CE", WORKSPACE_JS)
