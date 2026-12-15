@@ -881,7 +881,7 @@ function initUzpSidebarAndInfo() {
     const analysisRoot = document.getElementById("analysisView");
     if (!analysisRoot) return;
     const selectors = {
-      analysis: ["#runBtn", "#uzpaleoclim-map-card", "#analysisErrorBox", "#calculationReadinessPanel", "#outputArea", "#historicalClimateCard", "#weatherForecastCard", "#anomalyDetectorCard", "#aiArticleBotCard"],
+      analysis: ["#runBtn", "#uzpaleoclim-map-card", "#analysisErrorBox", "#calculationReadinessPanel", "#outputArea", "#historicalClimateCard", "#anomalyDetectorCard", "#aiArticleBotCard"],
       map: ["#uzpaleoclim-map-card"],
       proxies: ["#speleothemProxyExportControls", "#speleothemProxySummary", "#exploratoryControls"],
       anomalies: ["#anomalyDetectorCard", "#aiArticleBotCard"],
@@ -948,19 +948,23 @@ initUzpSidebarAndInfo();
 </div>
 
 <div id="welcomeView">
-  <div style="background:#fffbeb; border:1px solid #fde68a; border-left:5px solid #f59e0b; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:#78350f; display:flex; align-items:center; gap:10px;">
-    <span style="font-size:18px;">🎓</span>
-    <div><b data-t="notice_lbl">O‘quv-Amaliyot Loyihasi Eslatmasi:</b> <span data-t="notice_txt">Ushbu veb-platforma arxeometriya, paleoiqlim va agroekologiya yo‘nalishidagi o‘quv-amaliyot (ilmiy-tadqiqot mashg‘uloti) doirasida ishlab chiqilgan bo‘lib, ma’lumotlar bazasini yanada boyitish uchun taklif va mulohazalar ochiq.</span></div>
-  </div>
+
 
   <div class="hero">
     <div class="hero-badge" data-t="badge">O‘zbekiston Arxeologiyasi va Paleoiqlim Tadqiqotlari Uchun</div>
     <h1 data-t="hero_title">UzPaC — O‘zbekiston Yodgorliklari Uchun Paleoiqlim va Agroekologiya Platformasi</h1>
     <p data-t="hero_desc">Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.</p>
-    <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-      <button class="hero-btn" onclick="openAnalysis()" data-t="btn_launch">Tahlil Platformasiga O‘tish →</button>
-      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (10 ta) →</button>
-    </div>
+
+  </div>
+  <div class="uzp-home-sources-action">
+    <button type="button" class="uzp-home-primary" onclick="if(window.uzpNavTo){window.uzpNavTo('analysis')}else{openAnalysis()}" data-t="btn_site_analysis">Nuqta tahlili →</button>
+    <button type="button" class="uzp-home-primary" onclick="if(window.uzpNavTo){window.uzpNavTo('compare')}else{openAnalysis()}" data-t="btn_oasis_analysis">Voha tahlili →</button>
+    <button type="button" onclick="openSourcesView()" data-t="btn_sources">Ochiq ma’lumot manbalari →</button>
+  </div>
+
+  <div style="background:#fffbeb; border:1px solid #fde68a; border-left:5px solid #f59e0b; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:#78350f; display:flex; align-items:center; gap:10px;">
+    <span style="font-size:18px;">🎓</span>
+    <div><b data-t="notice_lbl">O‘quv-Amaliyot Loyihasi Eslatmasi:</b> <span data-t="notice_txt">Ushbu veb-platforma arxeometriya, paleoiqlim va agroekologiya yo‘nalishidagi o‘quv-amaliyot (ilmiy-tadqiqot mashg‘uloti) doirasida ishlab chiqilgan bo‘lib, ma’lumotlar bazasini yanada boyitish uchun taklif va mulohazalar ochiq.</span></div>
   </div>
 
   <div class="feat-grid">
@@ -1179,6 +1183,7 @@ initUzpSidebarAndInfo();
     if (!mapInstance) return;
     mapInstance.invalidateSize({ pan: false, debounceMoveend: true });
   }
+  window.uzpInvalidateMainMap = syncMapSize;
 
   function fillFormFromSite(s) {
     const nameEl = document.getElementById("siteName");
@@ -1210,8 +1215,8 @@ initUzpSidebarAndInfo();
       });
 
       mapInstance = L.map("uzpaleoclim-leaflet-map", {
-        center: [41.2, 68.5],
-        zoom: 6,
+        center: [40.5, 67.5],
+        zoom: 5,
         layers: [osm]
       });
 
@@ -1285,8 +1290,9 @@ initUzpSidebarAndInfo();
 
           if (validSites.length > 0) {
             allBounds = group.getBounds().pad(0.08);
+            // Keep the initial view at Central Asia scale; fit all site markers only on request.
+            mapInstance.setView([40.5, 67.5], 5);
             syncMapSize();
-            mapInstance.fitBounds(allBounds);
           }
 
           const fitBtn = document.getElementById("map-fit-all-btn");
@@ -1477,98 +1483,6 @@ initUzpSidebarAndInfo();
     window.location.href = "/api/historical_climate_anomalies.csv?" + historicalClimateLastQuery.toString();
   }
   </script>
-
-  <section id="weatherForecastCard" class="card" style="margin:14px 0;border:1px solid #bfdbfe;">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
-      <div style="flex:1;min-width:240px;">
-        <h3 data-t="weather_title" style="margin:0 0 6px 0;color:#0f172a;">7 kunlik ob-havo prognozi</h3>
-        <p data-t="weather_desc" style="margin:0;color:#64748b;font-size:12.5px;">Tanlangan yodgorlik yoki O‘zbekiston koordinatasi uchun joriy ob-havo va 7 kunlik prognoz. Bu paleoiqlim rekonstruksiyasi emas.</p>
-      </div>
-      <button type="button" id="weatherForecastBtn" onclick="loadWeatherForecast()" data-t="weather_btn" style="width:auto;min-width:190px;">Ob-havo prognozini olish</button>
-    </div>
-    <div id="weatherForecastStatus" role="status" aria-live="polite" style="margin-top:12px;font-size:12.5px;color:#475569;"></div>
-    <div id="weatherCurrent" style="display:none;margin-top:12px;"></div>
-    <div id="weatherDaily" style="display:none;margin-top:14px;overflow-x:auto;"></div>
-    <p data-t="weather_note" style="margin:12px 0 0 0;font-size:11px;color:#64748b;">Manba: Open-Meteo. Prognoz avtomatik yangilanadi; mahalliy rasmiy ogohlantirishlar o‘rnini bosmaydi.</p>
-  </section>
-  <script>
-  async function loadWeatherForecast() {
-    const button = document.getElementById("weatherForecastBtn");
-    const status = document.getElementById("weatherForecastStatus");
-    const currentBox = document.getElementById("weatherCurrent");
-    const dailyBox = document.getElementById("weatherDaily");
-    const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
-    const text = (key) => (I18N[lang] && I18N[lang][key]) || key;
-    const escapeHtml = (value) => String(value ?? "—").replace(/[&<>"']/g, ch =>
-      ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[ch]
-    );
-    const number = (value, digits=1) =>
-      (typeof value === "number" && Number.isFinite(value)) ? value.toFixed(digits) : "—";
-    const lat = document.getElementById("lat")?.value;
-    const lon = document.getElementById("lon")?.value;
-    const locationName = document.getElementById("siteName")?.value || "";
-    if (!lat || !lon) {
-      status.textContent = lang === "en"
-        ? "Select an archaeological site or enter Uzbekistan coordinates first."
-        : "Avval yodgorlikni tanlang yoki O‘zbekiston koordinatalarini kiriting.";
-      return;
-    }
-    button.disabled = true;
-    button.style.opacity = "0.65";
-    status.textContent = text("weather_loading");
-    currentBox.style.display = "none";
-    dailyBox.style.display = "none";
-    try {
-      const query = new URLSearchParams({latitude: lat, longitude: lon, location_name: locationName});
-      const response = await fetch("/api/weather_forecast?" + query.toString(), {cache:"no-store"});
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || result.error || ("HTTP " + response.status));
-      const c = result.current || {};
-      const description = lang === "en" ? c.weather_description_en : c.weather_description_uz;
-      currentBox.innerHTML =
-        "<div style='font-weight:700;color:#0f172a;margin-bottom:8px;'>" + text("weather_current") +
-        " — " + escapeHtml(result.location?.name) + "</div>" +
-        "<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;'>" +
-        [
-          ["🌡️", number(c.temperature_c) + " °C"],
-          ["🤚", number(c.apparent_temperature_c) + " °C"],
-          ["💧", number(c.relative_humidity_percent, 0) + " %"],
-          ["🌧️", number(c.precipitation_mm) + " mm"],
-          ["💨", number(c.wind_speed_kmh) + " km/h"],
-          ["☁️", escapeHtml(description)]
-        ].map(item => "<div style='background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:10px;font-size:13px;'>" +
-          "<span style='margin-right:5px;'>" + item[0] + "</span><b>" + item[1] + "</b></div>").join("") +
-        "</div>";
-      const headers = [text("weather_date"),text("weather_condition"),text("weather_min"),text("weather_max"),
-        text("weather_rain"),text("weather_rain_prob"),text("weather_wind")];
-      const rows = (result.daily || []).map(day => {
-        const condition = lang === "en" ? day.weather_description_en : day.weather_description_uz;
-        return "<tr><td>" + escapeHtml(day.date) + "</td><td>" + escapeHtml(condition) + "</td><td>" +
-          number(day.temperature_min_c) + "</td><td>" + number(day.temperature_max_c) + "</td><td>" +
-          number(day.precipitation_sum_mm) + "</td><td>" + number(day.precipitation_probability_max_percent, 0) +
-          "</td><td>" + number(day.wind_speed_max_kmh) + "</td></tr>";
-      }).join("");
-      dailyBox.innerHTML = "<div style='font-weight:700;color:#0f172a;margin-bottom:8px;'>" +
-        text("weather_daily") + " (" + escapeHtml(result.timezone || "") + ")</div>" +
-        "<table style='min-width:720px;width:100%;border-collapse:collapse;font-size:12px;'><thead><tr>" +
-        headers.map(h => "<th style='background:#eff6ff;padding:8px;border:1px solid #dbeafe;'>" +
-          escapeHtml(h) + "</th>").join("") +
-        "</tr></thead><tbody>" + rows + "</tbody></table>" +
-        "<div style='font-size:10.5px;color:#64748b;margin-top:6px;'>" +
-        (lang === "en" ? "Updated: " : "Yangilangan: ") + escapeHtml(result.retrieved_at_utc) +
-        " UTC · <a href='https://open-meteo.com/' target='_blank' rel='noopener noreferrer'>Open-Meteo</a></div>";
-      currentBox.style.display = "block";
-      dailyBox.style.display = "block";
-      status.textContent = result.scientific_note;
-    } catch (error) {
-      status.textContent = (lang === "en" ? "Forecast unavailable: " : "Prognozni olib bo‘lmadi: ") +
-        friendlyServiceError(error, lang === "en");
-    } finally {
-      button.disabled = false;
-      button.style.opacity = "1";
-    }
-  }
-  </script>
   <div id="analysisErrorBox" role="alert" style="display:none; margin:14px 0; background:#fff7ed; border:1px solid #fdba74; border-left:4px solid #ea580c; border-radius:10px; padding:12px 14px; color:#9a3412; font-size:13px;"></div>
   <div id="calculationReadinessPanel" class="card" style="display:none; margin:14px 0; white-space:pre-wrap; overflow-wrap:anywhere;"></div>
   <div id="speleothemProxyExportControls" class="card" style="margin:14px 0;">
@@ -1656,6 +1570,10 @@ initUzpSidebarAndInfo();
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="anom_desc">
       Tanlangan yillar oralig‘ida kutilmagan sovuq qish, anomal issiq yoz, yog‘in yoki daryo oqimining keskin og‘ishi hamda ML noaniqligi yuqori bo‘lgan yillarni avtomatik ajratib ko‘rsatadi:
     </p>
+    <div class="uzp-anomaly-actions">
+      <button type="button" onclick="runAnomalyDetectionNow()" data-t="anom_run">Anomaliyalarni aniqlash</button>
+      <span id="anomalyRunStatus" role="status" aria-live="polite"></span>
+    </div>
     <div id="anomalyListBox" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px;">
       <div style="font-size:12.5px; color:#64748b; font-style:italic;" data-t="anom_wait">Tahlil bajarilgach anomaliyalar avtomatik aniqlanadi.</div>
     </div>
@@ -1663,11 +1581,11 @@ initUzpSidebarAndInfo();
 
   <div class="card" id="aiArticleBotCard" style="border-top:4px solid #1d4ed8;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-      <h3 style="margin:0; font-size:16px; color:#0f172a;">AI Tahlil &amp; Ilmiy Maqolalar Boti (Bepul)</h3>
-      <span style="font-size:12px; background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:12px; font-weight:600;">OpenAlex + Local Paleo AI</span>
+      <h3 style="margin:0; font-size:16px; color:#0f172a;">Mahalliy avtomatik tahlil va ilmiy maqolalar</h3>
+      <span style="font-size:12px; background:#dbeafe; color:#1e40af; padding:3px 10px; border-radius:12px; font-weight:600;">Local statistics + OpenAlex search</span>
     </div>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;">
-      Tanlangan yodgorlik va hisob-kitob natijalari asosida qisqa tahliliy xulosa tuzadi hamda shu joy va paleoiqlim/arxeologiya mavzusidagi maqolalarga havolalar beradi:
+      Tanlangan natijalar bo‘yicha mahalliy, deterministik statistik sharh va ilmiy adabiyot qidiruvi. Bu bo‘lim hozircha generativ LLM emas; pullik AI API ishlatilmaydi.
     </p>
     <div style="display:grid; grid-template-columns: 2fr 1fr auto; gap:10px; align-items:end; margin-bottom:12px;">
       <div>
@@ -1873,8 +1791,9 @@ const I18N = {
   uz: {
     anom_badge: "Ekstremal Qiymatlar va Chetlanishlar",
     anom_title: "Alohida Iqlimiy va Gidrologik Anomaliyalar (Anomaly Detection)",
-    anom_desc: "Tanlangan yillar oralig‘ida kutilmagan sovuq qish, anomal issiq yoz, yog‘in yoki daryo oqimining keskin og‘ishi hamda ML noaniqligi yuqori bo‘lgan yillarni avtomatik ajratib ko‘rsatadi:",
+    anom_desc: "Tanlangan tahlil qatorida sovuq/issiq ekstremumlar, yog‘in/daryo oqimi og‘ishlari va model tarqalishi bo‘yicha statistik belgilarni ko‘rsatadi. Bu exploratory signal: sababni aniqlamaydi va mustaqil validatsiya o‘rnini bosmaydi.",
     anom_wait: "Tahlil bajarilgach anomaliyalar avtomatik aniqlanadi.",
+    anom_run: "Anomaliyalarni aniqlash",
     exp_badge: "CSV • HTML • JSON",
     exp_title: "Barcha Erishilgan Natijalarni Eksport Qilish (All Results Export)",
     exp_desc: "Joriy sessiyada hisoblangan ML ansambl, 4 fasl ekstremumlari, vohalararo qiyosiy tahlil, anomaliyalar va bot tahlili natijalarini yuklab oling:",
@@ -1887,6 +1806,8 @@ const I18N = {
     hero_title: "UzPaC — O‘zbekiston Yodgorliklari Uchun Paleoiqlim va Agroekologiya Platformasi",
     hero_desc: "Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.",
     btn_launch: "Tahlil Platformasiga O‘tish →",
+    btn_site_analysis: "Nuqta tahlili →",
+    btn_oasis_analysis: "Voha tahlili →",
     btn_sources: "Ochiq Ma’lumot Manbalari (10 ta) →",
     f1_t: "1. Multi-Proxy & Top-3 ML Ansambl",
     f1_d: "Random Forest, Gradient Boosting va Gaussian Process algoritmlari asosida o‘rtacha havo harorati (±σ aniqlik bilan) va real his qilinadigan haroratni hisoblaydi.",
@@ -1997,8 +1918,9 @@ const I18N = {
   en: {
     anom_badge: "Extremes & Outliers",
     anom_title: "Distinct Climatic & Hydrological Anomalies (Anomaly Detection)",
-    anom_desc: "Automatically highlights years in the selected range with unexpected cold winters, anomalous hot summers, sharp deviations in precipitation or river flow, and high ML uncertainty.",
+    anom_desc: "Shows statistical flags for cold/heat extremes, precipitation or river-flow deviations, and model spread in the selected analysis series. These are exploratory signals: they do not establish causes or replace independent validation.",
     anom_wait: "Anomalies are detected automatically once the analysis is complete.",
+    anom_run: "Run anomaly detection",
     exp_badge: "CSV • HTML • JSON",
     exp_title: "Export All Results",
     exp_desc: "Download the ML ensemble, 4-season extremes, cross-site comparison, anomalies and bot analysis results computed in the current session:",
@@ -2011,6 +1933,8 @@ const I18N = {
     hero_title: "UzPaC — Paleoclimate & Agroecology Platform for Uzbekistan Sites",
     hero_desc: "This analytical system reconstructs annual and 4-season climate, water resources, and agricultural productivity for ancient cities and settlements of Uzbekistan using Central Asian paleoclimate archives (cave speleothems, Tien Shan tree rings, Guliya ice core, solar and volcanic forcing) and a machine learning ensemble.",
     btn_launch: "Launch Analysis Platform →",
+    btn_site_analysis: "Site analysis →",
+    btn_oasis_analysis: "Oasis analysis →",
     btn_sources: "Open Data Sources (10) →",
     f1_t: "1. Multi-Proxy & Top-3 ML Ensemble",
     f1_d: "Computes mean air temperature (with ±σ uncertainty) and apparent feels-like temperature using Random Forest, Gradient Boosting, and Gaussian Process models.",
@@ -3079,12 +3003,19 @@ function detectAndRenderAnomalies(data) {
     });
   }
 
+  // Do not infer causes from statistical co-occurrence or model spread.
+  anomalies.forEach(function (item) {
+    item.reason = isEn
+      ? "Descriptive threshold flag only. It does not identify a causal mechanism or establish an independently validated climate event."
+      : "Faqat tavsifiy chegara belgisi. U sabab mexanizmini aniqlamaydi va mustaqil tasdiqlangan iqlimiy hodisani anglatmaydi.";
+  });
+
   if (!anomalies.length) {
     box.innerHTML = `<div style="font-size:13px; color:#334155;">${isEn ? "No sharp anomalies exceeded thresholds in this period." : "Ushbu davrda keskin chegaradan chiqqan anomaliya aniqlanmadi."}</div>`;
     return;
   }
 
-  const reasonLbl = isEn ? "Cause:" : "Sababi:";
+  const reasonLbl = isEn ? "Interpretation limit:" : "Talqin cheklovi:";
   box.innerHTML = anomalies.map(a => `
     <div style="background:${a.bg}; border:1px solid #e2e8f0; border-left:4px solid ${a.color}; border-radius:10px; padding:11px 13px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
       <div>
@@ -3555,6 +3486,19 @@ function renderDataAnalysisReport(data) {
   const rows=datasets.map(x=>'<tr><td><strong>'+esc(x.dataset_id||"—")+'</strong><br><small>'+esc(x.path||"")+'</small></td><td>'+esc(x.source||x.provenance_class||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+fmt(x.rows)+'</td><td>'+esc(cov(x.coverage_for_requested_period))+'</td><td>'+esc((x.known_issues||[]).join("; ")||"—")+'</td></tr>').join("");
   const fr=formulas.map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.symbol||x.name||"—")+'</td><td>'+esc(x.units||"—")+'</td><td>'+esc(x.status||"—")+'</td><td>'+esc(x.permission||"—")+'</td><td>'+esc(x.finding||"—")+'</td></tr>').join("");
   const syn=data.analysis_conclusion||{},loc=syn.conclusions&&syn.conclusions[en?"en":"uz"]||{},cal=data.calibration_validation||{};
+  const mlReadiness=data.ml_readiness||{},bayesianReadiness=cal.uncertainty?.bayesian_hierarchical_readiness||{};
+  const archiveReadiness=cal.archive_specific_calibration||{},treeReadiness=archiveReadiness.tree_ring||{},speleoReadiness=archiveReadiness.speleothem_delta18o_delta13c||{};
+  const datasetReasons=items=>(Array.isArray(items)?items:[]).flatMap(item=>(Array.isArray(item.reasons)?item.reasons:[]).map(reason=>(item.id||"Dataset")+": "+reason));
+  const readinessItems=[
+    {label:"ML training",status:mlReadiness.status,blockers:Array.isArray(mlReadiness.blockers)?mlReadiness.blockers:[]},
+    {label:"Bayesian hierarchical model",status:bayesianReadiness.status,blockers:Array.isArray(bayesianReadiness.blockers)?bayesianReadiness.blockers:[]},
+    {label:"Tree-ring transfer calibration",status:treeReadiness.status,blockers:datasetReasons(treeReadiness.datasets)},
+    {label:"Speleothem transfer calibration",status:speleoReadiness.status,blockers:[speleoReadiness.instrumental_transfer_calibration,...datasetReasons(speleoReadiness.datasets)].filter(Boolean)}
+  ];
+  const readinessDetailsHtml=readinessItems.map(item=>'<section class="readiness-status-item"><h4>'+esc(item.label)+' — '+tr("tayyorlik","readiness")+'</h4><p><strong>'+tr("Maqom:","Status:")+'</strong> <code>'+esc(item.status||"NOT_REPORTED")+'</code></p>'+(item.blockers.length?'<p><strong>'+tr("Sabablar:","Reasons:")+'</strong></p><ul>'+item.blockers.map(reason=>'<li>'+esc(reason)+'</li>').join("")+'</ul>':'<p>'+tr("API alohida blocker qaytarmadi.","The API returned no explicit blockers.")+'</p>')+'</section>').join("");
+  const validationPipeline=cal.independent_validation||{};
+  const validationPipelineHtml='<section class="readiness-status-item"><h4>'+tr("Mustaqil validatsiya","Independent validation")+'</h4><p><strong>'+tr("Pipeline holati:","Pipeline status:")+'</strong> <code>'+esc(validationPipeline.status||"NOT_REPORTED")+'</code></p><p>'+tr("Metodlar mavjudligi model tasdiqlandi degani emas. Ular real ma’lumotlarda bajarilib, holdout natijalari tekshirilishi kerak.","Available methods do not mean a model is validated. They must be executed on real data and their holdout results reviewed.")+'</p></section>';
+
   panel.innerHTML='<section class="analysis-report"><h3>'+tr("Ma’lumotlar tahlili — ilmiy natijalar hisoboti","Data analysis — scientific results report")+'</h3><p><strong>'+tr("Natija turi:","Result type:")+'</strong> '+tr("Tavsifiy ma’lumotlar tahlili; iqlim rekonstruksiyasi bajarilmadi.","Descriptive data analysis; no climate reconstruction was performed.")+'</p>'+
     '<div class="kpi-row">'+[[tr("Tanlangan davr","Selected period"),period],[tr("Reyestrdagi datasetlar","Registered datasets"),fmt(inv.dataset_count??datasets.length)],[tr("Davrga mos datasetlar","Datasets overlapping period"),fmt(counts.OVERLAP||0)],[tr("Qamrovi hujjatsiz","Coverage undocumented"),fmt(counts.NOT_DOCUMENTED||0)]].map(x=>'<div class="kpi"><div class="k-lbl">'+esc(x[0])+'</div><div class="k-val">'+esc(x[1])+'</div></div>').join("")+'</div>'+
     '<div class="chart-box"><div class="chart-title">'+tr("Tanlangan davr bo‘yicha dataset qamrovi","Dataset coverage for selected period")+'</div><svg viewBox="0 0 620 190" role="img" aria-label="'+esc(tr("Dataset qamrovi taqsimoti","Dataset coverage distribution"))+'" style="width:100%;height:auto;max-width:680px"><line x1="150" y1="12" x2="150" y2="170" stroke="#cbd5e1"/>'+bars+'</svg><small style="color:#64748b">'+tr("Grafik qamrov holatini ko‘rsatadi, iqlim qiymatlarini emas.","This chart shows coverage status, not climate values.")+'</small></div>'+
@@ -3562,7 +3506,7 @@ function renderDataAnalysisReport(data) {
     '<h4>'+tr("Ilmiy talqin va xulosa","Scientific interpretation and conclusion")+'</h4><p><strong>'+esc(loc.status_label||syn.status||"—")+'</strong></p><p class="scientific-conclusion-prose">'+esc(loc.text||tr("Mavjud dalillar faqat tanlangan davr bo‘yicha tavsifiy tahlilni qo‘llab-quvvatlaydi.","Available evidence supports descriptive analysis only for the selected period."))+'</p>'+
     '<p>'+tr("Ilmiy kalibrlangan transfer modellari:","Scientifically calibrated transfer models:")+' <strong>'+fmt(cal.scientifically_calibrated_models??0)+'</strong>. '+tr("Shu sababli hisobot qadimgi harorat yoki yog‘in qiymatlarini bermaydi.","Therefore this report does not provide numerical past temperature or precipitation estimates.")+'</p>'+
     '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div style="overflow-x:auto"><table><thead><tr><th>ID</th><th>'+tr("Metod","Method")+'</th><th>'+tr("Birlik","Units")+'</th><th>'+tr("Maqom","Status")+'</th><th>'+tr("Ruxsat","Permission")+'</th><th>'+tr("Ilmiy izoh","Scientific note")+'</th></tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
-    '<details><summary>'+tr("Texnik tayyorlik va validatsiya holati","Technical readiness and validation status")+'</summary><p>ML: '+esc(data.ml_readiness?.status||"—")+' · Bayesian: '+esc(cal.uncertainty?.bayesian_hierarchical_readiness?.status||"—")+'</p><p>'+tr("Hisoblash bajarilgan:","Calculation executed:")+' '+String(!!data.calculation_executed)+' · '+tr("Ilmiy rekonstruksiya:","Scientific reconstruction:")+' '+String(!!data.scientific_reconstruction)+'</p></details>'+
+    '<details><summary>'+tr("Texnik tayyorlik va validatsiya holati","Technical readiness and validation status")+'</summary>'+readinessDetailsHtml+validationPipelineHtml+'<p>'+tr("Hisoblash bajarilgan:","Calculation executed:")+' '+String(!!data.calculation_executed)+' · '+tr("Ilmiy rekonstruksiya:","Scientific reconstruction:")+' '+String(!!data.scientific_reconstruction)+'</p><p class="scientific-note">'+tr("Hisoblashning texnik bajarilishi ilmiy rekonstruksiya tasdiqlandi degani emas.","Technical execution does not mean a scientific reconstruction has been validated.")+'</p></details>'+
     '<p class="scientific-note">'+tr("G‘or izotop arxivi ushbu yodgorlik tahliliga avtomatik qo‘shilmaydi. Uni alohida “Proksi dalillari” bo‘limida yadro, proksi turi va xronologiyasi bilan ko‘ring.","The cave-isotope archive is not automatically mixed into this site analysis. Review it separately in the Proxy Evidence section by core, proxy type and chronology.")+'</p></section>';
   panel.style.display="block";
 }
@@ -4215,7 +4159,13 @@ function runFreeAiBot() {
   const topic = document.getElementById("botTopicSelect")?.value || "archaeology paleoclimate";
 
   if (!lastAnalysisData || !lastAnalysisData.ml_records || !lastAnalysisData.ml_records.length) {
-    out.innerHTML = `<div style="color:#b45309;"><b>Diqqat:</b> Avval tahlil natijalarini hisoblang (<b>Barchasini Hisoblash</b>), shundan so‘ng bot aynan o‘sha natija raqamlarini tahlil qiladi.</div>`;
+    const readiness = document.getElementById("calculationReadinessPanel")?.innerText?.trim() || "";
+    const inventory = document.getElementById("dataInventoryPanel")?.innerText?.trim() || "";
+    out.textContent = (isEn
+      ? "LOCAL ANALYSIS — no model output is available yet. Run site analysis first. If execution is blocked, the reasons below are taken directly from the readiness and data-inventory panels; no values are invented."
+      : "MAHALLIY TAHLIL — hozircha model natijasi mavjud emas. Avval Nuqta tahlilini ishga tushiring. Hisoblash bloklangan bo‘lsa, quyidagi sabablar readiness va ma’lumotlar inventari panellaridan olinadi; qiymatlar to‘qib chiqarilmaydi.")
+      + (readiness ? "\\n\\n" + readiness : "")
+      + (inventory ? "\\n\\n" + inventory : "");
     return;
   }
 
@@ -4518,6 +4468,28 @@ new MutationObserver(mark).observe(document.body, {childList:true, subtree:true}
 <script src="/uzp_sidebar.js?v=1797020347" defer></script>
 <script src="/uzp_i18n.js?v=1.1.1" defer></script>
 <script src="/uzpac_workspace.js?v=1.0.0" defer></script>
+<script>
+window.runAnomalyDetectionNow = function () {
+  const box = document.getElementById("anomalyListBox");
+  const status = document.getElementById("anomalyRunStatus");
+  const en = typeof currentLang !== "undefined" && currentLang === "en";
+  if (typeof lastAnalysisData === "undefined" || !lastAnalysisData || !Array.isArray(lastAnalysisData.ml_records) || !lastAnalysisData.ml_records.length) {
+    if (box) box.textContent = en
+      ? "No analysis series is available. First run Site Analysis and wait for its result. If it is blocked, open Technical Readiness to see the exact missing inputs."
+      : "Tahlil qatori mavjud emas. Avval Nuqta tahlilini ishga tushirib, natija chiqishini kuting. Hisoblash bloklansa, yetishmayotgan dalillarni Technical Readiness bo‘limida ko‘ring.";
+    if (status) status.textContent = en ? "Waiting for site-analysis data." : "Nuqta tahlili ma’lumoti kutilmoqda.";
+    return;
+  }
+  if (typeof detectAndRenderAnomalies !== "function") {
+    if (status) status.textContent = en ? "Anomaly routine is unavailable." : "Anomaliya funksiyasi yuklanmagan.";
+    return;
+  }
+  detectAndRenderAnomalies(lastAnalysisData);
+  if (status) status.textContent = en
+    ? "Detection rerun on " + lastAnalysisData.ml_records.length + " analysis rows. Exploratory indicators, not independently validated climate events."
+    : lastAnalysisData.ml_records.length + " ta tahlil qatori qayta tekshirildi. Bu exploratory indikatorlar, mustaqil tasdiqlangan iqlimiy hodisalar emas.";
+};
+</script>
 </body>
 </html>
 """
