@@ -366,6 +366,10 @@ def build_case19(root: Path, case17: dict[str, Any], case18: dict[str, Any], pha
                         "error_interpretation",
                         "age_depth_covariance_dimension",
                         "mean_95pct_age_interval_width_years",
+                        "proxy_ensemble_rows",
+                        "proxy_ensemble_missing_value_count",
+                        "proxy_ensemble_finite_fraction",
+                        "proxy_ensemble_dt_years",
                     )
                 }
                 for scenario in copra2_report.get("scenarios", [])
@@ -668,7 +672,8 @@ def render_case19(report: dict[str, Any]) -> str:
         scenario_details = [
             f"{item.get('scenario')}: M={item.get('monte_carlo_realizations')}, "
             f"mean 95% interval width={item.get('mean_95pct_age_interval_width_years')} years, "
-            f"growth variability={item.get('between_dating_growth_variability')}"
+            f"growth variability={item.get('between_dating_growth_variability')}, "
+            f"proxy finite fraction={item.get('proxy_ensemble_finite_fraction')}"
             for item in scenarios
         ]
         lines.extend([
