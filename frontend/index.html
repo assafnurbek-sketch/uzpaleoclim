@@ -251,6 +251,32 @@
 }
 /* === END UZPALEO LEFT SIDEBAR LAYOUT === */
 
+/* Frontend-only navigation, drawer layering and home-page rhythm. */
+.uzp-global-navbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:nowrap;min-width:0;margin:-20px -20px 20px;padding:10px 20px 10px 68px;background:#0f172a;color:#f8fafc;border-bottom:1px solid #334155;box-shadow:0 4px 14px rgba(15,23,42,.16)}
+.uzp-global-brand{display:flex;align-items:center;flex:0 0 auto;color:#fff;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap}
+.uzp-global-links{display:flex;align-items:center;gap:14px;flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.uzp-global-links button,.uzp-global-languages button{flex:0 0 auto;width:auto!important;background:transparent;color:#e2e8f0;border:1px solid transparent;padding:7px 9px;border-radius:7px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.uzp-global-links button:hover{background:#1e293b;border-color:#475569}
+.uzp-global-languages{display:flex;flex:0 0 auto;gap:3px;padding:3px;border:1px solid #475569;border-radius:18px}
+.uzp-global-languages button{min-width:36px;padding:5px 9px;border-radius:14px}
+#uzpSidebarToggle{z-index:10000!important}
+#uzpSidebarBackdrop{z-index:9990!important}
+#uzpSidebar{top:0!important;z-index:9995!important;padding-top:72px!important}
+#welcomeView{display:flex;flex-direction:column;gap:32px}
+#welcomeView .hero-badge{margin-bottom:22px}
+#welcomeView .hero h1{margin-bottom:20px}
+#welcomeView .hero p{margin-bottom:0}
+.uzp-home-sources-action{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:0}
+.uzp-home-sources-action button{margin:0}
+#welcomeView>div[style*="background:#fffbeb"]{margin:0!important}
+#welcomeView .feat-grid{gap:20px!important;margin:0!important}
+#welcomeView>.card{margin:0!important}
+#welcomeView>div[style*="margin-top:18px"]{margin-top:0!important}
+.uzp-beta-badge{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border-radius:999px;background:#fff1cf;border:1px solid #f4d28a;color:#86520b;font-size:10px;font-weight:800;letter-spacing:.09em;line-height:1.2}
+.uzp-page-return{display:flex;justify-content:flex-start;margin:0 0 16px}
+.uzp-page-return button{width:auto;background:#fff;color:#163b49;border:1px solid #cbd5e1;padding:8px 14px;border-radius:9px}
+@media(max-width:900px){.uzp-global-navbar{gap:10px}.uzp-global-links{gap:12px}}
+@media(max-width:560px){.uzp-global-navbar{margin:-20px -20px 16px;padding:9px 10px 9px 68px;gap:7px}.uzp-global-brand{font-size:16px}.uzp-global-links{gap:10px}.uzp-global-links button{font-size:10.5px;padding:6px 7px}.uzp-global-languages{gap:1px;padding:2px}.uzp-global-languages button{min-width:29px;padding:4px 6px}#welcomeView{gap:26px}.uzp-home-sources-action{align-items:stretch}.uzp-home-sources-action button{flex:1 1 100%}}
 </style>
 <script id="uzpGlobalFmtScore">
 window.uzpFmtScore = function(v) {
@@ -440,10 +466,21 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
 })();
 </script>
 
-<div style="position:fixed; top:12px; right:16px; z-index:9999; background:#0f172a; border:1px solid #475569; border-radius:20px; padding:3px; display:flex; gap:3px; box-shadow:0 4px 14px rgba(15,23,42,.3);">
-  <button type="button" id="btnLangUz" onclick="setLang('uz')" style="width:auto; min-width:38px; padding:4px 10px; border-radius:16px; font-size:11.5px; font-weight:700; background:#f59e0b; color:#0f172a;">UZ</button>
-  <button type="button" id="btnLangEn" onclick="setLang('en')" style="width:auto; min-width:38px; padding:4px 10px; border-radius:16px; font-size:11.5px; font-weight:700; background:transparent; color:#e2e8f0;">EN</button>
-</div>
+<header class="uzp-global-navbar" role="banner">
+  <a class="uzp-global-brand" href="/" aria-label="UzPaC home">UzPaC</a>
+  <nav class="uzp-global-links" aria-label="Main navigation">
+    <button type="button" data-nav-uz="Bosh sahifa" data-nav-en="Home" onclick="showWelcome()">Bosh sahifa</button>
+    <button type="button" data-nav-uz="Nuqta tahlili" data-nav-en="Site analysis" onclick="openAnalysis()">Nuqta tahlili</button>
+    <button type="button" data-nav-uz="Vohalar" data-nav-en="Oases" onclick="uzpNavTo('compare')">Vohalar</button>
+    <button type="button" data-nav-uz="Manbalar" data-nav-en="Sources" onclick="openSourcesView()">Manbalar</button>
+    <button type="button" data-nav-uz="Audit" data-nav-en="Audit" onclick="openAnalysis(); document.getElementById('outputArea')?.scrollIntoView({behavior:'smooth'})">Audit</button>
+    <button type="button" data-nav-uz="Hisobot" data-nav-en="Reports" onclick="openAnalysis(); document.getElementById('allExportButtons')?.scrollIntoView({behavior:'smooth'})">Hisobot</button>
+  </nav>
+  <div class="uzp-global-languages" aria-label="Language">
+    <button type="button" id="btnLangUz" onclick="setLang('uz')">UZ</button>
+    <button type="button" id="btnLangEn" onclick="setLang('en')">EN</button>
+  </div>
+</header>
 
 <div id="welcomeView">
 
@@ -487,7 +524,7 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
   <div class="card" style="margin-top:22px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
       <h3 style="margin:0; font-size:17px; color:#0f172a;" data-t="wfb_title">Komment va Izohlar (Ma’lumotlarni Boyitish Bo‘yicha Takliflar)</h3>
-      <span style="font-size:12px; background:#fef3c7; color:#92400e; padding:3px 10px; border-radius:12px; font-weight:600;" data-t="wfb_badge">O‘quv-Amaliyot Platformasi</span>
+      <span class="uzp-beta-badge" aria-label="Beta">BETA</span>
     </div>
     <p style="margin:0 0 12px 0; font-size:13px; color:#475569;" data-t="wfb_desc">Ushbu o‘quv-amaliyot loyihasi bo‘yicha fikrlaringiz, yangi yodgorlik koordinatalari yoki ma’lumotlarni boyitish bo‘yicha komment yozib qoldiring:</p>
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
@@ -779,6 +816,7 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
   </div>
 
 <div class="card">
+    <div class="uzp-page-return"><button type="button" class="back-btn" onclick="showWelcome()" data-t="btn_welcome">← Bosh sahifaga qaytish</button></div>
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Farg‘ona vodiysi va Choch–Iloq vohasi bo‘yicha manbalar, tarixiy-geografik mansublik, proksi qamrovi va umumiy vaqt oralig‘i dalillarini taqqoslaydi. Tasdiqlanmagan hududiy chegaralar taxmin qilinmaydi.</p>
     <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; align-items:end; margin-bottom:12px;">
@@ -910,7 +948,7 @@ const I18N = {
     f4_t: "4. Ochiq Yodgorliklar Bazasi & Qiyoslash",
     f4_d: "OpenStreetMap va Wikidata’dan yuklangan O‘zbekiston yodgorliklari ro‘yxatidan bir nechta vohani tanlab, barcha iqlimiy va agroekologik ko‘rsatkichlarni yonma-yon solishtiradi.",
     wfb_title: "Komment va Izohlar (Ma’lumotlarni Boyitish Bo‘yicha Takliflar)",
-    wfb_badge: "O‘quv-Amaliyot Platformasi",
+    wfb_badge: "BETA",
     wfb_desc: "Ushbu o‘quv-amaliyot loyihasi bo‘yicha fikrlaringiz, yangi yodgorlik koordinatalari yoki ma’lumotlarni boyitish bo‘yicha komment yozib qoldiring:",
     lbl_author: "Ismingiz / Lavozimingiz",
     lbl_wcat: "Mavzu / Yo‘nalish",
@@ -932,7 +970,7 @@ const I18N = {
     card_link_lbl: "Batafsil va Link →",
     an_title: "UzPaC — Yagona Paleoiqlim, 4 Fasl va Agroekologiya Platformasi",
     an_sub: "Multi-Proxy (Speleotem + Tyan-Shan daraxt halqalari + Guliya muz o'zagi + Quyosh/Vulqon) • Top-3 ML Ansambl • ERA5-Land 4 Fasl • Self-Healing SoilGrids & GloFAS",
-    btn_welcome: "← Tanishuv sahifasi",
+    btn_welcome: "← Bosh sahifaga qaytish",
     lbl_preset: "O'zbekiston yodgorligi (Preset)",
     lbl_name: "Joy nomi",
     lbl_lat: "Kenglik (Lat °N)",
@@ -1000,7 +1038,7 @@ const I18N = {
     f4_t: "4. Open Sites Database & Multi-Site Comparison",
     f4_d: "Selects multiple oases from Uzbekistan's archaeological sites loaded via OpenStreetMap and Wikidata to compare all climatic and agro-ecological metrics side by side.",
     wfb_title: "Comments & Suggestions (Enriching Dataset & Methodology)",
-    wfb_badge: "Educational Practice Platform",
+    wfb_badge: "BETA",
     wfb_desc: "Leave your feedback on this educational practice project, new archaeological site coordinates, or suggestions to enrich the dataset:",
     lbl_author: "Your Name / Affiliation",
     lbl_wcat: "Topic / Category",
@@ -1022,7 +1060,7 @@ const I18N = {
     card_link_lbl: "Details & Direct Link →",
     an_title: "UzPaC — Unified Paleoclimate, 4-Season & Agroecology Platform",
     an_sub: "Multi-Proxy (Speleothems + Tien Shan Tree Rings + Guliya Ice Core + Solar/Volcanic) • Top-3 ML Ensemble • ERA5-Land 4 Seasons • Self-Healing SoilGrids & GloFAS",
-    btn_welcome: "← Welcome Page",
+    btn_welcome: "← Back to Home",
     lbl_preset: "Uzbekistan Archaeological Site (Preset)",
     lbl_name: "Site Name",
     lbl_lat: "Latitude (Lat °N)",
@@ -1408,6 +1446,12 @@ function applyLangToDom() {
   }
 }
 
+function updateGlobalNavLabels(lang) {
+  document.querySelectorAll(".uzp-global-links [data-nav-uz][data-nav-en]").forEach(function (item) {
+    item.textContent = lang === "en" ? item.dataset.navEn : item.dataset.navUz;
+  });
+}
+
 function setLang(lang) {
   currentLang = lang;
   localStorage.setItem("uzpaleoclim_lang", lang);
@@ -1416,6 +1460,7 @@ function setLang(lang) {
   document.getElementById("btnLangEn").style.background = lang === "en" ? "#f59e0b" : "transparent";
   document.getElementById("btnLangEn").style.color = lang === "en" ? "#0f172a" : "#e2e8f0";
   applyLangToDom();
+  updateGlobalNavLabels(lang);
 }
 
 let activeSourceIdx = null;
@@ -1535,7 +1580,7 @@ function showWelcome() {
   document.getElementById("analysisView").style.display = "none";
   document.getElementById("sourcesView").style.display = "none";
   document.getElementById("sourceSingleView").style.display = "none";
-  document.getElementById("welcomeView").style.display = "block";
+  document.getElementById("welcomeView").style.display = "flex";
   loadFeedback();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
