@@ -25,7 +25,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.build_speleothem_proxy_evidence import parse_noaa_speleothem_file
 HORIZONS_PATH = Path("data/external_sources/talisman2024/talisman_f11_u_th_horizons.csv")
 PROXY_PATH = Path("data/external_sources/talisman2024/tan2024-f11_iso.txt.gz")
 PUBLICATION_DOI = "10.1073/pnas.2321645121"
@@ -66,6 +65,8 @@ def _number(value: Any, label: str) -> float:
 
 
 def load_inputs(root: Path = ROOT) -> tuple[list[Horizon], list[ProxySample], int]:
+    from scripts.build_speleothem_proxy_evidence import parse_noaa_speleothem_file
+
     horizons_file = root / HORIZONS_PATH
     proxy_file = root / PROXY_PATH
     with horizons_file.open("r", encoding="utf-8-sig", newline="") as stream:
