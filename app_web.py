@@ -918,6 +918,7 @@ function initUzpSidebarAndInfo() {
 
   window.uzpNavTo = function(section) {
     window.uzpCloseAllSidebars();
+    if (section === "compare" && typeof window.syncOasisPeriodFromMain === "function") window.syncOasisPeriodFromMain();
     if (section === "sources") { if (typeof window.openSourcesView === "function") window.openSourcesView(); return; }
     if (section === "top") {
       const header = document.getElementById("uzpModulePageHeader");
@@ -996,7 +997,7 @@ initUzpSidebarAndInfo();
 <header class="uzp-global-navbar" role="banner">
   <a class="uzp-global-brand" href="/" aria-label="UzPaC home">UzPaC <small>Evidence-led paleoclimate research</small></a>
   <nav class="uzp-global-links" aria-label="Main navigation">
-    <button type="button" onclick="uzpNavTo('top')">Bosh sahifa / Home</button>
+    <button type="button" onclick="showWelcome()">Bosh sahifa / Home</button>
     <button type="button" onclick="uzpNavTo('analysis')">Nuqta tahlili / Site analysis</button>
     <button type="button" onclick="uzpNavTo('compare')">Vohalar / Oases</button>
     <button type="button" onclick="uzpNavTo('sources')">Manbalar / Sources</button>
@@ -2535,12 +2536,19 @@ function siteMatchesOccupationFilter(site, filter) {
 }
 
 function syncOasisPeriodToMain() {
+  const start=document.getElementById("cmpClimateStart"),end=document.getElementById("cmpClimateEnd");
+  const status=document.getElementById("cmpClimatePeriodStatus");
+  if(!start||!end)return;
+  if(!start.value||!end.value){
+    syncOasisPeriodFromMain();
+    if(status)status.textContent=currentLang==="en"?"Enter both years to change the comparison period.":"Taqqoslash davrini o‘zgartirish uchun ikkala yilni ham kiriting.";
+    return;
+  }
   const pairs=[["cmpClimateStart","start"],["cmpClimateStartEra","startEra"],["cmpClimateEnd","end"],["cmpClimateEndEra","endEra"]];
   pairs.forEach(([sourceId,targetId])=>{
     const source=document.getElementById(sourceId),target=document.getElementById(targetId);
     if(source&&target)target.value=source.value;
   });
-  const status=document.getElementById("cmpClimatePeriodStatus");
   if(status)status.textContent=currentLang==="en"?"Period synchronized with site analysis.":"Davr asosiy nuqta tahlili bilan sinxronlandi.";
   if(typeof renderCompareSiteOptions==="function")renderCompareSiteOptions();
 }
