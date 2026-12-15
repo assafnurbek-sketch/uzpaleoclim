@@ -3019,6 +3019,7 @@ function detectAndRenderAnomalies(data) {
   const ml = data.ml_records;
   const sn = data.season_records || [];
   const isEn = currentLang === "en";
+  const reportDate = new Date().toLocaleDateString(isEn ? "en-GB" : "uz-UZ");
   const anomalies = [];
 
   const mean = arr => arr.reduce((a, b) => a + b, 0) / Math.max(arr.length, 1);
@@ -3347,7 +3348,7 @@ async function exportAllResultsPdf() {
       <h2>1. ${translateSiteName(lastAnalysisData.label)} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})</h2>
       ${afrosiyobPassportHtml}
       <p><b>${isEn ? "Coordinates:" : "Koordinatalar:"}</b> ${lastAnalysisData.lat}°N, ${lastAnalysisData.lon}°E |
-      <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
+      <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${lastAnalysisData.soil_score === null || lastAnalysisData.soil_score === undefined || lastAnalysisData.soil_score === "" ? (isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q") : uzpFmtScore(lastAnalysisData.soil_score) + " / 100"} |
       <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
       <table>
         <thead><tr><th>${isEn ? "Calendar year" : "Kalendar yil"}</th><th>Random Forest T</th><th>Gradient Boosting T</th><th>Gaussian Process T</th><th>Ensemble T (±σ)</th><th>Feels-Like T</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
@@ -3598,11 +3599,21 @@ async function exportAllResultsPdf() {
 
   win.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC Report</title>
   <style>
+    @page {
+      size: A4 landscape;
+      margin: 14mm 12mm 18mm;
+      @bottom-left { content: "UzPaC Scientific Report"; font-size: 8pt; color: #64748b; }
+      @bottom-center { content: "Generated ${reportDate}"; font-size: 8pt; color: #64748b; }
+      @bottom-right { content: "Page " counter(page); font-size: 8pt; color: #64748b; }
+    }
     body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 20px; font-size: 11.5px; }
     h1 { font-size: 19px; margin: 0 0 6px 0; }
     h2 { font-size: 14px; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
     h3 { font-size: 12.5px; margin: 12px 0 6px 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
     .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
     .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
     .report-charts { display: flex; flex-direction: column; }
@@ -3620,14 +3631,14 @@ async function exportAllResultsPdf() {
     @media print {
       .no-print, input, select, textarea, button, .leaflet-container,
       .leaflet-control-container { display: none !important; }
-      body { margin: 8px; }
+      body { margin: 0; }
       .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
       .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
     }
   </style></head><body>
     <div class="no-print"><button onclick="window.print()" style="padding:8px 16px; font-weight:700;">PDF / Print</button></div>
     <h1>UzPaC — ${isEn ? "Analytical Report" : "Tahliliy Hisobot"}</h1>
-    <div style="color:#64748b; margin-bottom:10px;">${new Date().toLocaleString()}</div>
+    <div style="color:#64748b; margin-bottom:10px;">${reportDate}</div>
     ${legacySourceStatusHtml}
     ${siteBlock}
     ${chartBlock}
