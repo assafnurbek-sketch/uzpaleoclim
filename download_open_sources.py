@@ -65,7 +65,7 @@ try:
 except Exception as e:
     print(f"  ! Neotoma API ogohlantirish: {e}")
 
-# FAO EcoCrop asosiy qadimiy Markaziy Osiyo ekinlari biologik chegaralari
+# Provisional hand-curated crop thresholds; not an official FAO EcoCrop export and not source-verified.
 ecocrop_out = os.path.join(OUT_DIR, "fao_ecocrop_central_asia.csv")
 crops = [
     {"crop": "Bug'doy (Triticum aestivum)",   "t_min_C": 3.0,  "t_opt_min_C": 15.0, "t_opt_max_C": 23.0, "p_min_mm": 250, "p_opt_mm": 450, "gdd_req": 1600},
@@ -79,7 +79,7 @@ with open(ecocrop_out, "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, fieldnames=list(crops[0].keys()))
     w.writeheader()
     w.writerows(crops)
-print(f"  ✓ FAO EcoCrop ekinlar bazasi saqlandi -> {ecocrop_out}")
+print(f"  ✓ Vaqtinchalik, manbasi tasdiqlanmagan ekin parametrlar jadvali saqlandi (rasmiy FAO EcoCrop eksporti emas) -> {ecocrop_out}")
 
 # -------------------------------------------------------------------------
 # 3. KO'L CHO'KINDILARI VA MUZ O'ZAKLARI: NOAA Paleoclimatology (Issiqko'l & Guliya)
