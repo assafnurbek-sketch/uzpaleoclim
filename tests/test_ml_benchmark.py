@@ -62,6 +62,9 @@ class MLBenchmarkTests(unittest.TestCase):
         self.assertGreaterEqual(result["fold_count"], 3)
         self.assertFalse(result["scientific_approval"])
         self.assertFalse(result["production_execution_allowed"])
+        self.assertTrue(result["benchmark_executed"])
+        self.assertIn("models were fitted", result["readiness"]["note"])
+        self.assertIn("scientific approval", result["readiness"]["note"])
 
     def test_gaussian_process_reports_explicit_uncalibrated_intervals(self):
         result = self.run_benchmark()
@@ -83,6 +86,7 @@ class MLBenchmarkTests(unittest.TestCase):
         self.assertEqual(result["status"], "BLOCKED")
         self.assertFalse(result["benchmark_executed"])
         self.assertEqual(result["models"], {})
+        self.assertIn("no model was fitted", result["readiness"]["note"])
 
     def test_missing_values_are_not_imputed(self):
         values = list(self.features[0]["values"])
