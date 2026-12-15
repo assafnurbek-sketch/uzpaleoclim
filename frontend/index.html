@@ -446,22 +446,23 @@ function uzpFmtScore(v){if(v===null||v===undefined||v==='')return '';var n=parse
 </div>
 
 <div id="welcomeView">
-  <div style="background:#fffbeb; border:1px solid #fde68a; border-left:5px solid #f59e0b; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:#78350f; display:flex; align-items:center; gap:10px;">
-    <span style="font-size:18px;">🎓</span>
-    <div><b data-t="notice_lbl">O‘quv-Amaliyot Loyihasi Eslatmasi:</b> <span data-t="notice_txt">Ushbu veb-platforma arxeometriya, paleoiqlim va agroekologiya yo‘nalishidagi o‘quv-amaliyot (ilmiy-tadqiqot mashg‘uloti) doirasida ishlab chiqilgan bo‘lib, ma’lumotlar bazasini yanada boyitish uchun taklif va mulohazalar ochiq.</span></div>
-  </div>
+
 
   <div class="hero">
     <div class="hero-badge" data-t="badge">O‘zbekiston Arxeologiyasi va Paleoiqlim Tadqiqotlari Uchun</div>
     <h1 data-t="hero_title">UzPaC — O‘zbekiston Yodgorliklari Uchun Paleoiqlim va Agroekologiya Platformasi</h1>
     <p data-t="hero_desc">Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.</p>
-    <div class="uzp-hero-actions" style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
-      <button class="hero-btn" type="button" onclick="if(window.uzpNavTo){window.uzpNavTo('analysis')}else{openAnalysis()}" data-t="btn_site_analysis">Nuqta tahlili →</button>
-      <button class="hero-btn uzp-hero-secondary" type="button" onclick="if(window.uzpNavTo){window.uzpNavTo('compare')}else{openAnalysis()}" data-t="btn_oasis_analysis">Voha tahlili →</button>
-    </div>
+
   </div>
   <div class="uzp-home-sources-action">
+    <button type="button" class="uzp-home-primary" onclick="if(window.uzpNavTo){window.uzpNavTo('analysis')}else{openAnalysis()}" data-t="btn_site_analysis">Nuqta tahlili →</button>
+    <button type="button" class="uzp-home-primary" onclick="if(window.uzpNavTo){window.uzpNavTo('compare')}else{openAnalysis()}" data-t="btn_oasis_analysis">Voha tahlili →</button>
     <button type="button" onclick="openSourcesView()" data-t="btn_sources">Ochiq ma’lumot manbalari →</button>
+  </div>
+
+  <div style="background:#fffbeb; border:1px solid #fde68a; border-left:5px solid #f59e0b; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:#78350f; display:flex; align-items:center; gap:10px;">
+    <span style="font-size:18px;">🎓</span>
+    <div><b data-t="notice_lbl">O‘quv-Amaliyot Loyihasi Eslatmasi:</b> <span data-t="notice_txt">Ushbu veb-platforma arxeometriya, paleoiqlim va agroekologiya yo‘nalishidagi o‘quv-amaliyot (ilmiy-tadqiqot mashg‘uloti) doirasida ishlab chiqilgan bo‘lib, ma’lumotlar bazasini yanada boyitish uchun taklif va mulohazalar ochiq.</span></div>
   </div>
 
   <div class="feat-grid">
