@@ -7,6 +7,7 @@ from pathlib import Path
 
 from scripts.run_talisman_f11_copra2 import (
     ROOT,
+    compress_proxy_ensemble,
     load_inputs,
     read_age_model_ensemble,
     write_input_files,
@@ -45,6 +46,25 @@ class TalismanF11Copra2InputTests(unittest.TestCase):
             float(normal_rows[0]["age_error_1sigma_years"]) * 2.0,
             float(conservative_rows[0]["age_error_1sigma_years"]),
         )
+
+    def test_proxy_ensemble_is_compressed_without_losing_realizations(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "proxy_ensemble.csv"
+            path.write_text(
+                "age_calBP,proxy_1,proxy_2,proxy_3\n"
+                "100,1.0,1.1,0.9\n"
+                "104,1.2,1.3,1.1\n",
+                encoding="utf-8",
+            )
+            output_name, row_count = compress_proxy_ensemble(path, 3)
+            output_path = Path(temporary) / output_name
+            self.assertFalse(path.exists())
+            self.assertEqual(row_count, 2)
+            import numpy as np
+
+            with np.load(output_path) as data:
+                self.assertEqual(data["age_cal_bp"].tolist(), [100.0, 104.0])
+                self.assertEqual(data["proxy_draws"].shape, (2, 3))
 
     def test_copra2_ensemble_reader_preserves_all_realizations(self):
         with tempfile.TemporaryDirectory() as temporary:
