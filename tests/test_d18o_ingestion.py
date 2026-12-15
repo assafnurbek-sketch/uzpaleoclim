@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES, audit_all, audit_d13c_all, ingest_source
+from uzpac.science.d18o_ingestion import D13C_SOURCES, SOURCES, _uncertainty_by_depth, audit_all, audit_d13c_all, ingest_source
 
 
 NOAA_FIXTURE = """# NOAA test fixture
@@ -49,6 +49,16 @@ class D18OIngestionTests(unittest.TestCase):
         self.assertEqual(observations[0].age_uncertainty, 0.02)
         self.assertEqual(observations[0].age_uncertainty_unit, "ka (2σ)")
         self.assertIn("PASS", [check.status for check in checks if check.name == "age_units"])
+
+    def test_unused_and_hiatus_dates_do_not_transfer_uncertainty(self):
+        chronology = [
+            {"depth_top_mm": "10.0", "age_corr_2s_ka": "0.02", "date_used": "yes", "date_type": "U-Th"},
+            {"depth_top_mm": "11.0", "age_corr_2s_ka": "0.03", "date_used": "no", "date_type": "U-Th"},
+            {"depth_top_mm": "12.0", "age_corr_2s_ka": "0.04", "date_used": "yes", "date_type": "Hiatus"},
+        ]
+        links, has_column = _uncertainty_by_depth(chronology, self.spec)
+        self.assertTrue(has_column)
+        self.assertEqual(links, {10.0: 0.02})
 
     def test_unmatched_clean_value_fails_without_substitution(self):
         (self.root / self.spec.clean_path).write_text(
