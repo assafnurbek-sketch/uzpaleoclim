@@ -1,25 +1,25 @@
 # Legacy generated results — inventory and use restrictions
 
-**Inventory snapshot:** 2026-12-14  
-**Scope:** tracked files under `results/` on the inspected `main` revision.
+**Inventory snapshot:** 2026-12-15  
+**Scope:** tracked files under `results/` after removal of unverified Axsikent–Qanqa legacy outputs.
 
 ## Inventory
 
-The directory contained 184 tracked files:
+The directory contains 161 tracked files after cleanup:
 
 | Format | Count |
 |---|---:|
-| CSV | 100 |
-| HTML | 79 |
-| GeoJSON | 4 |
+| CSV | 87 |
+| HTML | 68 |
+| GeoJSON | 3 |
 | JSON | 1 |
 
 Additional filename patterns:
 
-- 92 filenames include the period label `300_400_CE`.
+- 67 filenames include the period label `300_400_CE`.
 - 25 filenames include a negative-year range.
-- 10 files use the `MASTER_` prefix.
-- 64 files use the `SEASONAL_` prefix.
+- 7 files use the `MASTER_` prefix.
+- 56 files use the `SEASONAL_` prefix.
 - No per-file or directory-wide manifest/provenance file was found under `results/`.
 
 These counts describe filenames and file types, not scientific validity.
@@ -72,6 +72,10 @@ A result may be reclassified only after a reproducible manifest records at minim
 - uncertainty and validation results, including baseline comparisons;
 - a clear status separating observation, descriptive proxy evidence, exploratory output and validated reconstruction.
 
+## Removed unverified Axsikent–Qanqa outputs
+
+The paired `axsikent_qanqa_paleo_300_400_CE` CSV/HTML, per-site 300–400 CE ML/seasonal/master/agro outputs for Axsikent and Qanqa, and legacy `COMPARE_*_300_400_CE` exports containing these targets were removed because their values lacked verified site-specific paleoclimate calibration and provenance. They must not be restored or cited as scientific reconstructions.
+
 ## Preservation
 
-This inventory does not delete or move any result file. Existing files remain in Git history and in the repository. Any future quarantine or reactivation should be performed in a separate reviewable branch after checking references and user-facing dependencies.
+The unverified Axsikent–Qanqa paired 300–400 CE reconstruction, its site-specific 300–400 CE ML/seasonal/master/agro outputs, and legacy multi-site comparison exports containing these targets were removed from the current repository tree. Canonical Axsikent and Qanqa site records and their separate modern-climate source files were retained. Git history still contains prior versions; they are no longer available as current project results. Other result files were not changed.

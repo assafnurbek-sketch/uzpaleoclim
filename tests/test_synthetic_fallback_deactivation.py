@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 NETWORK_MODULES = (
     "multi_proxy_paleo_engine.py",
     "paleo_feels_like_system.py",
-    "site_paleo_analyzer.py",
     "soil_self_healing.py",
 )
 class SyntheticFallbackDeactivationTests(unittest.TestCase):

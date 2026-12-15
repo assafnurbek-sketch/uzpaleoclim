@@ -19,15 +19,7 @@ Tan et al. (2024) maqolasi Talisman δ18O qatorining Kesang va Tonnel’naya spe
 
 **Natija:** QUALITATIVE_CONTEXT_ONLY; sonli korrelyatsiya, common-grid kompozit yoki model validatsiyasi bajarilmadi. Raw Talisman/Uluu-Too qatorlari, xronologik noaniqlik va proxy seasonality harmonizatsiyasi olinmaguncha raqamli qiyos blokda qoladi.
 
-## Case 18 — Axsikent, Qanqa va regional archaeobotany manbalari
-
-### Axsikent va Qanqa
-
-- Axsikent bo‘yicha 2019-yilgi qazishma maqolasi, Abduvaliev (2025) va Anarbayev (2026) manbalari arxeologik topografiya, obyektlar, me’moriy qatlamlar va umumiy xronologiya uchun bibliografik dalil sifatida qayd etildi.
-- Qanqa bo‘yicha Kubaev & Yusupova (2024) hamda UNESCO Tentative List UZ-12 yodgorlik konteksti uchun qayd etildi. UNESCO yozuvidagi 4-asr BCE–13-asr CE oralig‘i tentative nomination tavsifidan olingan.
-- Ko‘rib chiqilgan ushbu manbalarda Axsikent yoki Qanqa uchun namuna darajasidagi flotatsiya, sedimenti hajmi, o‘simlik taksonlari soni yoki bevosita o‘simlik qoldig‘i radiokarbon sanalari keltirilmagan. Mavjud repository katalogidagi null qiymatlar saqlanadi; 0 ga aylantirilmaydi.
-
-### Farg‘ona vodiysi va Pomir bo‘yicha haqiqiy archaeobotanical comparator
+## Case 18 — regional archaeobotanical literature evidence
 
 Boxleitner et al. (2026), iScience 29, 114349, DOI [10.1016/j.isci.2025.114349](https://doi.org/10.1016/j.isci.2025.114349), CC BY ochiq maqolasi uchta alohida yodgorlikni o‘rganadi:
 
@@ -37,7 +29,7 @@ Boxleitner et al. (2026), iScience 29, 114349, DOI [10.1016/j.isci.2025.114349](
 
 Usul: bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm; laboratoriyada 2.0, 1.4, 1.0, 0.5 mm nested sieves; 0.5 mm dan kichik fraksiya saralanmagan. Maqola umumiy 106 sample va 982.6 L ni bildiradi. Obishir V va Surungur uchun Table 1 hamda natijalar matnidagi per-site sample sonlari farq qiladi; umumiy jami 106 bo‘lib qoladi, ammo per-site tafovut hal qilinmagan.
 
-**Muhim:** Obishir V, Surungur va Kurteke topilmalari Axsikent yoki Qanqa topilmalari emas. Ular regional/ekologik qiyos manbalari sifatida alohida saqlanadi. Ularning taksonlari, qatlamlari yoki sanalari Axsikent/Qanqa identifikatorlariga ko‘chirilmaydi.
+**Muhim:** Obishir V, Surungur va Kurteke topilmalari faqat o‘z yodgorliklariga tegishli. Ularning taksonlari, qatlamlari yoki sanalari boshqa yodgorliklarga ko‘chirilmaydi.
 
 ## Case 19 — yakuniy maqom va release gate
 
@@ -45,7 +37,7 @@ Usul: bucket flotation; heavy fraction 1.4 mm, light fraction 0.35 mm; laborator
 - Case 6 uchun joriy docs inventarida mustaqil Case 6 hujjati topilmadi; bu faqat hujjatlashtirish bo‘shlig‘i sifatida qayd etiladi.
 - Formula registry: 48 formula/metod oilasi; calibration registry: ilmiy tasdiqlangan model soni 0. δ18O va δ13C bo‘yicha 6 443 qiymatning NOAA manbasiga mosligi qayd etilgan, ammo noyob exact-depth 2σ xronologiya bog‘lanishi mos ravishda 85 va 84 ta kuzatuv bilangina cheklangan. Daraxt halqalari 1 313 yillik qatorni (694–2006 CE) qamraydi; 326 yilda faqat bitta sayt bor, 4 sayt yozuvida balandlik yetishmaydi.
 - Case 17: mustaqil comparator metadata tekshirildi, lekin raqamli taqqoslash bajarilmadi.
-- Case 18: 5 ta Axsikent/Qanqa kontekst manbasi va 3 ta regional archaeobotanical site yozuvi qayd etildi; Axsikent/Qanqa sample-level bo‘shlig‘i saqlanadi.
+- Case 18: 3 ta regional archaeobotanical comparator yodgorligi bo‘yicha nashr etilgan ma’lumotlar alohida manba sifatida qayd etildi.
 - Case 19 yakuniy qarori: **dasturiy va hujjatli Case 17–19 ishlari tugallangan; UzPaC ilmiy rekonstruksiya release’i bloklangan.**
 
 ## Reproduktivlik va xavfsizlik

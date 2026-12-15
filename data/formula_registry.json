@@ -28,7 +28,6 @@
       "paleo_query.run_query",
       "paleo_agro_system.run_agro_paleo",
       "paleo_feels_like_system.run_feels_like_query",
-      "site_paleo_analyzer module execution",
       "reconstruct_historical_era module execution",
       "integrate_all_external_sources.evaluate_crops",
       "core_calibration_220.run_220_calibration",
@@ -80,7 +79,7 @@
     },
     {
       "id": "ISO-002",
-      "file": "paleo_master_cli.py; multi_proxy_paleo_engine.py; paleo_agro_system.py; site_paleo_analyzer.py; reconstruct_historical_era.py",
+      "file": "paleo_master_cli.py; multi_proxy_paleo_engine.py; paleo_agro_system.py; reconstruct_historical_era.py",
       "symbol": "δ18O-to-precipitation transfer",
       "expression": "P_anom = Δδ18O × k_P; k_P often −32 × (P_baseline/594.1) mm yr−1 ‰−1; site-specific variants −24/−34",
       "units": "mm yr−1 per ‰",
@@ -143,7 +142,7 @@
     },
     {
       "id": "ISO-005",
-      "file": "paleo_master_cli.py; multi_proxy_paleo_engine.py; seasonal_paleo.py; site_paleo_analyzer.py",
+      "file": "paleo_master_cli.py; multi_proxy_paleo_engine.py; seasonal_paleo.py",
       "symbol": "Proxy centering and binning",
       "expression": "x' = x − mean(x_file); CE = 1950 − age_BP; bin = round(CE / step) × step",
       "units": "Age in years relative to 1950; proxy units retained",

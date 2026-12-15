@@ -47,7 +47,6 @@ def sha256_file(path: Path) -> str:
 
 
 def build_release_gate(
-    case11: dict[str, Any],
     case14_16: dict[str, Any],
     case17: dict[str, Any],
     case18: dict[str, Any],
@@ -61,13 +60,6 @@ def build_release_gate(
         blockers.append("Case 19 does not report an approved scientific release.")
     if case17.get("numeric_comparison_performed") is not True:
         blockers.append("Independent regional proxy comparison is not numerically completed.")
-    target_gaps = case18.get("axsikent_qanqa_repository_gaps", {})
-    for site_id, record in target_gaps.items():
-        if record.get("sample_record_count") is None:
-            blockers.append(
-                f"{record.get('site_name', site_id)} sample-level archaeobotanical data "
-                "remain unavailable in the repository inventory."
-            )
     if validated_models == 0:
         blockers.append("No scientifically validated model is reported by Case 14–16.")
     f11_status = f11_registry.get("status", "UNKNOWN")
@@ -89,9 +81,6 @@ def build_release_gate(
         ),
         "scientifically_validated_model_count": validated_models,
         "release_blockers": unique_blockers,
-        "period": case11.get("requested_period_ce"),
-        "site_ids": case11.get("parameters", {}).get("site_ids", []),
-        "case11_report_id": case11.get("report_id"),
         "case14_16_audit_id": case14_16.get("audit_id"),
         "case17_status": case17.get("status"),
         "case18_status": case18.get("status"),
@@ -171,7 +160,6 @@ def _link(url: str, style: ParagraphStyle) -> Paragraph:
 
 
 def build_pdf(
-    case11: dict[str, Any],
     case14_16: dict[str, Any],
     case17: dict[str, Any],
     case18: dict[str, Any],
@@ -180,7 +168,7 @@ def build_pdf(
     output_pdf: Path,
     figures_dir: Path | None = None,
 ) -> dict[str, Any]:
-    gate = build_release_gate(case11, case14_16, case17, case18, case19, f11_registry)
+    gate = build_release_gate(case14_16, case17, case18, case19, f11_registry)
     regular_font, bold_font = _register_fonts()
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(
@@ -227,14 +215,11 @@ def build_pdf(
         Spacer(1, 7 * mm),
     ]
 
-    period = gate.get("period") or {}
     passport = [
         ["Report field", "Value"],
-        ["Report ID", gate.get("case11_report_id") or "NOT_PROVIDED"],
-        ["Generated UTC", case11.get("created_at_utc", "NOT_PROVIDED")],
-        ["Code version", case11.get("code_version", "NOT_PROVIDED")],
-        ["Selected period (CE)", f"{period.get('start', 'NOT_SET')}–{period.get('end', 'NOT_SET')}"],
-        ["Site IDs", ", ".join(gate.get("site_ids", [])) or "NOT_PROVIDED"],
+        ["Scientific audit ID", case14_16.get("audit_id", "NOT_PROVIDED")],
+        ["Case 17 comparison", gate.get("case17_status", "NOT_REPORTED")],
+        ["Case 18 literature review", gate.get("case18_status", "NOT_REPORTED")],
         ["Scientific release", gate["scientific_release_status"]],
         ["Accepted models", gate["scientifically_validated_model_count"]],
     ]
@@ -322,34 +307,7 @@ def build_pdf(
             styles["BodyText"],
         ))
 
-    story.append(Paragraph("4. Archaeological integration", styles["UzPaCHeading"]))
-    case11_sites = (
-        case11.get("analyses", {})
-        .get("archaeological_site_integration", {})
-        .get("sites", [])
-    )
-    arch_rows = [["Site", "Region status", "Archaeobotany status", "Sample count", "Climate context"]]
-    for site in case11_sites:
-        arch = site.get("archaeobotany", {})
-        arch_rows.append([
-            site.get("name", "UNKNOWN"),
-            site.get("regional_attribution", {}).get("membership_status", "UNKNOWN"),
-            arch.get("status", "UNKNOWN"),
-            arch.get("sample_record_count"),
-            site.get("climate_context", {}).get("status", "UNKNOWN"),
-        ])
-    story.extend(_table("4.1 Site evidence inventory", arch_rows, styles))
-
-    oasis = case11.get("analyses", {}).get("cross_oasis_comparison", {})
-    oasis_result = oasis.get("result", {})
-    oasis_rows = [
-        ["Comparison field", "Value"],
-        ["Status", oasis.get("status", "NOT_REPORTED")],
-        ["Comparison allowed", oasis_result.get("comparison_allowed", "NOT_REPORTED")],
-        ["Analysis kind", oasis_result.get("analysis_kind", "NOT_REPORTED")],
-        ["Scientific reconstruction", oasis.get("scientific_reconstruction", False)],
-    ]
-    story.extend(_table("4.2 Cross-oasis comparison", oasis_rows, styles, [55 * mm, 117 * mm]))
+    story.append(Paragraph("4. Independent regional proxy comparators", styles["UzPaCHeading"]))
 
     comparator_rows = [["Comparator", "Site/archive", "Numeric status", "Variables"]]
     for item in case17.get("comparators", []):
@@ -357,17 +315,7 @@ def build_pdf(
             item.get("id"), item.get("site"), item.get("numeric_status"),
             ", ".join(item.get("proxy_variables", [])),
         ])
-    story.extend(_table("5. Independent regional comparison", comparator_rows, styles))
-
-    target_gaps = case18.get("axsikent_qanqa_repository_gaps", {})
-    archaeology_rows = [["Target site", "Repository evidence status", "Sample records"]]
-    for site_id, item in target_gaps.items():
-        archaeology_rows.append([
-            item.get("site_name", site_id),
-            item.get("repository_status"),
-            item.get("sample_record_count"),
-        ])
-    story.extend(_table("6. Axsikent and Qanqa sample-level evidence", archaeology_rows, styles))
+    story.extend(_table("4. Independent regional comparison", comparator_rows, styles))
 
     f11_rows = [[
         "NOAA series", "Coverage (cal yr BP)", "Observations",
@@ -405,7 +353,6 @@ def build_pdf(
 
     story.append(Paragraph("9. Limitations and provenance", styles["UzPaCHeading"]))
     limitation_items = []
-    limitation_items.extend(case11.get("limitations", []))
     limitation_items.extend(case14_16.get("release_blockers", []))
     limitation_items.extend(case19.get("release_blockers", []))
     for item in dict.fromkeys(str(x) for x in limitation_items):
@@ -467,7 +414,6 @@ def build_pdf(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case11-json", type=Path, required=True)
     parser.add_argument("--case14-16-json", type=Path, required=True)
     parser.add_argument("--case17-json", type=Path, required=True)
     parser.add_argument("--case18-json", type=Path, required=True)
@@ -482,7 +428,6 @@ def main() -> int:
     args = parser.parse_args()
     try:
         inputs = [
-            read_json(args.case11_json),
             read_json(args.case14_16_json),
             read_json(args.case17_json),
             read_json(args.case18_json),
@@ -493,7 +438,7 @@ def main() -> int:
         gate["input_sha256"] = [
             {"path": str(path), "sha256": sha256_file(path)}
             for path in [
-                args.case11_json, args.case14_16_json, args.case17_json,
+                args.case14_16_json, args.case17_json,
                 args.case18_json, args.case19_json, args.f11_registry,
             ]
         ]

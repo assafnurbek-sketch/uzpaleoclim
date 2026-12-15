@@ -35,7 +35,7 @@ Do not rewrite or delete original source data. Preserve missingness. Keep measur
 | W06 | Metrics and baseline skill | IN_PROGRESS | Climatology/persistence baselines and RE/CE diagnostics are present; Phase-7 uncertainty intervals substantially under-cover. |
 | W07 | Bayesian/Monte Carlo uncertainty | BLOCKED | Full COPRA posterior/cross-depth covariance unavailable; Phase-7 90% interval coverage is only 5.8–57.2% (mean 30.3%) across 54 synthetic scenarios. |
 | W08 | Pseudoproxy and external comparison | IN_PROGRESS | 54 controlled synthetic scenarios completed; 4 regional comparators registered, but no eligible like-for-like numerical comparison completed. |
-| W09 | Archaeological evidence integration | IN_PROGRESS | Case11/18 inventories preserve target-site gaps; 8 literature records include 3 separate regional archaeobotanical sites. No Axsikent/Qanqa sample data are inferred. |
+| W09 | Archaeobotanical literature evidence | IN_PROGRESS | Case 18 retains 8 literature records and 3 regional archaeobotanical sites; published finds remain attributed to their reported sites. Axsikent and Qanqa remain separate canonical site records; the synthetic paired paleoclimate integration is removed. |
 | W10 | Bilingual UI, provenance display and Scientific Report | IN_PROGRESS | Case26 PDF and release-gate generation are now added to the scientific-validation workflow; awaiting fresh CI execution. |
 | W11 | Scientific acceptance and release gate | BLOCKED | Case14–16 reports 0 scientifically validated models; scientific release remains BLOCKED. |
 
