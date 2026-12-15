@@ -3019,6 +3019,7 @@ function detectAndRenderAnomalies(data) {
   const ml = data.ml_records;
   const sn = data.season_records || [];
   const isEn = currentLang === "en";
+  const reportDate = new Date().toLocaleDateString(isEn ? "en-GB" : "uz-UZ");
   const anomalies = [];
 
   const mean = arr => arr.reduce((a, b) => a + b, 0) / Math.max(arr.length, 1);
@@ -3170,6 +3171,7 @@ function refreshExportPanel() {
   const isEn = currentLang === "en";
 
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
+  const analysisApproved = String(lastAnalysisData?.scientific_reconstruction_status || "").toUpperCase() === "VALIDATED";
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
   const botText = document.getElementById("botOutputBox")?.innerText?.trim() || "";
   const hasBot = !!(hasSite && botText && !botText.includes("Avval tahlil natijalarini hisoblang"));
@@ -3205,6 +3207,7 @@ function refreshExportPanel() {
 async function exportAllResultsPdf() {
   const isEn = currentLang === "en";
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
+  const analysisApproved = String(lastAnalysisData?.scientific_reconstruction_status || "").toUpperCase() === "VALIDATED";
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
   const legacySourceStatusHtml = `
     <section class="source-status-note">
@@ -3261,8 +3264,13 @@ async function exportAllResultsPdf() {
       .replace("da ", " at ");
   }
 
-  const botHtml = localizeBotHtmlForReport(document.getElementById("botOutputBox")?.innerHTML || "", currentLang);
-  const anomHtml = document.getElementById("anomalyListBox")?.innerHTML || "";
+  const botHtml = analysisApproved
+    ? localizeBotHtmlForReport(document.getElementById("botOutputBox")?.innerHTML || "", currentLang)
+    : `<p>${isEn ? "No scientifically validated interpretation is available; narrative output is withheld." : "Ilmiy tasdiqlangan talqin mavjud emas; matnli natija ko‘rsatilmaydi."}</p>`;
+  const anomalyApproved = String(lastAnalysisData?.anomaly_scientific_status || lastAnalysisData?.anomaly_status || "").toUpperCase() === "VERIFIED";
+  const anomHtml = anomalyApproved
+    ? (document.getElementById("anomalyListBox")?.innerHTML || "")
+    : `<p>${isEn ? "No source-verified anomaly results are available; anomaly claims are withheld." : "Manbasi tasdiqlangan anomaliya natijalari mavjud emas; anomaliya xulosalari ko‘rsatilmaydi."}</p>`;
 
   // Capture the three site-analysis SVG charts so the exported report preserves
   // the visual evidence shown in the analysis dashboard.
@@ -3277,42 +3285,54 @@ async function exportAllResultsPdf() {
       ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
       : "";
   }).filter(Boolean);
-  const chartBlock = hasSite && chartCards.length
+  const chartBlock = hasSite && analysisApproved && chartCards.length
     ? `<h2>${isEn ? "Site Analysis Diagrams" : "Tahlil diagrammalari"}</h2><div class="report-charts">${chartCards.join("")}</div>`
-    : "";
+    : hasSite ? `<p>${isEn ? "No scientifically validated model output is available; site charts are withheld." : "Ilmiy tasdiqlangan model natijasi yo‘q; yodgorlik grafiklari ko‘rsatilmaydi."}</p>` : "";
 
   let siteBlock = "";
   if (hasSite) {
     const ml = lastAnalysisData.ml_records;
     const sn = lastAnalysisData.season_records || [];
-    const avgT = (ml.reduce((a, b) => a + b.Ensemble_T_C, 0) / ml.length).toFixed(2);
-    const avgP = (ml.reduce((a, b) => a + b.Ensemble_P_mm, 0) / ml.length).toFixed(1);
-    const avgQ = (ml.reduce((a, b) => a + b.River_Q_m3s, 0) / ml.length).toFixed(1);
-
-    const mlRows = ml.map(r => `
-      <tr>
-        <td>${reportCalendarYear(r)}</td>
-        <td>${r.RF_T_C.toFixed(2)}°C</td>
-        <td>${r.GBR_T_C.toFixed(2)}°C</td>
-        <td>${r.GPR_T_C.toFixed(2)}°C</td>
-        <td><b>${r.Ensemble_T_C.toFixed(2)} ±${r.Uncertainty_C.toFixed(2)}°C</b></td>
-        <td>${r.Ensemble_Feels_C.toFixed(2)}°C</td>
-        <td>${r.Ensemble_P_mm.toFixed(1)} mm</td>
-        <td>${r.River_Q_m3s.toFixed(1)} m³/s</td>
-        <td>${translateCrop(r.Best_Crop)}</td>
-      </tr>
-    `).join("");
-
-    const snRows = sn.map(r => `
-      <tr>
-        <td>${reportCalendarYear(r)}</td>
-        <td>${r.Qish_min}° / ${r.Qish_mean}° / ${r.Qish_max}°</td>
-        <td>${r.Bahor_min}° / ${r.Bahor_mean}° / ${r.Bahor_max}°</td>
-        <td>${r.Yoz_min}° / ${r.Yoz_mean}° / ${r.Yoz_max}°</td>
-        <td>${r.Kuz_min}° / ${r.Kuz_mean}° / ${r.Kuz_max}°</td>
-      </tr>
-    `).join("");
-
+    const missingLabel = isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q";
+    const hasNumber = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+    const fmtNumber = (value, digits = 1) => hasNumber(value) ? Number(value).toFixed(digits) : missingLabel;
+    const withUnit = (value, digits, unit) => analysisApproved && hasNumber(value) ? fmtNumber(value, digits) + unit : missingLabel;
+    const meanValue = key => { if (!analysisApproved) return null; const values = ml.map(row => row[key]).filter(hasNumber).map(Number); return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null; };
+    const htmlEscape = value => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+    const avgT = meanValue("Ensemble_T_C");
+    const avgP = meanValue("Precip_mm");
+    const avgQ = meanValue("River_Q_m3_s");
+    const winterValues = analysisApproved ? sn.map(row => row.Qish_min).filter(hasNumber).map(Number) : [];
+    const summerValues = analysisApproved ? sn.map(row => row.Yoz_max).filter(hasNumber).map(Number) : [];
+    const winterMin = winterValues.length ? Math.min(...winterValues) : null;
+    const summerMax = summerValues.length ? Math.max(...summerValues) : null;
+    const cropSuitabilityVerified = analysisApproved && String(lastAnalysisData.crop_suitability_status || "").toUpperCase() === "VERIFIED";
+    const cropCounts = new Map();
+    ml.forEach(row => { const crop = String(row.Best_Crop ?? "").trim(); if (crop && !["NOT_REPORTED", "N/A", "-"].includes(crop.toUpperCase())) cropCounts.set(crop, (cropCounts.get(crop) || 0) + 1); });
+    const dominantCrop = cropSuitabilityVerified ? (Array.from(cropCounts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] || missingLabel) : missingLabel;
+    const soilScoreText = String(lastAnalysisData.soil_score_status || "").toUpperCase() === "VERIFIED" && hasNumber(lastAnalysisData.soil_score) ? fmtNumber(lastAnalysisData.soil_score, 1) + " / 100" : missingLabel;
+    const cropScoreText = cropSuitabilityVerified && hasNumber(lastAnalysisData.crop_suitability_score) ? fmtNumber(lastAnalysisData.crop_suitability_score, 1) + " / 100" : missingLabel;
+    const regionValue = [lastAnalysisData.region_name, lastAnalysisData.region, lastAnalysisData.oasis].find(value => typeof value === "string" && value.trim());
+    const regionLabel = htmlEscape(regionValue || (isEn ? "See passport appendix for geography status" : "Geografik holat uchun pasport ilovasiga qarang"));
+    const siteNameLabel = htmlEscape(translateSiteName(lastAnalysisData.label || missingLabel));
+    const coordinateLabel = hasNumber(lastAnalysisData.lat) && hasNumber(lastAnalysisData.lon) ? fmtNumber(lastAnalysisData.lat, 4) + ", " + fmtNumber(lastAnalysisData.lon, 4) : missingLabel;
+    const periodLabel = htmlEscape(reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end));
+    const cropLabel = dominantCrop === missingLabel ? missingLabel : htmlEscape(translateCrop(dominantCrop));
+    const kpiCards = `
+      <div class='kpi-row'>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Site / region / period" : "Yodgorlik / voha / davr"}</div><div class='kpi-value'>${siteNameLabel}</div><div class='kpi-sub'>${regionLabel} · ${coordinateLabel} · ${periodLabel}</div></div>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Soil bonitet" : "Tuproq boniteti"}</div><div class='kpi-value'>${soilScoreText}</div><div class='kpi-sub'>${isEn ? "Only a source-verified score is shown" : "Faqat manbasi tasdiqlangan ball ko‘rsatiladi"}</div></div>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Mean annual climate" : "O‘rtacha yillik iqlim"}</div><div class='kpi-value'>${withUnit(avgT, 2, " °C")}</div><div class='kpi-sub'>${withUnit(avgP, 1, " mm")} · Q ${withUnit(avgQ, 3, " m³/s")}</div></div>
+        <div class='kpi'><div class='kpi-label'>${isEn ? "Seasonal extremes / crop" : "Mavsumiy ekstremum / ekin"}</div><div class='kpi-value'>${withUnit(winterMin, 1, " °C")} / ${withUnit(summerMax, 1, " °C")}</div><div class='kpi-sub'>${isEn ? "Modelled crop candidate" : "Model tavsiya qilgan ekin"}: ${cropLabel} · ${isEn ? "Suitability" : "Yaroqlilik"}: ${cropScoreText}<br><small>${isEn ? "Agroecological suitability, not archaeobotanical occurrence." : "Agroekologik yaroqlilik, arxeobotanik topilma emas."}</small></div></div>
+      </div>
+    `;
+    const mlRows = ml.map(r => {
+      const ensembleText = analysisApproved && hasNumber(r.Ensemble_T_C) ? fmtNumber(r.Ensemble_T_C, 2) + " ± " + fmtNumber(r.Uncertainty_C, 2) + " °C" : missingLabel;
+      const crop = cropSuitabilityVerified && r.Best_Crop && !["NOT_REPORTED", "N/A", "-"].includes(String(r.Best_Crop).toUpperCase()) ? translateCrop(r.Best_Crop) : missingLabel;
+      return `<tr><td>${reportCalendarYear(r)}</td><td>${withUnit(r.RF_T_C, 2, " °C")}</td><td>${withUnit(r.GBR_T_C, 2, " °C")}</td><td>${withUnit(r.GPR_T_C, 2, " °C")}</td><td><b>${ensembleText}</b></td><td>${withUnit(r.Feels_Like_C, 2, " °C")}</td><td>${withUnit(r.Precip_mm, 1, " mm")}</td><td>${withUnit(r.River_Q_m3_s, 3, " m³/s")}</td><td>${crop}</td></tr>`;
+    }).join("");
+    const seasonCell = value => withUnit(value, 1, " °C");
+    const snRows = sn.length ? sn.map(r => `<tr><td>${reportCalendarYear(r)}</td><td>${seasonCell(r.Qish_min)} / ${seasonCell(r.Qish_mean)} / ${seasonCell(r.Qish_max)}</td><td>${seasonCell(r.Bahor_min)} / ${seasonCell(r.Bahor_mean)} / ${seasonCell(r.Bahor_max)}</td><td>${seasonCell(r.Yoz_min)} / ${seasonCell(r.Yoz_mean)} / ${seasonCell(r.Yoz_max)}</td><td>${seasonCell(r.Kuz_min)} / ${seasonCell(r.Kuz_mean)} / ${seasonCell(r.Kuz_max)}</td></tr>`).join("") : `<tr><td colspan="5">${missingLabel}</td></tr>`;
     const normalizedSiteLabel=String(lastAnalysisData.label||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const isAfrosiyob=/afrosiyob|afrasiyab/.test(normalizedSiteLabel)
       ||(Math.abs(Number(lastAnalysisData.lat)-39.67)<=0.02&&Math.abs(Number(lastAnalysisData.lon)-66.99)<=0.02);
@@ -3346,9 +3366,7 @@ async function exportAllResultsPdf() {
     siteBlock = `
       <h2>1. ${translateSiteName(lastAnalysisData.label)} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)})</h2>
       ${afrosiyobPassportHtml}
-      <p><b>${isEn ? "Coordinates:" : "Koordinatalar:"}</b> ${lastAnalysisData.lat}°N, ${lastAnalysisData.lon}°E |
-      <b>${isEn ? "Soil:" : "Tuproq:"}</b> ${uzpFmtScore(lastAnalysisData.soil_score)}/100 |
-      <b>${isEn ? "Mean T / Precip / Q:" : "O‘rtacha T / Yog‘in / Q:"}</b> ${avgT}°C | ${avgP} mm | ${avgQ} m³/s</p>
+      ${kpiCards}
       <table>
         <thead><tr><th>${isEn ? "Calendar year" : "Kalendar yil"}</th><th>Random Forest T</th><th>Gradient Boosting T</th><th>Gaussian Process T</th><th>Ensemble T (±σ)</th><th>Feels-Like T</th><th>Precip</th><th>River Q</th><th>Best Crop</th></tr></thead>
         <tbody>${mlRows}</tbody>
@@ -3364,38 +3382,46 @@ async function exportAllResultsPdf() {
   let cmpBlock = "";
   let cmpChartBlock = "";
   if (hasCmp) {
+    const cmpMissingLabel = isEn ? "NOT_REPORTED" : "MA’LUMOT YO‘Q";
+    const cmpHasNumber = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value));
+    const cmpApproved = String(lastCompareData.scientific_status || lastCompareData.status || "").toUpperCase() === "VERIFIED"
+      && Array.isArray(lastCompareData.summary)
+      && lastCompareData.summary.length > 0
+      && lastCompareData.summary.every(row => String(row.scientific_status || row.status || "").toUpperCase() === "VERIFIED");
+    const cmpValue = (value, digits, unit) => cmpApproved && cmpHasNumber(value) ? Number(value).toFixed(digits) + unit : cmpMissingLabel;
+    const cmpScore = row => cmpApproved && String(row.soil_score_status || "").toUpperCase() === "VERIFIED" && cmpHasNumber(row.soil_score)
+      ? Number(row.soil_score).toFixed(1) + " / 100" : cmpMissingLabel;
     const cmpRows = lastCompareData.summary.map(r => `
       <tr>
-        <td><b>${translateSiteName(r.name)}</b><br><small>${r.lat}°N, ${r.lon}°E</small></td>
-        <td>${uzpFmtScore(r.soil_score)}/100</td>
-        <td>${r.avg_T_C}°C</td>
-        <td>${r.avg_Feels_C}°C</td>
-        <td>${r.qish_min_C}° / ${r.qish_mean_C}°</td>
-        <td>${r.bahor_mean_C}°C</td>
-        <td>${r.yoz_mean_C}° / ${r.yoz_max_C}°</td>
-        <td>${r.kuz_mean_C}°C</td>
-        <td>${r.avg_P_mm} mm</td>
-        <td>${r.avg_River_Q} m³/s</td>
-        <td>${translateCrop(r.best_crop)}</td>
+        <td><b>${translateSiteName(r.name)}</b><br><small>${cmpHasNumber(r.lat) ? Number(r.lat).toFixed(4) + "°N" : cmpMissingLabel}, ${cmpHasNumber(r.lon) ? Number(r.lon).toFixed(4) + "°E" : cmpMissingLabel}</small></td>
+        <td>${cmpScore(r)}</td>
+        <td>${cmpValue(r.avg_T_C, 2, " °C")}</td>
+        <td>${cmpValue(r.avg_Feels_C, 2, " °C")}</td>
+        <td>${cmpValue(r.qish_min_C, 1, "°")} / ${cmpValue(r.qish_mean_C, 1, "°")}</td>
+        <td>${cmpValue(r.bahor_mean_C, 1, " °C")}</td>
+        <td>${cmpValue(r.yoz_mean_C, 1, "°")} / ${cmpValue(r.yoz_max_C, 1, "°")}</td>
+        <td>${cmpValue(r.kuz_mean_C, 1, " °C")}</td>
+        <td>${cmpValue(r.avg_P_mm, 1, " mm")}</td>
+        <td>${cmpValue(r.avg_River_Q, 3, " m³/s")}</td>
+        <td>${cmpApproved && String(r.crop_suitability_status || "").toUpperCase() === "VERIFIED" ? translateCrop(r.best_crop) : cmpMissingLabel}</td>
       </tr>
     `).join("");
 
-    const seriesRows = Object.entries(lastCompareData.series || {}).flatMap(([siteId, series]) =>
+    const seriesRows = cmpApproved ? Object.entries(lastCompareData.series || {}).flatMap(([siteId, series]) =>
       (series.years || []).map((year, i) => `
         <tr>
           <td>${translateSiteName(series.name || siteId)}</td><td>${reportCalendarYear(year)}</td>
-          <td>${series.T?.[i] ?? "—"}°C</td>
-          <td>${series.Feels?.[i] ?? "—"}°C</td>
-          <td>${series.P?.[i] ?? "—"} mm</td>
-          <td>${series.Q?.[i] ?? "—"} m³/s</td>
-          <td>${series.QishMin?.[i] ?? "—"}°C</td>
-          <td>${series.BahorMean?.[i] ?? "—"}°C</td>
-          <td>${series.YozMax?.[i] ?? "—"}°C</td>
-          <td>${series.KuzMean?.[i] ?? "—"}°C</td>
+          <td>${cmpValue(series.T?.[i], 2, " °C")}</td>
+          <td>${cmpValue(series.Feels?.[i], 2, " °C")}</td>
+          <td>${cmpValue(series.P?.[i], 1, " mm")}</td>
+          <td>${cmpValue(series.Q?.[i], 3, " m³/s")}</td>
+          <td>${cmpValue(series.QishMin?.[i], 1, " °C")}</td>
+          <td>${cmpValue(series.BahorMean?.[i], 1, " °C")}</td>
+          <td>${cmpValue(series.YozMax?.[i], 1, " °C")}</td>
+          <td>${cmpValue(series.KuzMean?.[i], 1, " °C")}</td>
         </tr>
       `)
-    ).join("");
-
+    ).join("") : "";
     // Descriptive comparison only: derive rankings and ranges from the actual
     // summary rows; do not infer causes from these modelled/site-level values.
     const comparisonMetrics = [
@@ -3404,7 +3430,7 @@ async function exportAllResultsPdf() {
       ["avg_River_Q", isEn ? "River discharge" : "Daryo oqimi", " m³/s"],
       ["soil_score", isEn ? "SoilGrids model prediction" : "SoilGrids model prognozi", "/100"]
     ];
-    const comparisonFindings = comparisonMetrics.map(([key, label, unit]) => {
+    const comparisonFindings = cmpApproved ? comparisonMetrics.filter(([key]) => key !== "soil_score").map(([key, label, unit]) => {
       const valid = lastCompareData.summary
         .filter(row => Number.isFinite(Number(row[key])))
         .map(row => ({ name: translateSiteName(row.name), value: Number(row[key]) }));
@@ -3414,24 +3440,24 @@ async function exportAllResultsPdf() {
       const spread = high.value - low.value;
       const decimals = key === "avg_P_mm" || key === "avg_River_Q" ? 1 : 2;
       return `<li><b>${label}:</b> ${isEn ? "lowest" : "eng past"} — ${low.name} (${low.value.toFixed(decimals)}${unit}); ${isEn ? "highest" : "eng yuqori"} — ${high.name} (${high.value.toFixed(decimals)}${unit}); ${isEn ? "range" : "tafovut"} — ${spread.toFixed(decimals)}${unit}.</li>`;
-    }).filter(Boolean).join("");
+    }).filter(Boolean).join("") : "";
     const cropCounts = {};
-    lastCompareData.summary.forEach(row => {
+    if (cmpApproved) lastCompareData.summary.forEach(row => {
+      if (String(row.crop_suitability_status || "").toUpperCase() !== "VERIFIED") return;
       const crop = translateCrop(row.best_crop || "");
       if (crop && crop !== "—") cropCounts[crop] = (cropCounts[crop] || 0) + 1;
     });
     const dominantCropEntry = Object.entries(cropCounts).sort((a, b) => b[1] - a[1])[0];
     const cropFinding = dominantCropEntry
-      ? `<li><b>${isEn ? "Most frequent recommended crop" : "Eng ko‘p tavsiya qilingan ekin"}:</b> ${dominantCropEntry[0]} (${dominantCropEntry[1]}/${lastCompareData.summary.length} ${isEn ? "sites" : "yodgorlik"}).</li>`
+      ? `<li><b>${isEn ? "Most frequent modelled crop candidate" : "Eng ko‘p uchragan model ekin nomzodi"}:</b> ${dominantCropEntry[0]} (${dominantCropEntry[1]}/${lastCompareData.summary.length} ${isEn ? "sites" : "yodgorlik"}).</li>`
       : "";
-    const cmpInterpretation = `
+    const cmpInterpretation = cmpApproved ? `
       <h3>${isEn ? "Descriptive comparative interpretation" : "Solishtirma natijalarning tavsifiy talqini"}</h3>
       <p>${isEn
-        ? "The findings below summarize differences among the selected sites using the reported summary values. They are descriptive rankings, not evidence of causal relationships; temperature, precipitation and river-flow values are model outputs and should be interpreted with their data and model limitations."
-        : "Quyidagi xulosalar tanlangan yodgorliklar bo‘yicha hisobotdagi umumlashtirilgan qiymatlardan hisoblangan tavsifiy taqqoslashdir. Ular sabab-oqibat munosabatini isbotlamaydi; harorat, yog‘ingarchilik va daryo oqimi qiymatlari model natijalari bo‘lib, ma’lumotlar hamda model cheklovlari bilan birga talqin qilinishi kerak."}</p>
+        ? "The findings below summarize differences among source-verified selected sites. They are descriptive rankings, not evidence of causal relationships."
+        : "Quyidagi xulosalar manbasi tasdiqlangan tanlangan yodgorliklar orasidagi farqlarni tavsiflaydi. Ular sabab-oqibat munosabatini isbotlamaydi."}</p>
       <ul>${comparisonFindings}${cropFinding}</ul>
-    `;
-
+    ` : `<p>${isEn ? "No source-verified oasis comparison is available for this period. Numerical values, rankings and charts are withheld." : "Bu davr uchun manbasi tasdiqlangan vohalararo taqqoslash mavjud emas. Sonli qiymatlar, reytinglar va grafiklar ko‘rsatilmaydi."}</p>`;
     const cmpChartDefinitions = [
       ["cmpTempSvg", document.getElementById("cmpLeftTitle")?.innerText || (isEn ? "Comparison metric 1" : "Solishtirma ko‘rsatkich 1")],
       ["cmpPrecipSvg", document.getElementById("cmpRightTitle")?.innerText || (isEn ? "Comparison metric 2" : "Solishtirma ko‘rsatkich 2")]
@@ -3442,16 +3468,18 @@ async function exportAllResultsPdf() {
         ? `<section class="report-chart"><h3>${title}</h3>${svg.outerHTML}</section>`
         : "";
     }).filter(Boolean);
-    cmpChartBlock = cmpChartCards.length
-      ? `<h3>${isEn ? "Selected comparative diagrams" : "Tanlangan solishtirma diagrammalar"}</h3><div class="report-charts">${cmpChartCards.join("")}</div>`
-      : `<p>${isEn ? "No comparative chart data were available at export time." : "Eksport vaqtida solishtirma diagramma ma’lumotlari mavjud emas edi."}</p>`;
+    cmpChartBlock = !cmpApproved
+      ? `<p>${isEn ? "No source-verified comparison charts are available." : "Manbasi tasdiqlangan solishtirma grafiklar mavjud emas."}</p>`
+      : cmpChartCards.length
+        ? `<h3>${isEn ? "Selected comparative diagrams" : "Tanlangan solishtirma diagrammalar"}</h3><div class="report-charts">${cmpChartCards.join("")}</div>`
+        : `<p>${isEn ? "No comparative chart data were available at export time." : "Eksport vaqtida solishtirma diagramma ma’lumotlari mavjud emas edi."}</p>`;
 
     cmpBlock = `
       <h2>2. ${isEn ? "Cross-Oasis Comparison" : "Vohalararo Qiyosiy Tahlil"} (${reportPeriodLabel(lastCompareData.start, lastCompareData.end)})</h2>
-      <p>${isEn ? "Source files:" : "Natijalarning manba fayllari:"}
+      ${cmpApproved ? `<p>${isEn ? "Source files:" : "Natijalarning manba fayllari:"}
         <a href="/download?file=${encodeURIComponent(lastCompareData.csv || "")}">${isEn ? "Download comparison CSV" : "Solishtirma CSV faylini yuklab olish"}</a> |
         <a href="/download?file=${encodeURIComponent(lastCompareData.html || "")}" target="_blank">${isEn ? "Open comparison HTML report" : "Solishtirma HTML hisobotini ochish"}</a>
-      </p>
+      </p>` : `<p>${isEn ? "Comparison source files are withheld until the data are verified." : "Taqqoslash manba fayllari ma’lumotlar tasdiqlanmaguncha ko‘rsatilmaydi."}</p>`}
       <h3>${isEn ? "Summary by archaeological site" : "Arxeologik yodgorliklar bo‘yicha umumiy jadval"}</h3>
       <table class="wide-table">
         <thead><tr>
@@ -3598,13 +3626,26 @@ async function exportAllResultsPdf() {
 
   win.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC Report</title>
   <style>
+    @page {
+      size: A4 landscape;
+      margin: 14mm 12mm 18mm;
+      @bottom-left { content: "UzPaC Scientific Report"; font-size: 8pt; color: #64748b; }
+      @bottom-center { content: "Generated ${reportDate}"; font-size: 8pt; color: #64748b; }
+      @bottom-right { content: "Page " counter(page); font-size: 8pt; color: #64748b; }
+    }
     body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 20px; font-size: 11.5px; }
     h1 { font-size: 19px; margin: 0 0 6px 0; }
     h2 { font-size: 14px; margin: 16px 0 6px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; }
     h3 { font-size: 12.5px; margin: 12px 0 6px 0; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tr { break-inside: avoid; page-break-inside: avoid; }
     .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
-    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
+    .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; border:1px solid #cbd5e1; border-radius:8px; padding:8px; background:#f8fafc; }
+    .kpi-label { font-size:8px; color:#64748b; margin-bottom:4px; }
+    .kpi-value { font-size:14px; font-weight:700; margin-bottom:4px; }
+    .kpi-sub { font-size:8px; color:#475569; line-height:1.35; }
     .report-charts { display: flex; flex-direction: column; }
     .report-chart { break-inside: avoid; border: 1px solid #cbd5e1; padding: 8px; margin: 8px 0; }
     .report-chart svg { display: block; width: 100%; height: auto; max-height: 360px; }
@@ -3620,14 +3661,14 @@ async function exportAllResultsPdf() {
     @media print {
       .no-print, input, select, textarea, button, .leaflet-container,
       .leaflet-control-container { display: none !important; }
-      body { margin: 8px; }
+      body { margin: 0; }
       .kpi-row { display:flex; flex-wrap:wrap; margin:8px -6px; }
       .kpi { flex:1 1 160px; min-width:0; margin:0 6px 8px; }
     }
   </style></head><body>
     <div class="no-print"><button onclick="window.print()" style="padding:8px 16px; font-weight:700;">PDF / Print</button></div>
     <h1>UzPaC — ${isEn ? "Analytical Report" : "Tahliliy Hisobot"}</h1>
-    <div style="color:#64748b; margin-bottom:10px;">${new Date().toLocaleString()}</div>
+    <div style="color:#64748b; margin-bottom:10px;">${reportDate}</div>
     ${legacySourceStatusHtml}
     ${siteBlock}
     ${chartBlock}
