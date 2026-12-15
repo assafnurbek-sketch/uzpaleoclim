@@ -119,8 +119,8 @@ async function collectModuleReportPayload(module){
   addField("siteName",lang()==="en"?"Site":"Yodgorlik");
   addField("lat",lang()==="en"?"Latitude":"Kenglik");
   addField("lon",lang()==="en"?"Longitude":"Uzunlik");
-  addField("startYear",lang()==="en"?"Start year":"Boshlanish yili");
-  addField("endYear",lang()==="en"?"End year":"Tugash yili");
+  addField("start",lang()==="en"?"Start year":"Boshlanish yili");
+  addField("end",lang()==="en"?"End year":"Tugash yili");
   addField("step",lang()==="en"?"Step (years)":"Qadam (yil)");
  }
  if(["site-analysis","proxy-evidence","oasis-comparison"].indexOf(module)!==-1){
