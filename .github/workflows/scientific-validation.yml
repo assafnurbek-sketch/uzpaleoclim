@@ -302,3 +302,26 @@ jobs:
             ${{ runner.temp }}/case8-final-integration/case8_integration_report.md
           if-no-files-found: error
           retention-days: 90
+
+  era5-daily-acquisition-validation:
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'audit/era5-acquisition-pr-validation' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Fetch provenance-tracked ERA5 daily data
+        run: |
+          python -m scripts.fetch_era5_daily_sites \
+            --output-dir "$RUNNER_TEMP/era5-daily-sites"
+      - name: Upload ERA5 daily data and provenance manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzpac-era5-daily-sites
+          path: ${{ runner.temp }}/era5-daily-sites
+          if-no-files-found: error
+          retention-days: 90
