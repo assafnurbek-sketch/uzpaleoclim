@@ -3207,6 +3207,7 @@ function refreshExportPanel() {
 async function exportAllResultsPdf() {
   const isEn = currentLang === "en";
   const hasSite = !!(lastAnalysisData && lastAnalysisData.ml_records && lastAnalysisData.ml_records.length);
+  const analysisApproved = String(lastAnalysisData?.scientific_reconstruction_status || "").toUpperCase() === "VALIDATED";
   const hasCmp = !!(lastCompareData && lastCompareData.summary && lastCompareData.summary.length);
   const legacySourceStatusHtml = `
     <section class="source-status-note">
