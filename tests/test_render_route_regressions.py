@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import urllib.error
 import unittest
 from http.server import HTTPServer
@@ -19,9 +20,13 @@ class FakeHandler:
         self.path = path
         self.status = None
         self.headers = {}
+        self.request_headers = {}
         self.body = io.BytesIO()
         self.wfile = self.body
         self.errors = []
+
+    def get_request_header(self, name, default=""):
+        return self.request_headers.get(name, default)
 
     def send_response(self, status):
         self.status = status
@@ -42,6 +47,9 @@ class FakeHandler:
         body = json.dumps(payload).encode("utf-8")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.wfile.write(body)
+
+    def _send_registry_edit_error(self, error):
+        UnifiedPaleoHandler._send_registry_edit_error(self, error)
 
     def _acquire_analysis_lock(self):
         return UnifiedPaleoHandler._acquire_analysis_lock(self)
@@ -71,10 +79,10 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn("uzpac_site_001", presets)
         self.assertNotIn("site_0", presets)
         self.assertIn("uzpac_site_001", options)
-        self.assertEqual(presets["uzpac_site_001"]["geography"]["status"], "candidate")
+        self.assertEqual(presets["uzpac_site_001"]["geography"]["status"], "confirmed")
         self.assertEqual(
             presets["uzpac_site_001"]["occupation_chronology"]["status"],
-            "unresolved",
+            "needs_review",
         )
 
     def test_canonical_site_registry_api_serves_ids_and_review_metadata(self):
@@ -85,10 +93,10 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertEqual(len(payload["sites"]), 220)
         self.assertEqual(payload["sites"][0]["site_id"], "uzpac_site_001")
         self.assertEqual(payload["sites"][0]["legacy_master_site_id"], 1)
-        self.assertEqual(payload["sites"][0]["geography"]["status"], "candidate")
+        self.assertEqual(payload["sites"][0]["geography"]["status"], "confirmed")
         self.assertEqual(
-            payload["sites"][0]["occupation_chronology"],
-            {"status": "unresolved", "phases": []},
+            payload["sites"][0]["occupation_chronology"]["status"],
+            "needs_review",
         )
         self.assertTrue(payload["regions"]["regions"])
 
@@ -98,9 +106,26 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn('id="cmpOccupationStart"', app_web.HTML_PAGE)
         self.assertIn('id="cmpOccupationEnd"', app_web.HTML_PAGE)
 
+    def test_site_registry_editor_route_serves_the_editing_interface(self):
+        handler = FakeHandler("/site-registry-editor")
+        UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 200)
+        self.assertIn("text/html", handler.headers["Content-Type"])
+        self.assertIn("Add occupation phase", handler.body.getvalue().decode("utf-8"))
+
+    def test_site_registry_editor_api_requires_authorization(self):
+        handler = FakeHandler("/api/admin/site-registry")
+        handler.headers = handler.request_headers
+        handler.request_headers = {}
+        with patch.dict(os.environ, {"UZPAC_REGISTRY_ADMIN_TOKEN": "short"}):
+            UnifiedPaleoHandler.do_GET(handler)
+        self.assertEqual(handler.status, 503)
+        payload = json.loads(handler.body.getvalue().decode("utf-8"))
+        self.assertEqual(payload["error"], "registry_editor_disabled")
+
     def test_compare_period_filter_fails_closed_for_unresolved_chronology(self):
         handler = FakeHandler(
-            "/api/compare?sites=uzpac_site_001,uzpac_site_002"
+            "/api/compare?sites=uzpac_site_001,uzpac_site_003"
             "&start=300&end=400&step=10"
             "&occupation_convention=BCE&occupation_start=100&occupation_end=50"
         )

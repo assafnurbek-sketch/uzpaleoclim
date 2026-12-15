@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: uzpac
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app_web.py
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
+
+  - type: cron
+    name: uzpac-scientific-backup
+    runtime: python
+    schedule: "0 3 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python scripts/scientific_registry_backup.py
+    envVars:
+      - key: UZPAC_BACKUP_S3_BUCKET
+        sync: false
+      - key: UZPAC_BACKUP_S3_PREFIX
+        value: uzpac/scientific-registry
+      - key: UZPAC_BACKUP_REQUIRE_REMOTE
+        value: "1"
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_DEFAULT_REGION
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false

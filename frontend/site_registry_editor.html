@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UzPaC archaeological registry editor</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f1f5f9; }
+    body { margin: 0; padding: 24px; }
+    main { max-width: 1120px; margin: 0 auto; }
+    header, section { background: #fff; border: 1px solid #dbe3ee; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    h1 { margin: 0 0 8px; font-size: 23px; }
+    h2 { margin: 0 0 14px; font-size: 17px; }
+    p { line-height: 1.5; }
+    .hint { color: #475569; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: end; }
+    label { display: block; font-size: 12px; font-weight: 650; color: #334155; margin-bottom: 4px; }
+    input, select, textarea, button { font: inherit; }
+    input, select, textarea { box-sizing: border-box; width: 100%; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #0f172a; }
+    textarea { min-height: 82px; resize: vertical; }
+    button { border: 0; border-radius: 7px; padding: 9px 13px; background: #1d4ed8; color: #fff; font-weight: 650; cursor: pointer; }
+    button.secondary { background: #475569; }
+    button.danger { background: #b91c1c; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status { padding: 10px 12px; border-radius: 8px; background: #eff6ff; color: #1e3a8a; white-space: pre-wrap; }
+    .status.error { background: #fef2f2; color: #991b1b; }
+    .status.success { background: #f0fdf4; color: #166534; }
+    .candidate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 12px; }
+    .candidate-grid label { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+    .candidate-grid input { width: auto; }
+    .phase { border: 1px solid #cbd5e1; border-radius: 9px; padding: 14px; margin: 10px 0; }
+    .phase-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .phase-head h3 { margin: 0; font-size: 14px; }
+    .summary { border-left: 3px solid #94a3b8; padding-left: 12px; margin: 8px 0; }
+    .summary a { overflow-wrap: anywhere; }
+    .hidden { display: none; }
+    @media (max-width: 600px) { body { padding: 12px; } header, section { padding: 14px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Archaeological site registry editor / Arxeologik yodgorliklar muharriri</h1>
+    <p class="hint">Edit geographic classifications, source citations, and multiple occupation phases without changing canonical or legacy IDs. A confirmed region or documented phase must include a verified HTTPS citation. Uncertain claims should stay in review status.</p>
+    <p class="hint">Tahrirlar faqat admin kaliti va doimiy saqlash yo‘li sozlanganda yoziladi. Har bir saqlashdan oldin eski yozuvning nusxasi yaratiladi.</p>
+    <div class="grid">
+      <div>
+        <label for="adminToken">Registry admin key / Admin kaliti</label>
+        <input id="adminToken" type="password" autocomplete="current-password">
+      </div>
+      <div class="actions">
+        <button id="connectButton" type="button">Connect / Ulanish</button>
+        <button id="reloadButton" class="secondary" type="button" disabled>Reload / Qayta yuklash</button>
+      </div>
+    </div>
+    <p id="status" class="status" role="status">Enter the admin key to load the registry. The key is held only in this page's memory and is never placed in a URL.</p>
+  </header>
+
+  <section id="editor" class="hidden">
+    <h2>Select a site / Yodgorlikni tanlang</h2>
+    <div class="grid">
+      <div>
+        <label for="siteSelect">Canonical site ID and name</label>
+        <select id="siteSelect"></select>
+      </div>
+      <div>
+        <label for="editReason">Reason for this edit / Tahrir sababi</label>
+        <input id="editReason" maxlength="1000" required>
+      </div>
+      <div>
+        <label for="editorName">Editor (optional)</label>
+        <input id="editorName" maxlength="80" autocomplete="name">
+      </div>
+    </div>
+    <div id="recordSummary"></div>
+  </section>
+
+  <section id="geographySection" class="hidden">
+    <h2>Geographic classification / Hududiy tasnif</h2>
+    <div class="grid">
+      <div>
+        <label for="regionSelect">Confirmed region / Tasdiqlangan hudud</label>
+        <select id="regionSelect"></select>
+      </div>
+      <div>
+        <label for="classificationStatus">Evidence status / Dalil holati</label>
+        <select id="classificationStatus">
+          <option value="needs_review">Needs review / Tekshiruv kerak</option>
+          <option value="verified">Verified citation / Manba tekshirilgan</option>
+        </select>
+      </div>
+      <div>
+        <label for="classificationSourceType">Source type / Manba turi</label>
+        <input id="classificationSourceType" maxlength="100">
+      </div>
+      <div>
+        <label for="classificationCitationStatus">Citation status / Iqtibos holati</label>
+        <select id="classificationCitationStatus">
+          <option value="unverified">Unverified / Tekshirilmagan</option>
+          <option value="verified">Verified / Tekshirilgan</option>
+        </select>
+      </div>
+      <div>
+        <label for="classificationReference">Citation / Iqtibos</label>
+        <input id="classificationReference" maxlength="1000">
+      </div>
+      <div>
+        <label for="classificationUrl">HTTPS source URL</label>
+        <input id="classificationUrl" type="url" inputmode="url">
+      </div>
+      <div>
+        <label for="classificationLocator">Page, section, or record locator</label>
+        <input id="classificationLocator" maxlength="1000">
+      </div>
+      <div>
+        <label for="classificationNotes">Evidence note / Dalil izohi</label>
+        <textarea id="classificationNotes" maxlength="4000"></textarea>
+      </div>
+    </div>
+    <h3>Candidate regions (screening only) / Nomzod hududlar (faqat saralash)</h3>
+    <div id="candidateRegions" class="candidate-grid"></div>
+  </section>
+
+  <section id="chronologySection" class="hidden">
+    <h2>Occupation chronology / Yashagan davrlar xronologiyasi</h2>
+    <div class="grid">
+      <div>
+        <label for="chronologyStatus">Overall status / Umumiy holat</label>
+        <select id="chronologyStatus">
+          <option value="unresolved">Unresolved / Aniqlanmagan</option>
+          <option value="needs_review">Needs review / Tekshiruv kerak</option>
+          <option value="documented">Documented / Hujjatlangan</option>
+        </select>
+      </div>
+    </div>
+    <div id="phases"></div>
+    <div class="actions">
+      <button id="addPhaseButton" class="secondary" type="button">Add occupation phase / Davr qo‘shish</button>
+    </div>
+  </section>
+
+  <section id="saveSection" class="hidden">
+    <div class="actions">
+      <button id="saveButton" type="button">Save this site's edits / Saqlash</button>
+    </div>
+    <p class="hint">Saving creates a timestamped backup of the previous site record beside the configured registry file. Concurrent edits are rejected and must be reloaded.</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var token = "";
+  var etag = "";
+  var registry = null;
+  var siteSelect = document.getElementById("siteSelect");
+  var regionSelect = document.getElementById("regionSelect");
+  var phasesBox = document.getElementById("phases");
+  var statusBox = document.getElementById("status");
+  var editableSections = ["editor", "geographySection", "chronologySection", "saveSection"];
+
+  function setStatus(message, kind) {
+    statusBox.textContent = message;
+    statusBox.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function field(parent, labelText, type, value, options) {
+    var wrapper = document.createElement("div");
+    var label = document.createElement("label");
+    var id = "field-" + Math.random().toString(36).slice(2);
+    label.htmlFor = id;
+    label.textContent = labelText;
+    var input = document.createElement(type === "textarea" ? "textarea" : "input");
+    input.id = id;
+    if (type !== "textarea" && type !== "select") input.type = type || "text";
+    if (type === "select") {
+      input = document.createElement("select");
+      (options || []).forEach(function (optionData) {
+        var option = document.createElement("option");
+        option.value = optionData.value;
+        option.textContent = optionData.label;
+        input.appendChild(option);
+      });
+    }
+    input.id = id;
+    input.value = value == null ? "" : String(value);
+    wrapper.appendChild(label);
+    wrapper.appendChild(input);
+    parent.appendChild(wrapper);
+    return input;
+  }
+
+  function sourceLink(list, source, prefix) {
+    if (!source || typeof source !== "object") return;
+    var item = document.createElement("li");
+    var reference = source.reference || "Citation not supplied";
+    item.appendChild(document.createTextNode(prefix + reference));
+    if (typeof source.url === "string") {
+      try {
+        var url = new URL(source.url);
+        if (url.protocol === "https:") {
+          item.appendChild(document.createTextNode(" — "));
+          var link = document.createElement("a");
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = url.href;
+          item.appendChild(link);
+        }
+      } catch (_) {
+        item.appendChild(document.createTextNode(" (invalid URL)"));
+      }
+    }
+    if (source.notes) {
+      item.appendChild(document.createTextNode(" — " + source.notes));
+    }
+    list.appendChild(item);
+  }
+
+  function renderSummary(site) {
+    var box = document.getElementById("recordSummary");
+    box.replaceChildren();
+    var article = document.createElement("div");
+    article.className = "summary";
+    var title = document.createElement("p");
+    title.textContent = site.site_id + " — " + site.name +
+      " · geographic status: " + (site.classification_status || "needs_review") +
+      " · chronology: " + ((site.occupation_chronology || {}).status || "unresolved");
+    article.appendChild(title);
+    var list = document.createElement("ul");
+    sourceLink(list, site.classification_source, "Geography: ");
+    ((site.occupation_chronology || {}).phases || []).forEach(function (phase, index) {
+      sourceLink(list, phase.source, "Phase " + (index + 1) + ": ");
+    });
+    article.appendChild(list);
+    box.appendChild(article);
+  }
+
+  function currentSite() {
+    return registry && registry.sites.find(function (site) {
+      return site.site_id === siteSelect.value;
+    });
+  }
+
+  function setInput(id, value) {
+    document.getElementById(id).value = value == null ? "" : String(value);
+  }
+
+  function renderCandidates(site) {
+    var box = document.getElementById("candidateRegions");
+    box.replaceChildren();
+    var current = new Set(site.candidate_region_ids || []);
+    registry.regions.regions.forEach(function (region) {
+      var label = document.createElement("label");
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = region.id;
+      input.checked = current.has(region.id);
+      var names = region.name || {};
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(
+        (names.uz || names.en || region.id) + " / " + (names.en || names.uz || region.id) +
+        " (" + region.level + ")"
+      ));
+      box.appendChild(label);
+    });
+  }
+
+  function phaseRow(phase) {
+    phase = phase || { status: "needs_review" };
+    var card = document.createElement("fieldset");
+    card.className = "phase";
+    var head = document.createElement("div");
+    head.className = "phase-head";
+    var title = document.createElement("h3");
+    title.textContent = "Occupation phase / Yashagan davr";
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger";
+    remove.textContent = "Remove / O‘chirish";
+    remove.addEventListener("click", function () { card.remove(); });
+    head.appendChild(title);
+    head.appendChild(remove);
+    card.appendChild(head);
+    var grid = document.createElement("div");
+    grid.className = "grid";
+    var range = phase.date_range || {};
+    var phaseStatus = field(grid, "Phase status", "select", phase.status || "needs_review", [
+      { value: "documented", label: "Documented" },
+      { value: "candidate", label: "Candidate only" },
+      { value: "needs_review", label: "Needs review" },
+      { value: "unresolved", label: "Unresolved" }
+    ]);
+    var labelInput = field(grid, "Phase label", "text", phase.label || "");
+    var verbatimDate = field(grid, "Date wording in source", "text", range.verbatim_date || "");
+    var convention = field(grid, "Date convention", "select", range.convention || "BCE", [
+      { value: "BCE", label: "BCE" },
+      { value: "CE", label: "CE" },
+      { value: "cal_yr_BP", label: "cal yr BP" }
+    ]);
+    var start = field(grid, "Older bound", "number", range.start);
+    start.step = "any";
+    var end = field(grid, "Younger bound", "number", range.end);
+    end.step = "any";
+    var startUncertainty = field(grid, "Older-bound uncertainty (years)", "number", range.start_uncertainty || 0);
+    startUncertainty.min = "0";
+    startUncertainty.step = "any";
+    var endUncertainty = field(grid, "Younger-bound uncertainty (years)", "number", range.end_uncertainty || 0);
+    endUncertainty.min = "0";
+    endUncertainty.step = "any";
+    var precision = field(grid, "Date precision", "text", range.precision || "");
+    var referenceYear = field(grid, "BP reference year (if applicable)", "number", range.bp_reference_year || "");
+    var citationStatus = field(grid, "Citation status", "select", (phase.source || {}).citation_status || "unverified", [
+      { value: "unverified", label: "Unverified" },
+      { value: "verified", label: "Verified" }
+    ]);
+    var sourceType = field(grid, "Source type", "text", (phase.source || {}).type || "");
+    var reference = field(grid, "Citation / reference", "text", (phase.source || {}).reference || "");
+    var url = field(grid, "HTTPS source URL", "url", (phase.source || {}).url || "");
+    var locator = field(grid, "Page, section, or record locator", "text", (phase.source || {}).locator || "");
+    var notes = field(grid, "Evidence note / source limitations", "textarea", (phase.source || {}).notes || "");
+    [
+      [phaseStatus, "status"], [labelInput, "label"], [verbatimDate, "verbatimDate"],
+      [convention, "convention"], [start, "start"], [end, "end"],
+      [startUncertainty, "startUncertainty"], [endUncertainty, "endUncertainty"],
+      [precision, "precision"], [referenceYear, "referenceYear"],
+      [citationStatus, "citationStatus"], [sourceType, "sourceType"],
+      [reference, "reference"], [url, "url"], [locator, "locator"], [notes, "notes"]
+    ].forEach(function (entry) {
+      entry[0].dataset.phaseField = entry[1];
+    });
+    card.appendChild(grid);
+    card.dataset.phaseRow = "true";
+    return card;
+  }
+
+  function renderPhases(site) {
+    phasesBox.replaceChildren();
+    var chronology = site.occupation_chronology || { status: "unresolved", phases: [] };
+    setInput("chronologyStatus", chronology.status || "unresolved");
+    (chronology.phases || []).forEach(function (phase) {
+      phasesBox.appendChild(phaseRow(phase));
+    });
+  }
+
+  function renderSite() {
+    var site = currentSite();
+    if (!site) return;
+    setInput("regionSelect", site.region_id || "");
+    setInput("classificationStatus", site.classification_status || "needs_review");
+    var source = site.classification_source || {};
+    setInput("classificationSourceType", source.type || "");
+    setInput("classificationCitationStatus", source.citation_status || "unverified");
+    setInput("classificationReference", source.reference || "");
+    setInput("classificationUrl", source.url || "");
+    setInput("classificationLocator", source.locator || "");
+    setInput("classificationNotes", source.notes || "");
+    renderCandidates(site);
+    renderPhases(site);
+    renderSummary(site);
+  }
+
+  function populateSites() {
+    siteSelect.replaceChildren();
+    registry.sites.forEach(function (site) {
+      var option = document.createElement("option");
+      option.value = site.site_id;
+      option.textContent = site.name + " (" + site.site_id + ")";
+      siteSelect.appendChild(option);
+    });
+    regionSelect.replaceChildren();
+    var none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Unassigned / Tasniflanmagan";
+    regionSelect.appendChild(none);
+    registry.regions.regions.forEach(function (region) {
+      var option = document.createElement("option");
+      option.value = region.id;
+      var names = region.name || {};
+      option.textContent = (names.uz || names.en || region.id) + " / " +
+        (names.en || names.uz || region.id) + " (" + region.level + ")";
+      regionSelect.appendChild(option);
+    });
+    editableSections.forEach(function (id) {
+      document.getElementById(id).classList.remove("hidden");
+    });
+    document.getElementById("reloadButton").disabled = false;
+    renderSite();
+  }
+
+  async function loadRegistry() {
+    var response = await fetch("/api/admin/site-registry", {
+      headers: { "Authorization": "Bearer " + token },
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      var error = await response.json().catch(function () { return {}; });
+      throw new Error(error.message || ("Registry load failed (" + response.status + ")."));
+    }
+    registry = await response.json();
+    etag = response.headers.get("ETag") || "";
+    if (!etag) throw new Error("The server did not provide a registry revision.");
+    populateSites();
+    setStatus("Loaded " + registry.sites.length + " canonical records. Legacy IDs remain read-only.", "success");
+  }
+
+  function collectSource(prefix) {
+    return {
+      type: document.getElementById(prefix + "Type").value.trim(),
+      citation_status: document.getElementById(prefix + "CitationStatus").value,
+      reference: document.getElementById(prefix + "Reference").value.trim(),
+      url: document.getElementById(prefix + "Url").value.trim(),
+      locator: document.getElementById(prefix + "Locator").value.trim(),
+      notes: document.getElementById(prefix + "Notes").value.trim()
+    };
+  }
+
+  function collectPhases() {
+    return Array.from(phasesBox.querySelectorAll("[data-phase-row]")).map(function (row) {
+      var values = {};
+      Array.from(row.querySelectorAll("[data-phase-field]")).forEach(function (input) {
+        values[input.dataset.phaseField] = input.value.trim();
+      });
+      var phase = {
+        status: values.status,
+        label: values.label
+      };
+      var source = {
+        citation_status: values.citationStatus,
+        type: values.sourceType,
+        reference: values.reference,
+        url: values.url,
+        locator: values.locator,
+        notes: values.notes
+      };
+      if (source.reference || source.url || source.type || source.notes || source.locator) {
+        phase.source = source;
+      }
+      if (values.start !== "" || values.end !== "" || values.verbatimDate !== "") {
+        phase.date_range = {
+          convention: values.convention,
+          start: values.start === "" ? null : Number(values.start),
+          end: values.end === "" ? null : Number(values.end),
+          start_uncertainty: Number(values.startUncertainty || 0),
+          end_uncertainty: Number(values.endUncertainty || 0)
+        };
+        if (values.verbatimDate) phase.date_range.verbatim_date = values.verbatimDate;
+        if (values.precision) phase.date_range.precision = values.precision;
+        if (values.convention === "cal_yr_BP" && values.referenceYear !== "") {
+          phase.date_range.bp_reference_year = Number(values.referenceYear);
+        }
+      }
+      return phase;
+    });
+  }
+
+  async function save() {
+    var site = currentSite();
+    if (!site) return;
+    var reason = document.getElementById("editReason").value.trim();
+    if (!reason) {
+      setStatus("Enter a reason for the edit before saving.", "error");
+      return;
+    }
+    var confirmedRegion = regionSelect.value;
+    var checkedCandidates = Array.from(document.querySelectorAll("#candidateRegions input:checked"))
+      .map(function (input) { return input.value; })
+      .filter(function (regionId) { return regionId !== confirmedRegion; });
+    var changes = {
+      region_id: confirmedRegion || null,
+      candidate_region_ids: checkedCandidates,
+      classification_status: document.getElementById("classificationStatus").value,
+      classification_source: collectSource("classification"),
+      occupation_chronology: {
+        status: document.getElementById("chronologyStatus").value,
+        phases: collectPhases()
+      }
+    };
+    document.getElementById("saveButton").disabled = true;
+    try {
+      var response = await fetch("/api/admin/site-registry", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json",
+          "If-Match": etag
+        },
+        body: JSON.stringify({
+          site_id: site.site_id,
+          changes: changes,
+          reason: reason,
+          editor: document.getElementById("editorName").value.trim()
+        })
+      });
+      var result = await response.json().catch(function () { return {}; });
+      if (!response.ok) {
+        if (response.status === 412) {
+          setStatus("Another edit was saved first. Reload the registry before continuing.", "error");
+          return;
+        }
+        throw new Error(result.message || ("Save failed (" + response.status + ")."));
+      }
+      etag = response.headers.get("ETag") || "";
+      var index = registry.sites.findIndex(function (entry) { return entry.site_id === site.site_id; });
+      registry.sites[index] = result.site;
+      document.getElementById("editReason").value = "";
+      renderSite();
+      setStatus("Saved " + site.site_id + ". A previous-record backup was created.", "success");
+    } catch (error) {
+      setStatus(error.message || "The edit could not be saved.", "error");
+    } finally {
+      document.getElementById("saveButton").disabled = false;
+    }
+  }
+
+  document.getElementById("connectButton").addEventListener("click", async function () {
+    token = document.getElementById("adminToken").value;
+    if (!token) {
+      setStatus("Enter the registry admin key.", "error");
+      return;
+    }
+    try {
+      await loadRegistry();
+    } catch (error) {
+      token = "";
+      setStatus(error.message || "Could not connect to the registry editor.", "error");
+    }
+  });
+  document.getElementById("reloadButton").addEventListener("click", async function () {
+    try {
+      await loadRegistry();
+    } catch (error) {
+      setStatus(error.message || "Could not reload the registry.", "error");
+    }
+  });
+  siteSelect.addEventListener("change", renderSite);
+  document.getElementById("addPhaseButton").addEventListener("click", function () {
+    phasesBox.appendChild(phaseRow({ status: "needs_review" }));
+    document.getElementById("chronologyStatus").value = "needs_review";
+  });
+  document.getElementById("saveButton").addEventListener("click", save);
+})();
+</script>
+</body>
+</html>

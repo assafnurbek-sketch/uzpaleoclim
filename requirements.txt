@@ -1,1 +1,4 @@
 gunicorn
+netCDF4
+scikit-learn
+boto3>=1.35,<2

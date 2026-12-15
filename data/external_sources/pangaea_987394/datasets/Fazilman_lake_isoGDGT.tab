@@ -1,0 +1,99 @@
+/* DATA DESCRIPTION:
+Citation:	Dugerdil, Lucas; Ménot, Guillemette; Peyron, Odile; Egamberdieva, Dilfuza; Jouffroy-Bapicot, Isabelle; Vannière, Boris; Alimov, Jakhongir; Luneau, Elise; Lhuillier, Johanna; Joannin, Sébastien (2025): Isoprenoid Glycerol Dialkyl Glycerol Tetraethers (isoGDGTs) from Lake Fazilman, Uzbekistan [dataset]. PANGAEA, https://doi.org/10.1594/PANGAEA.987390, 
+	In: Dugerdil, L et al. (2025): Holocene multi-proxy analyses from Lake Fazilman, Uzbekistan: pollen, NPPs, GDGTs, XRF, magnetic susceptibility, climate and vegetation quantitative reconstructions [dataset bundled publication]. PANGAEA, https://doi.org/10.1594/PANGAEA.987394
+Abstract:	This data table contains the concentration of the major isoprenoid Glycerol Dialkyl Glycerol Tetraethers (isoGDGTs) of a 227 cm-long core core from Lake Fazilman (Fazilman kul, 40.550406 N, 66.589361 E; 1637 m a.s.l.), collected in July 2021 with a 50 cm Russian corer. Mainly, each sample of one cm³ of sediment, after a 24 hours lyophilization and weighing, was crushed. The total lipid content (TLC) was twice extracted from the sediment with a DCM:MeOH (3:1) solvent extraction catalysed by microwave at 70 °C and under pressure. Then, to separate GDGTs from other lipids, the TLC was filtered on SPE cartridges and concentrated in vials. External C46 GDGTs were added as internal standard in order to estimate the Fazilman GDGTs absolute concentration (Huguet et al., 2006). GDGTs were injected in hexane:iso-propanol (99.8:0.2) solvent for a high performance liquid chromatography mass spectrometry (HPLC-APCI-MS, Agilent 1200) analysis in LGLTPE-ENS de Lyon laboratory. Then each compound was manually integrated using the m/z ratio and relative abundances in order to identify isoGDGTs (Liu et al., 2012). The external standard (C46) and the concentration of the different isoGDGTs is given in nanogrammes per one gramme of sediment. The sample depth is given in centimeters and the age in year calibrated BP (age-depth model performed with BACON and the IntCal20 calibration curve based on 15 radiocarbon dating; Blaauw et al., 2011; Reimer et al., 2020).
+Keyword(s):	Arid Central Asia; biomization scheme; climate reconstruction; GDGTs; Holocene; human impact; Magnetic susceptibility; plant functional traits; Pollen; Uzbekistan; XRF
+Supplement to:	Dugerdil, Lucas; Ménot, Guillemette; Peyron, Odile; Egamberdieva, Dilfuza; Jouffroy-Bapicot, Isabelle; Vannière, Boris; Alimov, Jakhongir; Luneau, Elise; Lhuillier, Johanna; Joannin, Sébastien (2026): Mid-Holocene wet optimum and Early-Late Holocene arid phases shaped steppe-forest vegetation and human societies of Uzbekistan: Multi-proxy evidences from Lake Fazilman. CATENA, 109759, https://doi.org/10.1016/j.catena.2025.109759
+Related to:	Blaauw, Maarten; Christen, Andrés (2011): Flexible paleoclimate age-depth models using an autoregressive gamma process. Bayesian Analysis, 6(3), 457-474, https://doi.org/10.1214/11-BA618
+	De Jonge, Cindy; Hopmans, Ellen C; Zell, Claudia; Kim, Jung-Hyun; Schouten, Stefan; Sinninghe Damsté, Jaap S (2014): Occurrence and abundance of 6-methyl branched glycerol dialkyl glycerol tetraethers in soils: Implications for palaeoclimate reconstruction. Geochimica et Cosmochimica Acta, 141, 97-112, https://doi.org/10.1016/j.gca.2014.06.013
+	Ding, Su; Schwab, Valérie F; Ueberschaar, Nico; Roth, Vanessa-Nina; Lange, Markus; Xu, Yunping; Gleixner, Gerd; Pohnert, Georg (2016): Identification of novel 7-methyl and cyclopentanyl branched glycerol dialkyl glycerol tetraethers in lake sediments. Organic Geochemistry, 102, 52-58, https://doi.org/10.1016/j.orggeochem.2016.09.009
+	Dugerdil, Lucas; Peyron, Odile; Ménot, Guillemette; Egamberdieva, Dilfuza; Alimov, Jakhongir; Leroy, Suzanne A G; Garnier, Eric; Nowak, Arkadiusz; Joannin, Sébastien (2025): First paleoenvironmental calibrations for modern pollen rain of Tajikistan and Uzbekistan: A case study of pollen - vegetation functional biogeography of Arid Central Asia. Global and Planetary Change, 252, 104857, https://doi.org/10.1016/j.gloplacha.2025.104857
+	Dugerdil, Lucas; Peyron, Odile; Violle, Cyrille; Joannin, Sébastien; Ménot, Guillemette; Denelle, Pierre; Bruelheide, Helge; Chytrý, Milan; Field, Richard; Hatim, Mohamed Z; Gholizadeh, Hamid; Dolezal, Jiri; Pillar, Valério D; Shaltout, Kamal H; Schrodt, Franziska; Garnier, Eric (2025): Functional Signatures of Surface Pollen and Vegetation Are Broadly Similar: Good News for Past Reconstructions of Vegetation. Journal of Biogeography, 52(5), e15100, https://doi.org/10.1111/jbi.15100
+	Guiot, Joel (1990): Methodology of the last climatic cycle reconstruction in France from pollen data. Palaeogeography, Palaeoclimatology, Palaeoecology, 80(1), 49-69, https://doi.org/10.1016/0031-0182(90)90033-4
+	Huguet, Carme; Hopmans, Ellen C; Febo-Ayala, Wilma; Thompson, David H; Sinninghe Damsté, Jaap S; Schouten, Stefan (2006): An improved method to determine the absolute abundance of glycerol dibiphytanyl glycerol tetraether lipids. Organic Geochemistry, 37(9), 1036-1041, https://doi.org/10.1016/j.orggeochem.2006.05.008
+	Liu, Xiao-Lei; Summons, Roger E; Hinrichs, Kai-Uwe (2012): Extending the known range of glycerol ether lipids in the environment: structural assignments based on tandem mass spectral fragmentation patterns. Rapid Communications in Mass Spectrometry, 26(19), 2295-2302, https://doi.org/10.1002/rcm.6355
+	Peyron, Odile; Guiot, Joël; Cheddadi, Rachid; Tarasov, Pavel E; Reille, Maurice; de Beaulieu, Jacques-Louis; Bottema, Sytze; Andrieu, Valérie (1998): Climatic Reconstruction in Europe for 18,000 YR B.P. from Pollen Data. Quaternary Research, 49(2), 183-196, https://doi.org/10.1006/qres.1997.1961
+	Prentice, Iain Colin; Guiot, Joel; Huntley, Brian; Jolly, Dominique; Cheddadi, Rachid (1996): Reconstructing biomes from palaeoecological data: a general method and its application to European pollen data at 0 and 6 ka. Climate Dynamics, 12(3), 185-194, https://doi.org/10.1007/BF00211617
+	Reimer, Paula J; Austin, William EN; Bard, Edouard; Bayliss, Alex; Blackwell, Paul G; Ramsey, Christopher Bronk; Butzin, Martin; Cheng, Hai; Edwards, R Lawrence; Friedrich, Michael; Grootes, Pieter Meiert; Guilderson, Thomas P; Hajdas, Irka; Heaton, Timothy J; Hogg, Alan G; Hughen, Konrad A; Kromer, Bernd; Manning, Sturt W; Muscheler, Raimund; Palmer, Jonathan G; Pearson, Charlotte; van der Plicht, Johannes; Reimer, Ron W; Richards, David A; Scott, E Marian; Southon, John R; Turney, Chris S M; Wacker, Lukas; Adolphi, Florian; Büntgen, Ulf; Capano, Manuela; Fahrni, Simon M; Fogtmann-Schulz, Alexandra; Friedrich, Ronny; Köhler, Peter; Kudsk, Sabrina; Miyake, Fusa; Olsen, Jesper; Reinig, Frederick; Sakamoto, Minoru; Sookdeo, Adam; Talamo, Sahra (2020): The IntCal20 Northern Hemisphere Radiocarbon Age Calibration Curve (0–55 cal kBP). Radiocarbon, 62(4), 725-757, https://doi.org/10.1017/RDC.2020.41
+	Salonen, J Sakari; Seppä, Heikki; Luoto, Miska; Bjune, Anne Elisabeth; Birks, H John B (2012): A North European pollen–climate calibration set: analysing the climatic responses of a biological proxy using novel regression tree methods. Quaternary Science Reviews, 45, 95-110, https://doi.org/10.1016/j.quascirev.2012.05.003
+	Tarasov, Pavel E; Cheddadi, Rachid; Guiot, Joel; Bottema, Sytze; Peyron, Odile; Belmonte, Jordina; Ruiz-Sanchez, Vittoria; Saadi, Fatima; Brewer, Simon (1998): A method to determine warm and cool steppe biomes from pollen data; application to the Mediterranean and Kazakhstan regions. Journal of Quaternary Science, 13(4), 335-344, https://doi.org/10.1002/(SICI)1099-1417(199807/08)13:4%3C335::AID-JQS375%3E3.0.CO;2-A
+	ter Braak, Cajo J F; Juggins, Steve; Birks, H John B; van der Voet, Hilko (1993): Weighted averaging partial least squares regression (WA-PLS): Definition and comparison with other methods for species-environment calibration. Multivariate Environmental Statistics, G. P. Patil, and C. R. Rao (eds). Amsterdam: Elsevier Science Publishers B.V. (North-Holland), 525-560
+Funding:	Agence Nationale de la Recherche (ANR) (URI: https://anr.fr/en/anrs-role-in-research/about-us/missions/), grant/award no. ANR-22-CE27-0018-02: STEPABILITY
+Coverage:	LATITUDE: 40.550406 * LONGITUDE: 66.589361
+	DATE/TIME START: 2021-07-01T00:00:00 * DATE/TIME END: 2021-07-01T00:00:00
+	MINIMUM DEPTH, sediment/rock: 0.09 m * MAXIMUM DEPTH, sediment/rock: 2.27 m
+Event(s):	Faz-21 * LATITUDE: 40.550406 * LONGITUDE: 66.589361 * DATE/TIME: 2021-07-01T00:00:00 * ELEVATION: 1637.0 m * RECOVERY: 227 cm * METHOD/DEVICE: Russian corer (RUSC) * COMMENT: 50 cm russian corer
+Parameter(s):	Sample code/label (Sample label) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr)
+	DEPTH, sediment/rock [m] (Depth sed) * GEOCODE * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr)
+	Calendar age [ka BP] (Cal age) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: Age, 14C calibrated, Bacon and IntCal20 * COMMENT: according to Blaauw et al., 2011; Reimer et al., 2020
+	C46 standard, per unit sediment mass [ng/g] (C46/sed) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+	Isoprenoid acyclic glycerol dialkyl glycerol tetraether [ng/g] (iso GDGT-0) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+	Isoprenoid monocyclic glycerol dialkyl glycerol tetraether [ng/g] (iso GDGT-1) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+	Isoprenoid dicyclic glycerol dialkyl glycerol tetraether [ng/g] (iso GDGT-2) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+	Isoprenoid tricyclic glycerol dialkyl glycerol tetraether [ng/g] (iso GDGT-3) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+	Isoprenoid tetracyclic glycerol dialkyl glycerol tetraether [ng/g] (iso GDGT-4) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+	Crenarchaeol, per unit sediment mass [ng/g] (Cren/sed) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+	Crenarchaeol regio-isomer, per unit sediment mass [ng/g] (Cren'/sed) * PI: Dugerdil, Lucas (https://orcid.org/0000-0003-0266-564X, lucas.dugerdil@ens-lyon.fr) * METHOD/DEVICE: High Performance Liquid Chromatography (HPLC-APCI-MS)
+License:	Creative Commons Attribution 4.0 International (CC-BY-4.0) (URI: https://creativecommons.org/licenses/by/4.0/)
+Status:	Curation Level: Enhanced curation (URI: https://wiki.pangaea.de/wiki/Curation_levels)
+Size:	580 data points
+*/
+Sample label	Depth sed [m]	Cal age [ka BP]	C46/sed [ng/g]	iso GDGT-0 [ng/g]	iso GDGT-1 [ng/g]	iso GDGT-2 [ng/g]	iso GDGT-3 [ng/g]	iso GDGT-4 [ng/g]	Cren/sed [ng/g]	Cren'/sed [ng/g]
+GFAZ10	0.09	-0.012	1017.0871	6420.6444	133.5574	31.5976	2.0714	7.0801	12.4899	1.3396
+GFAZ18	0.17	0.034	1521.6068	5456.7324	132.0852	62.4000	6.9777	5.9409	11.0224	1.4895
+GFAZ25	0.24	0.066	1478.4151	9055.6993	168.3114	31.0972	3.4679	9.7242	18.7518	1.8987
+GFAZ36	0.35	0.120	919.1176	4781.0355	54.5717	18.6785	3.1813	15.2267	28.3659	2.2108
+GFAZ43	0.42	0.151	626.4094	2445.5008	30.2103	7.4555	1.5840	8.1319	16.7309	1.1586
+GFAZ50	0.49	0.183	1267.7485	5398.3643	97.2108	23.6485	2.7225	10.9622	18.9581	2.0543
+GFAZ57	0.56	0.214	795.9249	2364.6713	36.3290	10.6845	2.7853	14.9591	27.2756	1.5763
+GFAZ64	0.63	0.249	432.6008	14271.4390	72.5643	40.5635	12.4548	33.5174	173.9731	10.0670
+GFAZ71	0.70	0.287	280.0807	6426.3391	67.8371	44.3738	14.3483	37.8069	193.2302	10.0820
+GFAZ78	0.77	0.324	351.9640	548.3784	9.0947	4.1177	1.3856	8.0832	16.4179	0.7748
+GFAZ85	0.84	0.361	324.9708	608.8028	9.1930	4.9581	1.7014	11.1945	19.9514	1.0134
+GFAZ92	0.91	0.402	335.3904	715.1405	9.2837	4.5874	1.5719	10.1622	19.1661	0.8928
+GFAZ99	0.98	0.650	286.3360	2676.5887	21.4958	18.4410	7.1210	16.7056	84.3995	2.9129
+GFAZ102	1.01	0.845	238.3449	286.6017	8.8906	2.2443	0.9086	4.8680	9.8351	0.4292
+GFAZ106	1.05	1.054	228.1646	135.3348	2.0989	1.2932	0.5478	3.2041	6.0148	0.3598
+GFAZ113	1.12	1.649	216.1882	82.2566	2.0354	1.2711	0.6216	3.9692	7.6553	0.2697
+GFAZ116	1.15	1.859	213.5839	59.3454	1.2879	0.8394	0.3498	1.9523	4.0465	0.1902
+GFAZ119	1.18	2.135	118.6427	32.2286	1.3995	0.4263	0.1223	1.0142	1.9618	0.0932
+GFAZ122	1.21	2.450	133.4638	31.1851	1.4681	0.4303	0.1294	1.0164	1.9272	0.0835
+GFAZ123	1.22	2.582	187.1958	83.8739	4.2862	0.9622	0.3609	2.3922	4.8799	0.2172
+GFAZ124	1.23	2.714	135.5871	31.6645	1.3650	0.3851	0.1389	0.9201	1.7929	0.0753
+GFAZ126	1.25	2.978	130.2196	29.4592	1.4089	0.3942	0.1217	0.9016	1.7953	0.0817
+GFAZ127	1.26	3.186	182.0035	34.3726	0.8770	0.5567	0.2846	1.3876	2.8099	0.1165
+GFAZ128	1.27	3.393	115.3935	11.2792	0.6635	0.8151	0.2029	1.1010	2.2396	0.0734
+GFAZ130	1.29	3.809	107.5886	5.8230	0.3224	0.2425	0.0829	0.5645	1.1521	0.0735
+GFAZ131	1.30	4.017	186.9858	7.7660	0.4522	0.3807	0.1893	0.7337	1.3723	0.0980
+GFAZ133	1.32	4.227	115.7943	8.2676	0.3714	0.3470	0.0947	0.6305	1.1995	0.0937
+GFAZ134	1.33	4.333	197.7848	10.2791	0.5073	0.4235	0.2328	0.8187	1.5858	0.1161
+GFAZ135	1.34	4.438	107.3268	6.7970	0.4211	0.2753	0.1404	0.5923	1.0348	0.0885
+GFAZ137	1.36	5.157	178.9549	5.7546	0.7292	0.5974	0.4427	1.5621	2.6558	0.2588
+GFAZ139	1.38	6.652	112.7904	4.6268	0.4001	0.3354	0.1344	0.9931	1.7572	0.1593
+GFAZ141	1.40	7.111	191.8208	44.5354	3.4175	3.9912	2.4898	4.9280	20.2886	2.0076
+GFAZ142	1.41	7.196	116.2701	2.7234	0.3206	0.2512	0.0915	0.6542	1.2212	0.1102
+GFAZ144	1.43	7.364	167.3472	4.1522	0.5669	0.3908	0.3012	1.0043	1.8479	0.1556
+GFAZ148	1.47	7.569	167.8303	3.8542	0.6410	0.4175	0.2625	1.0359	1.9215	0.1543
+GFAZ151	1.50	7.622	167.2576	3.3782	0.6547	0.4356	0.2677	1.0882	2.2520	0.2135
+GFAZ158	1.57	7.746	182.2423	2.6121	0.7029	0.4314	0.2128	1.1430	2.1005	0.1273
+GFAZ162	1.61	7.874	209.5557	3.6607	1.1412	0.6146	0.2667	1.5381	2.9006	0.1711
+GFAZ165	1.64	8.012	207.3484	5.9833	2.0849	1.0078	0.3146	1.7079	3.3232	0.2446
+GFAZ169	1.68	8.197	189.4657	63.4146	10.3743	6.2933	1.7247	5.3718	24.8979	1.2858
+GFAZ172	1.71	8.335	211.0952	7.1762	1.8905	1.0214	0.4475	1.8470	3.6806	0.2435
+GFAZ176	1.75	8.498	187.2238	7.6684	1.7864	0.8691	0.2729	1.5290	2.9681	0.2018
+GFAZ179	1.78	8.625	212.6393	5.9450	1.8759	1.0082	0.3391	1.9578	3.7264	0.1865
+GFAZ183	1.82	8.799	208.8729	10.1168	3.0122	1.4996	0.4974	2.6842	5.0777	0.3109
+GFAZ186	1.85	8.933	190.5778	6.8289	2.2116	1.1805	0.3808	1.9234	3.7546	0.2429
+GFAZ190	1.89	9.114	199.9040	67.3928	15.6939	11.1292	3.4275	10.3173	44.5666	3.1454
+GFAZ193	1.92	9.246	209.9429	11.1775	2.3598	1.1201	0.4599	2.2574	3.8521	0.2768
+GFAZ197	1.96	9.424	221.2977	9.8973	1.2722	0.8331	0.3384	1.6302	2.9703	0.2381
+GFAZ200	1.99	9.563	246.5240	6.3403	1.1834	0.6309	0.3338	1.1850	2.3048	0.1846
+GFAZ204	2.03	9.648	190.6214	6.6128	1.1423	0.6379	0.2701	1.2800	2.6120	0.2090
+GFAZ207	2.06	9.687	202.1672	62.2502	6.4709	5.4823	1.9833	5.2665	23.6802	1.7195
+GFAZ211	2.10	9.737	195.0078	7.5328	1.2412	0.7412	0.3305	1.3901	2.7420	0.1912
+GFAZ214	2.13	9.776	170.7650	42.9176	7.0613	5.1772	1.7109	4.6346	21.7218	1.0112
+GFAZ218	2.17	9.827	174.8863	6.9729	1.0195	0.6461	0.3206	1.4307	2.6411	0.1458
+GFAZ221	2.20	9.863	178.8781	3.6993	0.5359	0.3760	0.1220	0.6941	1.4468	0.0857
+GFAZ223	2.22	9.888	184.9249	3.9597	0.7950	0.5057	0.2777	0.9435	1.8900	0.1314
+GFAZ226	2.25	9.926	188.2105	4.6581	0.8405	0.4273	0.1502	0.8295	1.6173	0.1212
+GFAZ228	2.27	9.958	154.5404	76.0184	5.0470	3.8183	0.8027	2.9040	13.9935	0.6207
