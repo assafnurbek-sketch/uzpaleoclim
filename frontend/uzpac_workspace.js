@@ -162,7 +162,8 @@ async function exportCurrentModulePdf(module,button){
   var data=await response.json();
   if(!response.ok||!data.ok)throw new Error(data.message||("HTTP "+response.status));
   var currentHeader=document.getElementById("uzpModulePageHeader");
-  if(!currentHeader||currentHeader.dataset.module!==module||(window.__uzpWorkspaceRevision||0)!==reportRevision)return;
+  if(!currentHeader||currentHeader.dataset.module!==module)return;
+  if((window.__uzpWorkspaceRevision||0)!==reportRevision){button.textContent=lang()==="en"?"Create PDF report":"PDF hisobot yaratish";if(status)status.textContent=lang()==="en"?"Analysis changed while the PDF was being prepared. Create it again.":"PDF tayyorlanayotgan paytda tahlil o‘zgardi. Qaytadan yarating.";return;}
   button.dataset.reportId=data.report_id;
   button.dataset.downloadUrl=data.download_url;
   button.textContent=lang()==="en"?"Download PDF":"PDF yuklab olish";
