@@ -141,14 +141,15 @@ async function collectModuleReportPayload(module){
    var registryResponse=await fetch("/api/site_registry",{cache:"no-store"});
    if(!registryResponse.ok)throw new Error("HTTP "+registryResponse.status);
    var registry=await registryResponse.json(),sites=Array.isArray(registry.sites)?registry.sites:[];
+   var siteValue=function(value){if(value===null||value===undefined||value==="")return "NOT_REPORTED";if(typeof value==="object")return value.uz||value.en||value.name||value.id||JSON.stringify(value);return String(value)};
    var siteRows=[[lang()==="en"?"Site ID":"Yodgorlik ID",lang()==="en"?"Site name":"Yodgorlik nomi",lang()==="en"?"Latitude":"Kenglik",lang()==="en"?"Longitude":"Uzunlik",lang()==="en"?"Region / oasis":"Hudud / voha"]];
    sites.forEach(function(site){
     siteRows.push([
-     site.id||site.site_id||site.code||"NOT_REPORTED",
-     site.name||site.site_name||"NOT_REPORTED",
-     site.lat==null?"NOT_REPORTED":site.lat,
-     site.lon==null?"NOT_REPORTED":site.lon,
-     site.region||site.oasis||site.geo_unit||"NOT_REPORTED"
+     siteValue(site.id||site.site_id||site.code),
+     siteValue(site.name||site.site_name),
+     siteValue(site.lat),
+     siteValue(site.lon),
+     siteValue(site.region||site.oasis||site.geo_unit)
     ]);
    });
    sections.unshift({heading:lang()==="en"?"Archaeological site registry":"Arxeologik yodgorliklar reyestri",text:(lang()==="en"?"Registry records: ":"Reyestr yozuvlari: ")+sites.length+". "+(lang()==="en"?"Missing coordinates and region assignments remain explicitly unreported.":"Koordinatalari yoki hududiy biriktirilishi yo‘q yozuvlar ko‘rsatilmagan holatda saqlanadi."),tables:[siteRows],links:[]});
