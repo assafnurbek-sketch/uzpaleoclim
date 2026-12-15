@@ -664,6 +664,12 @@ def render_case19(report: dict[str, Any]) -> str:
     if reproduction is not None:
         counts = reproduction.get("counts", {})
         scenarios = reproduction.get("scenarios", [])
+        scenario_details = [
+            f"{item.get('scenario')}: M={item.get('monte_carlo_realizations')}, "
+            f"mean 95% interval width={item.get('mean_95pct_age_interval_width_years')} years, "
+            f"growth variability={item.get('between_dating_growth_variability')}"
+            for item in scenarios
+        ]
         lines.extend([
             "",
             "## COPRA2 F11 chronology reproduction",
@@ -672,6 +678,7 @@ def render_case19(report: dict[str, Any]) -> str:
             f"- Published posterior imported: {reproduction.get('published_posterior_imported')}.",
             f"- U-Th horizons: {counts.get('active_u_th_horizons')}; in-range δ18O samples: {counts.get('in_range_d18o_samples')}; excluded out-of-range samples: {counts.get('out_of_range_d18o_samples_excluded_from_run')}.",
             f"- Scenarios: {', '.join(item.get('scenario', '') for item in scenarios)}.",
+            f"- Scenario details: {'; '.join(scenario_details)}.",
             f"- Report SHA-256: {reproduction.get('report_sha256')}.",
             "- This is an exploratory COPRA2 reproduction, not the published posterior and not a climate reconstruction.",
         ])
