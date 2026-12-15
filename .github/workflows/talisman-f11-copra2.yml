@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: talisman-f11-copra2-\${{ github.event.pull_request.number || github.ref }}
+  group: talisman-f11-copra2-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -49,7 +49,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: talisman-f11-copra2-reproduction
-          path: \${{ runner.temp }}/talisman-f11-copra2/
+          path: ${{ runner.temp }}/talisman-f11-copra2/
           if-no-files-found: warn
           retention-days: 30
           compression-level: 0
