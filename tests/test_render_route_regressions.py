@@ -408,7 +408,7 @@ class RenderRouteRegressionTests(unittest.TestCase):
         self.assertIn("function selectedCalendarPeriod()", app_web.HTML_PAGE)
         self.assertIn("const period = selectedCalendarPeriod();", app_web.HTML_PAGE)
         self.assertIn('fetch("/api/data_analysis?"', app_web.HTML_PAGE)
-        self.assertIn("Taqqoslash yuqoridagi asosiy tahlil oynasida tanlangan BCE/CE davridan foydalanadi.", app_web.HTML_PAGE)
+        self.assertIn("Taqqoslash uchun davrni shu yerda belgilang. Tanlangan BCE/CE oralig‘i asosiy tahlil davri bilan sinxronlanadi.", app_web.HTML_PAGE)
 
     def test_historical_climate_ui_explains_pre_1950_era5_limit_before_request(self):
         self.assertIn("ERA5 reanalysis qatori 1950-yildan boshlanadi.", app_web.HTML_PAGE)

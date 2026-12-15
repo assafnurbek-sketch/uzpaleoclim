@@ -610,6 +610,28 @@ tbody tr:hover td{background:#f8fbfb}
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* UI polish: global navigation, compact report accordions and readable diagnostic columns. */
+.uzp-global-navbar{position:sticky;top:0;z-index:9998;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:-20px -20px 20px;padding:10px 20px;background:#0f172a;color:#f8fafc;border-bottom:1px solid #334155;box-shadow:0 4px 14px rgba(15,23,42,.16)}
+.uzp-global-brand{display:flex;align-items:baseline;gap:9px;color:#fff;text-decoration:none;font-size:19px;font-weight:800;white-space:nowrap}
+.uzp-global-brand small{font-size:10px;font-weight:500;color:#cbd5e1}
+.uzp-global-links{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.uzp-global-links button,.uzp-global-languages button{width:auto!important;background:transparent;color:#e2e8f0;border:1px solid transparent;padding:7px 9px;border-radius:7px;font-size:11.5px;font-weight:650;white-space:nowrap}
+.uzp-global-links button:hover{background:#1e293b;border-color:#475569}
+.uzp-global-languages{display:flex;gap:3px;padding:3px;border:1px solid #475569;border-radius:18px}
+.uzp-global-languages button{min-width:36px;padding:5px 9px;border-radius:14px}
+.uzp-global-languages button[aria-pressed="true"]{background:#f59e0b;color:#0f172a}
+.report-accordion{margin:10px 0;border:1px solid #dbe3ec;border-radius:9px;background:#fff;overflow:hidden}
+.report-accordion>summary{cursor:pointer;padding:11px 13px;background:#f8fafc;font-weight:700;color:#1e293b}
+.report-accordion[open]>summary{border-bottom:1px solid #e2e8f0}
+.data-inventory-scroll,.formula-diagnostics-scroll{max-width:100%;overflow-x:auto;padding:8px}
+.formula-diagnostics-table{width:100%;min-width:760px;table-layout:auto}
+.formula-diagnostics-table th,.formula-diagnostics-table td{padding:8px 10px;vertical-align:top}
+.formula-diagnostics-table th[data-field="id"],.formula-diagnostics-table td[data-field="id"]{width:78px;min-width:78px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
+.formula-diagnostics-table th[data-field="permission"],.formula-diagnostics-table td[data-field="permission"]{width:150px;min-width:150px;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
+@media(max-width:900px){.uzp-global-navbar{align-items:flex-start}.uzp-global-links{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.uzp-global-brand small{display:none}}
+@media(max-width:560px){.uzp-global-navbar{margin:-12px -12px 14px;padding:9px 12px}.uzp-global-links button{font-size:10.5px;padding:6px 7px}.uzp-global-languages button{min-width:31px}}
+
 </style>
 <script id="uzpGlobalFmtScore">
 window.uzpFmtScore = function(v) {
@@ -617,6 +639,35 @@ window.uzpFmtScore = function(v) {
   var n = parseFloat(String(v).replace(",", "."));
   return Number.isFinite(n) ? n.toFixed(1) : String(v);
 };
+</script>
+<script id="uzpScientificTypography">
+(function(){
+  function normalizeScientificText(value){
+    return String(value)
+      .replace(/\\b8180\\b/g,"δ¹⁸O")
+      .replace(/\\b813C\\b/gi,"δ¹³C")
+      .replace(/%%/g,"‰")
+      .replace(/☒be/gi,"BETA")
+      .replace(/\\b20(?=\\s*(?:sigma|σ|uncertainty|confidence|interval|CI)\\b)/gi,"2σ")
+      .replace(/\\$([^$\\n]+)\\$/g,"$1");
+  }
+  function visit(root){
+    if(!root)return;
+    if(root.nodeType===3){const next=normalizeScientificText(root.nodeValue||"");if(next!==root.nodeValue)root.nodeValue=next;return;}
+    if(root.nodeType!==1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/.test(root.tagName))return;
+    for(let child=root.firstChild;child;child=child.nextSibling)visit(child);
+  }
+  function start(){
+    visit(document.body);
+    if(!window.MutationObserver)return;
+    const observer=new MutationObserver(records=>records.forEach(record=>{
+      if(record.type==="characterData")visit(record.target);
+      else record.addedNodes.forEach(visit);
+    }));
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
 </script>
 <script id="uzpOpenAnalysisBootstrap">
 window.openAnalysis = function openAnalysis() {
@@ -867,6 +918,7 @@ function initUzpSidebarAndInfo() {
 
   window.uzpNavTo = function(section) {
     window.uzpCloseAllSidebars();
+    if (section === "compare" && typeof window.syncOasisPeriodFromMain === "function") window.syncOasisPeriodFromMain();
     if (section === "sources") { if (typeof window.openSourcesView === "function") window.openSourcesView(); return; }
     if (section === "top") {
       const header = document.getElementById("uzpModulePageHeader");
@@ -942,10 +994,21 @@ initUzpSidebarAndInfo();
 })();
 </script>
 
-<div style="position:fixed; top:12px; right:16px; z-index:9999; background:#0f172a; border:1px solid #475569; border-radius:20px; padding:3px; display:flex; gap:3px; box-shadow:0 4px 14px rgba(15,23,42,.3);">
-  <button type="button" id="btnLangUz" onclick="setLang('uz')" style="width:auto; min-width:38px; padding:4px 10px; border-radius:16px; font-size:11.5px; font-weight:700; background:#f59e0b; color:#0f172a;">UZ</button>
-  <button type="button" id="btnLangEn" onclick="setLang('en')" style="width:auto; min-width:38px; padding:4px 10px; border-radius:16px; font-size:11.5px; font-weight:700; background:transparent; color:#e2e8f0;">EN</button>
-</div>
+<header class="uzp-global-navbar" role="banner">
+  <a class="uzp-global-brand" href="/" aria-label="UzPaC home">UzPaC <small>Evidence-led paleoclimate research</small></a>
+  <nav class="uzp-global-links" aria-label="Main navigation">
+    <button type="button" onclick="showWelcome()">Bosh sahifa / Home</button>
+    <button type="button" onclick="uzpNavTo('analysis')">Nuqta tahlili / Site analysis</button>
+    <button type="button" onclick="uzpNavTo('compare')">Vohalar / Oases</button>
+    <button type="button" onclick="uzpNavTo('sources')">Manbalar / Sources</button>
+    <button type="button" onclick="uzpNavTo('audit')">Audit</button>
+    <button type="button" onclick="uzpNavTo('export')">Hisobot / Reports</button>
+  </nav>
+  <div class="uzp-global-languages" aria-label="Language">
+    <button type="button" id="btnLangUz" onclick="setLang('uz')">UZ</button>
+    <button type="button" id="btnLangEn" onclick="setLang('en')">EN</button>
+  </div>
+</header>
 
 <div id="welcomeView">
 
@@ -953,7 +1016,7 @@ initUzpSidebarAndInfo();
   <div class="hero">
     <div class="hero-badge" data-t="badge">O‘zbekiston Arxeologiyasi va Paleoiqlim Tadqiqotlari Uchun</div>
     <h1 data-t="hero_title">UzPaC — O‘zbekiston Yodgorliklari Uchun Paleoiqlim va Agroekologiya Platformasi</h1>
-    <p data-t="hero_desc">Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.</p>
+    <p data-t="hero_desc">UzPaC O‘zbekiston arxeologik yodgorliklari bo‘yicha paleoiqlim dalillarini yig‘ish, manbalar va xronologiyani tekshirish hamda tanlangan davrga mos ma’lumotlarni tahlil qilish uchun ilmiy platformadir. Hozirgi bosqichda u ma’lumotlar qamrovi, proksi dalillari va metodlar tayyorligini baholaydi; mustaqil validatsiyadan o‘tgan qadimgi harorat va yog‘in rekonstruksiyasi hali taqdim etilmaydi.</p>
 
   </div>
   <div class="uzp-home-sources-action">
@@ -1629,7 +1692,12 @@ initUzpSidebarAndInfo();
 <div class="card">
     <h3 style="margin:0 0 6px 0; font-size:16px;" data-t="cmp_t">Vohalararo Qiyosiy Tahlil (Barcha yodgorliklar ro'yxati va barcha aspektlar bo'yicha)</h3>
     <p style="margin:0 0 12px 0; font-size:12.5px; color:#475569;" data-t="cmp_d">Milliy geografik reyestrdagi barcha voha, vodiy va tarixiy hududlar bo‘yicha manbalar, yodgorlik nomzodlari, proksi qamrovi, gidrologiya va vaqt oralig‘i dalillarini ko‘rsatadi. Farg‘ona va Choch–Iloq alohida misollar, yagona yoki majburiy tanlov emas. Tasdiqlanmagan chegaralar taxmin qilinmaydi.</p>
-    <p role="note" style="margin:0 0 10px;color:#64748b;font-size:12px;">Taqqoslash yuqoridagi asosiy tahlil oynasida tanlangan BCE/CE davridan foydalanadi. Avval boshlanish va tugash yilini kiriting.</p>
+    <p role="note" style="margin:0 0 10px;color:#64748b;font-size:12px;">Taqqoslash uchun davrni shu yerda belgilang. Tanlangan BCE/CE oralig‘i asosiy tahlil davri bilan sinxronlanadi.</p>
+    <div class="oasis-period-selector" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:end;margin:0 0 14px;padding:12px 14px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;">
+      <div><label for="cmpClimateStart">Davr boshlanishi / Period start</label><div class="calendar-year-controls"><input id="cmpClimateStart" type="number" min="1" step="1" placeholder="Yil / Year" onchange="syncOasisPeriodToMain()"><select id="cmpClimateStartEra" aria-label="Start era" onchange="syncOasisPeriodToMain()"><option value="BCE">BCE</option><option value="CE">CE</option></select></div></div>
+      <div><label for="cmpClimateEnd">Davr tugashi / Period end</label><div class="calendar-year-controls"><input id="cmpClimateEnd" type="number" min="1" step="1" placeholder="Yil / Year" onchange="syncOasisPeriodToMain()"><select id="cmpClimateEndEra" aria-label="End era" onchange="syncOasisPeriodToMain()"><option value="BCE">BCE</option><option value="CE">CE</option></select></div></div>
+      <div><small id="cmpClimatePeriodStatus" role="status" style="display:block;color:#1e40af;font-size:12px;">Davr asosiy hisoblash bilan sinxronlanadi / Synced with site analysis period.</small></div>
+    </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin-bottom:12px;">
       <div>
         <label data-t="lbl_cmpregion">Vohani yoki tarixiy hududni tanlang</label>
@@ -1648,6 +1716,9 @@ initUzpSidebarAndInfo();
       </div>
       <div><button type="button" onclick="addSiteToCompare()" style="background:#334155;" data-t="btn_add">+ Ro'yxatga qo'shish</button></div>
       <div><button type="button" onclick="runCompare()" id="cmpBtn" style="background:#0f766e;" data-t="btn_cmp">Tanlanganlarni Solishtirish</button></div>
+    </div>
+    <div class="site-classification-card" style="margin:0 0 12px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;">
+      <p id="siteClassificationDetails" style="margin:0;color:#475569;font-size:12px;"></p>
     </div>
     <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; align-items:end; margin:10px 0;">
       <div>
@@ -1684,7 +1755,6 @@ initUzpSidebarAndInfo();
       <b>Tanlangan hududlar: tarixiy-geografik va arxeologik dalillar qiyosi</b>
       <div id="oasisEvidenceOutput" style="white-space:normal;overflow-wrap:anywhere;font:13px/1.55 system-ui,sans-serif;"></div>
     </div>
-    <p id="siteClassificationDetails" style="margin:0 0 12px;color:#475569;font-size:12px;"></p>
     <div id="selectedChips" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;"></div>
     <div id="compareResultArea" style="display:none; margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
@@ -1804,7 +1874,7 @@ const I18N = {
     notice_txt: "Ushbu veb-platforma arxeometriya, paleoiqlim va agroekologiya yo‘nalishidagi o‘quv-amaliyot (ilmiy-tadqiqot mashg‘uloti) doirasida ishlab chiqilgan bo‘lib, ma’lumotlar bazasini yanada boyitish uchun taklif va mulohazalar ochiq.",
     badge: "O‘zbekiston Arxeologiyasi va Paleoiqlim Tadqiqotlari Uchun",
     hero_title: "UzPaC — O‘zbekiston Yodgorliklari Uchun Paleoiqlim va Agroekologiya Platformasi",
-    hero_desc: "Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.",
+    hero_desc: "UzPaC O‘zbekiston arxeologik yodgorliklari bo‘yicha paleoiqlim dalillarini yig‘ish, manbalar va xronologiyani tekshirish hamda tanlangan davrga mos ma’lumotlarni tahlil qilish uchun ilmiy platformadir. Hozirgi bosqichda u ma’lumotlar qamrovi, proksi dalillari va metodlar tayyorligini baholaydi; mustaqil validatsiyadan o‘tgan qadimgi harorat va yog‘in rekonstruksiyasi hali taqdim etilmaydi.",
     btn_launch: "Tahlil Platformasiga O‘tish →",
     btn_site_analysis: "Nuqta tahlili →",
     btn_oasis_analysis: "Voha tahlili →",
@@ -1931,7 +2001,7 @@ const I18N = {
     notice_txt: "This web platform was developed as an educational and research practice project in archaeometry, paleoclimate, and agroecology; suggestions to enrich the database are welcome.",
     badge: "For Uzbekistan Archaeology & Paleoclimate Research",
     hero_title: "UzPaC — Paleoclimate & Agroecology Platform for Uzbekistan Sites",
-    hero_desc: "This analytical system reconstructs annual and 4-season climate, water resources, and agricultural productivity for ancient cities and settlements of Uzbekistan using Central Asian paleoclimate archives (cave speleothems, Tien Shan tree rings, Guliya ice core, solar and volcanic forcing) and a machine learning ensemble.",
+    hero_desc: "UzPaC is a research platform for organizing paleoclimate evidence from archaeological sites in Uzbekistan, checking sources and chronology, and analyzing data relevant to user-selected periods. At its current stage it assesses data coverage, proxy evidence, and method readiness; independently validated past temperature and precipitation reconstructions are not yet provided.",
     btn_launch: "Launch Analysis Platform →",
     btn_site_analysis: "Site analysis →",
     btn_oasis_analysis: "Oasis analysis →",
@@ -2465,6 +2535,30 @@ function siteMatchesOccupationFilter(site, filter) {
   });
 }
 
+function syncOasisPeriodToMain() {
+  const start=document.getElementById("cmpClimateStart"),end=document.getElementById("cmpClimateEnd");
+  const status=document.getElementById("cmpClimatePeriodStatus");
+  if(!start||!end)return;
+  if(!start.value||!end.value){
+    syncOasisPeriodFromMain();
+    if(status)status.textContent=currentLang==="en"?"Enter both years to change the comparison period.":"Taqqoslash davrini o‘zgartirish uchun ikkala yilni ham kiriting.";
+    return;
+  }
+  const pairs=[["cmpClimateStart","start"],["cmpClimateStartEra","startEra"],["cmpClimateEnd","end"],["cmpClimateEndEra","endEra"]];
+  pairs.forEach(([sourceId,targetId])=>{
+    const source=document.getElementById(sourceId),target=document.getElementById(targetId);
+    if(source&&target)target.value=source.value;
+  });
+  if(status)status.textContent=currentLang==="en"?"Period synchronized with site analysis.":"Davr asosiy nuqta tahlili bilan sinxronlandi.";
+  if(typeof renderCompareSiteOptions==="function")renderCompareSiteOptions();
+}
+function syncOasisPeriodFromMain() {
+  const pairs=[["start","cmpClimateStart"],["startEra","cmpClimateStartEra"],["end","cmpClimateEnd"],["endEra","cmpClimateEndEra"]];
+  pairs.forEach(([sourceId,targetId])=>{
+    const source=document.getElementById(sourceId),target=document.getElementById(targetId);
+    if(source&&target)target.value=source.value;
+  });
+}
 function renderCompareSiteOptions() {
   const select = document.getElementById("cmpSiteSelect");
   const regionSelect = document.getElementById("cmpRegionFilter");
@@ -3697,10 +3791,10 @@ function renderDataAnalysisReport(data) {
   panel.innerHTML='<section class="analysis-report"><h3>'+tr("Ma’lumotlar tahlili — ilmiy natijalar hisoboti","Data analysis — scientific results report")+'</h3><p><strong>'+tr("Natija turi:","Result type:")+'</strong> '+tr("Tavsifiy ma’lumotlar tahlili; iqlim rekonstruksiyasi bajarilmadi.","Descriptive data analysis; no climate reconstruction was performed.")+'</p>'+
     '<div class="kpi-row">'+[[tr("Tanlangan davr","Selected period"),period],[tr("Reyestrdagi datasetlar","Registered datasets"),fmt(inv.dataset_count??datasets.length)],[tr("Davrga mos datasetlar","Datasets overlapping period"),fmt(counts.OVERLAP||0)],[tr("Qamrovi hujjatsiz","Coverage undocumented"),fmt(counts.NOT_DOCUMENTED||0)]].map(x=>'<div class="kpi"><div class="k-lbl">'+esc(x[0])+'</div><div class="k-val">'+esc(x[1])+'</div></div>').join("")+'</div>'+
     '<div class="chart-box"><div class="chart-title">'+tr("Tanlangan davr bo‘yicha dataset qamrovi","Dataset coverage for selected period")+'</div><svg viewBox="0 0 620 190" role="img" aria-label="'+esc(tr("Dataset qamrovi taqsimoti","Dataset coverage distribution"))+'" style="width:100%;height:auto;max-width:680px"><line x1="150" y1="12" x2="150" y2="170" stroke="#cbd5e1"/>'+bars+'</svg><small style="color:#64748b">'+tr("Grafik qamrov holatini ko‘rsatadi, iqlim qiymatlarini emas.","This chart shows coverage status, not climate values.")+'</small></div>'+
-    '<h4>'+tr("Datasetlar jadvali","Dataset inventory table")+'</h4><div class="data-inventory-scroll"><table class="data-inventory-table"><colgroup><col><col><col><col><col><col></colgroup><thead><tr><th>Dataset / '+tr("fayl","file")+'</th><th>'+tr("Manba / provenance","Source / provenance")+'</th><th>'+tr("Holat","Status")+'</th><th>'+tr("Qatorlar","Rows")+'</th><th>'+tr("Davr qamrovi","Period coverage")+'</th><th>'+tr("Ma’lum cheklovlar","Known limitations")+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div>'+
+    '<details class="report-accordion dataset-inventory-accordion"><summary>'+tr("Datasetlar jadvali","Dataset inventory table")+' ('+datasets.length+')</summary><div class="data-inventory-scroll"><table class="data-inventory-table"><colgroup><col><col><col><col><col><col></colgroup><thead><tr><th>Dataset / '+tr("fayl","file")+'</th><th>'+tr("Manba / provenance","Source / provenance")+'</th><th>'+tr("Holat","Status")+'</th><th>'+tr("Qatorlar","Rows")+'</th><th>'+tr("Davr qamrovi","Period coverage")+'</th><th>'+tr("Ma’lum cheklovlar","Known limitations")+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
     '<h4>'+tr("Ilmiy talqin va xulosa","Scientific interpretation and conclusion")+'</h4><p><strong>'+esc(loc.status_label||syn.status||"—")+'</strong></p><p class="scientific-conclusion-prose">'+esc(loc.text||tr("Mavjud dalillar faqat tanlangan davr bo‘yicha tavsifiy tahlilni qo‘llab-quvvatlaydi.","Available evidence supports descriptive analysis only for the selected period."))+'</p>'+
     '<p>'+tr("Ilmiy kalibrlangan transfer modellari:","Scientifically calibrated transfer models:")+' <strong>'+fmt(cal.scientifically_calibrated_models??0)+'</strong>. '+tr("Shu sababli hisobot qadimgi harorat yoki yog‘in qiymatlarini bermaydi.","Therefore this report does not provide numerical past temperature or precipitation estimates.")+'</p>'+
-    '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div style="overflow-x:auto"><table><thead><tr>'+formulaHeaders+'</tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
+    '<h4>'+tr("Formula va metodlar reyestri","Formula and method registry")+'</h4><details class="report-accordion formula-diagnostics-accordion"><summary>'+tr("Formula diagnostikasi jadvali","Formula diagnostics table")+' ('+formulas.length+')</summary><div class="formula-diagnostics-scroll"><table class="formula-diagnostics-table"><thead><tr>'+formulaHeaders+'</tr></thead><tbody>'+(fr||'<tr><td colspan="6">—</td></tr>')+'</tbody></table></div></details>'+
     '<details><summary>'+tr("Texnik tayyorlik va validatsiya holati","Technical readiness and validation status")+'</summary>'+readinessDetailsHtml+validationPipelineHtml+'<p>'+tr("Hisoblash bajarilgan:","Calculation executed:")+' '+String(!!data.calculation_executed)+' · '+tr("Ilmiy rekonstruksiya:","Scientific reconstruction:")+' '+String(!!data.scientific_reconstruction)+'</p><p class="scientific-note">'+tr("Hisoblashning texnik bajarilishi ilmiy rekonstruksiya tasdiqlandi degani emas.","Technical execution does not mean a scientific reconstruction has been validated.")+'</p></details>'+
     '<p class="scientific-note">'+tr("G‘or izotop arxivi ushbu yodgorlik tahliliga avtomatik qo‘shilmaydi. Uni alohida “Proksi dalillari” bo‘limida yadro, proksi turi va xronologiyasi bilan ko‘ring.","The cave-isotope archive is not automatically mixed into this site analysis. Review it separately in the Proxy Evidence section by core, proxy type and chronology.")+'</p></section>';
   panel.style.display="block";
@@ -4216,6 +4310,7 @@ async function runRegionalProxyCalculation() {
 }
 
 async function runCompare() {
+  syncOasisPeriodToMain();
   const btn = document.getElementById("cmpBtn");
   const status = document.getElementById("cmpFilterStatus");
   let q;
@@ -4344,137 +4439,30 @@ function translateBotTextToEn(str) {
       .replace("\bda\b", "at");
   }
 function runFreeAiBot() {
-  const enBotText = (s) => (currentLang === 'en' ? translateBotTextToEn(s) : s);
-  const isEn = (currentLang === "en");
-  const out = document.getElementById("botOutputBox");
-  const btn = document.getElementById("botRunBtn");
-  const siteRaw = (document.getElementById("siteName")?.value || "tanlangan hudud").trim();
-  const cleanPlace = siteRaw.replace(/\\(.*?\\)/g, "").trim();
-  const qRaw = (document.getElementById("botQueryInput")?.value || "").trim().toLowerCase();
-  const topic = document.getElementById("botTopicSelect")?.value || "archaeology paleoclimate";
-
-  if (!lastAnalysisData || !lastAnalysisData.ml_records || !lastAnalysisData.ml_records.length) {
-    const readiness = document.getElementById("calculationReadinessPanel")?.innerText?.trim() || "";
-    const inventory = document.getElementById("dataInventoryPanel")?.innerText?.trim() || "";
-    out.textContent = (isEn
-      ? "LOCAL ANALYSIS — no model output is available yet. Run site analysis first. If execution is blocked, the reasons below are taken directly from the readiness and data-inventory panels; no values are invented."
-      : "MAHALLIY TAHLIL — hozircha model natijasi mavjud emas. Avval Nuqta tahlilini ishga tushiring. Hisoblash bloklangan bo‘lsa, quyidagi sabablar readiness va ma’lumotlar inventari panellaridan olinadi; qiymatlar to‘qib chiqarilmaydi.")
-      + (readiness ? "\\n\\n" + readiness : "")
-      + (inventory ? "\\n\\n" + inventory : "");
+  const out=document.getElementById("botOutputBox");
+  const btn=document.getElementById("botRunBtn");
+  const site=(document.getElementById("siteName")?.value||"tanlangan obyekt").trim();
+  const isEn=currentLang==="en";
+  if(btn){btn.disabled=false;btn.innerText=isEn?"Summarize local analysis":"Mahalliy tahlilni qisqacha ko‘rsatish";}
+  if(!out)return;
+  const records=Array.isArray(lastAnalysisData?.ml_records)?lastAnalysisData.ml_records:[];
+  const seasons=Array.isArray(lastAnalysisData?.season_records)?lastAnalysisData.season_records:[];
+  const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  if(!records.length){
+    out.innerHTML=isEn
+      ? "<p><strong>LOCAL ANALYSIS:</strong> No model-output records are available.</p><p>Run site analysis first; if it is blocked, review the readiness panel.</p><p>No climate values are inferred or invented by this summary.</p>"
+      : "<p><strong>MAHALLIY TAHLIL:</strong> Hozircha model chiqish yozuvlari mavjud emas.</p><p>Avval nuqta tahlilini ishga tushiring; bloklansa, tayyorlik panelidagi sabablarni ko‘ring.</p><p>Ushbu xulosa iqlim qiymatlarini taxmin qilmaydi yoki to‘qib chiqarmaydi.</p>";
     return;
   }
-
-  const ml = lastAnalysisData.ml_records;
-  const sn = lastAnalysisData.season_records || [];
-  const n = ml.length;
-
-  const precips = ml.map(r => r.Ensemble_P_mm);
-  const rivers = ml.map(r => r.River_Q_m3s);
-  const uncerts = ml.map(r => r.Uncertainty_C);
-
-  const avgP = (precips.reduce((a, b) => a + b, 0) / n).toFixed(1);
-  const deltaP = (precips[n - 1] - precips[0]).toFixed(1);
-  const wetRow = ml.reduce((best, r) => r.Ensemble_P_mm > best.Ensemble_P_mm ? r : best, ml[0]);
-  const dryRow = ml.reduce((best, r) => r.Ensemble_P_mm < best.Ensemble_P_mm ? r : best, ml[0]);
-
-  const avgQ = (rivers.reduce((a, b) => a + b, 0) / n).toFixed(1);
-  const deltaQ = (rivers[n - 1] - rivers[0]).toFixed(1);
-  const avgUnc = (uncerts.reduce((a, b) => a + b, 0) / n).toFixed(2);
-
-  let seasonalTempHtml = "";
-  let minWinter = null, maxSummer = null;
-  if (sn.length) {
-    const sCount = sn.length;
-    const wMinAvg = (sn.reduce((a, b) => a + b.Qish_min, 0) / sCount).toFixed(1);
-    const wMeanAvg = (sn.reduce((a, b) => a + b.Qish_mean, 0) / sCount).toFixed(1);
-    const wMaxAvg = (sn.reduce((a, b) => a + b.Qish_max, 0) / sCount).toFixed(1);
-
-    const spMinAvg = (sn.reduce((a, b) => a + b.Bahor_min, 0) / sCount).toFixed(1);
-    const spMeanAvg = (sn.reduce((a, b) => a + b.Bahor_mean, 0) / sCount).toFixed(1);
-    const spMaxAvg = (sn.reduce((a, b) => a + b.Bahor_max, 0) / sCount).toFixed(1);
-
-    const suMinAvg = (sn.reduce((a, b) => a + b.Yoz_min, 0) / sCount).toFixed(1);
-    const suMeanAvg = (sn.reduce((a, b) => a + b.Yoz_mean, 0) / sCount).toFixed(1);
-    const suMaxAvg = (sn.reduce((a, b) => a + b.Yoz_max, 0) / sCount).toFixed(1);
-
-    const auMinAvg = (sn.reduce((a, b) => a + b.Kuz_min, 0) / sCount).toFixed(1);
-    const auMeanAvg = (sn.reduce((a, b) => a + b.Kuz_mean, 0) / sCount).toFixed(1);
-    const auMaxAvg = (sn.reduce((a, b) => a + b.Kuz_max, 0) / sCount).toFixed(1);
-
-    const dSummer = (sn[sCount - 1].Yoz_max - sn[0].Yoz_max).toFixed(1);
-    const dWinter = (sn[sCount - 1].Qish_min - sn[0].Qish_min).toFixed(1);
-
-    minWinter = sn.reduce((best, r) => r.Qish_min < best.Qish_min ? r : best, sn[0]);
-    maxSummer = sn.reduce((best, r) => r.Yoz_max > best.Yoz_max ? r : best, sn[0]);
-
-    seasonalTempHtml = `
-      <div>
-        <b>1. Fasllik harorat rejimi (Min / O‘rt / Max):</b>
-        <ul style="margin:5px 0 6px 18px; padding:0;">
-          <li><b>Qish:</b> o‘rtacha <b>${wMeanAvg}°C</b> (diapazon: <b>${wMinAvg}°C .. ${wMaxAvg}°C</b>; eng sovuq qish: <b>${reportCalendarYear(minWinter)}</b> da <b>${minWinter.Qish_min}°C</b>, davr oxirida qish min o‘zgarishi: <b>${Number(dWinter) >= 0 ? "+" : ""}${dWinter}°C</b>).</li>
-          <li><b>Bahor:</b> o‘rtacha <b>${spMeanAvg}°C</b> (diapazon: <b>${spMinAvg}°C .. ${spMaxAvg}°C</b>).</li>
-          <li><b>Yoz:</b> o‘rtacha <b>${suMeanAvg}°C</b>, maksimal o‘rtacha <b>${suMaxAvg}°C</b> (diapazon: <b>${suMinAvg}°C .. ${suMaxAvg}°C</b>; eng issiq yoz: <b>${reportCalendarYear(maxSummer)}</b> da <b>${maxSummer.Yoz_max}°C</b>, davr oxirida yoz max o‘zgarishi: <b>${Number(dSummer) >= 0 ? "+" : ""}${dSummer}°C</b>).</li>
-          <li><b>Kuz:</b> o‘rtacha <b>${auMeanAvg}°C</b> (diapazon: <b>${auMinAvg}°C .. ${auMaxAvg}°C</b>).</li>
-        </ul>
-      </div>
-    `;
-  }
-
-  const cropCounts = {};
-  ml.forEach(r => {
-    const c = translateCrop(r.Best_Crop);
-    cropCounts[c] = (cropCounts[c] || 0) + 1;
-  });
-  const topCrop = Object.entries(cropCounts).sort((a, b) => b[1] - a[1])[0];
-
-  let focusSection = "";
-  if (sn.length && (qRaw.includes("harorat") || qRaw.includes("issiq") || qRaw.includes("sovuq") || qRaw.includes("fasl") || qRaw.includes("qish") || qRaw.includes("yoz") || qRaw.includes("temp"))) {
-    focusSection = `<div style="background:#fff7ed; border-left:4px solid #ea580c; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Fasllik harorat bo‘yicha maxsus tahlil:</b> Eng sovuq qish <b>${reportCalendarYear(minWinter)}</b> (<b>${minWinter.Qish_min}°C</b>), eng issiq yoz <b>${reportCalendarYear(maxSummer)}</b> (<b>${maxSummer.Yoz_max}°C</b>). Yillik bitta o‘rtacha o‘rniga fasllar kesimida baholash yozgi issiq va qishki sovuq ekstremumlarini aniq ajratadi.
-    </div>`;
-  } else if (qRaw.includes("yog") || qRaw.includes("daryo") || qRaw.includes("suv") || qRaw.includes("qurg")) {
-    focusSection = `<div style="background:#eff6ff; border-left:4px solid #2563eb; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Namlik va gidrologiya tahlili:</b> Yog‘ingarchilik davr davomida <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b> ga o‘zgardi (eng nam yil: <b>${reportCalendarYear(wetRow)}</b> — <b>${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil yil: <b>${reportCalendarYear(dryRow)}</b> — <b>${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (o‘zgarish: <b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
-    </div>`;
-  } else if (qRaw.includes("ekin") || qRaw.includes("tuproq") || qRaw.includes("agro")) {
-    focusSection = `<div style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 12px; border-radius:8px; margin-bottom:10px;">
-      <b>Agroekologik natija tahlili:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>. ${n} ta davr nuqtasining <b>${topCrop[1]}</b> tasida eng mos ekin <b>${topCrop[0]}</b> bo‘lib chiqdi.
-    </div>`;
-  }
-
-  const mainAnalysisHtml = `
-    <div style="background:#fff; border:1px solid #e2e8f0; border-left:4px solid #0f766e; padding:12px 14px; border-radius:8px; margin-bottom:12px;">
-      <div style="font-size:14px; font-weight:700; color:#0f172a; margin-bottom:6px;">
-        ${cleanPlace} (${reportPeriodLabel(lastAnalysisData.start, lastAnalysisData.end)}) — ${isEn ? "Seasonal Results Analysis" : "Fasllik Natijalar Tahlili"}
-      </div>
-      ${seasonalTempHtml}
-      <div style="margin-top:6px;">
-        <b>2. Yog‘in va daryo oqimi:</b> Yillik o‘rtacha yog‘ingarchilik <b>${avgP} mm</b> (o‘zgarish: <b>${Number(deltaP) >= 0 ? "+" : ""}${deltaP} mm</b>; eng nam: <b>${reportCalendarYear(wetRow)}, ${wetRow.Ensemble_P_mm.toFixed(1)} mm</b>; eng qurg‘oqchil: <b>${reportCalendarYear(dryRow)}, ${dryRow.Ensemble_P_mm.toFixed(1)} mm</b>). Daryo oqimi o‘rtacha <b>${avgQ} m³/s</b> (<b>${Number(deltaQ) >= 0 ? "+" : ""}${deltaQ} m³/s</b>).
-      </div>
-      <div style="margin-top:6px;">
-        <b>3. Tuproq, ekin va ML aniqligi:</b> SoilGrids model prognozi <b>${uzpFmtScore(lastAnalysisData.soil_score)}/100</b>, dominant tavsiya etilgan ekin — <b>${topCrop[0]}</b> (${topCrop[1]}/${n} davrda). Top-3 ML ansambl o‘rtacha noaniqligi <b>±${avgUnc}°C</b>.
-      </div>
-    </div>
-    ${focusSection}
-  `;
-
-  btn.disabled = false;
-  btn.innerText = "Natijani Tahlil Qilish";
-  const qStr = `${cleanPlace} ${topic} ${qRaw}`.trim();
-  const gsUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(qStr)}`;
-  const oaUrl = `https://openalex.org/works?search=${encodeURIComponent(qStr)}`;
-
-  out.innerHTML = mainAnalysisHtml + `
-    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-      <span style="font-size:12px; color:#64748b; font-weight:600;">Mavzuga oid manba qidiruvi:</span>
-      <a href="${gsUrl}" target="_blank" rel="noopener noreferrer" style="background:#0f766e; color:#fff; text-decoration:none; padding:6px 12px; border-radius:7px; font-size:12px; font-weight:600;">Google Scholar ↗</a>
-      <a href="${oaUrl}" target="_blank" rel="noopener noreferrer" style="background:#1e3a8a; color:#fff; text-decoration:none; padding:6px 12px; border-radius:7px; font-size:12px; font-weight:600;">OpenAlex ↗</a>
-    </div>
-  `;
+  const period=reportPeriodLabel(lastAnalysisData.start,lastAnalysisData.end);
+  out.innerHTML=isEn
+    ? "<p><strong>LOCAL ANALYSIS:</strong> "+esc(site)+" — "+esc(period)+".</p><p>Available output: "+records.length+" time-series records and "+seasons.length+" seasonal records.</p><p><strong>Scientific status:</strong> these records alone do not establish an independently validated paleoclimate reconstruction.</p>"
+    : "<p><strong>MAHALLIY TAHLIL:</strong> "+esc(site)+" — "+esc(period)+".</p><p>Mavjud chiqish: "+records.length+" ta vaqt qatori yozuvi va "+seasons.length+" ta fasliy yozuv.</p><p><strong>Ilmiy maqom:</strong> ushbu yozuvlarning o‘zi mustaqil validatsiyadan o‘tgan paleoiqlim rekonstruksiyasini tasdiqlamaydi.</p>";
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   setLang(currentLang);
+  syncOasisPeriodFromMain();
   loadFeedback();
 });
 

@@ -50,5 +50,46 @@ class ScientificReportingUIContracts(unittest.TestCase):
         self.assertIn("JSON.stringify", audit)  # Detailed technical appendix remains available.
 
 
+    def test_dataset_and_formula_tables_are_collapsed_by_default(self):
+        self.assertIn('dataset-inventory-accordion', APP_SOURCE)
+        self.assertIn('formula-diagnostics-accordion', APP_SOURCE)
+        self.assertIn('formula-diagnostics-scroll', APP_SOURCE)
+
+    def test_formula_id_and_permission_columns_remain_readable(self):
+        self.assertIn('data-field="id"]{width:78px;min-width:78px;white-space:nowrap;word-break:keep-all', APP_SOURCE)
+        self.assertIn('data-field="permission"]{width:150px;min-width:150px;white-space:nowrap;word-break:keep-all', APP_SOURCE)
+
+    def test_local_analysis_uses_compact_three_line_summary(self):
+        start = APP_SOURCE.index("function runFreeAiBot()")
+        end = APP_SOURCE.index('window.addEventListener("DOMContentLoaded"', start)
+        summary = APP_SOURCE[start:end]
+        self.assertIn("Available output:", summary)
+        self.assertIn("independently validated paleoclimate reconstruction", summary)
+        self.assertNotIn("seasonalTempHtml", summary)
+        self.assertNotIn("Google Scholar", summary)
+
+    def test_oasis_comparison_has_synced_bce_ce_period_controls(self):
+        self.assertIn('id="cmpClimateStart"', APP_SOURCE)
+        self.assertIn('id="cmpClimateStartEra"', APP_SOURCE)
+        self.assertIn('id="cmpClimateEnd"', APP_SOURCE)
+        self.assertIn('id="cmpClimateEndEra"', APP_SOURCE)
+        self.assertIn("function syncOasisPeriodToMain()", APP_SOURCE)
+        self.assertIn("syncOasisPeriodToMain();", APP_SOURCE)
+        self.assertIn('class="site-classification-card"', APP_SOURCE)
+
+    def test_global_nav_and_hero_describe_current_research_status(self):
+        self.assertIn('class="uzp-global-navbar"', APP_SOURCE)
+        self.assertIn('id="btnLangUz"', APP_SOURCE)
+        self.assertIn("independently validated past temperature and precipitation reconstructions are not yet provided", APP_SOURCE)
+
+    def test_scientific_typography_cleanup_is_display_only(self):
+        self.assertIn('id="uzpScientificTypography"', APP_SOURCE)
+        self.assertIn('δ¹⁸O', APP_SOURCE)
+        self.assertIn('δ¹³C', APP_SOURCE)
+        self.assertIn('‰', APP_SOURCE)
+        self.assertIn('BETA', APP_SOURCE)
+        self.assertIn('2σ', APP_SOURCE)
+
+
 if __name__ == "__main__":
     unittest.main()
