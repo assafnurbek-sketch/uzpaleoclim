@@ -1276,7 +1276,7 @@ initUzpSidebarAndInfo();
   let historicalClimateMap = null;
   function friendlyServiceError(error, english) {
     const message = String(error && (error.message || error) || "");
-    if (/HTTPs*(502|503|504)|502|503|504|Open-Meteo|Failed to fetch|NetworkError|Load failed|timed? out|ECONN/i.test(message)) {
+    if (/HTTP\s*(502|503|504)|502|503|504|Open-Meteo|Failed to fetch|NetworkError|Load failed|timed? out|ECONN/i.test(message)) {
       return english
         ? "The data service is temporarily unavailable. Please try again later."
         : "Ma’lumot xizmati vaqtincha ishlamayapti. Birozdan so‘ng qayta urinib ko‘ring.";
