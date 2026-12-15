@@ -7,7 +7,7 @@ var MODULES=[
 {id:"compare",section:"compare",uz:"Vohalar taqqoslanishi",en:"Oasis comparison",icon:"⇄"},
 {id:"audit",section:"audit",uz:"Ilmiy validatsiya",en:"Scientific validation",icon:"✓"},
 {id:"export",section:"export",uz:"Hisobotlar",en:"Reports",icon:"⇩"}];
-function lang(){return window.currentLang==="en"?"en":"uz"}
+function lang(){return typeof currentLang!=="undefined"&&currentLang==="en"?"en":"uz"}
 function t(uz,en){return lang()==="en"?en:uz}
 function node(tag,cls,content){var n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n}
 function setActive(section){document.querySelectorAll("#uzpSidebar .sb-link[data-uzp-section]").forEach(function(b){if(b.dataset.uzpSection===section)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")})}
