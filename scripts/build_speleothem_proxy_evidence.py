@@ -304,7 +304,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
             age_units_verified = "calendar year before present" in age_definition.lower()
         elif spec is not None:
             _raw_rows, chronology_rows, age_units_verified = _read_noaa(source_path, spec)
-            age_column = "age_corr_kaBP" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
+            age_column = "age_corr_kaBP1950" if spec.age_unit == "cal ka BP" else "age_corr_BP1950"
             horizons, hiatuses = build_horizons(
                 chronology_rows,
                 age_column=age_column,
