@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,31 @@ REGION_CATALOG = ROOT / "data" / "archaeological_regions.json"
 CROSSWALK = ROOT / "data" / "site_registry_crosswalk.json"
 SITE_ID_PATTERN = re.compile(r"^uzpac_site_(\d{3})$")
 DATE_CONVENTIONS = {"BCE", "CE", "cal_yr_BP"}
+
+
+def canonical_registry_path() -> Path:
+    """Resolve the editable canonical registry, seeding a configured path once."""
+    configured = os.environ.get("UZPAC_SITE_REGISTRY_FILE", "").strip()
+    if not configured:
+        return CANONICAL_REGISTRY
+
+    path = Path(configured).expanduser()
+    if not path.is_absolute():
+        path = ROOT / path
+    path = path.resolve()
+    if path == CANONICAL_REGISTRY.resolve() or path.exists():
+        return path
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return path
+    with os.fdopen(descriptor, "wb") as stream:
+        stream.write(CANONICAL_REGISTRY.read_bytes())
+        stream.flush()
+        os.fsync(stream.fileno())
+    return path
 
 
 class RegistryContractError(ValueError):
@@ -35,7 +61,7 @@ def crosswalk_legacy_id(site_id: str) -> int:
 
 def validate_crosswalk() -> list[str]:
     """Check the stable-ID crosswalk against both registries without changing either source."""
-    canonical = _read_json(CANONICAL_REGISTRY)
+    canonical = _read_json(canonical_registry_path())
     legacy_doc = _read_json(LEGACY_REGISTRY)
     policy = _read_json(CROSSWALK)
     legacy_sites = legacy_doc.get("sites")
@@ -230,7 +256,7 @@ def load_site_registry() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if errors:
         raise RegistryContractError("Site registry crosswalk failed: " + "; ".join(errors[:5]))
 
-    raw_sites = _read_json(CANONICAL_REGISTRY)
+    raw_sites = _read_json(canonical_registry_path())
     region_catalog = _read_json(REGION_CATALOG)
     regions = region_catalog.get("regions", [])
     region_by_id = {region["id"]: region for region in regions}

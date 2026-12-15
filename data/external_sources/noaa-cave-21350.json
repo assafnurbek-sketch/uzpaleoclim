@@ -1,0 +1,1368 @@
+{
+  "xmlId": "19368",
+  "NOAAStudyId": "21350",
+  "studyName": "Central Asia 500Kyr Speleothem Stable Isotope and Trace Element Data",
+  "doi": "https://doi.org/10.25921/73x9-kn53",
+  "uuid": "bdee1ce4-008f-4011-9dfc-7a2e8b15ce6f",
+  "dataPublisher": "NOAA",
+  "contactInfo": {
+    "type": "CONTACT INFORMATION",
+    "shortName": "DOC/NOAA/NESDIS/NCEI",
+    "longName": "National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce ",
+    "address": "325 Broadway, E/NE31",
+    "city": "Boulder",
+    "state": "CO",
+    "postalCode": "80305-3328",
+    "country": "USA",
+    "dataCenterUrl": "https://www.ncei.noaa.gov/products/paleoclimatology",
+    "email": "paleo@noaa.gov",
+    "phone": "828-271-4800",
+    "fax": null,
+    "constraints": "Please cite original publication, online resource, dataset and publication DOIs (where available), and date accessed when using downloaded data. If there is no publication information, please cite investigator, title, online resource, and date accessed. The appearance of external links associated with a dataset does not constitute endorsement by the Department of Commerce/National Oceanic and Atmospheric Administration of external Web sites or the information, products or services contained therein. For other than authorized activities, the Department of Commerce/NOAA does not exercise any editorial control over the information you may find at these locations. These links are provided consistent with the stated purpose of this Department of Commerce/NOAA Web site."
+  },
+  "dataType": "SPELEOTHEMS",
+  "investigators": "Cheng, H.; Spötl, C.; Breitenbach, S.F.M.; Sinha, A.; Wassenburg, J.A.; Jochum, K.P.; Scholz, D.; Li, X.L.; Yi, L.; Peng, Y.B.; Lv, Y.; Zhang, P.Z.; Votintseva, A.; Loginov, V.; Ning, Y.F.; Kathayat, G.; Edwards, R.L.",
+  "investigatorDetails": [
+    {
+      "firstName": "Hai",
+      "lastName": "Cheng",
+      "initials": "H.",
+      "orcId": "0000-0002-5305-9458"
+    },
+    {
+      "firstName": "Christoph",
+      "lastName": "Spötl",
+      "initials": "C.",
+      "orcId": "0000-0001-7167-4940"
+    },
+    {
+      "firstName": "Sebastian",
+      "lastName": "Breitenbach",
+      "initials": "S.F.M.",
+      "orcId": "0000-0001-9615-2065"
+    },
+    {
+      "firstName": "Ashish",
+      "lastName": "Sinha",
+      "initials": "A.",
+      "orcId": "0000-0001-5700-2451"
+    },
+    {
+      "firstName": "Jasper",
+      "lastName": "Wassenburg",
+      "initials": "J.A.",
+      "orcId": "0000-0002-0698-5459"
+    },
+    {
+      "firstName": "Klaus Peter",
+      "lastName": "Jochum",
+      "initials": "K.P.",
+      "orcId": "0000-0002-0135-4578"
+    },
+    {
+      "firstName": "Denis",
+      "lastName": "Scholz",
+      "initials": "D.",
+      "orcId": "0000-0002-0055-8915"
+    },
+    {
+      "firstName": "Xianglei",
+      "lastName": "Li",
+      "initials": "X.L.",
+      "orcId": "0000-0002-8464-9020"
+    },
+    {
+      "firstName": "Liang",
+      "lastName": "Yi",
+      "initials": "L.",
+      "orcId": "0000-0003-3377-8591"
+    },
+    {
+      "firstName": "Youbing",
+      "lastName": "Peng",
+      "initials": "Y.B.",
+      "orcId": null
+    },
+    {
+      "firstName": "Yanbin",
+      "lastName": "Lv",
+      "initials": "Y.",
+      "orcId": null
+    },
+    {
+      "firstName": "Pingzhong",
+      "lastName": "Zhang",
+      "initials": "P.Z.",
+      "orcId": null
+    },
+    {
+      "firstName": "Antonina",
+      "lastName": "Votintseva",
+      "initials": "A.",
+      "orcId": null
+    },
+    {
+      "firstName": "Vadim",
+      "lastName": "Loginov",
+      "initials": "V.",
+      "orcId": null
+    },
+    {
+      "firstName": "Youfeng",
+      "lastName": "Ning",
+      "initials": "Y.F.",
+      "orcId": "0000-0002-2327-7307"
+    },
+    {
+      "firstName": "Gayatri",
+      "lastName": "Kathayat",
+      "initials": "G.",
+      "orcId": "0000-0001-9333-9385"
+    },
+    {
+      "firstName": "R. Lawrence",
+      "lastName": "Edwards",
+      "initials": "R.L.",
+      "orcId": "0000-0002-7027-5881"
+    }
+  ],
+  "version": "1.0",
+  "funding": [
+    {
+      "fundingAgency": "Deutsche Forschungsgemeinschaft (DFG)",
+      "fundingGrant": "DFG WA3532/1-1"
+    },
+    {
+      "fundingAgency": "US National Science Foundation",
+      "fundingGrant": "0502535,0908792, 1103404, 1137693"
+    },
+    {
+      "fundingAgency": "National Basic Research Program of China",
+      "fundingGrant": "2013CB955902"
+    },
+    {
+      "fundingAgency": "National Natural Science Foundation of China",
+      "fundingGrant": "41230524, 41561144003"
+    }
+  ],
+  "studyNotes": "Speleothem oxygen and carbon isotope and trace element records from Tonnelnaya Cave, Uzbekistan, and Kesang cave, western China over most of the last 135,000 and 500,000 years, respectively.\r\nProvided Keywords: Speleothem, oxygen and carbon isotope, trace element, Ton cave, Uybekistan, Kesang cave, paleoclimate",
+  "onlineResourceLink": "https://www.ncei.noaa.gov/access/paleo-search/study/21350",
+  "difMetadataLink": "https://www.ncei.noaa.gov/pub/data/metadata/published/paleo/dif/xml/noaa-cave-21350.xml",
+  "isoMetadataLink": "https://www.ncei.noaa.gov/pub/data/metadata/published/paleo/iso/xml/noaa-cave-21350.xml",
+  "originalSource": null,
+  "dataTypeInformation": "https://www.ncei.noaa.gov/products/paleoclimatology/speleothem",
+  "studyCode": null,
+  "scienceKeywords": [
+    "Monsoon"
+  ],
+  "reconstruction": "N",
+  "contributionDate": "2017-01-21",
+  "entryId": "noaa-cave-21350",
+  "earliestYearBP": 456500,
+  "mostRecentYearBP": -58,
+  "earliestYearCE": -454550,
+  "mostRecentYearCE": 2008,
+  "publication": [
+    {
+      "author": {
+        "name": "Hai Cheng, Christoph Spötl, Sebastian F.M. Breitenbach, Ashish Sinha, Jasper A. Wassenburg, Klaus Peter Jochum, Denis Scholz, Xianglei Li, Liang Yi, Youbing Peng, Yanbin Lv, Pingzhong Zhang, Antonina Votintseva, Vadim Loginov, Youfeng Ning, Gayatri Kathayat and R. Lawrence Edwards"
+      },
+      "pubYear": 2016,
+      "title": "Climate variations of Central Asia on orbital to millennial timescales",
+      "journal": "Scientific Reports",
+      "volume": "5",
+      "edition": null,
+      "issue": null,
+      "pages": null,
+      "reportNumber": "36975",
+      "citation": "Hai Cheng, Christoph Spötl, Sebastian F.M. Breitenbach, Ashish Sinha, Jasper A. Wassenburg, Klaus Peter Jochum, Denis Scholz, Xianglei Li, Liang Yi, Youbing Peng, Yanbin Lv, Pingzhong Zhang, Antonina Votintseva, Vadim Loginov, Youfeng Ning, Gayatri Kathayat and R. Lawrence Edwards. 2016. Climate variations of Central Asia on orbital to millennial timescales. Scientific Reports, 5, 36975. doi: 10.1038/srep36975",
+      "type": "publication",
+      "identifier": {
+        "type": "doi",
+        "id": "10.1038/srep36975",
+        "url": "http://dx.doi.org/10.1038/srep36975"
+      },
+      "abstract": "The extent to which climate variability in Central Asia is causally linked to large-scale changes in the Asian monsoon on varying timescales remains a longstanding question. Here we present precisely dated high-resolution speleothem oxygen-carbon isotope and trace element records of Central Asia's hydroclimate variability from Tonnel'naya cave, Uzbekistan, and Kesang cave, western China. On orbital timescales, the supra-regional climate variance, inferred from our oxygen isotope records, exhibits a precessional rhythm, punctuated by millennial-scale abrupt climate events, suggesting a close coupling with the Asian monsoon. However, the local hydroclimatic variability at both cave sites, inferred from carbon isotope and trace element records, shows climate variations that are distinctly different from their supra-regional modes. Particularly, hydroclimatic changes in both Tonnel'naya and Kesang areas during the Holocene lag behind the supra-regional climate variability by several thousand years. These observations may reconcile the apparent out-of-phase hydroclimatic variability, inferred from the Holocene lake proxy records, between Westerly Central Asia and Monsoon Asia.",
+      "pubRank": "1"
+    }
+  ],
+  "site": [
+    {
+      "NOAASiteId": "52597",
+      "siteName": "Kesang Cave",
+      "siteCode": null,
+      "mappable": "Y",
+      "locationName": "Continent>Asia>Eastern Asia>China>Xinjiang",
+      "geo": {
+        "geoType": "Feature",
+        "geometry": {
+          "type": "POINT",
+          "coordinates": [
+            "42.8667",
+            "81.75"
+          ]
+        },
+        "properties": {
+          "southernmostLatitude": "42.8667",
+          "northernmostLatitude": "42.8667",
+          "westernmostLongitude": "81.75",
+          "easternmostLongitude": "81.75",
+          "minElevationMeters": "2000",
+          "maxElevationMeters": "2000"
+        }
+      },
+      "paleoData": [
+        {
+          "dataTableName": "KesangKS06a-Hiso",
+          "NOAADataTableId": "32188",
+          "earliestYear": 9890,
+          "mostRecentYear": 3570,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 9890,
+          "mostRecentYearBP": 3570,
+          "earliestYearCE": -7940,
+          "mostRecentYearCE": -1620,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/china/kesang2016ks06a-hiso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS06A-H Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS06Aiso",
+          "NOAADataTableId": "32204",
+          "earliestYear": 235100,
+          "mostRecentYear": 53300,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 235100,
+          "mostRecentYearBP": 53300,
+          "earliestYearCE": -233150,
+          "mostRecentYearCE": -51350,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks06aiso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS06A Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>oxygen isotopes",
+                "earth science>paleoclimate>speleothems>carbon isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS06Biso",
+          "NOAADataTableId": "32205",
+          "earliestYear": 456500,
+          "mostRecentYear": 257200,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 456500,
+          "mostRecentYearBP": 257200,
+          "earliestYearCE": -454550,
+          "mostRecentYearCE": -255250,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks06biso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS06B Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS08-1-Hiso",
+          "NOAADataTableId": "32206",
+          "earliestYear": 3520,
+          "mostRecentYear": 5,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 3520,
+          "mostRecentYearBP": 5,
+          "earliestYearCE": -1570,
+          "mostRecentYearCE": 1945,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-1-hiso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS08-1-H Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS08-1iso",
+          "NOAADataTableId": "32207",
+          "earliestYear": 298320,
+          "mostRecentYear": 75370,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 298320,
+          "mostRecentYearBP": 75370,
+          "earliestYearCE": -296370,
+          "mostRecentYearCE": -73420,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-1iso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS08-1 Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "Kesang08-2elem",
+          "NOAADataTableId": "32208",
+          "earliestYear": 230100,
+          "mostRecentYear": 70900,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 230100,
+          "mostRecentYearBP": 70900,
+          "earliestYearCE": -228150,
+          "mostRecentYearCE": -68950,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-2elem-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS08-2 Trace Element Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or single-element molecule>strontium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per million",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>sampling method>laser ablation",
+                  "cvAdditionalInfo": "Strontium 88",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "Sr88"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or single-element molecule>magnesium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per million",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>sampling method>laser ablation",
+                  "cvAdditionalInfo": "Magnesium 25",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "Mg25"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or single-element molecule>barium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per million",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>sampling method>laser ablation",
+                  "cvAdditionalInfo": "Barium 138",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "Ba138"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or single-element molecule>uranium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per million",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>sampling method>laser ablation",
+                  "cvAdditionalInfo": "Uranium 238",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "U238"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>trace metals"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS08-2-Hiso",
+          "NOAADataTableId": "32209",
+          "earliestYear": 15009,
+          "mostRecentYear": 8429,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 15009,
+          "mostRecentYearBP": 8429,
+          "earliestYearCE": -13059,
+          "mostRecentYearCE": -6479,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-2-hiso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS08-2-H Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS08-2iso",
+          "NOAADataTableId": "32210",
+          "earliestYear": 230100,
+          "mostRecentYear": 70900,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 230100,
+          "mostRecentYearBP": 70900,
+          "earliestYearCE": -228150,
+          "mostRecentYearCE": -68950,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-2iso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS08-2 Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS08-2-MIS3iso",
+          "NOAADataTableId": "32211",
+          "earliestYear": 53730,
+          "mostRecentYear": 51610,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 53730,
+          "mostRecentYearBP": 51610,
+          "earliestYearCE": -51780,
+          "mostRecentYearCE": -49660,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-2-mis3iso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS08-2-MIS3 Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar kiloyear before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calkaBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "KesangKS08-6iso",
+          "NOAADataTableId": "32212",
+          "earliestYear": 1318,
+          "mostRecentYear": 852,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 1318,
+          "mostRecentYearBP": 852,
+          "earliestYearCE": 632,
+          "mostRecentYearCE": 1098,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/china/kesang2016ks08-6iso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Kesang Cave Stalagmite KS08-6 Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar year before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>oxygen isotopes",
+                "earth science>paleoclimate>speleothems>carbon isotopes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "NOAASiteId": "57034",
+      "siteName": "Tonnelnaya Cave",
+      "siteCode": null,
+      "mappable": "Y",
+      "locationName": "Continent>Asia>Southcentral Asia>Uzbekistan",
+      "geo": {
+        "geoType": "Feature",
+        "geometry": {
+          "type": "POINT",
+          "coordinates": [
+            "38.4",
+            "67.23"
+          ]
+        },
+        "properties": {
+          "southernmostLatitude": "38.4",
+          "northernmostLatitude": "38.4",
+          "westernmostLongitude": "67.23",
+          "easternmostLongitude": "67.23",
+          "minElevationMeters": "3226",
+          "maxElevationMeters": "3226"
+        }
+      },
+      "paleoData": [
+        {
+          "dataTableName": "Ton2iso",
+          "NOAADataTableId": "32184",
+          "earliestYear": 114822,
+          "mostRecentYear": -58,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 114822,
+          "mostRecentYearBP": -58,
+          "earliestYearCE": -112872,
+          "mostRecentYearCE": 2008,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/uzbekistan/tonnelnaya2016ton2iso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Tonnelnaya Cave Stalagmite TON2 Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar year before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>oxygen isotopes",
+                "earth science>paleoclimate>speleothems>carbon isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "Ton1iso",
+          "NOAADataTableId": "32185",
+          "earliestYear": 134059,
+          "mostRecentYear": 7969,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 134059,
+          "mostRecentYearBP": 7969,
+          "earliestYearCE": -132109,
+          "mostRecentYearCE": -6019,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/uzbekistan/tonnelnaya2016ton1iso-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Tonnelnaya Cave Stalagmite TON1 Stable Isotope Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 18O",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d18OcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>isotope>isotope ratio>delta 13C",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "concentration unit>parts per notation unit>parts per thousand>per mil>per mil VPDB",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>mass spectrometry>isotope ratio mass spectrometry",
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "d13CcarbVPDB"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar year before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calBP"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>carbon isotopes",
+                "earth science>paleoclimate>speleothems>oxygen isotopes"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "Ton1elem",
+          "NOAADataTableId": "32186",
+          "earliestYear": 133832,
+          "mostRecentYear": 8104,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 133832,
+          "mostRecentYearBP": 8104,
+          "earliestYearCE": -131882,
+          "mostRecentYearCE": -6154,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/uzbekistan/tonnelnaya2016ton1elem-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Tonnelnaya Cave Stalagmite TON1 Trace Element Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar year before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or compound ratio>strontium/calcium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "dimensionless",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>x-ray spectroscopy>x-ray fluorescence spectroscopy>energy-dispersive x-ray fluorescence spectroscopy",
+                  "cvAdditionalInfo": "ITRAX",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "Sr/Ca"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or compound ratio>sulfur/calcium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "dimensionless",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>x-ray spectroscopy>x-ray fluorescence spectroscopy>energy-dispersive x-ray fluorescence spectroscopy",
+                  "cvAdditionalInfo": "ITRAX",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "S/Ca"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>trace metals"
+              ]
+            }
+          ]
+        },
+        {
+          "dataTableName": "Ton2elem",
+          "NOAADataTableId": "32187",
+          "earliestYear": 115989,
+          "mostRecentYear": 2602,
+          "timeUnit": "cal yr BP",
+          "earliestYearBP": 115989,
+          "mostRecentYearBP": 2602,
+          "earliestYearCE": -114039,
+          "mostRecentYearCE": -652,
+          "coreLengthMeters": 0,
+          "dataTableNotes": null,
+          "species": [],
+          "dataFile": [
+            {
+              "fileUrl": "https://www.ncei.noaa.gov/pub/data/paleo/speleothem/asia/uzbekistan/tonnelnaya2016ton2elem-noaa.txt",
+              "urlDescription": "NOAA Template File",
+              "linkText": "Tonnelnaya Cave Stalagmite TON2 Trace Element Data",
+              "variables": [
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "depth variable>depth",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "length unit>millimeter",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": "distance from top",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "depth_mm"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "age variable>age",
+                  "cvMaterial": null,
+                  "cvError": null,
+                  "cvUnit": "time unit>age unit>calendar year before present",
+                  "cvSeasonality": null,
+                  "cvDetail": null,
+                  "cvMethod": null,
+                  "cvAdditionalInfo": null,
+                  "cvFormat": "Numeric",
+                  "cvShortName": "age_calBP"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or compound ratio>strontium/calcium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "dimensionless",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>x-ray spectroscopy>x-ray fluorescence spectroscopy>energy-dispersive x-ray fluorescence spectroscopy",
+                  "cvAdditionalInfo": "ITRAX",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "Sr/Ca"
+                },
+                {
+                  "cvDataType": "SPELEOTHEMS",
+                  "cvWhat": "chemical composition>element or compound ratio>sulfur/calcium",
+                  "cvMaterial": "geological material>identified mineral>carbonate>calcium carbonate",
+                  "cvError": null,
+                  "cvUnit": "dimensionless",
+                  "cvSeasonality": null,
+                  "cvDetail": "raw",
+                  "cvMethod": "laboratory method>spectroscopy>x-ray spectroscopy>x-ray fluorescence spectroscopy>energy-dispersive x-ray fluorescence spectroscopy",
+                  "cvAdditionalInfo": "ITRAX",
+                  "cvFormat": "Numeric",
+                  "cvShortName": "S/Ca"
+                }
+              ],
+              "NOAAKeywords": [
+                "earth science>paleoclimate>speleothems>trace metals"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reference": {
+    "pastThesaurusSkos": "https://www.ncei.noaa.gov/access/paleo-search/skos/past-thesaurus.rdf",
+    "pastThesaurusExplorer": "https://www.ncei.noaa.gov/access/paleo-search/cvterms",
+    "gcmdKeywordThesaurus": "https://earthdata.nasa.gov/earth-observation-data/find-data/idn/gcmd-keywords"
+  },
+  "dataLicenseDescription": null,
+  "dataLicenseUrl": null
+}

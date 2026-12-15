@@ -9,7 +9,18 @@
     "/api/site_registry",
     "/api/sites_map",
     "/api/feedback",
-    "/data/master_220_sites.json"
+    "/data/master_220_sites.json",
+    "/api/scientific_sources",
+    "/api/scientific_sources.csv",
+    "/api/scientific_sources.geojson",
+    "/api/scientific_sources.lipd.json",
+    "/api/scientific_sources.netcdf",
+    "/api/scientific_calculation/fazilman",
+    "/api/admin/site-registry (GET, POST)"
+  ],
+  "pages": [
+    "/methodology",
+    "/site-registry-editor"
   ],
   "compute_modules": [
     "paleo_master_cli.py",

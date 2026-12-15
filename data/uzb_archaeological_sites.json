@@ -7,20 +7,72 @@
     "source": "Core",
     "site_id": "uzpac_site_001",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "fergana_valley"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "fergana_valley",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution",
-      "citation_status": "unverified"
+      "type": "open_heritage_record",
+      "reference": "Meros.uz, “Axsikent yodgorligi” (2015; accessed 2026-12-12), explicitly locates Axsikent in the Fergana Valley.",
+      "url": "https://meros.uz/object/axsikent-yodgorligi",
+      "citation_status": "verified",
+      "notes": "The Meros page cites an older UzTour page for its description. Site identity is independently cross-matched to the Uzbekistan State Party's UNESCO Tentative List entry Ahsiket (Ref. 5293), whose submitted coordinates are N40 88 E71 45 and match this record's 40.88, 71.45. UNESCO states that Tentative List content is the State Party's responsibility and does not imply UNESCO scientific endorsement."
     },
     "classification_note": {
-      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
-      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
+      "uz": "Meros.uz Axsikentni Farg‘ona vodiysida joylashgan deb ko‘rsatadi. Yozuv koordinatalari UNESCO Tentative Listdagi Ahsiket manzili bilan mos; UNESCO manba mazmuni uchun davlat taqdim etgan ma’lumot mas’ul ekanini bildiradi.",
+      "en": "Meros.uz places Axsikent in the Fergana Valley. The record coordinates match the Ahsiket entry in UNESCO's Tentative List; UNESCO states that the submitting State Party is responsible for the content."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Foundation / earliest settlement claim",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 300,
+            "end": 100,
+            "precision": "3rd–2nd centuries BCE",
+            "verbatim_date": "founded in III–II centuries B.C."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "Ahsiket, Tentative List Ref. 5293, submitted 2008; description says the city was founded in III–II centuries B.C.",
+            "url": "https://whc.unesco.org/en/tentativelists/5293/",
+            "citation_status": "verified",
+            "notes": "Tentative List content is submitted by the State Party; UNESCO's page disclaims independent endorsement."
+          }
+        },
+        {
+          "label": "Fergana Valley capital",
+          "status": "documented",
+          "date_range": {
+            "convention": "CE",
+            "start": 801,
+            "end": 1000,
+            "precision": "9th–10th centuries CE",
+            "verbatim_date": "9 — 10- asrlarda Farg‘ona vodiysining poytaxti"
+          },
+          "source": {
+            "type": "Meros.uz heritage record",
+            "reference": "Meros.uz, “Axsikent yodgorligi” (2015; accessed 2026-12-12), states Axsikat was the Fergana Valley capital in the 9th–10th centuries.",
+            "url": "https://meros.uz/object/axsikent-yodgorligi",
+            "citation_status": "verified",
+            "notes": "The page cites an older UzTour description; the date is recorded at century precision."
+          }
+        },
+        {
+          "label": "Reported functioning until 1219 CE; lifespan interval not encoded",
+          "status": "needs_review",
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "Ahsiket, Tentative List Ref. 5293, submitted 2008; description says the city functioned until 1219 A.D.",
+            "url": "https://whc.unesco.org/en/tentativelists/5293/",
+            "citation_status": "verified",
+            "notes": "The source gives a cross-era site lifespan, but the current single-convention phase interval cannot encode a BCE-to-CE interval. This claim is retained for review and does not match occupation-period filters."
+          }
+        }
+      ]
     }
   },
   {
@@ -31,20 +83,79 @@
     "source": "Core",
     "site_id": "uzpac_site_002",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "tashkent_oasis"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "tashkent_oasis",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution",
-      "citation_status": "unverified"
+      "type": "archaeological_journal_article_and_UNESCO_State_Party_submission",
+      "reference": "Kubaev, S. & Yusupova, N. (2024), “Archaeological research on the Kanka fortress city: between nomads and farmers,” Turkic Studies Journal 2, 57–73, DOI 10.32523/2664-5157-2024-2-57-73; “Silk Roads Sites in Uzbekistan,” UNESCO Tentative List Ref. 5500, Kanka component.",
+      "url": "https://tsj.enu.kz/index.php/new/article/view/527",
+      "citation_status": "verified",
+      "notes": "The UNESCO submission explicitly calls Kanka a large city center of the Tashkent oasis; the 2024 archaeology article independently discusses the Kanka settlement. The UNESCO table's coordinates conflict with other published location descriptions, so the regional assignment relies on the named-site narrative, not coordinate screening. Tentative List content is State Party-submitted, not UNESCO scientific endorsement."
     },
     "classification_note": {
-      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
-      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
+      "uz": "UNESCO taqdimotida Qanqa Toshkent vohasining yirik shahar markazlaridan biri deb ko‘rsatilgan; 2024-yilgi arxeologik maqola manzilgohni mustaqil muhokama qiladi. Taqdimot jadvalidagi koordinatalar boshqa joylashuv tavsiflariga mos emas, shuning uchun voha tasnifi koordinata chegarasiga emas, matnli dalilga asoslangan.",
+      "en": "The UNESCO submission identifies Kanka as a major city center of the Tashkent Oasis, and a 2024 archaeological article independently discusses the settlement. The nomination's tabulated coordinates conflict with other published location descriptions, so the oasis classification follows the textual evidence, not a coordinate boundary."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "City founded / appeared",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 400,
+            "end": 301,
+            "precision": "4th century BCE",
+            "verbatim_date": "City appeared in the IV century B.C."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Kanka component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "The source is a State Party submission. The date is recorded as its century-level foundation claim, not as independent archaeological validation."
+          }
+        },
+        {
+          "label": "Citadel and urban structures",
+          "status": "documented",
+          "date_range": {
+            "convention": "CE",
+            "start": 501,
+            "end": 700,
+            "precision": "6th–7th centuries CE",
+            "verbatim_date": "There are buildings of VI - VII ... centuries in top layer of citadel."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Kanka component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "Century boundaries are represented inclusively; this dates cited structures, not uninterrupted site occupation."
+          }
+        },
+        {
+          "label": "Citadel and urban structures",
+          "status": "documented",
+          "date_range": {
+            "convention": "CE",
+            "start": 1001,
+            "end": 1200,
+            "precision": "11th–12th centuries CE",
+            "verbatim_date": "There are buildings of ... XI - XII centuries in top layer of citadel."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Kanka component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "Century boundaries are represented inclusively; this dates cited structures, not uninterrupted site occupation."
+          }
+        }
+      ]
     }
   },
   {
@@ -79,20 +190,54 @@
     "source": "Core",
     "site_id": "uzpac_site_004",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "samarkand_zarafshan"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "samarkand_zarafshan",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution",
-      "citation_status": "unverified"
+      "type": "UNESCO World Heritage property record",
+      "reference": "UNESCO World Heritage Centre, “Samarkand – Crossroad of Cultures” (property 603): identifies Afrosiab as the ancient city archaeological reserve and locates historic Samarkand in the Zerafshan Valley oasis.",
+      "url": "https://whc.unesco.org/en/list/603/",
+      "citation_status": "verified",
+      "notes": "The UNESCO property description explicitly treats Afrosiab as the archaeological reserve in Samarkand's historic property. This supports the regional classification and site identity; it is not an independent archaeological dating study."
     },
     "classification_note": {
-      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
-      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
+      "uz": "UNESCOning Samarqand bo‘yicha tavsifi Afrosiyobni qadimiy arxeologik qo‘riqxona sifatida ko‘rsatib, tarixiy Samarqandni Zarafshon vodiysidagi vohada joylashtiradi.",
+      "en": "UNESCO's Samarkand description identifies Afrosiab as the ancient archaeological reserve and locates historic Samarkand in the Zerafshan Valley oasis."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Foundation as ancient Afrasiab",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 700,
+            "end": 601,
+            "precision": "7th century BCE",
+            "verbatim_date": "Founded in the 7th century B.C. as ancient Afrasiab"
+          },
+          "source": {
+            "type": "UNESCO World Heritage property record",
+            "reference": "UNESCO World Heritage Centre, “Samarkand – Crossroad of Cultures” (property 603), English description.",
+            "url": "https://whc.unesco.org/en/list/603/",
+            "citation_status": "verified",
+            "notes": "Century boundaries are represented inclusively; the source gives century precision."
+          }
+        },
+        {
+          "label": "Destruction by Genghis Khan reported in the 13th century",
+          "status": "needs_review",
+          "source": {
+            "type": "UNESCO World Heritage property record",
+            "reference": "UNESCO World Heritage Centre, “Samarkand – Crossroad of Cultures” (property 603), states the Afrosiab site was destroyed by Genghis Khan in the 13th century.",
+            "url": "https://whc.unesco.org/en/list/603/",
+            "citation_status": "verified",
+            "notes": "Retained as source wording, not encoded as an occupation interval because the source dates a destruction event rather than a bounded occupation phase."
+          }
+        }
+      ]
     }
   },
   {
@@ -103,20 +248,72 @@
     "source": "Core",
     "site_id": "uzpac_site_005",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "bukhara_lower_zarafshan"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "bukhara_lower_zarafshan",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution",
-      "citation_status": "unverified"
+      "type": "peer_reviewed_open_access_article",
+      "reference": "“Qarakhanids on the Edge of the Bukhara Oasis: Archaeobotany of Medieval Paykend,” Economic Botany 75 (2021), 195–214, DOI 10.1007/s12231-021-09531-6; identifies Paykend as an urban center in the Bukhara Oasis.",
+      "url": "https://link.springer.com/article/10.1007/s12231-021-09531-6",
+      "citation_status": "verified",
+      "notes": "The article uses Paykend, a transliteration of Poykent, and directly attributes the urban center to the Bukhara Oasis. It reports an overall BCE-to-CE occupation span that is preserved below without fabricated cross-era bounds."
     },
     "classification_note": {
-      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
-      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
+      "uz": "2021-yilgi ochiq ilmiy maqola Paykendni Buxoro vohasidagi shahar markazi deb aniq ko‘rsatadi; maqolada Paykend transliteratsiyasi ishlatilgan.",
+      "en": "A 2021 open-access scholarly article explicitly places the urban center Paykend in the Bukhara Oasis; the article uses the Paykend transliteration."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Qarakhanid-period urban occupation",
+          "status": "documented",
+          "date_range": {
+            "convention": "CE",
+            "start": 999,
+            "end": 1211,
+            "precision": "year range stated in source",
+            "verbatim_date": "C.E. 999–1211"
+          },
+          "source": {
+            "type": "peer_reviewed_open_access_article",
+            "reference": "“Qarakhanids on the Edge of the Bukhara Oasis: Archaeobotany of Medieval Paykend,” Economic Botany 75 (2021), 195–214, DOI 10.1007/s12231-021-09531-6.",
+            "url": "https://link.springer.com/article/10.1007/s12231-021-09531-6",
+            "citation_status": "verified",
+            "notes": "The abstract calls this the last imperial phase of urban occupation before abandonment."
+          }
+        },
+        {
+          "label": "Foundation as a small village",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 400,
+            "end": 301,
+            "precision": "4th century BCE",
+            "verbatim_date": "found as a small village in the IV century B.C."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Poykent component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "The source is a State Party submission, not an independent UNESCO endorsement. Its reported mid-9th-century cessation conflicts with the later Qarakhanid phase in the 2021 article, so this foundation claim is kept separate and the overall chronology remains under review."
+          }
+        },
+        {
+          "label": "Overall occupation reported from the end of the 4th century BCE to the mid-12th century CE",
+          "status": "needs_review",
+          "source": {
+            "type": "peer_reviewed_open_access_article",
+            "reference": "“Qarakhanids on the Edge of the Bukhara Oasis: Archaeobotany of Medieval Paykend,” Economic Botany 75 (2021), 195–214, DOI 10.1007/s12231-021-09531-6; abstract gives this overall date wording.",
+            "url": "https://link.springer.com/article/10.1007/s12231-021-09531-6",
+            "citation_status": "verified",
+            "notes": "The source's BCE-to-CE span cannot be stored as a single interval under the current one-convention-per-phase contract; 'end' and 'mid' are not converted to fabricated years. The State Party UNESCO Tentative List Ref. 5500 instead says the city ceased in the mid-9th century, conflicting with this article's Qarakhanid-period occupation. The conflict is retained for review; neither claim is silently discarded."
+          }
+        }
+      ]
     }
   },
   {
@@ -175,20 +372,72 @@
     "source": "Core",
     "site_id": "uzpac_site_008",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "khorezm_lower_amudarya"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "khorezm_lower_amudarya",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "curated_or_scholarly",
-      "reference": "UzPaC core site record; explicit regional attribution",
-      "citation_status": "unverified"
+      "type": "regional_tourism_authority",
+      "reference": "Karakalpakstan Travel, “Mizdakhkan - The Ancient Cultural Complex of Central Asia” (accessed 2026-12-12); identifies the complex near Khodjeyli in Karakalpakstan and describes Mizdakhkan as a city in Khorezm.",
+      "url": "https://karakalpakstan.travel/media-and-resources/media-and-resources-32/",
+      "citation_status": "verified",
+      "notes": "The page's named complex and location are consistent with this record's Mizdaxkon name and coordinates. It is a regional tourism page, not an excavation report; the historical-region attribution is source-checked, not independently scientifically validated."
     },
     "classification_note": {
-      "uz": "Eski yozuvda hudud ko‘rsatilgan, lekin tekshiriladigan bibliografik havola yo‘q; nomzod hudud tasdiqlanmagan.",
-      "en": "The legacy record names a region but has no verifiable bibliographic citation; the candidate is unconfirmed."
+      "uz": "Karakalpakstan Travel majmuani Xo‘jayli yaqinida joylashtirib, Mizdaxkonni Xorazmdagi shahar deb ta’riflaydi. Bu turizm sahifasi bo‘lib, qazishma hisoboti yoki mustaqil ilmiy tasdiq emas.",
+      "en": "Karakalpakstan Travel locates the complex near Khodjeyli and describes Mizdakhkan as a city in Khorezm. This is a tourism page, not an excavation report or independent scientific validation."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Mizdakhkan complex foundation claim",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 400,
+            "end": 301,
+            "precision": "4th century BCE",
+            "verbatim_date": "This ancient city, founded in the 4th century BC"
+          },
+          "source": {
+            "type": "regional tourism authority",
+            "reference": "Karakalpakstan Travel, “Mizdakhkan - The Ancient Cultural Complex of Central Asia” (accessed 2026-12-12), opening description.",
+            "url": "https://karakalpakstan.travel/media-and-resources/media-and-resources-32/",
+            "citation_status": "verified",
+            "notes": "The public tourism page reports this foundation date but is not an excavation report; treat as a cited claim pending scholarly corroboration."
+          }
+        },
+        {
+          "label": "Gyaur-kala settlement",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 400,
+            "end": 201,
+            "precision": "4th–3rd centuries BCE",
+            "verbatim_date": "the ancient Khorezmian settlement of Gyaur-kala ... emerged in the 4th-3rd centuries BC"
+          },
+          "source": {
+            "type": "regional tourism authority",
+            "reference": "Karakalpakstan Travel, “Mizdakhkan - The Ancient Cultural Complex of Central Asia” (accessed 2026-12-12), Gyaur-kala description.",
+            "url": "https://karakalpakstan.travel/media-and-resources/media-and-resources-32/",
+            "citation_status": "verified",
+            "notes": "Gyaur-kala is a named component near the broader Mizdakhkan complex; the source's date is retained as a component phase, not silently generalized to every part of the site."
+          }
+        },
+        {
+          "label": "Mizdakhkan cemetery",
+          "status": "needs_review",
+          "source": {
+            "type": "regional tourism authority",
+            "reference": "Karakalpakstan Travel, “Mizdakhkan - The Ancient Cultural Complex of Central Asia” (accessed 2026-12-12), opening description says the cemetery dates back to the 2nd century BC.",
+            "url": "https://karakalpakstan.travel/media-and-resources/media-and-resources-32/",
+            "citation_status": "verified",
+            "notes": "The cemetery date is kept as an unresolved source claim until an archaeological publication is matched to the specific burial area."
+          }
+        }
+      ]
     }
   },
   {
@@ -1153,19 +1402,20 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_049",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "surkhandarya_north_bactria"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "surkhandarya_north_bactria",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "coordinate_screening",
-      "reference": null
+      "type": "archaeological_journal_article",
+      "reference": "Mkrtychev, T.K. (2026), “Fayaz-Tepe Buddhist monastery in Northern Bactria: in the light of recent investigations,” Russian Archaeology, no. 3; and “Silk Roads Sites in Uzbekistan,” UNESCO Tentative List Ref. 5500, Ancient Termiz component.",
+      "url": "https://www.ra.iaran.ru/?page_id=2588&lang=en",
+      "citation_status": "verified",
+      "notes": "The journal article names Fayaz-Tepe as a key Buddhist site in Northern Bactria; the UNESCO State Party submission lists Fayaztepa among Ancient Termiz components. The UNESCO submission does not independently endorse the archaeological interpretation."
     },
     "classification_note": {
-      "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",
-      "en": "Regional attribution has not yet been confirmed by a primary or scholarly source. Original name and coordinates are preserved; further identification is required."
+      "uz": "2026-yilgi “Russian Archaeology” maqolasi Fayaz-Tepani Shimoliy Baqtriyadagi muhim buddaviy yodgorlik deb ataydi; UNESCO taqdimoti Fayaztepani qadimgi Termiz tarkibidagi obyekt sifatida sanaydi.",
+      "en": "A 2026 Russian Archaeology article identifies Fayaz-Tepe as a key Buddhist site in Northern Bactria; the UNESCO submission also lists Fayaztepa among Ancient Termiz components."
     }
   },
   {
@@ -1222,19 +1472,54 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_052",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "khorezm_lower_amudarya"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "khorezm_lower_amudarya",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "coordinate_screening",
-      "reference": null
+      "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+      "reference": "“Desert Castles of Ancient Khorezm,” Tentative List Ref. 5311, submitted 2008; identifies Big Guldursun as a Khorezm fortress.",
+      "url": "https://whc.unesco.org/en/tentativelists/5311/",
+      "citation_status": "verified",
+      "notes": "The source distinguishes Big Guldursun from an antique fortress substrate. The Tentative List is submitted by the State Party and is not an independent UNESCO scientific endorsement."
     },
     "classification_note": {
-      "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",
-      "en": "Regional attribution has not yet been confirmed by a primary or scholarly source. Original name and coordinates are preserved; further identification is required."
+      "uz": "UNESCO Tentative Listdagi “Desert Castles of Ancient Khorezm” yozuvi Big Guldursunni Xorazm qal’asi sifatida alohida tasvirlaydi.",
+      "en": "UNESCO's “Desert Castles of Ancient Khorezm” entry describes Big Guldursun as a distinct Khorezm fortress."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Medieval boundary fortress",
+          "status": "documented",
+          "date_range": {
+            "convention": "CE",
+            "start": 1101,
+            "end": 1300,
+            "precision": "12th–13th centuries CE",
+            "verbatim_date": "Khorezm XII–XIII centuries"
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Desert Castles of Ancient Khorezm,” Tentative List Ref. 5311, submitted 2008; Big Guldursun section dates the fortress to the 12th–13th centuries.",
+            "url": "https://whc.unesco.org/en/tentativelists/5311/",
+            "citation_status": "verified",
+            "notes": "Century boundaries are represented inclusively; the source gives century precision."
+          }
+        },
+        {
+          "label": "Antique fortress predecessor and settlement",
+          "status": "needs_review",
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Desert Castles of Ancient Khorezm,” Tentative List Ref. 5311, submitted 2008; describes the medieval fortress as built over an antique fortress and notes antique wall remains.",
+            "url": "https://whc.unesco.org/en/tentativelists/5311/",
+            "citation_status": "verified",
+            "notes": "The source does not provide a bounded date interval for the earlier occupation."
+          }
+        }
+      ]
     }
   },
   {
@@ -1825,19 +2110,20 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_078",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "surkhandarya_north_bactria"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "surkhandarya_north_bactria",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "coordinate_screening",
-      "reference": null
+      "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+      "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Ancient Termiz and Kampirtepa component descriptions.",
+      "url": "https://whc.unesco.org/en/tentativelists/5500/",
+      "citation_status": "verified",
+      "notes": "The submission names Kampirtepa as an Ancient Termiz component and discusses Ancient Termiz as a Northern Bactrian center. This supports broad regional membership, but supplies no independently endorsed or site-specific occupation chronology."
     },
     "classification_note": {
-      "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",
-      "en": "Regional attribution has not yet been confirmed by a primary or scholarly source. Original name and coordinates are preserved; further identification is required."
+      "uz": "UNESCO davlat taqdimoti Kampirtepani qadimgi Termiz tarkibidagi alohida obyekt sifatida sanaydi va Termizni Shimoliy Baqtriya bilan bog‘laydi. Bu keng hududiy tasnifni qo‘llaydi, ammo alohida yodgorlikning yashagan davrlarini aniqlamaydi.",
+      "en": "The UNESCO State Party submission names Kampirtepa as a component of Ancient Termiz and relates Termiz to Northern Bactria. This supports broad geographic membership but does not establish this site's occupation dates."
     }
   },
   {
@@ -2924,19 +3210,94 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_124",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "surkhandarya_north_bactria"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "surkhandarya_north_bactria",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "coordinate_screening",
-      "reference": null
+      "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+      "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Ancient Termiz component description.",
+      "url": "https://whc.unesco.org/en/tentativelists/5500/",
+      "citation_status": "verified",
+      "notes": "The narrative names Old Termiz/Tarmit and identifies it as a Northern Bactrian center. The table's latitude and longitude labels appear transposed: swapping the listed values yields coordinates consistent with this record. The Tentative List is State Party-submitted, not independent UNESCO endorsement."
     },
     "classification_note": {
-      "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",
-      "en": "Regional attribution has not yet been confirmed by a primary or scholarly source. Original name and coordinates are preserved; further identification is required."
+      "uz": "UNESCO taqdimoti Termizni Kushon davrida Shimoliy Baqtriyaning yirik markazi deb ta’riflaydi. Jadvaldagi kenglik va uzunlik belgilari almashib ketgan ko‘rinadi; almashtirilganda koordinatalar ushbu yozuvga mos keladi.",
+      "en": "The UNESCO submission describes Tarmit as a major Northern Bactrian center in the Kushan period. Its table appears to swap latitude and longitude labels; interpreted in reverse, the coordinates align with this record."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Earliest settlement",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 400,
+            "end": 201,
+            "precision": "4th–3rd centuries BCE",
+            "verbatim_date": "It has arisen in IV - III centuries B.C."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Ancient Termiz component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "Century boundaries are represented inclusively. The source is a State Party submission, not independent archaeological validation."
+          }
+        },
+        {
+          "label": "Fortress possibly identified as Demetriya",
+          "status": "needs_review",
+          "date_range": {
+            "convention": "BCE",
+            "start": 300,
+            "end": 101,
+            "precision": "3rd–2nd centuries BCE",
+            "verbatim_date": "probably known as Demetriya in III - II centuries B.C."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Ancient Termiz component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "The source itself qualifies the Demetriya identification as probable."
+          }
+        },
+        {
+          "label": "Kushan-period Northern Bactrian center",
+          "status": "needs_review",
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Ancient Termiz component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "The source names the Kushan period but supplies no calendar bounds here; none are inferred."
+          }
+        },
+        {
+          "label": "Reported flourishing from the 9th–10th centuries to the early 13th century",
+          "status": "needs_review",
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Ancient Termiz component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "The source says the city's special flourishing reached the 9th–10th centuries through the beginning of the 13th century and separately reports Mongol destruction in 1220. No continuous occupation bounds are inferred from this event wording."
+          }
+        },
+        {
+          "label": "Partial revival reported in the 16th–17th centuries",
+          "status": "needs_review",
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Ancient Termiz component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "The source says the city partially took root again in the 16th–17th centuries but gives no bounded occupation interval."
+          }
+        }
+      ]
     }
   },
   {
@@ -3466,20 +3827,72 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_147",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "tashkent_oasis",
-      "ustrushana"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "tashkent_oasis",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "coordinate_screening",
-      "reference": null
+      "type": "UNESCO World Heritage Centre Tentative List and archaeological journal article",
+      "reference": "Shahruhiya, UNESCO Tentative List Ref. 5287; Tombuloğlu, T., Badirdinov, D.R. & Mamirov, O.U. (2026), “A Silk Road City on the Bank of the Syr Darya: Excavations at Shahrukhiya (Bennakat) and New Findings,” Bulletin of the International Institute for Central Asian Studies 41, 72–80.",
+      "url": "https://whc.unesco.org/en/tentativelists/5287/",
+      "citation_status": "verified",
+      "notes": "The UNESCO narrative explicitly places Shahruhiya in the Tashkent oases; the 2026 article identifies the city as Shahrukhiya, formerly Bennakat, about 90 km southwest of Tashkent. The Tentative List's submitted coordinate does not match the canonical point, so the location match is based on the site-specific narrative and independent article, not the table coordinate."
     },
     "classification_note": {
-      "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",
-      "en": "Regional attribution has not yet been confirmed by a primary or scholarly source. Original name and coordinates are preserved; further identification is required."
+      "uz": "UNESCO manbasi Shahruhiyani Toshkent vohasi bilan bog‘laydi; 2026-yilgi arxeologik maqola Shahrukhiya/Bennakat shahrini Toshkentdan janubi-g‘arbda joylashtiradi. UNESCO jadvalidagi koordinata yozuv koordinatasi bilan mos kelmagani uchun hududiy xulosa matnli manbalarga asoslangan.",
+      "en": "UNESCO places Shahruhiya in the Tashkent Oasis, and a 2026 archaeological article locates Shahrukhiya/Bennakat southwest of Tashkent. Because the UNESCO table coordinate conflicts with this record, the regional attribution follows the textual sources."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Lowest settlement floor in Excavation No. 21",
+          "status": "documented",
+          "date_range": {
+            "convention": "CE",
+            "start": 801,
+            "end": 1000,
+            "precision": "9th–10th centuries CE, as interpreted in the article",
+            "verbatim_date": "a sample from the lowest floor places the earliest settlement in the 9th—10th centuries"
+          },
+          "source": {
+            "type": "archaeological_journal_article",
+            "reference": "Tombuloğlu, T., Badirdinov, D.R. & Mamirov, O.U. (2026), “A Silk Road City on the Bank of the Syr Darya: Excavations at Shahrukhiya (Bennakat) and New Findings,” Bulletin of the International Institute for Central Asian Studies 41, 72–80.",
+            "url": "https://bulletin.iicas.int/journal/article/view/71",
+            "citation_status": "verified",
+            "notes": "This dates the sampled lowest floor in Excavation No. 21; it is not treated as the site's undisputed foundation date. The article's abstract does not provide calibrated numeric radiocarbon bounds."
+          }
+        },
+        {
+          "label": "Earlier site-wide foundation claim in the State Party nomination",
+          "status": "needs_review",
+          "date_range": {
+            "convention": "CE",
+            "start": 201,
+            "end": 400,
+            "precision": "3rd–4th centuries CE",
+            "verbatim_date": "A site of ancient settlement of Shahruhiya existed from III-IV until XVIII centuries A.D."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "Shahruhiya, Tentative List Ref. 5287, submitted by the National Commission of the Republic of Uzbekistan for UNESCO.",
+            "url": "https://whc.unesco.org/en/tentativelists/5287/",
+            "citation_status": "verified",
+            "notes": "This broad State Party foundation claim conflicts with the later article's lowest-floor date from one excavation. The site-wide start remains unresolved pending reconciliation of stratigraphic contexts."
+          }
+        },
+        {
+          "label": "Timurid rebuilding and renaming",
+          "status": "needs_review",
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "Shahruhiya, Tentative List Ref. 5287; the entry says Amir Temur rebuilt the walls and named the city for his son Shahruh in 1392.",
+            "url": "https://whc.unesco.org/en/tentativelists/5287/",
+            "citation_status": "verified",
+            "notes": "This is a rebuilding event, not a bounded occupation interval, so it is preserved as review-only wording."
+          }
+        }
+      ]
     }
   },
   {
@@ -4282,19 +4695,43 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_182",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "khorezm_lower_amudarya"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "khorezm_lower_amudarya",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "coordinate_screening",
-      "reference": null
+      "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+      "reference": "“Desert Castles of Ancient Khorezm,” Tentative List Ref. 5311, submitted 2008; includes a site-specific Toprak Qala description and identifies the group as Ancient Khorezm.",
+      "url": "https://whc.unesco.org/en/tentativelists/5311/",
+      "citation_status": "verified",
+      "notes": "Toprak Qala is the source's named ancient settlement. The Tentative List is submitted by the State Party and is not an independent UNESCO scientific endorsement."
     },
     "classification_note": {
-      "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",
-      "en": "Regional attribution has not yet been confirmed by a primary or scholarly source. Original name and coordinates are preserved; further identification is required."
+      "uz": "UNESCO Tentative Listdagi saytga xos Toprak Qala tavsifi va “Qadimgi Xorazm qal’alari” turkumi Xorazm–quyi Amudaryo tasnifini qo‘llaydi.",
+      "en": "The site-specific Toprak Qala description in UNESCO's “Desert Castles of Ancient Khorezm” entry supports the Khorezm–Lower Amu Darya classification."
+    },
+    "occupation_chronology": {
+      "status": "documented",
+      "phases": [
+        {
+          "label": "Ancient settlement and palace complex",
+          "status": "documented",
+          "date_range": {
+            "convention": "CE",
+            "start": 1,
+            "end": 400,
+            "precision": "1st–4th centuries CE",
+            "verbatim_date": "I–IV centuries A.D."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Desert Castles of Ancient Khorezm,” Tentative List Ref. 5311, submitted 2008; comparison section describes Toprak Qala as a monument of the 1st–4th centuries A.D.",
+            "url": "https://whc.unesco.org/en/tentativelists/5311/",
+            "citation_status": "verified",
+            "notes": "Century boundaries are represented inclusively. The Tentative List is State Party-submitted, not an independent UNESCO scientific endorsement."
+          }
+        }
+      ]
     }
   },
   {
@@ -4468,15 +4905,43 @@
     "source": "Wikidata",
     "site_id": "uzpac_site_190",
     "country_code": "UZ",
-    "region_id": null,
-    "candidate_region_ids": [
-      "bukhara_lower_zarafshan"
-    ],
-    "classification_status": "needs_review",
-    "classification_confidence": "unresolved",
+    "region_id": "bukhara_lower_zarafshan",
+    "candidate_region_ids": [],
+    "classification_status": "verified",
+    "classification_confidence": "citation_checked",
     "classification_source": {
-      "type": "coordinate_screening",
-      "reference": null
+      "type": "archaeological_monograph_abstract",
+      "reference": "Shishkin, V.A. Varakhsha. Moscow: Izdatelystvo Akademii Nauk, 1963, 250 pp. English abstract by Shamsiddin Kamoliddin, published in Cities as Built and Lived Environments: Scholarship from Muslim Contexts, 1875 to 2011 (Edinburgh University Press, 2014).",
+      "url": "https://www.archnet.org/publications/12682",
+      "citation_status": "verified",
+      "notes": "The Archnet abstract identifies Varakhsha as an urban settlement in the Bukhara oasis and describes the 1963 archaeological monograph. Site name and submitted UNESCO Tentative List coordinates are consistent with this record; the UNESCO list is a State Party submission, not independent endorsement."
+    },
+    "classification_note": {
+      "uz": "Archnetdagi Shishkin monografiyasi annotatsiyasi Varaxshani Buxoro vohasidagi shahar manzilgohi deb aniq ko‘rsatadi. Arxeologik manba: Shishkin, 1963.",
+      "en": "The Archnet abstract of Shishkin's archaeological monograph explicitly identifies Varakhsha as an urban settlement in the Bukhara Oasis."
+    },
+    "occupation_chronology": {
+      "status": "needs_review",
+      "phases": [
+        {
+          "label": "Earliest settlement reported as a village",
+          "status": "documented",
+          "date_range": {
+            "convention": "BCE",
+            "start": 400,
+            "end": 201,
+            "precision": "4th–3rd centuries BCE",
+            "verbatim_date": "primarily Varakhsha was found as village in IV–III centuries B.C."
+          },
+          "source": {
+            "type": "UNESCO World Heritage Centre Tentative List; State Party submission",
+            "reference": "“Silk Roads Sites in Uzbekistan,” Tentative List Ref. 5500, Varakhsha component description.",
+            "url": "https://whc.unesco.org/en/tentativelists/5500/",
+            "citation_status": "verified",
+            "notes": "Century boundaries are represented inclusively. This records the submitted foundation claim only, not a continuous site occupation span; UNESCO notes that Tentative List content is the State Party's responsibility."
+          }
+        }
+      ]
     },
     "classification_note": {
       "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",

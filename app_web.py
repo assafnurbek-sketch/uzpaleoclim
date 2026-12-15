@@ -9,11 +9,12 @@ import threading
 import urllib.error
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from uzpaleoclim import UZB_PRESETS
 # Compatibility patch points for tests and external integrations; current UI routes do not call these legacy calculations.
-from compare_sites import run_multi_site_comparison
-from ml_paleo_ensemble import run_ml_reconstruction
+from compare_sites import run_multi_site_comparison  # noqa: F401
+from ml_paleo_ensemble import run_ml_reconstruction  # noqa: F401
 from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
@@ -43,6 +44,21 @@ from uzpac.science.formula_policy import ScientificFormulaBlocked
 from uzpac import __version__
 from uzpac.site_registry import (
     load_site_registry,
+)
+from uzpac.site_registry_editing import (
+    MAX_EDITOR_BODY_BYTES,
+    RegistryEditError,
+    authorize_admin,
+    read_registry_for_editor,
+    save_site_update,
+)
+from uzpac.scientific_sources import (
+    calculate_fazilman_period,
+    load_scientific_source_points,
+    scientific_sources_csv,
+    scientific_sources_geojson,
+    scientific_sources_lipd,
+    scientific_sources_netcdf,
 )
 
 
@@ -650,6 +666,7 @@ window.openAnalysis = function openAnalysis() {
       <button type="button" class="sb-link" onclick="uzpNavTo('compare')">⇄ <span>Vohalararo tahlil / Oasis comparison</span></button>
       <button type="button" class="sb-link" onclick="uzpNavTo('audit')">✓ <span>Ilmiy audit / Scientific audit</span></button>
       <button type="button" class="sb-link" onclick="uzpNavTo('export')">⇩ <span>Hisobot va eksport / Reports</span></button>
+      <button type="button" class="sb-link" onclick="window.location.href='/site-registry-editor'">📝 <span>Yodgorlik ma’lumotlarini tahrirlash / Edit site records</span></button>
     </nav>
   </div>
   <div class="sb-footer">
@@ -1736,6 +1753,10 @@ initUzpSidebarAndInfo();
       <button type="button" onclick="exportAllResultsPdf()" style="width:auto; background:#be123c; padding:9px 16px;" data-t="btn_exp_pdf">PDF Qilib Eksport Qilish</button>
       <button type="button" onclick="downloadFullSessionJson()" style="width:auto; background:#7c3aed; padding:9px 16px;" data-t="btn_exp_json">Barcha Natijalarni JSON Qilib Yuklash</button>
       <button type="button" onclick="refreshExportPanel()" style="width:auto; background:#334155; padding:9px 14px;" data-t="btn_exp_ref">Holatni Yangilash</button>
+      <a class="btn-sec" style="background:#0f766e;" href="/api/scientific_sources.csv">Scientific CSV</a>
+      <a class="btn-sec" style="background:#0369a1;" href="/api/scientific_sources.geojson">GeoJSON</a>
+      <a class="btn-sec" style="background:#6d28d9;" href="/api/scientific_sources.lipd.json">LiPD JSON</a>
+      <a class="btn-sec" style="background:#475569;" href="/api/scientific_sources.netcdf">NetCDF</a>
       <span id="exportFileLinks" style="display:flex; flex-wrap:wrap; gap:8px;"></span>
     </div>
   </div>
@@ -2732,6 +2753,46 @@ function openSourcesView() {
         tries++;
         bindToMap(list);
         if (findMap() && findMap().__uzpOsmDone || tries > 30) clearInterval(iv);
+      }, 400);
+    })
+    .catch(function () {});
+
+  fetch("/api/scientific_sources?v=" + Date.now())
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var points = d && Array.isArray(d.points) ? d.points : [];
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        var mapObj = findMap();
+        if (!mapObj) {
+          if (tries > 30) clearInterval(iv);
+          return;
+        }
+        clearInterval(iv);
+        var group = L.layerGroup().addTo(mapObj);
+        points.forEach(function (point) {
+          if (!Number.isFinite(Number(point.lat)) || !Number.isFinite(Number(point.lon))) return;
+          var title = String(point.name || point.source_id).replace(/[&<>"]/g, function (c) {
+            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+          });
+          var doi = String(point.doi || "").replace(/[&<>"]/g, function (c) {
+            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+          });
+          L.circleMarker([Number(point.lat), Number(point.lon)], {
+            radius: 7,
+            color: "#7c2d12",
+            fillColor: "#f97316",
+            weight: 2,
+            fillOpacity: 0.9
+          })
+            .bindPopup("<strong>" + title + "</strong><br/>" +
+              point.period + "<br/>Proxies: " + (point.proxies || []).join(", ") +
+              "<br/>DOI: " + doi +
+              "<br/>Status: " + point.source_status +
+              "<br/><a href='" + point.source_url + "' target='_blank'>Open source</a>")
+            .addTo(group);
+        });
       }, 400);
     })
     .catch(function () {});
@@ -4434,6 +4495,18 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
         "/api/ml_readiness",
         "/api/calculation_readiness",
     })
+    def _send_registry_edit_error(self, error):
+        body = json.dumps(
+            {"error": error.code, "message": str(error)},
+            ensure_ascii=False,
+        ).encode("utf-8")
+        self.send_response(error.status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
@@ -4547,7 +4620,61 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.send_error(404, "Terminology catalog not found")
             return
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path == "/":
+        if parsed.path == "/methodology":
+            method_path = Path(__file__).resolve().parent / "SCIENTIFIC_EVIDENCE_REGISTRY.md"
+            try:
+                body = method_path.read_text(encoding="utf-8").encode("utf-8")
+            except OSError:
+                self.send_error(404, "Methodology registry not found")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/markdown; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if parsed.path == "/site-registry-editor":
+            editor_path = Path(__file__).resolve().parent / "frontend" / "site_registry_editor.html"
+            try:
+                body = editor_path.read_bytes()
+            except OSError:
+                self.send_error(404, "Registry editor is not available")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if parsed.path == "/api/admin/site-registry":
+            try:
+                authorize_admin(self.headers, self.headers.get("Host", ""))
+                payload, revision = read_registry_for_editor()
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("ETag", f'"{revision}"')
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except RegistryEditError as exc:
+                self._send_registry_edit_error(exc)
+            except Exception:
+                LOGGER.exception("Registry editor read failed")
+                self._send_registry_edit_error(
+                    RegistryEditError(
+                        "The site registry could not be loaded for editing.",
+                        "registry_unavailable",
+                        503,
+                    )
+                )
+            return
+        elif parsed.path == "/":
             presets, options_html = load_presets_and_options()
             presets_json = json.dumps(presets, ensure_ascii=False).replace("<", "\\u003c")
             page = HTML_PAGE.replace("__PRESETS_JSON__", presets_json)
@@ -4577,6 +4704,111 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.wfile.write(payload)
             except Exception as exc:
                 self._log_analysis_failure("/api/site_registry", exc)
+            return
+
+        elif parsed.path == "/api/scientific_sources":
+            try:
+                registry = load_scientific_source_points()
+                payload = json.dumps(registry, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/scientific_sources", exc)
+            return
+
+        elif parsed.path == "/api/scientific_sources.csv":
+            try:
+                payload = scientific_sources_csv().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="uzpac_scientific_sources.csv"')
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/scientific_sources.csv", exc)
+            return
+
+        elif parsed.path == "/api/scientific_sources.geojson":
+            try:
+                payload = json.dumps(scientific_sources_geojson(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/geo+json; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="uzpac_scientific_sources.geojson"')
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/scientific_sources.geojson", exc)
+            return
+
+        elif parsed.path == "/api/scientific_sources.lipd.json":
+            try:
+                payload = json.dumps(scientific_sources_lipd(), ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="uzpac_scientific_sources.lipd.json"')
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/scientific_sources.lipd.json", exc)
+            return
+
+        elif parsed.path == "/api/scientific_sources.netcdf":
+            try:
+                payload = scientific_sources_netcdf()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/x-netcdf")
+                self.send_header("Content-Disposition", 'attachment; filename="uzpac_scientific_sources.nc"')
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except RuntimeError as exc:
+                payload = json.dumps({"error": "netcdf_unavailable", "message": str(exc)}, ensure_ascii=False).encode("utf-8")
+                self.send_response(503)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/scientific_sources.netcdf", exc)
+            return
+
+        elif parsed.path == "/api/scientific_calculation/fazilman":
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            try:
+                start = int(qs.get("start_cal_yr_bp", [""])[0])
+                end = int(qs.get("end_cal_yr_bp", [""])[0])
+                payload = json.dumps(
+                    calculate_fazilman_period(start, end),
+                    ensure_ascii=False,
+                ).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except (ValueError, FileNotFoundError) as exc:
+                payload = json.dumps(
+                    {
+                        "error": "scientific_calculation_unavailable",
+                        "message": str(exc),
+                    },
+                    ensure_ascii=False,
+                ).encode("utf-8")
+                self.send_response(422)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception as exc:
+                self._log_analysis_failure("/api/scientific_calculation/fazilman", exc)
             return
 
         elif parsed.path in {"/api/historical_climate_anomalies", "/api/historical_climate_anomalies.csv"}:
@@ -4734,8 +4966,6 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                     for r in csv.DictReader(cf):
 
                         nm = r.get("Site_Name", "")
-
-                        am = anom_map.get(nm, {})
 
                         try:
 
@@ -5025,6 +5255,56 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(payload)))
                 self.end_headers()
                 self.wfile.write(payload)
+            return
+        if parsed.path == "/api/admin/site-registry":
+            try:
+                authorize_admin(
+                    self.headers,
+                    self.headers.get("Host", ""),
+                    require_same_origin=True,
+                )
+                content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip()
+                if content_type != "application/json":
+                    raise RegistryEditError(
+                        "Registry edits require an application/json body.",
+                        "unsupported_media_type",
+                        415,
+                    )
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                except ValueError as exc:
+                    raise RegistryEditError("Content-Length is invalid.", "invalid_payload", 400) from exc
+                if length <= 0 or length > MAX_EDITOR_BODY_BYTES:
+                    raise RegistryEditError(
+                        "Registry edit payload size is invalid.",
+                        "invalid_payload",
+                        413,
+                    )
+                try:
+                    payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    raise RegistryEditError("Registry edit payload is not valid JSON.", "invalid_payload") from exc
+                updated, revision = save_site_update(payload, self.headers.get("If-Match"))
+                body = json.dumps(updated, ensure_ascii=False).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("ETag", f'"{revision}"')
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            except RegistryEditError as exc:
+                self._send_registry_edit_error(exc)
+            except Exception:
+                LOGGER.exception("Registry editor write failed")
+                self._send_registry_edit_error(
+                    RegistryEditError(
+                        "The site registry edit could not be saved.",
+                        "registry_write_failed",
+                        500,
+                    )
+                )
             return
         if parsed.path == "/api/feedback":
             try:
