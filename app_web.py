@@ -636,7 +636,7 @@ window.openAnalysis = function openAnalysis() {
 
     <div class="sb-section-label">Ma'lumot va Metodika</div>
     <nav class="sb-nav">
-      <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('sources')">🌐 <span>Ochiq Manbalar</span></button>
+      <button type="button" class="sb-link" onclick="uzpNavTo('sources')">🌐 <span>Ochiq Manbalar</span></button>
       <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('methodology')">🔬 <span>Metodologiya</span></button>
       <button type="button" class="sb-link" onclick="uzpOpenInfoPanel('siteinfo')">ℹ️ <span>Sayt haqida / About</span></button>
     </nav>
@@ -761,6 +761,7 @@ function initUzpSidebarAndInfo() {
   };
 
   window.uzpOpenInfoPanel = function(key) {
+    if (key === "sources" && typeof window.openSourcesView === "function") { window.openSourcesView(); return; }
     activeInfoKey = key;
     const lang = (typeof currentLang !== "undefined" && currentLang === "en") ? "en" : "uz";
     const data = (INFO_CONTENT[lang] && INFO_CONTENT[lang][key]) ? INFO_CONTENT[lang][key] : INFO_CONTENT.uz[key];
@@ -787,6 +788,7 @@ function initUzpSidebarAndInfo() {
 
   window.uzpNavTo = function(section) {
     window.uzpCloseAllSidebars();
+    if (section === "sources") { if (typeof window.openSourcesView === "function") window.openSourcesView(); return; }
     if (section === "top") {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
@@ -805,12 +807,29 @@ function initUzpSidebarAndInfo() {
       var analysisRoot = document.getElementById("analysisView");
       if (analysisRoot && analysisRoot.style.display === "none") window.openAnalysis();
     }
-    for (const sel of (selectors[section] || [])) {
-      const el = document.querySelector(sel);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-        return;
-      }
+    var analysisRoot = document.getElementById("analysisView");
+    if (section === "analysis") {
+      if (analysisRoot) analysisRoot.querySelectorAll(".uzp-route-hidden").forEach(el => el.classList.remove("uzp-route-hidden"));
+      return;
+    }
+    const targetSelector = (selectors[section] || [])[0];
+    const target = targetSelector ? document.querySelector(targetSelector) : null;
+    if (analysisRoot && target) {
+      const modulePanel = target.closest(".card") || target;
+      const runButton = analysisRoot.querySelector("#runBtn");
+      const sharedContextPanel = runButton ? runButton.closest(".card") : null;
+      const keep = new Set();
+      const keepBranch = node => { while (node && node !== analysisRoot) { keep.add(node); node = node.parentElement; } };
+      const keepTree = node => { if (!node) return; keep.add(node); node.querySelectorAll("*").forEach(child => keep.add(child)); };
+      keepBranch(modulePanel); keepTree(modulePanel);
+      keepBranch(sharedContextPanel); keepTree(sharedContextPanel);
+      analysisRoot.querySelectorAll("*").forEach(el => {
+        if (el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+        el.classList.toggle("uzp-route-hidden", !keep.has(el));
+      });
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (section === "map") setTimeout(() => window.dispatchEvent(new Event("resize")), 120);
+      return;
     }
   };
 
@@ -839,7 +858,7 @@ initUzpSidebarAndInfo();
     <p data-t="hero_desc">Ushbu ilmiy-tahliliy tizim Markaziy Osiyo paleoiqlim arxivlari (g‘or speleotemlari, Tyan-Shan daraxt halqalari, Guliya muz o‘zagi, quyosh va vulqon faolligi) hamda sun’iy intellekt ansambli yordamida O‘zbekistonning qadimgi shahriston va manzilgohlari uchun yillik va 4 fasllik iqlim, suv resurslari hamda qishloq xo‘jaligi hosildorligini qayta tiklaydi.</p>
     <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
       <button class="hero-btn" onclick="openAnalysis()" data-t="btn_launch">Tahlil Platformasiga O‘tish →</button>
-      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (10 ta) →</button>
+      <button type="button" onclick="openSourcesView()" style="width:auto; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:14.5px; font-weight:600; padding:13px 22px; border-radius:10px;" data-t="btn_sources">Ochiq Ma’lumot Manbalari (7 ta) →</button>
     </div>
   </div>
 
@@ -2510,13 +2529,22 @@ function setLang(lang) {
   renderCompareSiteOptions();
 }
 
+function setWorkspacePageState(section, title) {
+  const heading = document.querySelector(".uzp-topbar-title");
+  if (heading && title) heading.textContent = title;
+  document.querySelectorAll("#uzpSidebar .sb-link[data-uzp-section]").forEach(button => {
+    if (button.dataset.uzpSection === section) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+}
+
 let activeSourceIdx = null;
 function renderSourcesCards() {
   const grid = document.getElementById("interactiveSrcGrid");
   if (!grid) return;
   grid.innerHTML = OPEN_SOURCES_DATA.map((s, idx) => {
     const loc = s[currentLang] || s.uz;
-    return `<div class="src-item" onclick="showSourceDetail(${idx})" style="border-left-color:${s.color}; cursor:pointer;">
+    return `<div class="src-item" role="button" tabindex="0" aria-label="${loc.title}" onclick="showSourceDetail(${idx})" style="border-left-color:${s.color}; cursor:pointer;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span class="src-tag">${loc.tag}</span>
         <span style="font-size:11.5px; color:#1d4ed8; font-weight:600;">${tStr("card_link_lbl")}</span>
@@ -2525,6 +2553,11 @@ function renderSourcesCards() {
       <p>${loc.short}</p>
     </div>`;
   }).join("");
+  grid.querySelectorAll(".src-item").forEach(card => {
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); card.click(); }
+    });
+  });
 }
 
 function showSourceDetail(idx) {
@@ -2541,6 +2574,7 @@ function showSourceDetail(idx) {
   document.getElementById("ssDesc").innerText = loc.desc;
   document.getElementById("ssRole").innerText = loc.role;
   document.getElementById("ssRoleBox").style.borderLeftColor = s.color;
+  setWorkspacePageState("sources", loc.title);
   document.getElementById("ssLinks").innerHTML = s.links.map(l =>
     `<a href="${l.url}" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:8px; background:${s.color}; color:#fff; text-decoration:none; padding:11px 18px; border-radius:9px; font-size:13.5px; font-weight:600;">${l.label}</a>`
   ).join("");
@@ -2548,89 +2582,18 @@ function showSourceDetail(idx) {
 }
 
 function openSourcesView() {
-  const newWin = window.open("", "_blank");
-  if (newWin) {
-    const cardsHtml = OPEN_SOURCES_DATA.map((s, idx) => {
-      const loc = s[currentLang] || s.uz;
-      const linksHtml = s.links.map(l =>
-        `<a href="${l.url}" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin:6px 8px 0 0; background:${s.color}; color:#fff; text-decoration:none; padding:8px 14px; border-radius:8px; font-size:12.5px; font-weight:600;">${l.label}</a>`
-      ).join("");
-      return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid ${s.color}; border-radius:10px; padding:16px 18px; margin-bottom:14px;">
-        <span style="display:inline-block; font-size:11px; font-weight:700; color:#1e40af; background:#dbeafe; padding:2px 8px; border-radius:6px; margin-bottom:6px;">${loc.tag}</span>
-        <h3 style="margin:4px 0 8px 0; font-size:16px; color:#0f172a;">${loc.title}</h3>
-        <p style="margin:0 0 8px 0; font-size:13.5px; color:#334155; line-height:1.55;">${loc.desc}</p>
-        <div style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#1e293b; margin-bottom:8px;">
-          <b>${currentLang === "en" ? "Role in UzPaC:" : "UzPaC tizimidagi vazifasi:"}</b> ${loc.role}
-        </div>
-        <div>${linksHtml}</div>
-      </div>`;
-    }).join("");
-
-    newWin.document.write(`<!doctype html><html lang="${currentLang}"><head><meta charset="utf-8"><title>UzPaC — Open Data Sources</title>
-<style>body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:24px}.box{max-width:1040px;margin:auto;background:#fff;padding:26px 30px;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.08)}h1{margin:0 0 8px 0;font-size:22px}.sub{margin:0 0 20px 0;color:#475569;font-size:13.5px}
-  .ack-box { margin-top: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px 22px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
-  .ack-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .ack-head h4 { margin: 0; font-size: 15px; color: #0f172a; }
-  .ack-head span { font-size: 12px; color: #64748b; }
-  .ack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: stretch; }
-  .ack-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 10px; text-align: center; text-decoration: none; color: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: transform .12s, box-shadow .12s, border-color .12s; }
-  .ack-card:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(15,23,42,.07); border-color: #93c5fd; }
-  .ack-card img { height: 28px; max-width: 110px; object-fit: contain; }
-  .ack-badge { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px; background: #e0f2fe; color: #0369a1; }
-  .ack-name { font-size: 11.5px; font-weight: 600; color: #334155; }
-
-</style></head>
-<body><div class="box">
-<h1>${currentLang === "en" ? "Open Scientific Data Sources (Direct Links)" : "Foydalanilgan Ochiq Ilmiy Ma’lumot Manbalari (Direct Links)"}</h1>
-<p class="sub">${currentLang === "en" ? "Detailed scientific methodology and direct repository links for all 7 open sources used in UzPaC." : "UzPaC platformasida foydalanilgan 7 ta ochiq manbaning batafsil tavsifi va to‘g‘ridan-to‘g‘ri havolalari."}</p>
-${cardsHtml}
-</div>
-<style id="uzpDesktopLayoutFix">
-@media (min-width: 960px) {
-  body > div, body > main, body > section,
-  .container, .main-container, .page-container, .app-container, .wrapper {
-    max-width: 1280px !important;
-    width: 92% !important;
-  }
-  .hero, .hero-card, [class*="hero"] {
-    max-width: 1280px !important;
-    width: 100% !important;
-  }
-}
-</style>
-<style id="uzpThemeBg">
-body {
-  background-color: #0b1f2a !important;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1440' height='900' viewBox='0 0 1440 900'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%230b1f2a'/><stop offset='55%' stop-color='%23123842'/><stop offset='100%' stop-color='%23194a45'/></linearGradient><pattern id='grid' width='80' height='80' patternUnits='userSpaceOnUse'><path d='M 80 0 L 0 0 0 80' fill='none' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='1'/></pattern></defs><rect width='1440' height='900' fill='url(%23g)'/><rect width='1440' height='900' fill='url(%23grid)'/><path d='M0 640 Q 360 540, 720 630 T 1440 600' fill='none' stroke='%235eead4' stroke-opacity='0.14' stroke-width='2'/><path d='M0 700 Q 400 620, 780 690 T 1440 660' fill='none' stroke='%23fbbf24' stroke-opacity='0.10' stroke-width='1.5'/><path d='M0 760 Q 320 690, 700 750 T 1440 720' fill='none' stroke='%2393c5fd' stroke-opacity='0.12' stroke-width='1.5'/></svg>") !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-}
-</style>
-<style id="uzpExternalBg">
-body {
-  background-color: #0b1f2a !important;
-  background-image: linear-gradient(rgba(11, 31, 42, 0.72), rgba(18, 56, 66, 0.78)), url("https://...") !important;
-  background-size: cover !important;
-  background-position: center center !important;
-  background-attachment: fixed !important;
-  background-repeat: no-repeat !important;
-}
-</style>
-
-<script id="uzpSafeTableToggle">
-window.uzpToggleNextTable = function(btn) {
-  var tbl = btn && btn.parentElement ? btn.parentElement.nextElementSibling : null;
-  if (!tbl || tbl.tagName !== "TABLE") return;
-  var isHidden = tbl.style.display === "none";
-  tbl.style.display = isHidden ? "" : "none";
-  btn.textContent = isHidden ? "Yig'ish" : "Ochish";
-};
-<\\/script>
-</body></html>`);
-    newWin.document.close();
-  }
+  const welcome = document.getElementById("welcomeView");
+  const analysis = document.getElementById("analysisView");
+  const sources = document.getElementById("sourcesView");
+  const detail = document.getElementById("sourceSingleView");
+  if (welcome) welcome.style.display = "none";
+  if (analysis) analysis.style.display = "none";
+  if (detail) detail.style.display = "none";
+  if (sources) sources.style.display = "block";
+  if (typeof renderSourcesCards === "function") renderSourcesCards();
+  if (typeof window.uzpCloseAllSidebars === "function") window.uzpCloseAllSidebars();
+  setWorkspacePageState("sources", currentLang === "en" ? "Open data sources" : "Ochiq ma’lumot manbalari");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 </script>
 <script>
@@ -2770,6 +2733,8 @@ function openAnalysis() {
   document.getElementById("sourcesView").style.display = "none";
   document.getElementById("sourceSingleView").style.display = "none";
   document.getElementById("analysisView").style.display = "block";
+  document.querySelectorAll("#analysisView .uzp-route-hidden").forEach(el => el.classList.remove("uzp-route-hidden"));
+  setWorkspacePageState("analysis", currentLang === "en" ? "Analysis studio" : "Ilmiy tahlil");
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (!window.__uzpacAnalysisInitialized) {
     window.__uzpacAnalysisInitialized = true;
@@ -2784,6 +2749,7 @@ function showWelcome() {
   document.getElementById("sourcesView").style.display = "none";
   document.getElementById("sourceSingleView").style.display = "none";
   document.getElementById("welcomeView").style.display = "block";
+  setWorkspacePageState("top", currentLang === "en" ? "Overview" : "Bosh sahifa");
   loadFeedback();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }

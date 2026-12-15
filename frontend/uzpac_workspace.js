@@ -1,6 +1,7 @@
 (function(){"use strict";if(window.__uzpacProWorkspaceLoaded)return;window.__uzpacProWorkspaceLoaded=true;
 var MODULES=[
 {id:"home",section:"top",uz:"Bosh sahifa",en:"Overview",icon:"⌂"},
+{id:"sources",section:"sources",uz:"Ochiq manbalar",en:"Open data sources",icon:"↗"},
 {id:"analysis",section:"analysis",uz:"Ilmiy tahlil",en:"Analysis studio",icon:"◈"},
 {id:"map",section:"map",uz:"GIS xaritasi",en:"GIS workspace",icon:"⌖"},
 {id:"proxies",section:"proxies",uz:"Proksi dalillari",en:"Proxy evidence",icon:"◉"},
