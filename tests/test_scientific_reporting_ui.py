@@ -38,6 +38,8 @@ class ScientificReportingUIContracts(unittest.TestCase):
         report = APP_SOURCE[start:end]
         self.assertIn("Hududlar bo‘yicha tayyorlik matritsasi", report)
         self.assertIn("Sonli iqlim reytingi bloklangan", report)
+        self.assertIn("Source catalogue and links", report)
+        self.assertIn("historical_map_catalog", report)
 
     def test_scientific_audit_leads_with_interpreted_findings(self):
         start = APP_SOURCE.index("async function runScientificStatusAudit(")
