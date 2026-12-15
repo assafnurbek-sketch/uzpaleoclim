@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from scripts.audit_phase6_chronology_uncertainty import build_report
+from scripts.build_speleothem_proxy_evidence import build_proxy_records
 
 from uzpac.science.chronology_uncertainty import (
     age_interval_from_reported_uncertainty,
@@ -61,9 +62,18 @@ class ChronologyUncertaintyTests(unittest.TestCase):
         report = build_report(repository_root)
         self.assertEqual(report["summary"]["dataset_count"], 13)
         self.assertEqual(report["summary"]["total_observations"], 18964)
-        self.assertEqual(report["summary"]["observations_with_reported_2sigma_interval"], 268)
-        self.assertEqual(report["summary"]["observations_without_usable_interval"], 18696)
-        self.assertAlmostEqual(report["summary"]["coverage_fraction"], 268 / 18964)
+        self.assertEqual(report["summary"]["observations_with_reported_2sigma_interval"], 245)
+        self.assertEqual(report["summary"]["observations_without_usable_interval"], 18719)
+        self.assertAlmostEqual(report["summary"]["coverage_fraction"], 245 / 18964)
+        proxy_records, _manifest = build_proxy_records(repository_root)
+        canonical_links = sum(
+            row.get("age_uncertainty_2sigma_years") is not None
+            for row in proxy_records
+        )
+        self.assertEqual(
+            report["summary"]["observations_with_reported_2sigma_interval"],
+            canonical_links,
+        )
         self.assertEqual(report["proxy_evidence_series_count"], 13)
         self.assertEqual(report["derived_series_exclusions"][0]["observation_count"], 1762)
         for source_id, count in (
