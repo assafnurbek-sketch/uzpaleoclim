@@ -62,18 +62,23 @@ class ChronologyUncertaintyTests(unittest.TestCase):
         report = build_report(repository_root)
         self.assertEqual(report["summary"]["dataset_count"], 13)
         self.assertEqual(report["summary"]["total_observations"], 18964)
-        self.assertEqual(report["summary"]["observations_with_reported_2sigma_interval"], 245)
-        self.assertEqual(report["summary"]["observations_without_usable_interval"], 18719)
-        self.assertAlmostEqual(report["summary"]["coverage_fraction"], 245 / 18964)
+        self.assertEqual(report["summary"]["observations_with_reported_2sigma_interval"], 268)
+        self.assertEqual(report["summary"]["observations_without_usable_interval"], 18696)
+        self.assertAlmostEqual(report["summary"]["coverage_fraction"], 268 / 18964)
         proxy_records, _manifest = build_proxy_records(repository_root)
-        canonical_links = sum(
+        raw_source_links = sum(
             row.get("age_uncertainty_2sigma_years") is not None
             for row in proxy_records
         )
-        self.assertEqual(
-            report["summary"]["observations_with_reported_2sigma_interval"],
-            canonical_links,
-        )
+        self.assertEqual(raw_source_links, 269)
+        self.assertEqual(raw_source_links - report["summary"]["observations_with_reported_2sigma_interval"], 1)
+        for core_id, expected in (("KS06A-H", 7), ("KS08-2-H", 5)):
+            links = sum(
+                row.get("age_uncertainty_2sigma_years") is not None
+                for row in proxy_records
+                if row["core_id"] == core_id and row["proxy_id"] == "SPELEOTHEM_DELTA18O"
+            )
+            self.assertEqual(links, expected)
         self.assertEqual(report["proxy_evidence_series_count"], 13)
         self.assertEqual(report["derived_series_exclusions"][0]["observation_count"], 1762)
         for source_id, count in (
