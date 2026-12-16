@@ -60,7 +60,7 @@ class GHCNERASEValidationTests(unittest.TestCase):
                 f"{station_id:<11} {lat:8.4f} {lon:9.4f} {elev:6.1f}  "
                 f"{'':2} {name:<30}"
             )
-        metadata = validator.parse_station_metadata(("\\n".join(rows) + "\\n").encode())
+        metadata = validator.parse_station_metadata(("\n".join(rows) + "\n").encode())
         self.assertEqual(metadata["UZM00038611"]["elevation_m"], 474.0)
         self.assertIsNone(metadata["UZM00038591"]["elevation_m"])
         self.assertEqual(metadata["UZM00038583"]["name"], "SYR-DARJA")
