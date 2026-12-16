@@ -43,6 +43,30 @@ SOURCE_SERIES = (
         "publication_doi": "10.1038/srep36975",
     },
     {
+        "path": "data/tonnelnaya2016ton1elem-noaa.txt",
+        "site_id": "TONNELNAYA",
+        "site_name": "Tonnel'naya Cave",
+        "core_id": "TON-1",
+        "proxy_variables": ["SrCa", "S_Ca"],
+        "age_scale": 1.0,
+        "source_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
+        "source_id": "TONNELNAYA_TON1_TRACE",
+        "optional": True,
+    },
+    {
+        "path": "data/tonnelnaya2016ton2elem-noaa.txt",
+        "site_id": "TONNELNAYA",
+        "site_name": "Tonnel'naya Cave",
+        "core_id": "TON-2",
+        "proxy_variables": ["SrCa", "S_Ca"],
+        "age_scale": 1.0,
+        "source_doi": "10.25921/73x9-kn53",
+        "publication_doi": "10.1038/srep36975",
+        "source_id": "TONNELNAYA_TON2_TRACE",
+        "optional": True,
+    },
+    {
         "path": "data/kesang2016ks06a-hiso-noaa.txt",
         "site_id": "KESANG",
         "site_name": "Kesang Cave",
@@ -137,6 +161,15 @@ PROXY_METADATA = {
         ),
         "not_a_direct_measure": "local precipitation amount or air temperature",
     },
+    "S_Ca": {
+        "proxy_id": "SPELEOTHEM_S_CA",
+        "unit": "dimensionless S/Ca ratio",
+        "interpretation": (
+            "Trace-element ratio measured by ITRAX XRF; interpret as an additional "
+            "cave-water / mineral-process indicator only after archive-specific QA."
+        ),
+        "not_a_direct_measure": "local precipitation amount or air temperature",
+    },
 }
 
 
@@ -201,6 +234,7 @@ def parse_noaa_speleothem_file(path: str | Path) -> list[dict[str, Any]]:
                 "d18OcarbVPDB": ("d18OcarbVPDB", "d18O"),
                 "d13CcarbVPDB": ("d13CcarbVPDB", "d13C"),
                 "SrCa": ("SrCa", "Sr/Ca"),
+                "S_Ca": ("S_Ca", "S/Ca"),
             }.items():
                 source_name = next((name for name in source_names if name in row), None)
                 record[canonical] = _number(row.get(source_name, "")) if source_name else None
@@ -255,9 +289,19 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
     root_path = Path(root)
     output: list[dict[str, Any]] = []
     summaries: list[dict[str, Any]] = []
+    missing_sources: list[dict[str, Any]] = []
     for source in SOURCE_SERIES:
         source_path = root_path / source["path"]
         if not source_path.is_file():
+            if source.get("optional"):
+                missing_sources.append({
+                    "source_id": source.get("source_id"),
+                    "core_id": source["core_id"],
+                    "source_file": source["path"],
+                    "status": "PUBLISHED_SOURCE_KNOWN_NOT_YET_INGESTED",
+                    "source_doi": source["source_doi"],
+                })
+                continue
             raise FileNotFoundError(f"Required published source file is missing: {source_path}")
         parsed = parse_noaa_speleothem_file(source_path)
         # Reuse the repository's NOAA chronology parser. Only a unique exact
@@ -438,6 +482,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
             "Modern cave monitoring and farmed-calcite observations remain unavailable for direct target-site instrumental transfer calibration.",
         ],
         "series": summaries,
+        "missing_sources": missing_sources,
         "observation_count": len(output),
         "synthetic_observations_created": False,
     }
