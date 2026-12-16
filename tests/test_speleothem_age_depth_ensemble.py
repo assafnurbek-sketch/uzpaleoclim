@@ -1,4 +1,7 @@
 import unittest
+from pathlib import Path
+
+from scripts.build_speleothem_proxy_evidence import build_proxy_records
 
 from uzpac.science.chronology_evidence import DatedHorizon
 from uzpac.science.speleothem_age_depth_ensemble import (
@@ -58,6 +61,29 @@ class SpeleothemAgeDepthEnsembleTests(unittest.TestCase):
         invalid = self.horizons + [DatedHorizon(10.0, 205.0, 10.0, "D", 4)]
         with self.assertRaises(ValueError):
             build_age_depth_ensemble(invalid, [5.0], draws=100)
+
+    def test_ton_cores_receive_ensemble_intervals_in_proxy_product(self):
+        root = Path(__file__).resolve().parents[1]
+        records, manifest = build_proxy_records(root)
+        for core_id in ("TON-1", "TON-2"):
+            core_rows = [
+                row for row in records
+                if row["core_id"] == core_id
+                and row["proxy_id"] == "SPELEOTHEM_DELTA18O"
+            ]
+            estimated = [
+                row for row in core_rows
+                if row["age_depth_ensemble_status"] == "ENSEMBLE_ESTIMATED"
+            ]
+            self.assertTrue(estimated, core_id)
+            self.assertTrue(all(row["age_depth_ensemble_draw_count"] == 4000 for row in estimated))
+            self.assertTrue(all(
+                row["age_depth_ensemble_95ci_lower_calBP"]
+                <= row["age_depth_ensemble_median_calBP"]
+                <= row["age_depth_ensemble_95ci_upper_calBP"]
+                for row in estimated
+            ))
+        self.assertIn("cross-depth analytical covariance", " ".join(manifest["limitations"]))
 
 
 if __name__ == "__main__":
