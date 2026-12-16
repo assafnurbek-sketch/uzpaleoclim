@@ -83,12 +83,19 @@ def parse_station_metadata(payload: bytes) -> dict[str, dict[str, Any]]:
         if station_id not in STATIONS:
             continue
         try:
+            latitude = float(line[12:20])
+            longitude = float(line[21:30])
+            elevation = float(line[31:37]) if line[31:37].strip() else None
+            if elevation is not None and elevation <= -900:
+                elevation = None
+            if abs(latitude) > 90 or abs(longitude) > 180:
+                continue
             result[station_id] = {
                 "station_id": station_id,
                 "name": line[41:71].strip() if len(line) >= 71 else "",
-                "latitude": float(line[12:20]),
-                "longitude": float(line[21:30]),
-                "elevation_m": float(line[31:37]) if line[31:37].strip() else None,
+                "latitude": latitude,
+                "longitude": longitude,
+                "elevation_m": elevation,
                 "state": line[38:40].strip() if len(line) >= 40 else "",
                 "gsn_flag": line[72:75].strip() if len(line) >= 75 else "",
                 "hcn_flag": line[76:79].strip() if len(line) >= 79 else "",
