@@ -18,6 +18,7 @@ from typing import Any
 
 from uzpac.science.d18o_ingestion import SOURCES, _read_noaa
 from uzpac.science.chronology_evidence import assess_sample_depth, build_horizons
+from uzpac.science.speleothem_age_depth_ensemble import build_age_depth_ensemble
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -316,6 +317,15 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
             # KS08-6's 46-row NOAA export has no accompanying U-Th chronology table.
             chronology_rows, horizons, hiatuses = [], [], []
             age_units_verified = True
+        age_ensemble_by_depth: dict[float, dict[str, Any]] = {}
+        if source["core_id"] in {"TON-1", "TON-2"} and horizons:
+            age_ensemble_by_depth = build_age_depth_ensemble(
+                horizons,
+                sorted({float(row["depth_mm"]) for row in parsed}),
+                hiatuses,
+                draws=4000,
+                seed=20261216 if source["core_id"] == "TON-1" else 20261217,
+            )
         # Keep each core in its own chronological and proxy series.
         parsed.sort(key=lambda row: row["age_calBP"], reverse=True)
         for variable in source["proxy_variables"]:
@@ -337,6 +347,7 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                 )
                 lower_horizon = chronology.lower_horizon if chronology else None
                 upper_horizon = chronology.upper_horizon if chronology else None
+                age_ensemble = age_ensemble_by_depth.get(float(row["depth_mm"]), {})
                 output.append({
                     "site_id": source["site_id"],
                     "site_name": source["site_name"],
@@ -367,6 +378,12 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
                         upper_horizon.get("age_years_bp") if upper_horizon else None
                     ),
                     "bracketing_depth_gap_mm": chronology.depth_gap_mm if chronology else None,
+                    "age_depth_ensemble_status": age_ensemble.get("status", "NOT_MODELLED"),
+                    "age_depth_ensemble_method": age_ensemble.get("method"),
+                    "age_depth_ensemble_draw_count": age_ensemble.get("posterior_draw_count", 0),
+                    "age_depth_ensemble_median_calBP": age_ensemble.get("age_median_calBP"),
+                    "age_depth_ensemble_95ci_lower_calBP": age_ensemble.get("age_95ci_lower_calBP"),
+                    "age_depth_ensemble_95ci_upper_calBP": age_ensemble.get("age_95ci_upper_calBP"),
                     "age_units_verified": age_units_verified,
                     "source_file": source["path"],
                     "source_id": source.get("source_id"),
@@ -421,14 +438,15 @@ def build_proxy_records(root: str | Path = ROOT) -> tuple[list[dict[str, Any]], 
         "method": {
             "age_unit": "cal yr BP, present = 1950 CE",
             "standardization": "z-score within each individual core and proxy series",
-            "chronology": "Uses published NOAA age_calBP values as supplied; no age interpolation or uncertainty reconstruction is performed.",
+            "chronology": "TON-1 and TON-2 receive a 4,000-draw monotonic constrained Monte Carlo age-depth ensemble from source-reported U-Th 2-sigma horizon errors; original NOAA ages remain unchanged. Other cores retain their prior chronology handling.",
+            "age_depth_ensemble_assumptions": "Independent Gaussian horizon errors (sigma = reported 2-sigma / 2), monotonic age-with-depth constraint, and piecewise-linear interpolation within dated growth segments; no extrapolation or interpolation across hiatuses.",
             "record_handling": "Each core and proxy variable is retained independently; no spatial weighting, cross-core averaging, or synthetic composite is generated.",
             "climate_conversion": "No conversion to degrees Celsius, millimetres of precipitation, or absolute ecological quantities.",
         },
         "proxy_interpretations": PROXY_METADATA,
         "limitations": [
             "Per-observation age uncertainty is attached only at a unique exact match to a source-reported U-Th dated horizon; bracketed samples retain neighboring dated ages but receive no interpolated age or uncertainty.",
-            "Marginal 2σ horizon widths do not provide cross-depth covariance or a complete age-depth posterior; they are not sufficient by themselves for a chronology Monte Carlo ensemble.",
+            "TON-1/TON-2 ensemble uncertainty is conditional on independent Gaussian marginal U-Th errors; cross-depth analytical covariance and the original authors’ full age-model posterior are unavailable, so this is not a full covariance-aware posterior.",
             "Talisman F11 isotope and Sr/Ca source files have different time grids; no interpolation or cross-file alignment is performed.",
             "The Talisman published drought index is stored separately as a derived PCA product and is not included as an independent raw proxy series.",
             "The 2021 and 2024 Talisman F11 source versions differ at 106 of 1458 matching age points; values are not blended across versions.",
