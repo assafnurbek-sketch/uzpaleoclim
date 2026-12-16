@@ -1,0 +1,49 @@
+name: GHCN-Daily 220-site archive coverage screen
+
+on:
+  pull_request:
+    paths:
+      - "scripts/audit_ghcnd_220_site_inventory.py"
+      - "tests/test_ghcnd_220_site_inventory.py"
+      - "data/uzb_archaeological_sites.json"
+      - ".github/workflows/ghcnd-220-site-inventory.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/audit_ghcnd_220_site_inventory.py"
+      - "data/uzb_archaeological_sites.json"
+      - ".github/workflows/ghcnd-220-site-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory-screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile
+        run: python -m py_compile scripts/audit_ghcnd_220_site_inventory.py
+      - name: Focused tests
+        run: python -m unittest tests.test_ghcnd_220_site_inventory -v
+      - name: Download NOAA inventory and screen all 220 sites
+        run: python scripts/audit_ghcnd_220_site_inventory.py --output-dir "$RUNNER_TEMP/ghcnd-220-site-screen"
+      - name: Upload audit outputs and source manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzpac-ghcnd-220-site-inventory-screen
+          path: |
+            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_coverage.csv
+            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_summary.json
+            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_report.md
+            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_manifest.json
+          if-no-files-found: warn
