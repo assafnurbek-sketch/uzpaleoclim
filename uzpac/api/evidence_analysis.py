@@ -16,7 +16,6 @@ from uzpac.api.calibration_validation import build_calibration_validation_report
 from uzpac.api.result_synthesis import synthesize_data_analysis
 from uzpac.science.regional_proxy_calculation import build_regional_proxy_calculation
 from scripts.build_speleothem_proxy_evidence import build_proxy_records
-from uzpac.science.tonnelnaya_four_directions import build_tonnelnaya_four_directions
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -186,10 +185,8 @@ def build_speleothem_proxy_evidence(
     ))
     all_starts = [item["available_period_ce"]["start"] for item in series]
     all_ends = [item["available_period_ce"]["end"] for item in series]
-    tonnelnaya_directions = build_tonnelnaya_four_directions(selected)
     return {
         "analysis_kind": "DESCRIPTIVE_SPELEOTHEM_PROXY_INVENTORY",
-        "tonnelnaya_four_directions": tonnelnaya_directions,
         "status": "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION",
         "requested_period_ce": (
             {"start": start_ce, "end": end_ce} if start_ce is not None else None
