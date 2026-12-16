@@ -3991,6 +3991,46 @@ function renderSpeleothemProxySummary(data) {
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const num=v=>v==null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString(en?"en-US":"uz-UZ",{maximumFractionDigits:3});
   const coverage=data.archive_coverage_ce_envelope||null,period=data.requested_period_ce?formatCalendarYear(data.requested_period_ce.start)+"–"+formatCalendarYear(data.requested_period_ce.end):tr("barcha nashr qilingan davrlar","all published periods");
+  const framework=data.interpretation_directions||{},directions=Array.isArray(framework.directions)?framework.directions:[];
+  const directionTitles={
+    MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION:tr("Namlik manbai va atmosfera sirkulyatsiyasi","Moisture source and atmospheric circulation"),
+    EFFECTIVE_MOISTURE_CONDITIONS:tr("Samarali namlik sharoitlari","Effective moisture conditions"),
+    HYDROLOGICAL_VARIABILITY:tr("Gidrologik o‘zgaruvchanlik","Hydrological variability"),
+    CLIMATE_EVENTS_AND_CHRONOLOGY:tr("Iqlim hodisalari va xronologiyasi","Climate events and chronology")
+  };
+  const directionDescriptions={
+    MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION:tr("Kalsit δ18O qiymati yog‘in suvi izotop tarkibi, namlik manbai va transport yo‘nalishi hamda yirik atmosfera sirkulyatsiyasi bilan bog‘liq. Mavsumiylik, mahalliy gidrologiya va g‘or ichidagi fraksiyalanish ham hisobga olinadi.","Calcite δ18O reflects precipitation-water isotope composition, moisture source and trajectory, and large-scale atmospheric circulation, with seasonality, local hydrology and cave-fractionation effects."),
+    EFFECTIVE_MOISTURE_CONDITIONS:tr("Kalsit δ13C samarali infiltratsiya, tuproq va o‘simlik mahsuldorligi, tomchilash tezligi, CO2 degazatsiyasi va kalsitning oldindan cho‘kishi (PCP) ta’siridagi mahalliy gidroekologik ko‘rsatkichdir.","Calcite δ13C is a local hydroecological signal influenced by effective infiltration, soil and vegetation productivity, drip rate, CO2 degassing and prior calcite precipitation (PCP)."),
+    HYDROLOGICAL_VARIABILITY:tr("δ13C, Sr/Ca va S/Ca qatorlari birgalikda mavjud bo‘lganda g‘or suvi kimyosi, PCP va gidrologik holat o‘zgarishlarini tekshirish mumkin.","Joint δ13C, Sr/Ca and S/Ca evidence can help assess cave-water chemistry, PCP and hydrological-state variability."),
+    CLIMATE_EVENTS_AND_CHRONOLOGY:tr("Har bir yadro va proksi qatorida keskin og‘ishlar, trendlar va barqaror davrlar aniqlanadi; ularning sanasi va davomiyligi xronologik noaniqlik hamda mustaqil arxivlar bilan tekshiriladi.","Identify candidate excursions, trends and stable intervals in each core/proxy series, then assess whether they are chronologically robust and consistent with independent archives.")
+  };
+  const directionConstraints={
+    MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION:[tr("Bu bevosita mahalliy yog‘in miqdori o‘lchagichi yoki havo termometri emas.","Not a direct local rainfall-amount gauge or air thermometer."),tr("Axsikent yoki Qanqaning bevosita iqlim o‘lchovi emas, mintaqaviy sirkulyatsiya va namlik manbai dalili sifatida talqin qilinadi.","Interpret as regional circulation/moisture-source evidence, not a direct Axsikent or Qanqa climate measurement.")],
+    EFFECTIVE_MOISTURE_CONDITIONS:[tr("Nam-quruq sharoit uchun universal musbat yoki manfiy yo‘nalish oldindan belgilanmaydi.","No universal positive/negative wet-dry sign is assumed."),tr("Bevosita yog‘in miqdori, havo harorati yoki yagona o‘simlik turining ko‘rsatkichi emas.","Not a direct precipitation amount, air temperature or unique vegetation-type measurement.")],
+    HYDROLOGICAL_VARIABILITY:[tr("TON-1/TON-2 iz elementlari qatorlari ushbu proksi mahsulotiga hali kiritilmagan; Sr/Ca yoki S/Ca qiymatlari taxmin qilinmaydi.","TON-1/TON-2 trace-element series are not yet ingested in this proxy product; do not infer missing Sr/Ca or S/Ca values."),tr("δ13C yetishmayotgan iz elementlari qatorlarining o‘rnini bosa olmaydi.","δ13C alone is not a substitute for the missing trace-element series.")],
+    CLIMATE_EVENTS_AND_CHRONOLOGY:[tr("Hodisa sanasi yoki davomiyligini belgilashdan oldin yosh noaniqligi hisobga olinadi.","Propagate reported age uncertainty before assigning event timing or duration."),tr("Hiatus oralig‘ida interpolatsiya yoki sanalangan qatlam chegarasidan tashqariga ekstrapolyatsiya qilinmaydi.","Do not interpolate across hiatuses or extrapolate beyond dated-horizon coverage."),tr("Noaniqligi hisoblanmagan oraliq namunalar pastroq ishonchlilikda belgilanadi.","Bracketed samples without propagated uncertainty must remain explicitly lower-confidence."),tr("Proksi qatoridagi og‘ish avtomatik ravishda nomlangan yoki butun mintaqaga xos iqlim hodisasi hisoblanmaydi.","A proxy excursion is not automatically a named or region-wide climate event.")]
+  };
+  const directionStatus={
+    AVAILABLE_FOR_PROXY_INTERPRETATION:tr("Proksi talqini uchun ma’lumot mavjud","Data available for proxy interpretation"),
+    NO_REGISTERED_PROXY_DATA:tr("Proksi ma’lumoti qayd etilmagan","No registered proxy data"),
+    PARTIAL_TRACE_ELEMENT_DATA_NOT_REGISTERED_FOR_TONNELNAYA:tr("Qisman: Sr/Ca va S/Ca qatorlari hali kiritilmagan","Partial: Sr/Ca and S/Ca series not yet ingested"),
+    CHRONOLOGY_AVAILABLE_WITH_HIATUS_AND_UNCERTAINTY_LIMITS:tr("Xronologiya mavjud; hiatus va noaniqlik cheklovlari bor","Chronology available with hiatus and uncertainty limits")
+  };
+  const directionCards=directions.map(d=>{
+    const title=directionTitles[d.id]||d.title_uz||d.id;
+    const status=directionStatus[d.status]||String(d.status||"NOT_REPORTED").replace(/_/g," ");
+    const countSource=d.observation_counts_by_core||d.observation_counts_by_proxy||{};
+    const counts=Object.entries(countSource).map(([key,value])=>{
+      const detail=value&&typeof value==="object"?Object.entries(value).map(([core,n])=>esc(core)+": "+num(n)).join(", "):num(value);
+      return esc(key)+": "+detail;
+    }).join(" · ");
+    const available=Array.isArray(d.available_proxy_ids)?d.available_proxy_ids:[];
+    const missing=Array.isArray(d.missing_proxy_ids)?d.missing_proxy_ids:[];
+    const proxyText=available.length?tr("Mavjud proksilar: ","Available proxies: ")+available.map(esc).join(", "):"";
+    const missingText=missing.length?tr("Hozircha kiritilmagan: ","Not yet ingested: ")+missing.map(esc).join(", "):"";
+    const constraints=(directionConstraints[d.id]||d.constraints||[]).map(x=>"<li>"+esc(x)+"</li>").join("");
+    return '<div class="scientific-note" style="border:1px solid #d8e0e7;border-radius:8px;padding:10px;margin:8px 0"><strong>'+esc(title)+'</strong><div style="font-size:11px;color:#64748b;margin:4px 0">'+esc(status)+'</div><p>'+esc(directionDescriptions[d.id]||d.interpretation||"")+'</p>'+(counts?'<p style="font-size:11px">'+tr("Kuzatuvlar: ","Observations: ")+counts+'</p>':"")+(proxyText?'<p style="font-size:11px">'+proxyText+'</p>':"")+(missingText?'<p style="font-size:11px">'+missingText+'</p>':"")+(constraints?'<ul>'+constraints+'</ul>':"")+'</div>';
+  }).join("");
   const grouped=new Map();
   records.forEach(r=>{const k=[r.site_id,r.core_id,r.proxy_id].join("|"),v=Number(r.measurement_value),y=Number(r.year_astronomical??r.year_CE);if(!Number.isFinite(v)||!Number.isFinite(y))return;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push({v,y,unit:r.measurement_unit});});
   const charts=Array.from(grouped.entries()).sort((a,b)=>b[1].length-a[1].length).slice(0,6).map(([key,pts])=>{
@@ -4004,6 +4044,8 @@ function renderSpeleothemProxySummary(data) {
   const rows=series.map(x=>'<tr><td>'+esc(x.site_id)+'</td><td>'+esc(x.core_id)+'</td><td>'+esc(x.proxy_id)+'</td><td>'+num(x.selected_observations)+' / '+num(x.available_observations)+'</td><td>'+esc(formatCalendarYear(x.available_period_ce.start)+"–"+formatCalendarYear(x.available_period_ce.end))+'</td><td>'+(x.selected_period_ce?esc(formatCalendarYear(x.selected_period_ce.start)+"–"+formatCalendarYear(x.selected_period_ce.end)):"—")+'</td><td>'+(x.mean_value==null?"—":num(x.mean_value)+" "+esc(x.measurement_unit))+'</td><td>'+num(x.population_sd)+'</td><td>'+(x.minimum_value==null?"—":num(x.minimum_value)+" … "+num(x.maximum_value))+'</td></tr>').join("");
   target.innerHTML='<p><strong>'+tr("Tanlangan davr: ","Selected period: ")+'</strong>'+esc(period)+' · <strong>'+tr("Qaydlar: ","Observations: ")+'</strong>'+num(data.requested_period_observations)+' / '+num(data.total_source_observations)+' · <strong>'+tr("Mustaqil qatorlar: ","Independent series: ")+'</strong>'+num(data.total_core_isotope_series)+'</p>'+
     '<p><strong>'+tr("Arxiv qamrovi: ","Archive coverage: ")+'</strong>'+(coverage?formatCalendarYear(coverage.start)+"–"+formatCalendarYear(coverage.end):"—")+' ('+tr("umumiy tashqi chegara; uzluksiz qamrov emas","union envelope, not continuous coverage")+'). '+tr("Kalibrlangan transfer modellari: ","Calibrated transfer models: ")+'<strong>'+num(data.scientifically_calibrated_transfer_functions)+'</strong>.</p>'+
+    '<h4>'+tr("Ilmiy talqin yo‘nalishlari","Scientific interpretation directions")+'</h4>'+(directionCards||'<p class="scientific-note">'+tr("Talqin yo‘nalishlari metama’lumoti mavjud emas.","Interpretation-direction metadata is unavailable.")+'</p>')+
+    '<p class="scientific-note">'+tr("TON-1/TON-2 — mintaqaviy paleoiqlim dalillari; ular Axsikent yoki Qanqaning bevosita o‘lchovi emas. Harorat (°C) va yog‘in (mm) transferlari kalibrlash hamda mustaqil validatsiyagacha o‘chirilgan.","TON-1/TON-2 are regional paleoclimate evidence, not direct measurements at Axsikent or Qanqa. Temperature (°C) and precipitation (mm) transfers remain disabled pending calibration and independent validation.")+'</p>'+
     '<h4>'+tr("Kuzatuv qatorlari grafiklari va gistogrammalar","Observed-series charts and histograms")+'</h4>'+(charts||'<p class="scientific-note">'+tr("Grafik uchun sanasi va sonli qiymati bor qayd topilmadi; qiymatlar taxmin qilinmadi.","No dated numeric observations are available to plot; no values were inferred.")+'</p>')+
     '<h4>'+tr("Proksi qatorlari statistik jadvali","Proxy-series statistics table")+'</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th>'+tr("G‘or","Site")+'</th><th>'+tr("Yadro","Core")+'</th><th>'+tr("Proksi","Proxy")+'</th><th>'+tr("Tanlangan / jami","Selected / total")+'</th><th>'+tr("Mavjud davr","Available period")+'</th><th>'+tr("Tanlangan davr","Selected period")+'</th><th>'+tr("O‘rtacha","Mean")+'</th><th>SD</th><th>Min–max</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<p style="color:#64748b;margin-top:8px">'+tr("Har bir yadro–proksi qatori alohida hisoblangan. O‘lchovlar harorat yoki yog‘in bahosi emas; grafiklar faqat manba kuzatuvlaridan tuzilgan.","Each core–proxy series is summarized independently. These measurements are not temperature or precipitation estimates; plots use source observations only.")+'</p>';

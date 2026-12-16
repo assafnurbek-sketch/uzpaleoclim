@@ -101,6 +101,117 @@ def _classify_regional_evidence_period(
     return matched, outside, unresolved
 
 
+def _build_tonnelnaya_interpretation_directions(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Describe the four supported interpretation directions for TON-1/TON-2.
+
+    This is a readiness/interpretation contract, not an event detector or a
+    calibrated transfer function. Missing proxy families remain explicitly missing.
+    """
+    ton_records = [
+        row for row in records
+        if row.get("site_id") == "TONNELNAYA"
+        and row.get("core_id") in {"TON-1", "TON-2"}
+    ]
+    proxy_counts: dict[str, dict[str, int]] = {}
+    chronology_counts: dict[str, dict[str, int]] = {}
+    for row in ton_records:
+        core_id = str(row["core_id"])
+        proxy_id = str(row["proxy_id"])
+        proxy_counts.setdefault(proxy_id, {})
+        proxy_counts[proxy_id][core_id] = proxy_counts[proxy_id].get(core_id, 0) + 1
+        chronology_status = str(row.get("age_uncertainty_status") or "NOT_REPORTED")
+        chronology_counts.setdefault(chronology_status, {})
+        chronology_counts[chronology_status][core_id] = chronology_counts[chronology_status].get(core_id, 0) + 1
+
+    available = sorted(proxy_counts)
+    chronology_summary = {
+        status: {
+            "total": sum(per_core.values()),
+            "by_core": dict(sorted(per_core.items())),
+        }
+        for status, per_core in sorted(chronology_counts.items())
+    }
+    return {
+        "source_id": "TONNELNAYA_TON1_TON2",
+        "evidence_label": "REGIONAL_PALEOCLIMATE_EVIDENCE",
+        "status": "INTERPRETATION_FRAMEWORK_AVAILABLE_WITH_DATA_LIMITS",
+        "quantitative_temperature_c": "DISABLED_PENDING_ARCHIVE_SPECIFIC_CALIBRATION_AND_INDEPENDENT_VALIDATION",
+        "quantitative_precipitation_mm": "DISABLED_PENDING_ARCHIVE_SPECIFIC_CALIBRATION_AND_INDEPENDENT_VALIDATION",
+        "directions": [
+            {
+                "id": "MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION",
+                "title_uz": "Namlik manbai va atmosfera sirkulyatsiyasi",
+                "status": "AVAILABLE_FOR_PROXY_INTERPRETATION" if proxy_counts.get("SPELEOTHEM_DELTA18O") else "NO_REGISTERED_PROXY_DATA",
+                "proxy_ids": ["SPELEOTHEM_DELTA18O"],
+                "observation_counts_by_core": proxy_counts.get("SPELEOTHEM_DELTA18O", {}),
+                "interpretation": "Calcite δ18O reflects precipitation-water isotope composition, moisture source and trajectory, and large-scale atmospheric circulation, with seasonality, local hydrology and cave-fractionation effects.",
+                "constraints": [
+                    "Not a direct local rainfall-amount gauge or air thermometer.",
+                    "Interpret as regional circulation/moisture-source evidence, not a direct Axsikent or Qanqa climate measurement.",
+                ],
+            },
+            {
+                "id": "EFFECTIVE_MOISTURE_CONDITIONS",
+                "title_uz": "Samarali namlik sharoitlari",
+                "status": "AVAILABLE_FOR_PROXY_INTERPRETATION" if proxy_counts.get("SPELEOTHEM_DELTA13C") else "NO_REGISTERED_PROXY_DATA",
+                "proxy_ids": ["SPELEOTHEM_DELTA13C"],
+                "observation_counts_by_core": proxy_counts.get("SPELEOTHEM_DELTA13C", {}),
+                "interpretation": "Calcite δ13C is a local hydroecological signal influenced by effective infiltration, soil and vegetation productivity, drip rate, CO2 degassing and prior calcite precipitation (PCP).",
+                "constraints": [
+                    "No universal positive/negative wet-dry sign is assumed.",
+                    "Not a direct precipitation amount, air temperature or unique vegetation-type measurement.",
+                ],
+            },
+            {
+                "id": "HYDROLOGICAL_VARIABILITY",
+                "title_uz": "Gidrologik o‘zgaruvchanlik",
+                "status": (
+                    "READY_FOR_MULTIPROXY_INTERPRETATION"
+                    if all(proxy_id in proxy_counts for proxy_id in ("SPELEOTHEM_DELTA13C", "SPELEOTHEM_SR_CA", "SPELEOTHEM_S_CA"))
+                    else "PARTIAL_TRACE_ELEMENT_DATA_NOT_REGISTERED_FOR_TONNELNAYA"
+                ),
+                "required_proxy_ids": ["SPELEOTHEM_DELTA13C", "SPELEOTHEM_SR_CA", "SPELEOTHEM_S_CA"],
+                "available_proxy_ids": [
+                    proxy_id for proxy_id in ("SPELEOTHEM_DELTA13C", "SPELEOTHEM_SR_CA", "SPELEOTHEM_S_CA")
+                    if proxy_id in proxy_counts
+                ],
+                "missing_proxy_ids": [
+                    proxy_id for proxy_id in ("SPELEOTHEM_DELTA13C", "SPELEOTHEM_SR_CA", "SPELEOTHEM_S_CA")
+                    if proxy_id not in proxy_counts
+                ],
+                "observation_counts_by_proxy": {
+                    proxy_id: proxy_counts[proxy_id]
+                    for proxy_id in ("SPELEOTHEM_DELTA13C", "SPELEOTHEM_SR_CA", "SPELEOTHEM_S_CA")
+                    if proxy_id in proxy_counts
+                },
+                "interpretation": "Joint δ13C, Sr/Ca and S/Ca evidence can help assess cave-water chemistry, PCP and hydrological-state variability.",
+                "constraints": [
+                    "TON-1/TON-2 trace-element series are not yet ingested in this proxy product; do not infer missing Sr/Ca or S/Ca values.",
+                    "δ13C alone is not a substitute for the missing trace-element series.",
+                ],
+            },
+            {
+                "id": "CLIMATE_EVENTS_AND_CHRONOLOGY",
+                "title_uz": "Iqlim hodisalari va xronologiyasi",
+                "status": "CHRONOLOGY_AVAILABLE_WITH_HIATUS_AND_UNCERTAINTY_LIMITS",
+                "proxy_ids": available,
+                "chronology_status_counts": chronology_summary,
+                "interpretation": "Identify candidate excursions, trends and stable intervals in each core/proxy series, then assess whether they are chronologically robust and consistent with independent archives.",
+                "constraints": [
+                    "Propagate reported age uncertainty before assigning event timing or duration.",
+                    "Do not interpolate across hiatuses or extrapolate beyond dated-horizon coverage.",
+                    "Bracketed samples without propagated uncertainty must remain explicitly lower-confidence.",
+                    "A proxy excursion is not automatically a named or region-wide climate event.",
+                ],
+            },
+        ],
+        "available_proxy_ids": available,
+        "observation_counts_by_proxy_and_core": proxy_counts,
+        "chronology_status_counts": chronology_summary,
+        "analysis_scope": "REGIONAL_ARCHIVE_EVIDENCE_NOT_SITE_SPECIFIC_CLIMATE_RECONSTRUCTION",
+    }
+
+
 def build_speleothem_proxy_evidence(
     start_ce: int | None = None,
     end_ce: int | None = None,
@@ -222,6 +333,7 @@ def build_speleothem_proxy_evidence(
         "series": series,
         "records": selected,
         "manifest": manifest,
+        "interpretation_directions": _build_tonnelnaya_interpretation_directions(records),
         "interpretation_note": (
             "δ18O is precipitation-isotope/moisture-source and circulation evidence; "
             "δ13C is local hydroecological evidence; Sr/Ca is a trace-element ratio "
