@@ -36,6 +36,20 @@
       "source_entry_number": "320"
     },
     {
+      "site_id": 4,
+      "site_name_in_uzpac": "Afrosiyob (Samarqand)",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Afrosiyob qalʼasi",
+      "period_text": "Mil.avv. VII — XIII asrlar",
+      "address": "Samarqand shahar atrofida “Imom Vose” MFY “Kircha” MFY, Shohi-Zinda ko‘chasilari, hamda Siyob va obi-Mashxad ariqlari oralarida (Toshkent ko‘chasi)",
+      "district": "Samarqand shahri",
+      "region": "Samarqand viloyati",
+      "property_rights": "Davlat mulki. “Samarqand” davlat muzey-qo‘riqxonasi operativ boshqaruv huquqi asosida",
+      "property_rights_status": "Ownership wording continues across pages 397–398; continuation “huquqi asosida” is aligned with entry 1.",
+      "source_page": 397,
+      "source_entry_number": "1"
+    },
+    {
       "site_id": 5,
       "site_name_in_uzpac": "Poykent (Buxoro vohasi)",
       "match_status": "confirmed_name_and_context",
