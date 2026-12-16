@@ -33,10 +33,10 @@ class SpeleothemAgeDepthEnsembleTests(unittest.TestCase):
 
     def test_does_not_interpolate_across_hiatus_or_at_boundary(self):
         result = build_age_depth_ensemble(
-            self.horizons, [5.0, 10.0, 15.0], [10.0], draws=100, seed=8
+            self.horizons, [5.0, 12.0, 15.0], [12.0], draws=100, seed=8
         )
         self.assertEqual(result[5.0]["status"], "ENSEMBLE_ESTIMATED")
-        self.assertEqual(result[10.0]["status"], "AT_HIATUS_BOUNDARY")
+        self.assertEqual(result[12.0]["status"], "AT_HIATUS_BOUNDARY")
         self.assertEqual(result[15.0]["status"], "OUTSIDE_DATED_RANGE_OR_HIATUS_GAP")
 
     def test_does_not_extrapolate_outside_dated_horizons(self):
