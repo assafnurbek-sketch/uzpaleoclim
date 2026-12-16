@@ -34,7 +34,7 @@ class ScientificReportingUIContracts(unittest.TestCase):
 
     def test_tonnelnaya_proxy_panel_renders_four_interpretation_directions(self):
         start = APP_SOURCE.index("function renderSpeleothemProxySummary(")
-        end = APP_SOURCE.index("\\nasync function analyzeSpeleothemProxyEvidence(", start)
+        end = APP_SOURCE.index("\nasync function analyzeSpeleothemProxyEvidence(", start)
         renderer = APP_SOURCE[start:end]
         for direction in (
             "MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION",
