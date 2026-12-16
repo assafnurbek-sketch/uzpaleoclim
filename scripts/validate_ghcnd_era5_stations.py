@@ -241,6 +241,7 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 def read_era5(path: Path, start: date, end: date) -> tuple[dict[str, dict[str, dict[str, float]]], dict[str, Any]]:
     by_site: dict[str, dict[str, dict[str, float]]] = defaultdict(dict)
     elevations: dict[str, set[float]] = defaultdict(set)
+    coordinates: dict[str, set[tuple[float, float]]] = defaultdict(set)
     with path.open("r", newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         required = {
@@ -269,6 +270,7 @@ def read_era5(path: Path, start: date, end: date) -> tuple[dict[str, dict[str, d
             by_site[site_id][day.isoformat()] = record
             if row.get("site_elevation_m_api_dem"):
                 elevations[site_id].add(float(row["site_elevation_m_api_dem"]))
+            coordinates[site_id].add((float(row["requested_latitude"]), float(row["requested_longitude"])))
     for site_id in ("AXSIKENT", "QANQA"):
         if not by_site.get(site_id):
             raise RuntimeError(f"ERA5 CSV has no rows for required site {site_id}")
@@ -278,6 +280,10 @@ def read_era5(path: Path, start: date, end: date) -> tuple[dict[str, dict[str, d
         "site_row_counts": {key: len(value) for key, value in by_site.items()},
         "site_dem_elevation_m": {
             key: next(iter(value)) if value else None for key, value in elevations.items()
+        },
+        "site_coordinates": {
+            key: {"latitude": next(iter(value))[0], "longitude": next(iter(value))[1]}
+            for key, value in coordinates.items() if value
         },
     }
 
@@ -371,9 +377,18 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
         }
         site_lat = next(iter(site_rows.values()))
         # Site coordinates are constant in the source file; read them separately below.
-        station_distance = None
+        site_coordinates = era5_audit["site_coordinates"][site_id]
+        station_distance = haversine_km(
+            site_coordinates["latitude"], site_coordinates["longitude"],
+            metadata["latitude"], metadata["longitude"],
+        )
+        site_elevation = era5_audit["site_dem_elevation_m"].get(site_id)
+        elevation_difference = (
+            metadata["elevation_m"] - site_elevation
+            if metadata["elevation_m"] is not None and site_elevation is not None else None
+        )
 
-        for element, era5_column in zip(ELEMENTS, ERA5_COLUMNS[site_id]):
+        for element in ELEMENTS:
             valid_pairs: list[tuple[float, float]] = []
             station_dates = station_days_by_element[element]
             for day in sorted(site_days & station_dates):
@@ -453,6 +468,8 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
             "name": config["name"],
             "target_site": site_id,
             "station_metadata": metadata,
+            "distance_to_target_site_km": round(station_distance, 3),
+            "station_minus_era5_dem_elevation_m": elevation_difference,
             "download_status": "DOWNLOADED" if station_id not in download_errors else "FAILED",
             "download_error": download_errors.get(station_id),
             "observation_audit": audit,
