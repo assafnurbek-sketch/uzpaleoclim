@@ -126,9 +126,9 @@ def parse_station_csv(
     accepted: list[dict[str, Any]] = []
     counters: Counter[str] = Counter()
     seen: Counter[tuple[str, str]] = Counter()
-    obs_time_counts: Counter[str] = Counter()
-    invalid_obs_times = 0
-    missing_obs_times = 0
+    obs_time_counts: dict[str, Counter[str]] = defaultdict(Counter)
+    invalid_obs_times: Counter[str] = Counter()
+    missing_obs_times: Counter[str] = Counter()
 
     for row in csv.reader(io.StringIO(text)):
         if not row or all(not item.strip() for item in row):
@@ -172,11 +172,11 @@ def parse_station_csv(
 
         obs_time_value, obs_time_valid = parse_obs_time(obs_time)
         if obs_time_value is None:
-            missing_obs_times += 1
+            missing_obs_times[element] += 1
         elif not obs_time_valid:
-            invalid_obs_times += 1
+            invalid_obs_times[element] += 1
         else:
-            obs_time_counts[obs_time_value] += 1
+            obs_time_counts[element][obs_time_value] += 1
 
         if m_flag in EXCLUDED_MEASUREMENT_FLAGS:
             counters[f"{element}_measurement_{m_flag}_excluded"] += 1
@@ -216,9 +216,12 @@ def parse_station_csv(
     counters["unique_obs_times"] = len(obs_time_counts)
     audit = {
         "counters": dict(counters),
-        "obs_time_counts": dict(sorted(obs_time_counts.items())),
-        "obs_time_missing_rows": missing_obs_times,
-        "obs_time_invalid_rows": invalid_obs_times,
+        "obs_time_counts_by_element": {
+            element: dict(sorted(counts.items()))
+            for element, counts in obs_time_counts.items()
+        },
+        "obs_time_missing_by_element": dict(missing_obs_times),
+        "obs_time_invalid_by_element": dict(invalid_obs_times),
         "obs_time_interpretation": "local station time HHMM, as reported by NOAA",
         "date_alignment_policy": (
             "Retain the NOAA date label and OBS_TIME; no automatic UTC conversion or "
@@ -276,6 +279,8 @@ def read_era5(path: Path, start: date, end: date) -> tuple[dict[str, dict[str, d
             raise RuntimeError(f"ERA5 CSV has no rows for required site {site_id}")
         if len(elevations[site_id]) > 1:
             raise RuntimeError(f"ERA5 DEM elevation changes within {site_id} series")
+        if len(coordinates[site_id]) != 1:
+            raise RuntimeError(f"ERA5 requested coordinates change within {site_id} series")
     return by_site, {
         "site_row_counts": {key: len(value) for key, value in by_site.items()},
         "site_dem_elevation_m": {
@@ -360,9 +365,9 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
             observations = {}
             audit = {
                 "counters": {},
-                "obs_time_counts": {},
-                "obs_time_missing_rows": 0,
-                "obs_time_invalid_rows": 0,
+                "obs_time_counts_by_element": {},
+                "obs_time_missing_by_element": {},
+                "obs_time_invalid_by_element": {},
                 "obs_time_interpretation": "not available",
                 "date_alignment_policy": "not available because station file was not acquired",
             }
@@ -375,8 +380,6 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
             element: {day for day, obs_element in observations if obs_element == element}
             for element in ELEMENTS
         }
-        site_lat = next(iter(site_rows.values()))
-        # Site coordinates are constant in the source file; read them separately below.
         site_coordinates = era5_audit["site_coordinates"][site_id]
         station_distance = haversine_km(
             site_coordinates["latitude"], site_coordinates["longitude"],
@@ -413,7 +416,7 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
                     "obs_time_local_hhmm": station_record["obs_time"],
                 })
             metrics = calculate_metrics(valid_pairs)
-            denominator = len(site_days)
+            denominator = sum(1 for day in site_days if math.isfinite(site_rows[day][element]))
             coverage_pct = (metrics["n"] / denominator * 100.0) if denominator else None
             metric_row = {
                 "station_id": station_id,
@@ -422,7 +425,9 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
                 "element": element,
                 "unit": "degC" if element in {"TMAX", "TMIN"} else "mm",
                 "n_pairs": metrics["n"],
-                "era5_days_in_period": denominator,
+                "era5_days_with_value": denominator,
+                "distance_to_target_site_km": round(station_distance, 3),
+                "station_minus_era5_dem_elevation_m": elevation_difference,
                 "coverage_pct_of_era5_days": coverage_pct,
                 "bias_era5_minus_station": metrics["bias"],
                 "mae": metrics["mae"],
@@ -436,7 +441,9 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
                 "station_name": config["name"],
                 "target_site": site_id,
                 "element": element,
-                "era5_days_in_period": denominator,
+                "era5_days_with_value": denominator,
+                "distance_to_target_site_km": round(station_distance, 3),
+                "station_minus_era5_dem_elevation_m": elevation_difference,
                 "station_valid_days_in_period": len(station_dates),
                 "matched_valid_pairs": metrics["n"],
                 "coverage_pct_of_era5_days": coverage_pct,
@@ -457,9 +464,11 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
                 "station_id": station_id,
                 "station_name": config["name"],
                 "element": element,
-                "obs_time_counts_json": json.dumps(audit["obs_time_counts"], sort_keys=True),
-                "obs_time_missing_rows": audit["obs_time_missing_rows"],
-                "obs_time_invalid_rows": audit["obs_time_invalid_rows"],
+                "obs_time_counts_json": json.dumps(
+                    audit["obs_time_counts_by_element"].get(element, {}), sort_keys=True
+                ),
+                "obs_time_missing_rows": audit["obs_time_missing_by_element"].get(element, 0),
+                "obs_time_invalid_rows": audit["obs_time_invalid_by_element"].get(element, 0),
                 "obs_time_interpretation": audit["obs_time_interpretation"],
                 "date_alignment_policy": audit["date_alignment_policy"],
             })
@@ -481,12 +490,15 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
     obs_path = output_dir / "station_obs_time_audit.csv"
     write_csv(metrics_path, all_metrics, [
         "station_id", "station_name", "target_site", "element", "unit", "n_pairs",
-        "era5_days_in_period", "coverage_pct_of_era5_days", "bias_era5_minus_station",
+        "era5_days_with_value", "distance_to_target_site_km",
+        "station_minus_era5_dem_elevation_m", "coverage_pct_of_era5_days", "bias_era5_minus_station",
         "mae", "rmse", "pearson_r",
     ])
     write_csv(coverage_path, coverage_rows, [
         "station_id", "station_name", "target_site", "element", "era5_days_in_period",
-        "station_valid_days_in_period", "matched_valid_pairs", "coverage_pct_of_era5_days",
+        "era5_days_with_value", "distance_to_target_site_km",
+        "station_minus_era5_dem_elevation_m", "station_valid_days_in_period",
+        "matched_valid_pairs", "coverage_pct_of_era5_days",
         "q_flag_rejected", "missing_or_minus9999", "trace_precip_days",
         "multi_day_accumulations_excluded", "other_measurement_flag_exclusions",
         "duplicate_date_element_keys_excluded",
