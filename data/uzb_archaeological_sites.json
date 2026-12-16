@@ -4914,11 +4914,29 @@
       "reference": "Shishkin, V.A. Varakhsha. Moscow: Izdatelystvo Akademii Nauk, 1963, 250 pp. English abstract by Shamsiddin Kamoliddin, published in Cities as Built and Lived Environments: Scholarship from Muslim Contexts, 1875 to 2011 (Edinburgh University Press, 2014).",
       "url": "https://www.archnet.org/publications/12682",
       "citation_status": "verified",
-      "notes": "The Archnet abstract identifies Varakhsha as an urban settlement in the Bukhara oasis and describes the 1963 archaeological monograph. Site name and submitted UNESCO Tentative List coordinates are consistent with this record; the UNESCO list is a State Party submission, not independent endorsement."
+      "notes": "The Archnet abstract identifies Varakhsha as an urban settlement in the Bukhara oasis and describes the 1963 archaeological monograph. Site name and submitted UNESCO Tentative List coordinates are consistent with this record; the UNESCO list is a State Party submission, not independent endorsement.",
+      "corroborating_sources": [
+        {
+          "type": "institutional_research_project",
+          "publisher": "Smithsonian Institution, National Museum of Asian Art",
+          "title": "The (Re)discovery of the Sogdians — Varakhsha",
+          "url": "https://sogdians.si.edu/the-rediscovery-of-the-sogdians/",
+          "citation_status": "verified",
+          "notes": "Identifies the palace at Varakhsha as one of the significant Sogdian finds in the Bukhara oasis and describes its relationship with Bukhara."
+        },
+        {
+          "type": "institutional_research_project",
+          "publisher": "Smithsonian Institution, National Museum of Asian Art",
+          "title": "The Sogdians at Home — Varakhsha",
+          "url": "https://sogdians.si.edu/the-sogdians-at-home/",
+          "citation_status": "verified",
+          "notes": "Describes Varakhsha as the fortified country palace of the rulers of the Bukhara city-state and a contact zone of the Bukhara oasis."
+        }
+      ]
     },
     "classification_note": {
-      "uz": "Archnetdagi Shishkin monografiyasi annotatsiyasi Varaxshani Buxoro vohasidagi shahar manzilgohi deb aniq ko‘rsatadi. Arxeologik manba: Shishkin, 1963.",
-      "en": "The Archnet abstract of Shishkin's archaeological monograph explicitly identifies Varakhsha as an urban settlement in the Bukhara Oasis."
+      "uz": "Shishkinning 1963-yilgi Varaxsha monografiyasi annotatsiyasi hamda Smithsonian Institutionning The Sogdians loyihasi Varaxshani Buxoro vohasi bilan bog‘laydi. Tasnif manba bilan tasdiqlangan; xronologiya alohida tekshiruv holatida qoladi.",
+      "en": "Shishkin’s 1963 Varakhsha monograph abstract and the Smithsonian Institution’s The Sogdians project identify Varakhsha with the Bukhara oasis. Geographic classification is source-supported; chronology remains separately under review."
     },
     "occupation_chronology": {
       "status": "needs_review",
@@ -4942,10 +4960,6 @@
           }
         }
       ]
-    },
-    "classification_note": {
-      "uz": "Hududiy mansublik hali birlamchi yoki ilmiy manba bilan tasdiqlanmagan. Asl nom va koordinatalar saqlangan; keyingi identifikatsiya uchun tekshiruv talab etiladi.",
-      "en": "Regional attribution has not yet been confirmed by a primary or scholarly source. Original name and coordinates are preserved; further identification is required."
     }
   },
   {
