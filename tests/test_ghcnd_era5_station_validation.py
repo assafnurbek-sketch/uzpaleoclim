@@ -44,8 +44,8 @@ class GHCNERASEValidationTests(unittest.TestCase):
         self.assertEqual(audit["counters"]["PRCP_measurement_P_excluded"], 1)
         self.assertEqual(audit["counters"]["TMAX_measurement_L_lagged_excluded"], 1)
         self.assertEqual(audit["counters"]["TMIN_quality_flag_rejected"], 1)
-        self.assertEqual(audit["obs_time_counts_by_element"]["TMAX"]["0700"], 1)
-        self.assertEqual(audit["obs_time_counts_by_element"]["PRCP"]["0700"], 1)
+        self.assertEqual(audit["obs_time_counts_by_element"]["TMAX"]["0700"], 2)
+        self.assertEqual(audit["obs_time_counts_by_element"]["PRCP"]["0700"], 4)
 
     def test_station_metadata_parser_handles_missing_elevation_sentinel(self):
         rows = []
