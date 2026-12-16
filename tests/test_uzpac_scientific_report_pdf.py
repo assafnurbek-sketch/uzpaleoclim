@@ -8,6 +8,7 @@ from scripts.build_uzpac_scientific_report_pdf import (
     _pdf_safe_text,
     build_pdf,
     build_release_gate,
+    MARGINAL_INTERVAL_SHARE_LABEL,
 )
 
 
@@ -133,6 +134,13 @@ class ScientificReportPdfTests(unittest.TestCase):
             self.assertTrue(output.read_bytes().startswith(b"%PDF"))
             self.assertGreater(output.stat().st_size, 1000)
             self.assertEqual(gate["chronology_reconciliation"]["raw_source_proxy_links"], 269)
+
+    def test_chronology_metric_is_labelled_as_data_availability_not_interval_coverage(self) -> None:
+        self.assertEqual(
+            MARGINAL_INTERVAL_SHARE_LABEL,
+            "Observations with source-reported marginal 2-sigma interval (% of total)",
+        )
+        self.assertNotIn("coverage", MARGINAL_INTERVAL_SHARE_LABEL.lower())
 
     def test_pdf_text_transliterates_scientific_symbols_without_changing_meaning(self) -> None:
         self.assertEqual(
