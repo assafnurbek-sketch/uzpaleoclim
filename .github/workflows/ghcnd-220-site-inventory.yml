@@ -1,15 +1,6 @@
 name: GHCN-Daily 220-site archive coverage and ERA5 batch validation
 
 on:
-  pull_request:
-    paths:
-      - "scripts/audit_ghcnd_220_site_inventory.py"
-      - "tests/test_ghcnd_220_site_inventory.py"
-      - "scripts/validate_ghcnd_era5_220_sites.py"
-      - "tests/test_ghcnd_era5_220_sites.py"
-      - "data/uzb_archaeological_sites.json"
-      - "docs/ghcnd_220_site_batch_validation.md"
-      - ".github/workflows/ghcnd-220-site-inventory.yml"
   push:
     branches:
       - main
@@ -24,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ghcnd-220-site-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
+  group: ghcnd-220-site-validation-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
