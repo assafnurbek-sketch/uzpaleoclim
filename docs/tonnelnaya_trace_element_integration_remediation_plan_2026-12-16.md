@@ -1,6 +1,8 @@
 # Tonnel'naya TON-1 / TON-2 trace-element integration remediation plan
 
 Date: 2026-12-16
+
+**Correction (2026-12-17):** see [the verified raw-file audit](tonnelnaya_trace_audit_2026-12-17.md). TON-1's 1.5 mm age matches the U–Th date (8171 BP); the earlier 202-year discrepancy was a misread of the 0 mm row. Raw elements have been acquired and audited; this older preparation plan is historical, not the current source QA status.
 Status: preparation only; no source observations copied, no proxy product rebuilt, no application code changed.
 
 ## Objective
