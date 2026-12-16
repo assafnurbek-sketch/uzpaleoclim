@@ -57,11 +57,11 @@ class GHCNERASEValidationTests(unittest.TestCase):
         self.assertEqual(audit["counters"]["duplicate_date_element_keys_excluded"], 1)
 
     def test_metrics_use_era5_minus_station_sign(self):
-        metrics = validator.calculate_metrics([(12.0, 10.0), (8.0, 10.0)])
+        metrics = validator.calculate_metrics([(12.0, 8.0), (8.0, 12.0)])
         self.assertEqual(metrics["n"], 2)
         self.assertEqual(metrics["bias"], 0.0)
-        self.assertEqual(metrics["mae"], 2.0)
-        self.assertEqual(metrics["rmse"], 2.0)
+        self.assertEqual(metrics["mae"], 4.0)
+        self.assertEqual(metrics["rmse"], 4.0)
         self.assertEqual(metrics["pearson_r"], -1.0)
 
     def test_metrics_return_null_correlation_for_constant_series(self):
