@@ -209,7 +209,7 @@ def parse_station_csv(
         values[key] = item
 
     counters["accepted_values"] = len(values)
-    counters["unique_obs_times"] = len(obs_time_counts)
+    counters["unique_obs_times"] = sum(len(counts) for counts in obs_time_counts.values())
     audit = {
         "counters": dict(counters),
         "obs_time_counts_by_element": {
