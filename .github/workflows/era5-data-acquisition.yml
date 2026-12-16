@@ -8,6 +8,11 @@ on:
       - "scripts/fetch_era5_daily_sites.py"
       - "uzpac/science/fao56.py"
       - ".github/workflows/era5-data-acquisition.yml"
+  pull_request:
+    paths:
+      - "scripts/fetch_era5_daily_sites.py"
+      - "uzpac/science/fao56.py"
+      - ".github/workflows/era5-data-acquisition.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +25,7 @@ concurrency:
 jobs:
   fetch-era5-daily-sites:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
