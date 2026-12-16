@@ -8,6 +8,11 @@ on:
       - "scripts/fetch_era5_daily_sites.py"
       - "uzpac/science/fao56.py"
       - ".github/workflows/era5-data-acquisition.yml"
+  pull_request:
+    paths:
+      - "scripts/fetch_era5_daily_sites.py"
+      - "uzpac/science/fao56.py"
+      - ".github/workflows/era5-data-acquisition.yml"
   workflow_dispatch:
 
 permissions:
