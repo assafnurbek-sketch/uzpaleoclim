@@ -658,7 +658,9 @@
         "219 of 225 tracked CSV files are header-only and contain no observations",
         "The remaining 6 CSV files have no matching provenance sidecar in the audited repository snapshot",
         "Legacy CSV without matching .provenance.json and matching SHA-256 is not accepted for scientific calculation or ML training"
-      ]
+      ],
+      "domain": "gridded_modern_climate_annual_summary",
+      "domain_classification_status": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED"
     },
     {
       "dataset_id": "UZPAC-SEASONAL-BASELINE",
@@ -669,7 +671,9 @@
         "17 tracked seasonal summary JSON files have no matching provenance sidecar",
         "Legacy summary cache is not accepted for scientific calculation",
         "Rebuilt baseline inherits the provenance of daily ERA5-Land input; temporal cadence must be daily"
-      ]
+      ],
+      "domain": "gridded_modern_climate_seasonal_baseline",
+      "domain_classification_status": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED"
     },
     {
       "dataset_id": "UZPAC-HYDROLOGY",
@@ -688,7 +692,9 @@
       "audit_manifest_path": "data/external_sources/glofas_archive_audit_manifest.json",
       "source_documentation_url": "https://open-meteo.com/en/docs/flood-api",
       "api_endpoint_candidate": "https://flood-api.open-meteo.com/v1/flood",
-      "provenance_audit_status": "PARTIALLY_AUDITED_NOT_ACCEPTED"
+      "provenance_audit_status": "PARTIALLY_AUDITED_NOT_ACCEPTED",
+      "domain": "modelled_river_discharge",
+      "domain_classification_status": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED"
     },
     {
       "dataset_id": "UZPAC-SOIL",
@@ -708,7 +714,9 @@
         "elevation_heuristic": "SEPARATE_CONTEXT_ONLY",
         "ancient_soil_inference": "BLOCKED",
         "bonitet_score": "BLOCKED_PENDING_LOCAL_CALIBRATION"
-      }
+      },
+      "domain": "modelled_soil_properties",
+      "domain_classification_status": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED"
     },
     {
       "dataset_id": "UZPAC-ANOMALIES-220",
@@ -717,7 +725,9 @@
       "status": "invalid_or_stale_pending_regeneration",
       "known_issues": [
         "previous audit found zero ML records and empty Stage1-Stage3 outputs"
-      ]
+      ],
+      "domain": "site_climate_anomaly_detection",
+      "domain_classification_status": "DESCRIPTIVE_CLASSIFICATION_ONLY_SOURCE_NOT_VERIFIED"
     },
     {
       "dataset_id": "UZPAC-EVOLV2K-V3",
