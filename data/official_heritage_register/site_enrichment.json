@@ -22,6 +22,20 @@
       "source_entry_number": "134"
     },
     {
+      "site_id": 2,
+      "site_name_in_uzpac": "Qanqa (Toshkent vohasi)",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Qanqa shahriston",
+      "period_text": "mil. avv. III asrdan — mil. XII asrgacha",
+      "address": "“Eltamg‘ali” MFY, Eltamg‘ali qishlog‘i",
+      "district": "Oqqo‘rg‘on tumani",
+      "region": "Toshkent viloyati",
+      "property_rights": null,
+      "property_rights_status": "Not assigned: ownership text is present on the page but row-level alignment is not sufficiently clear in the extracted text.",
+      "source_page": 652,
+      "source_entry_number": "320"
+    },
+    {
       "site_id": 5,
       "site_name_in_uzpac": "Poykent (Buxoro vohasi)",
       "match_status": "confirmed_name_and_context",
@@ -36,24 +50,137 @@
       "source_entry_number": "824"
     },
     {
-      "site_id": 2,
-      "site_name_in_uzpac": "Qanqa (Toshkent vohasi)",
+      "site_id": 9,
+      "site_name_in_uzpac": "Abdubimozor",
       "match_status": "confirmed_name_and_context",
-      "official_name": "Qanqa shahriston",
-      "period_text": "mil. avv. III asrdan — mil. XII asrgacha",
-      "address": "“Eltamg‘ali” MFY, Eltamg‘ali qishlog‘i",
-      "district": "Oqqo‘rg‘on tumani",
-      "region": "Toshkent viloyati",
+      "official_name": "Abdubimozor",
+      "period_text": "II — IV asrlar",
+      "address": "Sohiobod aholi punkti, “Birlashgan” MFY, Abdubiy ko‘chasi",
+      "district": "Shahrixon tumani",
+      "region": "Andijon viloyati",
       "property_rights": null,
-      "property_rights_status": "Not assigned: ownership text is present on the page but row-level alignment is not sufficiently clear in the extracted text.",
-      "source_page": 652,
-      "source_entry_number": "320"
+      "source_page": 74,
+      "source_entry_number": "403",
+      "coordinate_snapshot": {
+        "lat": 40.75692,
+        "lon": 71.97876
+      },
+      "coordinate_check": {
+        "status": "administrative_area_consistent",
+        "note": "Coordinates fall within the broad Andijon–Shahrixon area; VMQ-846 provides no coordinates, so exact point-to-street verification is not possible from this document alone."
+      }
+    },
+    {
+      "site_id": 10,
+      "site_name_in_uzpac": "Abdullabiytepa II",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Abdullabiytepa II",
+      "period_text": "V — VIII asrlar",
+      "address": "Qarmish aholi punkti, “Abdullabiy” MFY",
+      "district": "Jalaquduq tumani",
+      "region": "Andijon viloyati",
+      "property_rights": null,
+      "source_page": 52,
+      "source_entry_number": "180",
+      "coordinate_snapshot": {
+        "lat": 40.75331,
+        "lon": 72.7153
+      },
+      "coordinate_check": {
+        "status": "administrative_area_consistent",
+        "note": "Coordinates are broadly consistent with the Andijon/Jalaquduq area; exact point-to-village verification requires an external gazetteer because the register has no coordinates."
+      }
+    },
+    {
+      "site_id": 11,
+      "site_name_in_uzpac": "Adamli qala",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Adamli qal’a (Bazergen)",
+      "period_text": "VII-VIII asrlar",
+      "address": "“Jambasqala” OFY",
+      "district": "To‘rtko‘l tumani",
+      "region": "Qoraqalpog‘iston Respublikasi",
+      "property_rights": null,
+      "source_page": 29,
+      "source_entry_number": "241",
+      "coordinate_snapshot": {
+        "lat": 41.74052,
+        "lon": 61.12193
+      },
+      "coordinate_check": {
+        "status": "administrative_area_consistent",
+        "note": "Coordinates are broadly consistent with the To‘rtko‘l/Qoraqalpog‘iston area; exact point-to-locality verification is not encoded in VMQ-846."
+      }
+    },
+    {
+      "site_id": 15,
+      "site_name_in_uzpac": "Aqchatepa",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Aqchatepa",
+      "period_text": "III — VIII asrlar",
+      "address": "Akcha aholi punkti, “Qilichmozor” MFY, Qilichmozor ko‘chasi",
+      "district": "Jalaquduq tumani",
+      "region": "Andijon viloyati",
+      "property_rights": null,
+      "source_page": 52,
+      "source_entry_number": "171",
+      "coordinate_snapshot": {
+        "lat": 40.73163,
+        "lon": 72.60808
+      },
+      "coordinate_check": {
+        "status": "administrative_area_consistent",
+        "note": "Coordinates are broadly consistent with the Andijon/Jalaquduq area; exact point-to-village verification requires an external gazetteer because the register has no coordinates."
+      }
+    },
+    {
+      "site_id": 17,
+      "site_name_in_uzpac": "Ashqoltepa",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Ashqoltepa",
+      "period_text": "VII — XII asrlar",
+      "address": "Qizil to‘qay aholi punkti, “Qizil to‘qay” MFY",
+      "district": "Qo‘rg‘ontepa tumani",
+      "region": "Andijon viloyati",
+      "property_rights": null,
+      "source_page": 59,
+      "source_entry_number": "244",
+      "coordinate_snapshot": {
+        "lat": 40.85201,
+        "lon": 72.83256
+      },
+      "coordinate_check": {
+        "status": "administrative_area_consistent",
+        "note": "Coordinates are broadly consistent with the Andijon/Qo‘rg‘ontepa area; exact point-to-village verification requires an external gazetteer because the register has no coordinates."
+      }
+    },
+    {
+      "site_id": 22,
+      "site_name_in_uzpac": "Beshqoʻrgʻontepa",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Beshqo‘rg‘ontepa",
+      "period_text": "II — VIII asrlar",
+      "address": "Jalaquduq shahri, “Beshqo‘rg‘on” MFY",
+      "district": "Jalaquduq tumani",
+      "region": "Andijon viloyati",
+      "property_rights": null,
+      "source_page": 52,
+      "source_entry_number": "186",
+      "coordinate_snapshot": {
+        "lat": 40.71248,
+        "lon": 72.64325
+      },
+      "coordinate_check": {
+        "status": "administrative_area_consistent",
+        "note": "Coordinates are broadly consistent with the Andijon/Jalaquduq area; exact point-to-MFY verification requires an external gazetteer because the register has no coordinates."
+      }
     }
   ],
   "integration_policy": {
     "master_220_sites_json_modified": false,
     "coordinates_modified": false,
     "period_bounds_ce_filled": false,
-    "rule": "Do not convert period_text to numeric period_start_ce/period_end_ce without an explicit, reviewed chronology interpretation. Do not infer missing ownership."
+    "rule": "Do not convert period_text to numeric period_start_ce/period_end_ce without an explicit, reviewed chronology interpretation. Do not infer missing ownership.",
+    "coordinate_rule": "Coordinates are copied unchanged from master_220_sites.json. The VMQ-846 register contains no coordinates; coordinate checks in this enrichment are broad administrative-area plausibility checks only, not exact geocoding."
   }
 }
