@@ -124,7 +124,7 @@ SOURCE_SERIES = (
     },
 )
 
-EXPECTED_PROXY_SERIES_COUNT = sum(len(item["proxy_variables"]) for item in SOURCE_SERIES)
+EXPECTED_PROXY_SERIES_COUNT = sum(len(item["proxy_variables"]) for item in SOURCE_SERIES if not item.get("optional"))
 EXPECTED_ISOTOPE_SERIES_COUNT = sum(
     1 for item in SOURCE_SERIES for variable in item["proxy_variables"]
     if variable in {"d18OcarbVPDB", "d13CcarbVPDB"}
