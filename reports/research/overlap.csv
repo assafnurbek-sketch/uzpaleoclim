@@ -1,0 +1,51 @@
+site_id,name,page,source_period,start_astro,end_astro,source,observations,published_series_median
+uzpac_site_001,Axsikent shahristoni,384.0,III-IV asrlar,201,400,F11,50,0.34016500000000005
+uzpac_site_001,Axsikent shahristoni,384.0,III-IV asrlar,201,400,EVA global cosine weighted,200,0.00321204203646625
+uzpac_site_001,Axsikent shahristoni,384.0,III-IV asrlar,201,400,Solar,9,0.0
+uzpac_site_001,Axsikent shahristoni,384.0,III-IV asrlar,201,400,Guliya GP,2,-16.485
+uzpac_site_001,Axsikent shahristoni,384.0,III-IV asrlar,201,400,f2,18,-11.940000000000001
+uzpac_site_002,Qanqa shahriston,652.0,mil. avv. III asrdan — mil. XII asrgacha,-299,1200,F11,375,0.63625
+uzpac_site_002,Qanqa shahriston,652.0,mil. avv. III asrdan — mil. XII asrgacha,-299,1200,EVA global cosine weighted,1500,0.0031436289427801004
+uzpac_site_002,Qanqa shahriston,652.0,mil. avv. III asrdan — mil. XII asrgacha,-299,1200,Solar,68,-0.11499999999999999
+uzpac_site_002,Qanqa shahriston,652.0,mil. avv. III asrdan — mil. XII asrgacha,-299,1200,Guliya GP,15,-15.53
+uzpac_site_002,Qanqa shahriston,652.0,mil. avv. III asrdan — mil. XII asrgacha,-299,1200,f2,339,-11.51
+uzpac_site_004,Afrosiyob qalʼasi,397.0,Mil.avv. VII — XIII asrlar,-699,1300,F11,484,0.58143
+uzpac_site_004,Afrosiyob qalʼasi,397.0,Mil.avv. VII — XIII asrlar,-699,1300,EVA global cosine weighted,1801,0.0031436390709131
+uzpac_site_004,Afrosiyob qalʼasi,397.0,Mil.avv. VII — XIII asrlar,-699,1300,Solar,91,-0.1
+uzpac_site_004,Afrosiyob qalʼasi,397.0,Mil.avv. VII — XIII asrlar,-699,1300,Guliya GP,20,-15.434999999999999
+uzpac_site_004,Afrosiyob qalʼasi,397.0,Mil.avv. VII — XIII asrlar,-699,1300,f2,481,-11.59
+uzpac_site_005,Poykent qo‘rg‘oni,142.0,mil. avv. IV — XII asrlar,-399,1200,F11,400,0.641445
+uzpac_site_005,Poykent qo‘rg‘oni,142.0,mil. avv. IV — XII asrlar,-399,1200,EVA global cosine weighted,1600,0.0031552580185234
+uzpac_site_005,Poykent qo‘rg‘oni,142.0,mil. avv. IV — XII asrlar,-399,1200,Solar,73,-0.12
+uzpac_site_005,Poykent qo‘rg‘oni,142.0,mil. avv. IV — XII asrlar,-399,1200,Guliya GP,16,-15.475
+uzpac_site_005,Poykent qo‘rg‘oni,142.0,mil. avv. IV — XII asrlar,-399,1200,f2,354,-11.545
+uzpac_site_009,Abdubimozor,74.0,II — IV asrlar,101,400,F11,75,0.44888
+uzpac_site_009,Abdubimozor,74.0,II — IV asrlar,101,400,EVA global cosine weighted,300,0.0031753416405990503
+uzpac_site_009,Abdubimozor,74.0,II — IV asrlar,101,400,Solar,14,-0.035
+uzpac_site_009,Abdubimozor,74.0,II — IV asrlar,101,400,Guliya GP,3,-15.72
+uzpac_site_009,Abdubimozor,74.0,II — IV asrlar,101,400,f2,33,-11.72
+uzpac_site_010,Abdullabiytepa II,52.0,V — VIII asrlar,401,800,F11,100,0.677295
+uzpac_site_010,Abdullabiytepa II,52.0,V — VIII asrlar,401,800,EVA global cosine weighted,400,0.00347918830811975
+uzpac_site_010,Abdullabiytepa II,52.0,V — VIII asrlar,401,800,Solar,18,-0.26
+uzpac_site_010,Abdullabiytepa II,52.0,V — VIII asrlar,401,800,Guliya GP,4,-14.725
+uzpac_site_010,Abdullabiytepa II,52.0,V — VIII asrlar,401,800,f2,40,-11.34
+uzpac_site_011,Adamli qal’a (Bazergen),29.0,VII-VIII asrlar,601,800,F11,50,0.834245
+uzpac_site_011,Adamli qal’a (Bazergen),29.0,VII-VIII asrlar,601,800,EVA global cosine weighted,200,0.0033217647578566998
+uzpac_site_011,Adamli qal’a (Bazergen),29.0,VII-VIII asrlar,601,800,Solar,9,-0.32
+uzpac_site_011,Adamli qal’a (Bazergen),29.0,VII-VIII asrlar,601,800,Guliya GP,2,-15.695
+uzpac_site_011,Adamli qal’a (Bazergen),29.0,VII-VIII asrlar,601,800,f2,24,-10.995000000000001
+uzpac_site_015,Aqchatepa,52.0,III — VIII asrlar,201,800,F11,150,0.60206
+uzpac_site_015,Aqchatepa,52.0,III — VIII asrlar,201,800,EVA global cosine weighted,600,0.0033548111096024
+uzpac_site_015,Aqchatepa,52.0,III — VIII asrlar,201,800,Solar,27,-0.18
+uzpac_site_015,Aqchatepa,52.0,III — VIII asrlar,201,800,Guliya GP,6,-15.315000000000001
+uzpac_site_015,Aqchatepa,52.0,III — VIII asrlar,201,800,f2,58,-11.49
+uzpac_site_017,Ashqoltepa,59.0,VII — XII asrlar,601,1200,F11,150,0.8134
+uzpac_site_017,Ashqoltepa,59.0,VII — XII asrlar,601,1200,EVA global cosine weighted,600,0.00335476221516725
+uzpac_site_017,Ashqoltepa,59.0,VII — XII asrlar,601,1200,Solar,27,-0.2
+uzpac_site_017,Ashqoltepa,59.0,VII — XII asrlar,601,1200,Guliya GP,6,-15.035
+uzpac_site_017,Ashqoltepa,59.0,VII — XII asrlar,601,1200,f2,136,-11.0
+uzpac_site_022,Beshqo‘rg‘ontepa,52.0,II — VIII asrlar,101,800,F11,175,0.60185
+uzpac_site_022,Beshqo‘rg‘ontepa,52.0,II — VIII asrlar,101,800,EVA global cosine weighted,700,0.003293190151453
+uzpac_site_022,Beshqo‘rg‘ontepa,52.0,II — VIII asrlar,101,800,Solar,32,-0.175
+uzpac_site_022,Beshqo‘rg‘ontepa,52.0,II — VIII asrlar,101,800,Guliya GP,7,-15.42
+uzpac_site_022,Beshqo‘rg‘ontepa,52.0,II — VIII asrlar,101,800,f2,73,-11.46

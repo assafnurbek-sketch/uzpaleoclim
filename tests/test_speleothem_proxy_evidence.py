@@ -8,6 +8,7 @@ from scripts.build_speleothem_proxy_evidence import (
     EXPECTED_ISOTOPE_SERIES_COUNT,
     build_proxy_records,
     parse_noaa_speleothem_file,
+    PROXY_METADATA,
     write_proxy_product,
 )
 from uzpac.api.evidence_analysis import build_speleothem_proxy_evidence
@@ -25,6 +26,30 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
                 for variable in source["proxy_variables"]:
                     self.assertTrue(any(row[variable] is not None for row in rows))
                 self.assertTrue(all(row["age_calBP"] is not None for row in rows))
+
+    def test_noaa_trace_element_columns_map_sr_ca_and_s_ca_without_unit_conversion(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source = Path(temp_dir) / "trace_elements.txt"
+            source.write_text(
+                "# NOAA WDS test fixture; synthetic parser fixture, not observations\n"
+                "## depth_mm\tdepth,,,millimeter,,speleothems,,,N,distance from top\n"
+                "## age_calBP\tage,,,calendar year before present,,speleothems,,,N,\n"
+                "## Sr/Ca\tstrontium/calcium,calcium carbonate,,dimensionless,,speleothems,raw,energy-dispersive x-ray fluorescence spectroscopy,N,ITRAX\n"
+                "## S/Ca\tsulfur/calcium,calcium carbonate,,dimensionless,,speleothems,raw,energy-dispersive x-ray fluorescence spectroscopy,N,ITRAX\n"
+                "# Data:\n"
+                "depth_mm\tage_calBP\tSr/Ca\tS/Ca\n"
+                "1.0\t8104\t0.000664\t0.000330\n"
+                "1.2\t8131\t0.000692\tNA\n",
+                encoding="utf-8",
+            )
+            rows = parse_noaa_speleothem_file(source)
+        self.assertEqual(len(rows), 2)
+        self.assertAlmostEqual(rows[0]["SrCa"], 0.000664)
+        self.assertAlmostEqual(rows[0]["SCa"], 0.000330)
+        self.assertAlmostEqual(rows[1]["SrCa"], 0.000692)
+        self.assertIsNone(rows[1]["SCa"])
+        self.assertEqual(rows[0]["age_calBP"], 8104)
+        self.assertEqual(PROXY_METADATA["SCa"]["unit"], "dimensionless S/Ca ratio")
 
     def test_kesang_ka_bp_source_ages_are_normalized_to_cal_yr_bp(self):
         for source_path, expected_min, expected_max in (
@@ -163,13 +188,17 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
             directions["directions"][1]["status"],
             "AVAILABLE_FOR_PROXY_INTERPRETATION",
         )
+        paired = evidence["ton_paired_evidence"]["cores"]
+        self.assertEqual({k:v["n"] for k,v in paired.items()}, {"TON-1":1701,"TON-2":1066})
+        for item in paired.values():
+            self.assertTrue(all(r["age_low"] <= r["age_high"] for r in item["rows"]))
         hydrology = directions["directions"][2]
         self.assertEqual(
             hydrology["status"],
-            "PARTIAL_TRACE_ELEMENT_DATA_NOT_REGISTERED_FOR_TONNELNAYA",
+            "READY_FOR_MULTIPROXY_INTERPRETATION",
         )
-        self.assertIn("SPELEOTHEM_SR_CA", hydrology["missing_proxy_ids"])
-        self.assertIn("SPELEOTHEM_S_CA", hydrology["missing_proxy_ids"])
+        self.assertNotIn("SPELEOTHEM_SR_CA", hydrology["missing_proxy_ids"])
+        self.assertNotIn("SPELEOTHEM_S_CA", hydrology["missing_proxy_ids"])
         self.assertEqual(
             directions["directions"][3]["status"],
             "CHRONOLOGY_AVAILABLE_WITH_HIATUS_AND_UNCERTAINTY_LIMITS",
@@ -193,6 +222,8 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         self.assertEqual(selected["requested_period_ce"], {"start": 300, "end": 400})
         self.assertEqual(selected["total_source_observations"], full["total_source_observations"])
         self.assertEqual(selected["requested_period_observations"], 52)
+        for item in selected["ton_paired_evidence"]["cores"].values():
+            self.assertTrue(all(300 <= r["year_astronomical"] <= 400 for r in item["rows"]))
         populated = [
             (item["core_id"], item["proxy_id"], item["selected_observations"])
             for item in selected["series"] if item["selected_observations"]

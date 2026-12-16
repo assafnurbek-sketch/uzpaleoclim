@@ -5,6 +5,7 @@ run proxy-to-climate transfer functions or infer historical regional membership.
 """
 from __future__ import annotations
 
+from uzpac.science.ton_screen import screen
 import json
 import math
 from pathlib import Path
@@ -101,7 +102,7 @@ def _classify_regional_evidence_period(
     return matched, outside, unresolved
 
 
-def _build_tonnelnaya_interpretation_directions(records: list[dict[str, Any]]) -> dict[str, Any]:
+def _build_tonnelnaya_interpretation_directions(records: list[dict[str, Any]], paired=None) -> dict[str, Any]:
     """Describe the four supported interpretation directions for TON-1/TON-2.
 
     This is a readiness/interpretation contract, not an event detector or a
@@ -123,6 +124,9 @@ def _build_tonnelnaya_interpretation_directions(records: list[dict[str, Any]]) -
         chronology_counts.setdefault(chronology_status, {})
         chronology_counts[chronology_status][core_id] = chronology_counts[chronology_status].get(core_id, 0) + 1
 
+    if paired:
+        for proxy in ("SPELEOTHEM_SR_CA", "SPELEOTHEM_S_CA"):
+            proxy_counts[proxy] = {core: item["n"] for core, item in paired.items()}
     available = sorted(proxy_counts)
     chronology_summary = {
         status: {
@@ -186,7 +190,7 @@ def _build_tonnelnaya_interpretation_directions(records: list[dict[str, Any]]) -
                 },
                 "interpretation": "Joint δ13C, Sr/Ca and S/Ca evidence can help assess cave-water chemistry, PCP and hydrological-state variability.",
                 "constraints": [
-                    "TON-1/TON-2 trace-element series are not yet ingested in this proxy product; do not infer missing Sr/Ca or S/Ca values.",
+                    "For screened joint measurements use ton_paired_evidence. Standalone series counts exclude paired trace measurements.",
                     "δ13C alone is not a substitute for the missing trace-element series.",
                 ],
             },
@@ -296,6 +300,7 @@ def build_speleothem_proxy_evidence(
     ))
     all_starts = [item["available_period_ce"]["start"] for item in series]
     all_ends = [item["available_period_ce"]["end"] for item in series]
+    paired = screen(ROOT, selected)
     return {
         "analysis_kind": "DESCRIPTIVE_SPELEOTHEM_PROXY_INVENTORY",
         "status": "AVAILABLE_FOR_PALEO_PROXY_INTERPRETATION",
@@ -333,7 +338,8 @@ def build_speleothem_proxy_evidence(
         "series": series,
         "records": selected,
         "manifest": manifest,
-        "interpretation_directions": _build_tonnelnaya_interpretation_directions(records),
+        "interpretation_directions": _build_tonnelnaya_interpretation_directions(selected, paired["cores"]),
+        "ton_paired_evidence": paired,
         "interpretation_note": (
             "δ18O is precipitation-isotope/moisture-source and circulation evidence; "
             "δ13C is local hydroecological evidence; Sr/Ca is a trace-element ratio "
