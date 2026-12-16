@@ -1,0 +1,230 @@
+{
+  "archives": {
+    "fazilman": 6,
+    "guliya": 9,
+    "kesang": 10,
+    "solar": 3,
+    "son-kol": 4,
+    "talisman": 4,
+    "tree-rings": 17,
+    "tusdb": 10,
+    "uluu-too": 2,
+    "volcanic-aerosol": 3
+  },
+  "TUSDB": {
+    "MAAT [°C]": {
+      "n": 95,
+      "areas": 12,
+      "rmse": 4.38280413287788,
+      "baseline": 4.600251055312607,
+      "skill": 0.09230267044510387
+    },
+    "MAP [mm]": {
+      "n": 95,
+      "areas": 12,
+      "rmse": 154.53263107804133,
+      "baseline": 241.27178546387532,
+      "skill": 0.5897700899848324
+    },
+    "Aridity index": {
+      "n": 95,
+      "areas": 12,
+      "rmse": 1502.4977087918332,
+      "baseline": 2090.135938257131,
+      "skill": 0.48325227719257946
+    }
+  },
+  "Kesang": {
+    "isotope": 605,
+    "trace": 10611,
+    "unique_exact_depth": 30
+  },
+  "F11": {
+    "isotope": 2001,
+    "trace": 1984,
+    "unique_exact_depth": 1984,
+    "same_age": 0
+  },
+  "Uluu": {
+    "isotope": 1807,
+    "trace": 1756,
+    "unique_exact_depth": 615,
+    "same_age": 0
+  },
+  "Fazilman 987391 MAAT [°C]": [
+    60,
+    -8008.0,
+    2005.0
+  ],
+  "Fazilman 987391 Aridity index": [
+    60,
+    -8008.0,
+    2005.0
+  ],
+  "Fazilman 987391 MAF [°C]": [
+    60,
+    -8008.0,
+    2005.0
+  ],
+  "Fazilman 987391 Precip mean [mm]": [
+    60,
+    -8008.0,
+    2005.0
+  ],
+  "987373": {
+    "rows": 451,
+    "distinct_depths": 226,
+    "age_missing": 0
+  },
+  "987389": {
+    "rows": 445,
+    "distinct_depths": 226,
+    "age_missing": 0
+  },
+  "987390": {
+    "rows": 58,
+    "distinct_depths": 58,
+    "age_missing": 0
+  },
+  "987391": {
+    "rows": 60,
+    "distinct_depths": 60,
+    "age_missing": 0
+  },
+  "987392": {
+    "rows": 52,
+    "distinct_depths": 52,
+    "age_missing": 0
+  },
+  "987393": {
+    "rows": 53,
+    "distinct_depths": 53,
+    "age_missing": 0
+  },
+  "Son Kol 834958 C17-C28 [µg/g]": [
+    99,
+    -4038.8,
+    1994.9
+  ],
+  "Son Kol 834959 TOC [%]": [
+    310,
+    -4076.5,
+    2008.8
+  ],
+  "Son Kol 834960 Picea [%]": [
+    39,
+    -4068.0,
+    2006.04
+  ],
+  "Guliya GP GP_d18O": [
+    151,
+    -12950.0,
+    2010.0
+  ],
+  "Guliya GS2 GS2_d18O": [
+    151,
+    -12950.0,
+    2010.0
+  ],
+  "Guliya GS3 GS3_d18O": [
+    151,
+    -12950.0,
+    2010.0
+  ],
+  "Guliya GScomp GS_composite_d18O": [
+    151,
+    -12950.0,
+    2010.0
+  ],
+  "Solar TSI": [
+    429,
+    -7439.0,
+    1977.0
+  ],
+  "F11 drought_index": [
+    1762,
+    -5810.0,
+    1234.0
+  ],
+  "f11 d18O": [
+    2001,
+    -5824.0,
+    1294.0
+  ],
+  "f2 d18O": [
+    1001,
+    -2993.0,
+    1739.0
+  ],
+  "Asi-KYRG002.Esper.2007.txt trsgi": [
+    650,
+    1346.0,
+    1995.0
+  ],
+  "Asi-KYRG003.Esper.2007.txt trsgi": [
+    405,
+    1591.0,
+    1995.0
+  ],
+  "Asi-KYRG004.Esper.2007.txt trsgi": [
+    618,
+    1378.0,
+    1995.0
+  ],
+  "Asi-KYRG005.Esper.2007.txt trsgi": [
+    680,
+    1316.0,
+    1995.0
+  ],
+  "Asi-KYRG007.Esper.2007.txt trsgi": [
+    839,
+    1157.0,
+    1995.0
+  ],
+  "Asi-KYRG008.Shiyatov.2013.txt trsgi": [
+    576,
+    1420.0,
+    1995.0
+  ],
+  "Asi-KYRG009.Shiyatov.2013.txt trsgi": [
+    977,
+    1019.0,
+    1995.0
+  ],
+  "Asi-KYRG010.Shiyatov.2013.txt trsgi": [
+    569,
+    1427.0,
+    1995.0
+  ],
+  "Asi-KYRG011.Shiyatov.2013.txt trsgi": [
+    1302,
+    694.0,
+    1995.0
+  ],
+  "Asi-KYRG012.Solomina.2013.txt trsgi": [
+    556,
+    1450.0,
+    2005.0
+  ],
+  "Asi-KYRG013.Solomina.2013.txt trsgi": [
+    705,
+    1301.0,
+    2005.0
+  ],
+  "Asi-KYRG014.Solomina.2013.txt trsgi": [
+    455,
+    1551.0,
+    2005.0
+  ],
+  "Asi-KYRG015.Solomina.2013.txt trsgi": [
+    478,
+    1528.0,
+    2005.0
+  ],
+  "EVA_SHA256": "f7aaf7409dcf331723700fc826b162ab02485b852d815ab23d8a0aed95573a34",
+  "EVA global cosine weighted aod550": [
+    2401,
+    -500.0,
+    1900.0
+  ]
+}

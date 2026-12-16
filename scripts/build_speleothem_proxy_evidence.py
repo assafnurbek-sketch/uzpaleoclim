@@ -138,6 +138,15 @@ PROXY_METADATA = {
         ),
         "not_a_direct_measure": "local precipitation amount or air temperature",
     },
+    "SCa": {
+        "proxy_id": "SPELEOTHEM_S_CA",
+        "unit": "dimensionless S/Ca ratio",
+        "interpretation": (
+            "Raw sulfur/calcium trace-element ratio; interpret only alongside "
+            "other cave hydrochemical evidence and source-specific cave processes."
+        ),
+        "not_a_direct_measure": "local precipitation amount or air temperature",
+    },
 }
 
 
@@ -202,6 +211,7 @@ def parse_noaa_speleothem_file(path: str | Path) -> list[dict[str, Any]]:
                 "d18OcarbVPDB": ("d18OcarbVPDB", "d18O"),
                 "d13CcarbVPDB": ("d13CcarbVPDB", "d13C"),
                 "SrCa": ("SrCa", "Sr/Ca"),
+                "SCa": ("SCa", "S/Ca"),
             }.items():
                 source_name = next((name for name in source_names if name in row), None)
                 record[canonical] = _number(row.get(source_name, "")) if source_name else None
