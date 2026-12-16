@@ -44,6 +44,26 @@ class GHCNERASEValidationTests(unittest.TestCase):
         self.assertEqual(audit["counters"]["PRCP_measurement_P_excluded"], 1)
         self.assertEqual(audit["counters"]["TMAX_measurement_L_lagged_excluded"], 1)
         self.assertEqual(audit["counters"]["TMIN_quality_flag_rejected"], 1)
+        self.assertEqual(audit["obs_time_counts_by_element"]["TMAX"]["0700"], 1)
+        self.assertEqual(audit["obs_time_counts_by_element"]["PRCP"]["0700"], 1)
+
+    def test_station_metadata_parser_handles_missing_elevation_sentinel(self):
+        rows = []
+        values = [
+            ("UZM00038611", 40.9830, 71.5830, 474.0, "NAMANGAN"),
+            ("UZM00038583", 40.8170, 68.6830, 264.0, "SYR-DARJA"),
+            ("UZM00038591", 40.7000, 69.2000, -999.9, "KOKARAL"),
+            ("UZM00038457", 41.2670, 69.2670, 477.0, "TASHKENT"),
+        ]
+        for station_id, lat, lon, elev, name in values:
+            rows.append(
+                f"{station_id:<11} {lat:8.4f} {lon:9.4f} {elev:6.1f}  "
+                f"{'':2} {name:<30}"
+            )
+        metadata = validator.parse_station_metadata(("\\n".join(rows) + "\\n").encode())
+        self.assertEqual(metadata["UZM00038611"]["elevation_m"], 474.0)
+        self.assertIsNone(metadata["UZM00038591"]["elevation_m"])
+        self.assertEqual(metadata["UZM00038583"]["name"], "SYR-DARJA")
 
     def test_duplicate_date_element_keys_are_all_excluded(self):
         payload = (
