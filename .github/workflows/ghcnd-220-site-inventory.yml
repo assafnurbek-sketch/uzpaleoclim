@@ -1,17 +1,21 @@
-name: GHCN-Daily 220-site archive coverage screen
+name: GHCN-Daily 220-site archive coverage and ERA5 batch validation
 
 on:
   pull_request:
     paths:
       - "scripts/audit_ghcnd_220_site_inventory.py"
       - "tests/test_ghcnd_220_site_inventory.py"
+      - "scripts/validate_ghcnd_era5_220_sites.py"
+      - "tests/test_ghcnd_era5_220_sites.py"
       - "data/uzb_archaeological_sites.json"
+      - "docs/ghcnd_220_site_batch_validation.md"
       - ".github/workflows/ghcnd-220-site-inventory.yml"
   push:
     branches:
       - main
     paths:
       - "scripts/audit_ghcnd_220_site_inventory.py"
+      - "scripts/validate_ghcnd_era5_220_sites.py"
       - "data/uzb_archaeological_sites.json"
       - ".github/workflows/ghcnd-220-site-inventory.yml"
   workflow_dispatch:
@@ -19,10 +23,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ghcnd-220-site-validation-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
-  inventory-screen:
+  inventory-and-validation:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 360
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,20 +38,31 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile
-        run: python -m py_compile scripts/audit_ghcnd_220_site_inventory.py
-      - name: Focused tests
-        run: python -m unittest tests.test_ghcnd_220_site_inventory -v
+      - name: Compile batch validators
+        run: |
+          python -m py_compile scripts/audit_ghcnd_220_site_inventory.py
+          python -m py_compile scripts/validate_ghcnd_era5_220_sites.py
+      - name: Run focused unit tests
+        run: |
+          python -m unittest tests.test_ghcnd_220_site_inventory -v
+          python -m unittest tests.test_ghcnd_era5_220_sites -v
       - name: Download NOAA inventory and screen all 220 sites
         run: python scripts/audit_ghcnd_220_site_inventory.py --output-dir "$RUNNER_TEMP/ghcnd-220-site-screen"
-      - name: Upload audit outputs and source manifest
+      - name: Download unique NOAA station CSVs and compare 220 sites with daily ERA5
+        run: |
+          python -m scripts.validate_ghcnd_era5_220_sites \
+            --registry data/uzb_archaeological_sites.json \
+            --inventory "$RUNNER_TEMP/ghcnd-220-site-screen/ghcnd-inventory.txt" \
+            --output-dir "$RUNNER_TEMP/ghcnd-era5-220-validation" \
+            --start 1950-01-01 \
+            --end 2025-12-31
+      - name: Upload source files, metrics, report and SHA-256 manifests
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: uzpac-ghcnd-220-site-inventory-screen
+          name: uzpac-ghcnd-era5-220-site-batch-validation
           path: |
-            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_coverage.csv
-            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_summary.json
-            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_report.md
-            ${{ runner.temp }}/ghcnd-220-site-screen/ghcnd_220_site_inventory_manifest.json
+            ${{ runner.temp }}/ghcnd-220-site-screen
+            ${{ runner.temp }}/ghcnd-era5-220-validation
           if-no-files-found: warn
+          retention-days: 90
