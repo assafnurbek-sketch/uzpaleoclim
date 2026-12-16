@@ -57,7 +57,7 @@ class GHCNERASEValidationTests(unittest.TestCase):
         ]
         for station_id, lat, lon, elev, name in values:
             rows.append(
-                f"{station_id:<11} {lat:8.4f} {lon:9.4f} {elev:6.1f}  "
+                f"{station_id:<11} {lat:8.4f} {lon:9.4f} {elev:6.1f} "
                 f"{'':2} {name:<30}"
             )
         metadata = validator.parse_station_metadata(("\n".join(rows) + "\n").encode())
