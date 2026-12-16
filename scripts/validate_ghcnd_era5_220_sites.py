@@ -921,7 +921,12 @@ def run_batch_validation(
         "schema_version": "1.0.0",
         "dataset_id": "UZPAC-GHCND-ERA5-220-SITE-BATCH-VALIDATION",
         "execution_status": "COMPLETED",
-        "data_status": "PARTIAL" if station_errors or era5_errors or no_station_count else "PROCESSED_WITH_SITE_ELEMENT_RESULTS",
+        "data_status": (
+            "PARTIAL"
+            if station_errors or era5_errors or metadata_error or no_station_count
+            or any(status != "METRICS_COMPUTED" for status in status_counts)
+            else "PROCESSED_WITH_SITE_ELEMENT_RESULTS"
+        ),
         "generated_at_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "period": {"start": start.isoformat(), "end": end.isoformat(), "calendar_days": calendar_days},
         "site_count": len(sites),
@@ -946,6 +951,10 @@ def run_batch_validation(
             "bucket": NOAA_BASE,
             "inventory_sha256": sha256_file(inventory_path),
             "station_metadata_url": STATION_METADATA_URL,
+            "station_metadata_file": metadata_path.name if metadata_path.exists() else None,
+            "station_metadata_sha256": sha256_file(metadata_path) if metadata_path.exists() else None,
+            "station_metadata_bytes": metadata_path.stat().st_size if metadata_path.exists() else None,
+            "station_metadata_error": metadata_error,
             "station_csvs": station_file_hashes,
         },
         "quality_rules": {
