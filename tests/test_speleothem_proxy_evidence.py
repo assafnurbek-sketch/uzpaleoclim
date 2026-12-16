@@ -144,6 +144,44 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         self.assertEqual(transfer["precipitation_mm"], "DISABLED_PENDING_ARCHIVE_SPECIFIC_CALIBRATION_AND_INDEPENDENT_VALIDATION")
         self.assertEqual(transfer["blocked_formula_ids"], ["ISO-001", "ISO-002"])
         self.assertEqual(transfer["proxy_evidence_use"], "ALLOWED_WITH_EXPLICIT_INTERPRETATION_AND_CHRONOLOGY_LIMITS")
+        directions = evidence["interpretation_directions"]
+        self.assertEqual(directions["evidence_label"], "REGIONAL_PALEOCLIMATE_EVIDENCE")
+        self.assertEqual(
+            [item["id"] for item in directions["directions"]],
+            [
+                "MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION",
+                "EFFECTIVE_MOISTURE_CONDITIONS",
+                "HYDROLOGICAL_VARIABILITY",
+                "CLIMATE_EVENTS_AND_CHRONOLOGY",
+            ],
+        )
+        self.assertEqual(
+            directions["directions"][0]["status"],
+            "AVAILABLE_FOR_PROXY_INTERPRETATION",
+        )
+        self.assertEqual(
+            directions["directions"][1]["status"],
+            "AVAILABLE_FOR_PROXY_INTERPRETATION",
+        )
+        hydrology = directions["directions"][2]
+        self.assertEqual(
+            hydrology["status"],
+            "PARTIAL_TRACE_ELEMENT_DATA_NOT_REGISTERED_FOR_TONNELNAYA",
+        )
+        self.assertIn("SPELEOTHEM_SR_CA", hydrology["missing_proxy_ids"])
+        self.assertIn("SPELEOTHEM_S_CA", hydrology["missing_proxy_ids"])
+        self.assertEqual(
+            directions["directions"][3]["status"],
+            "CHRONOLOGY_AVAILABLE_WITH_HIATUS_AND_UNCERTAINTY_LIMITS",
+        )
+        self.assertEqual(
+            directions["quantitative_temperature_c"],
+            transfer["temperature_c"],
+        )
+        self.assertEqual(
+            directions["quantitative_precipitation_mm"],
+            transfer["precipitation_mm"],
+        )
         self.assertEqual(len(evidence["series"]), EXPECTED_PROXY_SERIES_COUNT)
         self.assertTrue(all(item["selected_observations"] > 0 for item in evidence["series"]))
         self.assertIsNotNone(evidence["archive_coverage_ce_envelope"]["start"])
