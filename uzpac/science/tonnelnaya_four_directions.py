@@ -135,7 +135,7 @@ def build_tonnelnaya_four_directions(records: list[dict[str, Any]]) -> dict[str,
             {
                 "id": "HYDROLOGICAL_VARIABILITY",
                 "title_uz": "Gidrologik o‘zgaruvchanlik",
-                "status": "AVAILABLE" if (d13c or sr_ca or s_ca) else "NO_DATA",
+                "status": "AVAILABLE" if (d13c and sr_ca and s_ca) else "PARTIAL" if (d13c or sr_ca or s_ca) else "NO_DATA",
                 "available_proxy_series": {
                     "delta13C": d13c,
                     "Sr_Ca": sr_ca,
