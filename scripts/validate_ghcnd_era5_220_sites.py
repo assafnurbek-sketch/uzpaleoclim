@@ -623,7 +623,6 @@ def run_batch_validation(
                     station_id = assignment["station_id"]
                     element = assignment["element"]
                     station_meta = station_metadata.get(station_id, {})
-                    station_inventory = stations.get(station_id, {})
                     station_lat = station_meta.get("latitude", assignment["station_inventory_latitude"])
                     station_lon = station_meta.get("longitude", assignment["station_inventory_longitude"])
                     distance = (
@@ -722,7 +721,11 @@ def run_batch_validation(
                         "rmse": metrics["rmse"],
                         "pearson_r": metrics["pearson_r"],
                         "station_csv_sha256": station_file_hashes.get(station_id, {}).get("sha256"),
-                        "q_flag_rejected": counters.get(f"{element}_quality_flag_rejected", 0),
+                        "station_source_rows": counters.get(f"{element}_source_rows", 0),
+                        "station_missing_or_blank_values": counters.get(f"{element}_missing_sentinel_or_blank", 0),
+                        "station_q_flag_rejected": counters.get(f"{element}_quality_flag_rejected", 0),
+                        "station_invalid_numeric_rows": counters.get("invalid_numeric_rows", 0),
+                        "station_duplicate_date_element_keys_excluded": counters.get("duplicate_date_element_keys_excluded", 0),
                         "measurement_a_excluded": counters.get(f"{element}_measurement_A_excluded", 0),
                         "measurement_p_excluded": counters.get(f"{element}_measurement_P_excluded", 0),
                         "measurement_t_excluded": counters.get(f"{element}_measurement_T_excluded", 0),
@@ -738,7 +741,10 @@ def run_batch_validation(
                             "station_observation_end_date", "station_valid_days_in_period",
                             "era5_days_with_value", "calendar_days_in_period", "paired_valid_days",
                             "coverage_pct_of_era5_available_days", "coverage_pct_of_calendar_days",
-                            "q_flag_rejected", "measurement_a_excluded", "measurement_p_excluded",
+                            "station_source_rows", "station_missing_or_blank_values",
+                            "station_q_flag_rejected", "station_invalid_numeric_rows",
+                            "station_duplicate_date_element_keys_excluded",
+                            "measurement_a_excluded", "measurement_p_excluded",
                             "measurement_t_excluded", "measurement_l_excluded", "status",
                         )
                     })
@@ -769,6 +775,13 @@ def run_batch_validation(
         audit = station_audits.get(station_id, {})
         for element in ELEMENTS:
             obs_time_counts = audit.get("obs_time_counts_by_element", {}).get(element, {})
+            if not obs_time_counts:
+                obs_time_rows.append({
+                    "station_id": station_id, "element": element,
+                    "obs_time_local_hhmm": "", "count": 0,
+                    "obs_time_missing": audit.get("obs_time_missing_by_element", {}).get(element, 0),
+                    "obs_time_invalid": audit.get("obs_time_invalid_by_element", {}).get(element, 0),
+                })
             for time_value, count in sorted(obs_time_counts.items()):
                 obs_time_rows.append({
                     "station_id": station_id,
@@ -796,6 +809,7 @@ def run_batch_validation(
             "url": STATION_METADATA_URL,
             "file": metadata_path.name if metadata_path.exists() else None,
             "sha256": sha256_file(metadata_path) if metadata_path.exists() else None,
+            "bytes": metadata_path.stat().st_size if metadata_path.exists() else None,
             "error": metadata_error,
         },
         "ghcnd_station_csvs": station_file_hashes,
@@ -967,6 +981,7 @@ def run_batch_validation(
         "station_status_counts": status_counts,
         "station_download_errors": station_errors,
         "station_metadata_error": metadata_error,
+        "station_qc_audits": station_audits,
         "era5_site_errors": era5_errors,
         "outputs": {
             path.name: {"sha256": sha256_file(path), "bytes": path.stat().st_size}
