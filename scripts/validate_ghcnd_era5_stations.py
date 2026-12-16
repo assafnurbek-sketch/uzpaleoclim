@@ -31,10 +31,6 @@ STATIONS = {
     "UZM00038457": {"name": "Tashkent", "target_site": "QANQA"},
 }
 ELEMENTS = ("TMAX", "TMIN", "PRCP")
-ERA5_COLUMNS = {
-    "AXSIKENT": ("tmax_c", "tmin_c", "precipitation_mm_day"),
-    "QANQA": ("tmax_c", "tmin_c", "precipitation_mm_day"),
-}
 EXCLUDED_MEASUREMENT_FLAGS = {
     "T": "trace_precipitation_amount_unquantified",
     "A": "multi_day_accumulation_not_single_day",
@@ -495,8 +491,7 @@ def run_validation(era5_csv: Path, output_dir: Path, start: date, end: date) -> 
         "mae", "rmse", "pearson_r",
     ])
     write_csv(coverage_path, coverage_rows, [
-        "station_id", "station_name", "target_site", "element", "era5_days_in_period",
-        "era5_days_with_value", "distance_to_target_site_km",
+        "station_id", "station_name", "target_site", "element", "era5_days_with_value", "distance_to_target_site_km",
         "station_minus_era5_dem_elevation_m", "station_valid_days_in_period",
         "matched_valid_pairs", "coverage_pct_of_era5_days",
         "q_flag_rejected", "missing_or_minus9999", "trace_precip_days",
