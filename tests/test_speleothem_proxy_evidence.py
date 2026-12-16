@@ -31,15 +31,15 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             source = Path(temp_dir) / "trace_elements.txt"
             source.write_text(
-                "# NOAA WDS test fixture; synthetic parser fixture, not observations\\n"
-                "## depth_mm\\tdepth,,,millimeter,,speleothems,,,N,distance from top\\n"
-                "## age_calBP\\tage,,,calendar year before present,,speleothems,,,N,\\n"
-                "## Sr/Ca\\tstrontium/calcium,calcium carbonate,,dimensionless,,speleothems,raw,energy-dispersive x-ray fluorescence spectroscopy,N,ITRAX\\n"
-                "## S/Ca\\tsulfur/calcium,calcium carbonate,,dimensionless,,speleothems,raw,energy-dispersive x-ray fluorescence spectroscopy,N,ITRAX\\n"
-                "# Data:\\n"
-                "depth_mm\\tage_calBP\\tSr/Ca\\tS/Ca\\n"
-                "1.0\\t8104\\t0.000664\\t0.000330\\n"
-                "1.2\\t8131\\t0.000692\\tNA\\n",
+                "# NOAA WDS test fixture; synthetic parser fixture, not observations\n"
+                "## depth_mm\tdepth,,,millimeter,,speleothems,,,N,distance from top\n"
+                "## age_calBP\tage,,,calendar year before present,,speleothems,,,N,\n"
+                "## Sr/Ca\tstrontium/calcium,calcium carbonate,,dimensionless,,speleothems,raw,energy-dispersive x-ray fluorescence spectroscopy,N,ITRAX\n"
+                "## S/Ca\tsulfur/calcium,calcium carbonate,,dimensionless,,speleothems,raw,energy-dispersive x-ray fluorescence spectroscopy,N,ITRAX\n"
+                "# Data:\n"
+                "depth_mm\tage_calBP\tSr/Ca\tS/Ca\n"
+                "1.0\t8104\t0.000664\t0.000330\n"
+                "1.2\t8131\t0.000692\tNA\n",
                 encoding="utf-8",
             )
             rows = parse_noaa_speleothem_file(source)
