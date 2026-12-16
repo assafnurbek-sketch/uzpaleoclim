@@ -4009,24 +4009,6 @@ function renderSpeleothemProxySummary(data) {
     const constraints=Array.isArray(d.constraints)?d.constraints.map(x=>"<li>"+esc(x)+"</li>").join(""):"";
     return '<div class="scientific-note" style="border:1px solid #d8e0e7;border-radius:8px;padding:10px;margin:8px 0"><strong>'+esc(title)+'</strong><div style="font-size:11px;color:#64748b;margin:4px 0">'+esc(status)+'</div><p>'+esc(d.interpretation||"")+'</p>'+(counts?'<p style="font-size:11px">'+tr("Kuzatuvlar: ","Observations: ")+counts+'</p>':"")+(proxyText?'<p style="font-size:11px">'+proxyText+'</p>':"")+(missingText?'<p style="font-size:11px">'+missingText+'</p>':"")+(constraints?'<ul>'+constraints+'</ul>':"")+'</div>';
   }).join("");
-  const framework=data.interpretation_directions||{},directions=Array.isArray(framework.directions)?framework.directions:[];
-  const directionTitles={
-    MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION:tr("Namlik manbai va atmosfera sirkulyatsiyasi","Moisture source and atmospheric circulation"),
-    EFFECTIVE_MOISTURE_CONDITIONS:tr("Samarali namlik sharoitlari","Effective moisture conditions"),
-    HYDROLOGICAL_VARIABILITY:tr("Gidrologik o‘zgaruvchanlik","Hydrological variability"),
-    CLIMATE_EVENTS_AND_CHRONOLOGY:tr("Iqlim hodisalari va xronologiyasi","Climate events and chronology")
-  };
-  const directionCards=directions.map(d=>{
-    const title=directionTitles[d.id]||d.title_uz||d.id;
-    const status=String(d.status||"NOT_REPORTED").replace(/_/g," ");
-    const counts=d.observation_counts_by_core?Object.entries(d.observation_counts_by_core).map(([core,n])=>esc(core)+": "+num(n)).join(" · "):"";
-    const available=Array.isArray(d.available_proxy_ids)?d.available_proxy_ids:[];
-    const missing=Array.isArray(d.missing_proxy_ids)?d.missing_proxy_ids:[];
-    const proxyText=available.length?tr("Mavjud proksilar: ","Available proxies: ")+available.map(esc).join(", "):"";
-    const missingText=missing.length?tr("Hozircha kiritilmagan: ","Not yet ingested: ")+missing.map(esc).join(", "):"";
-    const constraints=Array.isArray(d.constraints)?d.constraints.map(x=>"<li>"+esc(x)+"</li>").join(""):"";
-    return '<div class="scientific-note" style="border:1px solid #d8e0e7;border-radius:8px;padding:10px;margin:8px 0"><strong>'+esc(title)+'</strong><div style="font-size:11px;color:#64748b;margin:4px 0">'+esc(status)+'</div><p>'+esc(d.interpretation||"")+'</p>'+(counts?'<p style="font-size:11px">'+tr("Kuzatuvlar: ","Observations: ")+counts+'</p>':"")+(proxyText?'<p style="font-size:11px">'+proxyText+'</p>':"")+(missingText?'<p style="font-size:11px">'+missingText+'</p>':"")+(constraints?'<ul>'+constraints+'</ul>':"")+'</div>';
-  }).join("");
   const grouped=new Map();
   records.forEach(r=>{const k=[r.site_id,r.core_id,r.proxy_id].join("|"),v=Number(r.measurement_value),y=Number(r.year_astronomical??r.year_CE);if(!Number.isFinite(v)||!Number.isFinite(y))return;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push({v,y,unit:r.measurement_unit});});
   const charts=Array.from(grouped.entries()).sort((a,b)=>b[1].length-a[1].length).slice(0,6).map(([key,pts])=>{
@@ -4040,8 +4022,6 @@ function renderSpeleothemProxySummary(data) {
   const rows=series.map(x=>'<tr><td>'+esc(x.site_id)+'</td><td>'+esc(x.core_id)+'</td><td>'+esc(x.proxy_id)+'</td><td>'+num(x.selected_observations)+' / '+num(x.available_observations)+'</td><td>'+esc(formatCalendarYear(x.available_period_ce.start)+"–"+formatCalendarYear(x.available_period_ce.end))+'</td><td>'+(x.selected_period_ce?esc(formatCalendarYear(x.selected_period_ce.start)+"–"+formatCalendarYear(x.selected_period_ce.end)):"—")+'</td><td>'+(x.mean_value==null?"—":num(x.mean_value)+" "+esc(x.measurement_unit))+'</td><td>'+num(x.population_sd)+'</td><td>'+(x.minimum_value==null?"—":num(x.minimum_value)+" … "+num(x.maximum_value))+'</td></tr>').join("");
   target.innerHTML='<p><strong>'+tr("Tanlangan davr: ","Selected period: ")+'</strong>'+esc(period)+' · <strong>'+tr("Qaydlar: ","Observations: ")+'</strong>'+num(data.requested_period_observations)+' / '+num(data.total_source_observations)+' · <strong>'+tr("Mustaqil qatorlar: ","Independent series: ")+'</strong>'+num(data.total_core_isotope_series)+'</p>'+
     '<p><strong>'+tr("Arxiv qamrovi: ","Archive coverage: ")+'</strong>'+(coverage?formatCalendarYear(coverage.start)+"–"+formatCalendarYear(coverage.end):"—")+' ('+tr("umumiy tashqi chegara; uzluksiz qamrov emas","union envelope, not continuous coverage")+'). '+tr("Kalibrlangan transfer modellari: ","Calibrated transfer models: ")+'<strong>'+num(data.scientifically_calibrated_transfer_functions)+'</strong>.</p>'+
-    '<h4>'+tr("    '<h4>'+tr("Ilmiy talqin yo‘nalishlari","Scientific interpretation directions")+'</h4>'+(directionCards||'<p class="scientific-note">'+tr("Talqin yo‘nalishlari metama’lumoti mavjud emas.","Interpretation-direction metadata is unavailable.")+'</p>')+
-    '<p class="scientific-note">'+tr("TON-1/TON-2 — mintaqaviy paleoiqlim dalillari; ular Axsikent yoki Qanqaning bevosita o‘lchovi emas. Harorat (°C) va yog‘in (mm) transferlari kalibrlash hamda mustaqil validatsiyagacha o‘chirilgan.","TON-1/TON-2 are regional paleoclimate evidence, not direct measurements at Axsikent or Qanqa. Temperature (°C) and precipitation (mm) transfers remain disabled pending calibration and independent validation.")+'</p>'+
     '<h4>'+tr("Ilmiy talqin yo‘nalishlari","Scientific interpretation directions")+'</h4>'+(directionCards||'<p class="scientific-note">'+tr("Talqin yo‘nalishlari metama’lumoti mavjud emas.","Interpretation-direction metadata is unavailable.")+'</p>')+
     '<p class="scientific-note">'+tr("TON-1/TON-2 — mintaqaviy paleoiqlim dalillari; ular Axsikent yoki Qanqaning bevosita o‘lchovi emas. Harorat (°C) va yog‘in (mm) transferlari kalibrlash hamda mustaqil validatsiyagacha o‘chirilgan.","TON-1/TON-2 are regional paleoclimate evidence, not direct measurements at Axsikent or Qanqa. Temperature (°C) and precipitation (mm) transfers remain disabled pending calibration and independent validation.")+'</p>'+
     '<h4>'+tr("Kuzatuv qatorlari grafiklari va gistogrammalar","Observed-series charts and histograms")+'</h4>'+(charts||'<p class="scientific-note">'+tr("Grafik uchun sanasi va sonli qiymati bor qayd topilmadi; qiymatlar taxmin qilinmadi.","No dated numeric observations are available to plot; no values were inferred.")+'</p>')+
