@@ -47,6 +47,21 @@ class ScientificReportingUIContracts(unittest.TestCase):
         self.assertIn("Not yet ingested", renderer)
         self.assertIn("Temperature (°C) and precipitation (mm) transfers remain disabled", renderer)
 
+    def test_tonnelnaya_proxy_panel_renders_four_interpretation_directions(self):
+        start = APP_SOURCE.index("function renderSpeleothemProxySummary(")
+        end = APP_SOURCE.index("\\nasync function analyzeSpeleothemProxyEvidence(", start)
+        renderer = APP_SOURCE[start:end]
+        for direction in (
+            "MOISTURE_SOURCE_AND_ATMOSPHERIC_CIRCULATION",
+            "EFFECTIVE_MOISTURE_CONDITIONS",
+            "HYDROLOGICAL_VARIABILITY",
+            "CLIMATE_EVENTS_AND_CHRONOLOGY",
+        ):
+            self.assertIn(direction, renderer)
+        self.assertIn("interpretation_directions", renderer)
+        self.assertIn("Not yet ingested", renderer)
+        self.assertIn("Temperature (°C) and precipitation (mm) transfers remain disabled", renderer)
+
     def test_oasis_report_is_a_readiness_matrix_not_a_numeric_ranking(self):
         start = APP_SOURCE.index("function renderOasisEvidenceReport(")
         end = APP_SOURCE.index("\nasync function runExploratoryCalculation(", start)
