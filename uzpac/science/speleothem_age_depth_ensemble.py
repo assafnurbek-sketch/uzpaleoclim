@@ -115,6 +115,31 @@ def build_age_depth_ensemble(
             raise ValueError("All sample depths must be finite numbers.")
         depths.append(depth)
     hiatuses = tuple(sorted(set(float(value) for value in hiatus_boundaries_mm)))
+
+    # Resolve each sample's interpolation bracket once; only sampled ages vary
+    # across Monte Carlo iterations.
+    plans: dict[float, tuple[str, int, int, float] | None] = {}
+    for depth in depths:
+        exact = [i for i, row in enumerate(dated)
+                 if abs(row[0] - depth) <= tolerance_mm]
+        if len(exact) == 1:
+            plans[depth] = ("exact", exact[0], exact[0], 0.0)
+            continue
+        if len(exact) > 1:
+            plans[depth] = None
+            continue
+        lower = [i for i, row in enumerate(dated) if row[0] < depth]
+        upper = [i for i, row in enumerate(dated) if row[0] > depth]
+        if not lower or not upper:
+            plans[depth] = None
+            continue
+        lo, hi = lower[-1], upper[0]
+        d0, d1 = dated[lo][0], dated[hi][0]
+        if any(d0 < hiatus < d1 for hiatus in hiatuses) or d1 <= d0:
+            plans[depth] = None
+            continue
+        plans[depth] = ("linear", lo, hi, (depth - d0) / (d1 - d0))
+
     rng = random.Random(seed)
     draws_by_depth: dict[float, list[float]] = {depth: [] for depth in depths}
     accepted = 0
@@ -123,18 +148,26 @@ def build_age_depth_ensemble(
 
     while accepted < draws and attempts < max_attempts:
         attempts += 1
-        sampled = [
-            (depth, rng.gauss(age, sigma) if sigma > 0 else age)
-            for depth, age, sigma in dated
+        sampled_ages = [
+            rng.gauss(age, sigma) if sigma > 0 else age
+            for _depth, age, sigma in dated
         ]
-        if any(sampled[index + 1][1] <= sampled[index][1]
-               for index in range(len(sampled) - 1)):
+        if any(sampled_ages[index + 1] <= sampled_ages[index]
+               for index in range(len(sampled_ages) - 1)):
             continue
         accepted += 1
-        for depth in depths:
-            age = _sample_age_at_depth(depth, sampled, hiatuses, tolerance_mm)
-            if age is not None:
-                draws_by_depth[depth].append(age)
+        for depth, plan in plans.items():
+            if plan is None:
+                continue
+            kind, lower_index, upper_index, fraction = plan
+            if kind == "exact":
+                age = sampled_ages[lower_index]
+            else:
+                age = (
+                    sampled_ages[lower_index] * (1.0 - fraction)
+                    + sampled_ages[upper_index] * fraction
+                )
+            draws_by_depth[depth].append(age)
 
     if accepted < draws:
         raise RuntimeError(
