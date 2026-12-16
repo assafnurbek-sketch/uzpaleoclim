@@ -138,6 +138,12 @@ class SpeleothemProxyEvidenceTests(unittest.TestCase):
         )
         self.assertEqual(evidence["total_core_proxy_series"], EXPECTED_PROXY_SERIES_COUNT)
         self.assertEqual(evidence["total_core_isotope_series"], EXPECTED_ISOTOPE_SERIES_COUNT)
+        transfer = evidence["source_specific_quantitative_transfer"]
+        self.assertEqual(transfer["source_id"], "TONNELNAYA_TON1_TON2")
+        self.assertEqual(transfer["temperature_c"], "DISABLED_PENDING_ARCHIVE_SPECIFIC_CALIBRATION_AND_INDEPENDENT_VALIDATION")
+        self.assertEqual(transfer["precipitation_mm"], "DISABLED_PENDING_ARCHIVE_SPECIFIC_CALIBRATION_AND_INDEPENDENT_VALIDATION")
+        self.assertEqual(transfer["blocked_formula_ids"], ["ISO-001", "ISO-002"])
+        self.assertEqual(transfer["proxy_evidence_use"], "ALLOWED_WITH_EXPLICIT_INTERPRETATION_AND_CHRONOLOGY_LIMITS")
         self.assertEqual(len(evidence["series"]), EXPECTED_PROXY_SERIES_COUNT)
         self.assertTrue(all(item["selected_observations"] > 0 for item in evidence["series"]))
         self.assertIsNotNone(evidence["archive_coverage_ce_envelope"]["start"])
