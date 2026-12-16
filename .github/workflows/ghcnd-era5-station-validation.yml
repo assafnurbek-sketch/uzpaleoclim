@@ -1,0 +1,56 @@
+name: ghcnd-era5-station-validation
+
+on:
+  pull_request:
+    paths:
+      - "scripts/validate_ghcnd_era5_stations.py"
+      - "tests/test_ghcnd_era5_station_validation.py"
+      - ".github/workflows/ghcnd-era5-station-validation.yml"
+      - "scripts/fetch_era5_daily_sites.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghcnd-era5-station-validation-\${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  station-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile validation module
+        run: python -m compileall -q scripts/validate_ghcnd_era5_stations.py tests/test_ghcnd_era5_station_validation.py
+      - name: Run focused unit tests
+        run: python -m unittest discover -s tests -p "test_ghcnd_era5_station_validation.py" -v
+      - name: Acquire ERA5 daily comparison series
+        run: |
+          python -m scripts.fetch_era5_daily_sites \
+            --start 1950-01-01 \
+            --end 2025-12-31 \
+            --output-dir "$RUNNER_TEMP/era5-daily"
+      - name: Download exact NOAA GHCN-Daily station files and calculate validation metrics
+        run: |
+          python -m scripts.validate_ghcnd_era5_stations \
+            --era5-csv "$RUNNER_TEMP/era5-daily/uzpac_era5_daily_sites_1950_2025.csv" \
+            --output-dir "$RUNNER_TEMP/ghcnd-era5-validation" \
+            --start 1950-01-01 \
+            --end 2025-12-31
+      - name: Upload source data, metrics, coverage, report and SHA-256 manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzpac-ghcnd-era5-station-validation
+          path: |
+            \${{ runner.temp }}/era5-daily
+            \${{ runner.temp }}/ghcnd-era5-validation
+          if-no-files-found: warn
+          retention-days: 90
