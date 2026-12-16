@@ -58,7 +58,7 @@ class TonnelnayaFourDirectionsTests(unittest.TestCase):
         result = build_tonnelnaya_four_directions(records)
         hydrology = next(item for item in result["directions"]
                          if item["id"] == "HYDROLOGICAL_VARIABILITY")
-        self.assertEqual(hydrology["status"], "AVAILABLE")
+        self.assertEqual(hydrology["status"], "PARTIAL")
         self.assertEqual(hydrology["missing_or_unintegrated_proxies"], ["Sr/Ca", "S/Ca"])
         self.assertIn("δ13C-only interpretation is partial", hydrology["interpretation"])
 
