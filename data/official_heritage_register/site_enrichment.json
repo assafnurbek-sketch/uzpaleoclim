@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "document": "VMQ-846, Moddiy madaniy merosning ko‘chmas mulk obyektlari milliy ro‘yxati",
+    "snapshot_date": "2026-05-13",
+    "file": "data/official_heritage_register/vmq_846_2019_heritage_register_2026-05-13.txt",
+    "note": "Values transcribed from the UTF-8 page-preserving text. Original period wording is preserved. No coordinates are changed."
+  },
+  "records": [
+    {
+      "site_id": 1,
+      "site_name_in_uzpac": "Axsikent (Farg'ona vodiysi)",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Axsikent shahristoni",
+      "period_text": "III-IV asrlar",
+      "address": "Gul qishloq",
+      "district": "To‘raqo‘rg‘on tumani",
+      "region": "Namangan viloyati",
+      "property_rights": null,
+      "property_rights_status": "Not assigned: extracted page text does not unambiguously align the ownership cell to this row.",
+      "source_page": 384,
+      "source_entry_number": "134"
+    },
+    {
+      "site_id": 5,
+      "site_name_in_uzpac": "Poykent (Buxoro vohasi)",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Poykent qo‘rg‘oni",
+      "period_text": "mil. avv. IV — XII asrlar",
+      "address": "“Sho‘rabod” MFY, Yangiobod mavzeyi",
+      "district": "Qorako‘l tumani",
+      "region": "Buxoro viloyati",
+      "property_rights": "Davlat mulki. Buxoro viloyati madaniy meros boshqarmasi operativ boshqaruv huquqi asosida",
+      "property_rights_status": "Transcribed from the ownership column adjacent to entry 824.",
+      "source_page": 142,
+      "source_entry_number": "824"
+    },
+    {
+      "site_id": 2,
+      "site_name_in_uzpac": "Qanqa (Toshkent vohasi)",
+      "match_status": "confirmed_name_and_context",
+      "official_name": "Qanqa shahriston",
+      "period_text": "mil. avv. III asrdan — mil. XII asrgacha",
+      "address": "“Eltamg‘ali” MFY, Eltamg‘ali qishlog‘i",
+      "district": "Oqqo‘rg‘on tumani",
+      "region": "Toshkent viloyati",
+      "property_rights": null,
+      "property_rights_status": "Not assigned: ownership text is present on the page but row-level alignment is not sufficiently clear in the extracted text.",
+      "source_page": 652,
+      "source_entry_number": "320"
+    }
+  ],
+  "integration_policy": {
+    "master_220_sites_json_modified": false,
+    "coordinates_modified": false,
+    "period_bounds_ce_filled": false,
+    "rule": "Do not convert period_text to numeric period_start_ce/period_end_ce without an explicit, reviewed chronology interpretation. Do not infer missing ownership."
+  }
+}
