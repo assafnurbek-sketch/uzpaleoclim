@@ -7,6 +7,12 @@ on:
       - "tests/test_ghcnd_era5_station_validation.py"
       - ".github/workflows/ghcnd-era5-station-validation.yml"
       - "scripts/fetch_era5_daily_sites.py"
+      - "scripts/audit_ghcnd_220_site_inventory.py"
+      - "tests/test_ghcnd_220_site_inventory.py"
+      - "scripts/validate_ghcnd_era5_220_sites.py"
+      - "tests/test_ghcnd_era5_220_sites.py"
+      - "data/uzb_archaeological_sites.json"
+      - "docs/ghcnd_220_site_batch_validation.md"
   workflow_dispatch:
 
 permissions:
@@ -52,5 +58,44 @@ jobs:
           path: |
             ${{ runner.temp }}/era5-daily
             ${{ runner.temp }}/ghcnd-era5-validation
+          if-no-files-found: warn
+          retention-days: 90
+
+  batch-station-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile 220-site validators
+        run: |
+          python -m py_compile scripts/audit_ghcnd_220_site_inventory.py
+          python -m py_compile scripts/validate_ghcnd_era5_220_sites.py
+      - name: Run 220-site inventory and batch validation tests
+        run: |
+          python -m unittest tests.test_ghcnd_220_site_inventory -v
+          python -m unittest tests.test_ghcnd_era5_220_sites -v
+      - name: Download NOAA station inventory once and screen all 220 sites
+        run: python scripts/audit_ghcnd_220_site_inventory.py --output-dir "$RUNNER_TEMP/ghcnd-220-site-screen"
+      - name: Download unique station CSVs once and compare all site-elements with ERA5
+        run: |
+          python -m scripts.validate_ghcnd_era5_220_sites \
+            --registry data/uzb_archaeological_sites.json \
+            --inventory "$RUNNER_TEMP/ghcnd-220-site-screen/ghcnd-inventory.txt" \
+            --output-dir "$RUNNER_TEMP/ghcnd-era5-220-validation" \
+            --start 1950-01-01 \
+            --end 2025-12-31
+      - name: Upload all raw sources, matched data, metrics and manifests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzpac-ghcnd-era5-220-site-batch-validation
+          path: |
+            ${{ runner.temp }}/ghcnd-220-site-screen
+            ${{ runner.temp }}/ghcnd-era5-220-validation
           if-no-files-found: warn
           retention-days: 90
