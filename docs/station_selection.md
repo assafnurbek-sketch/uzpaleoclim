@@ -1,0 +1,7 @@
+# GHCN-Daily candidate audit (1950–2025)
+
+Run python -m scripts.station_selection in a clean checkout. Use a fresh station-audit directory for a fresh NOAA snapshot. Existing raw files are reused by the project downloader. The manifest records read times and hashes. The output is exploratory and never replaces daily.csv or combines observations.
+
+For each of 220 registry coordinates and TMAX, TMIN, PRCP separately, shortlist the three closest overlapping inventory stations within 250 km. Use project daily QC and unique accepted dates. Coverage is accepted days / 27,759. Longest missing run includes both calendar edges. Rank by coverage × (1 − longest missing run / 27,759) / (1 + distance_km / 25), then distance and station ID. The 25 km scale is a provisional preference, not calibrated. Flag winner changes under 10 or 50 km scales. The penalty also discounts short observation periods. No ERA5 agreement is used in ranking.
+
+Review candidates.csv, recommendations.csv, manifest.json and raw sources together. Missing downloads block affected choices. Zero-day elements are ineligible. Two reserves are possible but not required. No automatic substitution. Compare previous and proposed counts on the same station data snapshot. Review coordinate flags, sparse records, seasonal gaps, station history, terrain and elevation before adoption. High coverage does not demonstrate local climate fidelity. No production changes.
