@@ -1,0 +1,73 @@
+name: repository-data-migration
+on:
+  push:
+    branches: [infra/repository-data-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: repository-data-migration-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  archive-and-restore:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Test archive safety
+        run: python -m unittest discover -s tests -p test_repository_data_store.py -v
+      - name: Inventory clean checkout and build archive
+        run: |
+          git diff --exit-code
+          git diff --cached --exit-code
+          python scripts/repository_data_store.py build "$RUNNER_TEMP/repo-archive"
+          sha256sum "$RUNNER_TEMP/repo-archive/manifest.json"
+      - name: Install rclone
+        run: sudo apt-get update -qq && sudo apt-get install -y rclone
+      - name: Copy immutable version to Drive and download fresh copy
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          test -n "$CONF"
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/migration-rclone.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          remote="UzPac:UzPaC/14_Repository_Data/$GITHUB_SHA"
+          rclone copy "$RUNNER_TEMP/repo-archive" "$remote" --immutable --checksum --retries 4 --retries-sleep 60s --contimeout 120s --timeout 120s
+          rclone copy "$remote" "$RUNNER_TEMP/repo-restore" --checksum --retries 4 --retries-sleep 60s --contimeout 120s --timeout 120s
+          cmp "$RUNNER_TEMP/repo-archive/manifest.json" "$RUNNER_TEMP/repo-restore/manifest.json"
+      - name: Simulate externalized checkout and verify every tracked byte
+        run: python scripts/repository_data_store.py simulate "$RUNNER_TEMP/repo-restore" "$RUNNER_TEMP/code-only"
+      - name: Publish verified inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: repository-data-verified-inventory
+          path: ${{ runner.temp }}/repo-restore/manifest.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Install restored application
+        working-directory: ${{ runner.temp }}/code-only
+        run: python -m pip install -e ".[dev,ml]"
+      - name: Validate restored application
+        working-directory: ${{ runner.temp }}/code-only
+        run: |
+          python scripts/validate_contracts.py
+          python scripts/validate_formula_registry.py
+          python -m unittest discover -s tests -v
