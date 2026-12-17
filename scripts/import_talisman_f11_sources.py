@@ -18,6 +18,12 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+
+if __package__:
+    from .talisman_http import read_with_retry
+else:
+    from talisman_http import read_with_retry
+
 SOURCES = (
     {
         "source_id": "TALISMAN_F11_ISO_2024",
@@ -61,10 +67,10 @@ def download(url: str) -> bytes:
     request = urllib.request.Request(
         url, headers={"User-Agent": "UzPaC-source-import/1.0"}
     )
-    with urllib.request.urlopen(request, timeout=60) as response:
-        if response.status != 200:
-            raise RuntimeError(f"Unexpected HTTP status {response.status}: {url}")
-        return response.read()
+    payload, status, _ = read_with_retry(request, timeout=60)
+    if status != 200:
+        raise RuntimeError(f"Unexpected HTTP status {status}: {url}")
+    return payload
 
 def parse_noaa_text(payload: bytes) -> tuple[list[str], list[dict[str, Any]], list[dict[str, Any]]]:
     text = payload.decode("utf-8-sig")

@@ -1,0 +1,11 @@
+[
+{"id":16948706960,"run_id":49686038460,"pr":121,"name":"uzpac-era5-daily-sites","bytes":2707235,"sha256":"9d281131e07acf9df81e505b77027346e35178daaab205417de840de2e686e31"},
+{"id":16979074232,"run_id":49756062817,"pr":130,"name":"uzpac-ghcnd-era5-station-validation","bytes":8133851,"sha256":"0149cb2936f714565eb13374288cdcfbed90f1b4dfa34b997deeb81b046c37ac"},
+{"id":16993981345,"run_id":49765027061,"pr":131,"name":"uzpac-ghcnd-era5-220-site-batch-validation","bytes":19941017,"sha256":"9d0dabcbe28ab8736707295f425a5df37d313593b9fff56ea269980332dc9c55"},
+{"id":16985912129,"run_id":49765027061,"pr":131,"name":"uzpac-ghcnd-era5-station-validation","bytes":8133850,"sha256":"e381339d4734cf5f1adea6c7f7d6ceff874317bb18084a909ba5b2f8c7e62eaf"},
+{"id":17089475419,"run_id":49992744728,"pr":140,"name":"uzpac-era5-recovery-five-sites","bytes":5969363,"sha256":"78aec2d07831c165ceb903deb913509f7514c6c4276da332fe9715f8582b157e"},
+{"id":17089169336,"run_id":49992744728,"pr":140,"name":"uzpac-era5-recovery-five-sites","bytes":6930303,"sha256":"f4018e2a639092cdc54974226beded6113adc97416f5eecebb0135dc30906f00"},
+{"id":17093694550,"run_id":50009038298,"pr":141,"name":"era5-150-50009038298-1","bytes":214,"sha256":"dc74efc1e2651ae65b41ac2db035d771fdc416183346c39b329aeb6df6839063","note":"214 bytes; archive preserved but no assumption of scientific coverage"},
+{"id":17093415919,"run_id":50004952441,"pr":142,"name":"station-audit-1","bytes":62611726,"sha256":"849aa33fda0f982c83a97037b3a5bd9493cba3889f4f84ab5c3ee5305df961d5"},
+{"id":17123220805,"run_id":50066794429,"pr":145,"name":"dem-phase3-50066794429-1","bytes":46783110,"sha256":"3df590c8a26306776b7f723172b161168b38988cd4f4d50d87ec154e653729e0"}
+]

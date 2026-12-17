@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - "scripts/audit_talisman_f11_source_access.py"
+      - "scripts/import_talisman_f11_sources.py"
+      - "scripts/talisman_http.py"
+      - "tests/test_talisman_retry.py"
+      - "tests/test_talisman_deadline.py"
       - "tests/test_talisman_source_access_audit.py"
       - ".github/workflows/case21-talisman-f11-source-access.yml"
   workflow_dispatch:
@@ -15,6 +19,7 @@ permissions:
 jobs:
   source-access-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,6 +28,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
+      - name: Test connection retries and deadlines
+        run: |
+          python -m unittest discover -s tests -p "test_talisman_retry.py" -v
+          python -m unittest discover -s tests -p "test_talisman_deadline.py" -v
 
       - name: Test source parser
         run: python -m unittest discover -s tests -p "test_talisman_source_access_audit.py" -v
