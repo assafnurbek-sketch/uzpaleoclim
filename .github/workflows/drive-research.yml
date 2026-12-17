@@ -1,0 +1,54 @@
+name: Verify and preserve research sources
+on:
+  push:
+    branches: [infra/drive-research-migration]
+    paths: ['scripts/drive_research.py', 'data/drive_research/**', '.github/workflows/drive-research.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: drive-research-transfer
+jobs:
+  transfer:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && (github.ref == 'refs/heads/infra/drive-research-migration' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_drive_research.py -v
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+          mkdir "$RUNNER_TEMP/research"
+      - name: Read verified station ZIP from initial Drive archive
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/research.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          rclone copyto 'UzPac:UzPaC/11_Version_Archives/github-actions/50119047159-1/files/17093415919-station-audit-1.zip' "$RUNNER_TEMP/research/station.zip" --retries 3 --timeout 120s --contimeout 120s
+      - name: Match original SHA-256 and length before transfer
+        run: python3 scripts/drive_research.py stage "$RUNNER_TEMP/research"
+      - name: Immutable Drive copy and full readback
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/research.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          python3 scripts/drive_research.py copy "$RUNNER_TEMP/research"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: research-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/research/inventory.json
+          retention-days: 30

@@ -57,9 +57,17 @@ def enrich_site_csv_with_coordinates(csv_text: str) -> str:
     """
     if not isinstance(csv_text, str) or not csv_text.strip():
         return csv_text
-    reader = csv.DictReader(io.StringIO(csv_text))
-    if not reader.fieldnames:
+    output = io.StringIO(newline="")
+    if not write_site_csv(io.StringIO(csv_text), output):
         return csv_text
+    return output.getvalue()
+
+
+def write_site_csv(source, output) -> bool:
+    """Stream rows. False means no site column, so the caller replays the source."""
+    reader = csv.DictReader(source)
+    if not reader.fieldnames:
+        return False
 
     headers = list(reader.fieldnames)
     normalized = {_normalized_header(name): name for name in headers}
@@ -70,7 +78,7 @@ def enrich_site_csv_with_coordinates(csv_text: str) -> str:
                         ("site_name", "name", "site", "site_label")
                         if key in normalized), None)
     if not id_columns and not name_column:
-        return csv_text
+        return False
 
     sites, _ = load_site_registry()
     by_legacy_id = {int(site["legacy_master_site_id"]): site for site in sites}
@@ -79,7 +87,6 @@ def enrich_site_csv_with_coordinates(csv_text: str) -> str:
     for site in sites:
         by_name.setdefault(str(site.get("name", "")).strip().casefold(), []).append(site)
 
-    output = io.StringIO(newline="")
     output_headers = headers + [column for column in PROVENANCE_COLUMNS if column not in headers]
     writer = csv.DictWriter(output, fieldnames=output_headers, extrasaction="ignore")
     writer.writeheader()
@@ -114,4 +121,36 @@ def enrich_site_csv_with_coordinates(csv_text: str) -> str:
             if not str(enriched.get(key, "") or "").strip():
                 enriched[key] = value
         writer.writerow(enriched)
-    return output.getvalue()
+    return True
+
+
+def send_result_file(path, destination):
+    """Bound memory, retain legacy BOM and unchanged bytes on malformed CSV."""
+    import shutil
+    import tempfile
+    def send(stream):
+        shutil.copyfileobj(stream, destination, length=65536)
+    with path.open('rb') as raw:
+        if path.suffix.lower() != '.csv':
+            send(raw)
+            return
+        with tempfile.TemporaryFile(mode='w+b') as spool:
+            src = io.TextIOWrapper(raw, encoding='utf-8-sig', newline='\n')
+            dst = io.TextIOWrapper(spool, encoding='utf-8-sig', newline='')
+            try:
+                try:
+                    enriched = write_site_csv(src, dst)
+                    if not enriched:
+                        src.seek(0)
+                        dst.write("")
+                        shutil.copyfileobj(src, dst, length=65536)
+                    dst.flush()
+                except (UnicodeDecodeError, csv.Error, ValueError):
+                    raw.seek(0)
+                    send(raw)
+                    return
+                spool.seek(0)
+                send(spool)
+            finally:
+                dst.detach()
+                src.detach()
