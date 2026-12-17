@@ -27,12 +27,24 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_era5_recovery_pilot.py
           python -m unittest discover -s tests -p test_era5_batch150.py
+      - name: Honor Retry-After from run 50000894980
+        id: provider
+        run: |
+          if (( $(date -u +%s) < $(date -ud '2026-12-18 00:01 UTC' +%s) )); then
+            echo "::warning::ERA5 paused by HTTP 429. Re-run all jobs after 2026-12-18 00:01 UTC. Coverage incomplete."
+            mkdir -p batch150
+            echo '{"complete":false,"reason":"HTTP 429","retry_after_utc":"2026-12-18T00:01:00Z"}' > batch150/audit.json
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/cache/restore@v4
+        if: steps.provider.outputs.ready == 'true'
         with:
           path: batch150/group-*/raw
           key: uzpac150-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: uzpac150-v1-
       - name: Recover in order and compare NOAA observations
+        if: steps.provider.outputs.ready == 'true'
         timeout-minutes: 240
         run: python -u -m scripts.era5_batch150
       - uses: actions/cache/save@v4

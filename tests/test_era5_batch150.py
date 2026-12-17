@@ -61,3 +61,65 @@ class BatchTest(unittest.TestCase):
             batch.acquire_with_cooldown(fetch, batch.monotonic()+9000)
         self.assertEqual(pause.call_args_list, [call(600), call(1200)])
         self.assertEqual(fetch.call_count, 3)
+
+    def test_connection_deadline_skips_retries(self):
+        import signal
+        import time
+        original = batch.era.urlopen
+        previous = signal.getsignal(signal.SIGALRM)
+        self.assertEqual(batch.CONNECT_SECONDS, 90)
+        with tempfile.TemporaryDirectory() as d, batch.cooldown(batch.monotonic()+300), \
+                patch.object(batch, "CONNECT_SECONDS", 0.03), \
+                patch.object(batch.HTTPSConnection, "connect", side_effect=lambda: time.sleep(1)) as connect, \
+                self.assertRaises(batch.ConnectionExpired):
+            site = batch.era.select_sites(batch.REGISTRY)[0]
+            batch.era.acquire(site, *next(batch.era.chunks()), Path(d))
+        connect.assert_called_once()
+        self.assertIs(batch.era.urlopen, original)
+        self.assertEqual(signal.getsignal(signal.SIGALRM), previous)
+        self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
+
+    def test_no_connection_timer_during_read(self):
+        import signal
+        import time
+        with patch.object(batch, "CONNECT_SECONDS", 0.03), \
+                patch.object(batch.HTTPSConnection, "connect"):
+            connection = batch.BatchConnection("example.test", timeout=100)
+            connection.connect()
+            self.assertEqual(signal.getitimer(signal.ITIMER_REAL)[0], 0)
+            time.sleep(0.06)
+            self.assertEqual(connection.timeout, 100)
+
+    def test_partial_group_continues_and_preserves_qc(self):
+        import json
+        groups = batch.plan()[:2]
+        lo, hi = next(batch.era.chunks())
+        gap = dict(site_id=groups[0][0], start=str(lo), end=str(hi), error=batch.DEFERRED)
+
+        def recover(registry, path):
+            path.mkdir()
+            first = batch.era.IDS == groups[0]
+            rows = []
+            for site in batch.era.IDS:
+                days = batch.era.EXPECTED
+                if site == gap["site_id"]:
+                    days -= (hi-lo).days+1
+                rows.append(dict(site_id=site, returned_days=days,
+                                 complete_core=days == batch.era.EXPECTED,
+                                 valid_values=dict.fromkeys(batch.era.UNITS, days)))
+            if first:
+                (path/"manifest.json").write_text(json.dumps(dict(errors=[gap])))
+                rows[0]["valid_values"]["precipitation_sum"] -= missing
+            return rows
+
+        for missing in (0, 1):
+            with tempfile.TemporaryDirectory() as d, patch.object(batch, "ROOT", Path(d)), \
+                    patch.object(batch, "plan", return_value=groups), \
+                    patch.object(batch.era, "run", side_effect=recover) as run, \
+                    patch.object(batch.noaa, "run", return_value=0) as compare:
+                self.assertEqual(batch.main(), missing)
+                self.assertEqual(run.call_count, 2-missing)
+                self.assertEqual(compare.call_count, 1-missing)
+                audit = json.loads((Path(d)/"audit.json").read_text())
+                self.assertFalse(audit["complete"])
+                self.assertEqual(audit["deferred"], [] if missing else [gap])
