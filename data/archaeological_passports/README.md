@@ -4,27 +4,42 @@ This **reserve ledger** covers the 220 immutable canonical site IDs and legacy I
 without changing either registry, station mappings, weather data, runtime or Render.
 Names and coordinates are preserved byte-for-value from the canonical JSON.
 
-## Audit results
+## Final audit disposition — staging complete, scientific identity review open
 
-- 220/220 records screened, 8,156 candidate register rows parsed from all 807 pages.
-- 192/220 (87.3%) have at least one VMQ-846 name candidate; this is **search
-  coverage, not identity accuracy or scientific validation**.
-- 10 previously reviewed name/context matches (2 ownership cells reviewed); 132
-  single coarse-geography-screened candidates; 47 multiple/unscreened candidate
-  records; 2 shared-entry conflicts; 4 explicit identity conflicts; 25 without
-  a found name candidate in the current selection logic. Some conflict records
-  have candidate rows. The categories are mutually exclusive.
-- 95 proposed listed-object date intervals conservatively parsed; original
-  chronology is retained. They are **not occupation lifespans**, CE negative
-  years denote BCE (no year zero), and no numeric occupation bounds are invented.
-- 13 pre-existing source-backed geographic assignments, 10 existing cited
-  chronologies, external record evidence for 35 IDs, coordinate comparisons
-  for 19 IDs. No new canonical classification is promoted.
+- All 220/220 records have a final staging disposition. 8,157 candidate rows
+  parsed from the 807-page archived register. 208/220 (94.5%) have at least
+  one VMQ-846 name candidate, **not an identity accuracy rate** (1,175 retained
+  candidate rows). 12 have no candidate, including explicit conflict cases.
+- Mutually exclusive statuses: 10 previously reviewed name/context matches;
+  142 single screened candidates; 45 multiple/unscreened candidates; 6
+  complex/component reviews; 5 explicit identity conflicts; 2 shared-entry
+  reviews; 10 plain no-name-match records.
+- 101 listed-object date intervals conservatively parsed; these are **not
+  occupation lifespans**. CE negative years denote BCE (no year zero).
+  13 pre-existing source-backed geographic assignments, 10 existing cited
+  chronologies, 48 IDs with external record evidence, 23 IDs with numeric
+  coordinate comparison (13 within 1 km against all available numeric
+  references, 10 with at least one divergent reference). 1 malformed coordinate
+  reference without numeric comparison; 196 without compared coordinates.
 - Ownership left blank except the two previously reviewed entries. No
   unsupported mapping of PDF right-hand cells.
-- PDF extraction is not spatially faithful; **review page and map before
-  approval**, including district, address and period. Category and address
-  may be incomplete on page transitions; candidate search is not exhaustive.
+- PDF extraction is not spatially faithful: review page and map before
+  approval. Candidate search is not exhaustive; listed object dates must not
+  be treated as occupation dates.
+- GIS screening: 190 canonical points lie in a single interior region in the
+  pinned community OSM-derived geometry; 15 overlap, 10 lie near boundaries,
+  and 5 are outside polygons. Four district layers cover 58 geometries; 4
+  canonical points have a single interior district, 186 lack an applicable
+  layer, 30 require region review first. Community geometry is not official
+  cadastral data, and a point's polygon does not establish site identity.
+  The Tashkent city/region overlaps are retained rather than resolved by guess.
+- DEM triage (mutually exclusive): 47 priority coordinate/identity reviews
+  (do not use for site-local interpretation before review); 7 source-concordant
+  screens with no flagged conflict (still not independently validated);
+  166 canonical-point-only exploratory screens. **None is promoted to a
+  production-certified site coordinate.** DEM sampling is a separate step.
+- No canonical names, coordinates or runtime data changed. The audit is closed
+  as a reserve working ledger, not as 220 confirmed archaeological passports.
 
 ## Files
 
@@ -37,6 +52,8 @@ Names and coordinates are preserved byte-for-value from the canonical JSON.
 * `external_sources.json`: manually curated public source comparisons and
   matching claims, including competing identities; `independent_evidence.csv`
   adds distances where numeric coordinates are interpretable.
+* `administrative_point_screen.csv`: polygon membership and border/overlap flags for all 220 original points.
+* `administrative_boundary_sources.json`: five pinned source files, SHA-256, Git blob hashes and license notes.
 * `summary.json`: counts and archived input SHA-256.
 * `manifest.json`: input/output hashes (manifest excludes itself).
 
@@ -50,7 +67,7 @@ The script rejects different source hashes. A new legal version must be separate
 
 Additional sources:
 - Official archaeology portal https://www.uzarchaeology.uz/map (record-level
-  export not verified; no claim that all 220 were matched).
+  export not verified; an attempted live connection produced a protocol error; no claim that all 220 were matched).
 - CAAL https://uclcaal.org/database/ (public viewer has location/zoom limits;
   authorized research access may be requested; no export/bypass attempted).
 - UNESCO State Party Tentative List refs 5500, 6649, 5293, 5311, 5298, 5299,
@@ -71,6 +88,8 @@ Additional sources:
   identity is disputed; 086 Koktepa vs 088 Payariq needs separation.
 - 167 Tagisken is listed by a Kazakhstan source; country code and VMQ
   applicability require review. Keep it in the ledger.
+- UNESCO inscribed property component table (https://whc.unesco.org/en/list/1675/maps/) provides newer coordinates for Poykent, Chor Bakr and Varakhsha, among others. Retain the earlier divergent references rather than silently correcting points.
+- 102 Maracanda and 004 Afrosiyob require historical extent/identity review; 008, 021, 033, 041, 052 and 194 require whole-site/component review.
 - Other flagged source coordinate discrepancies include older UNESCO
   table values for Qanqa, Poykent, Chor Bakr, Shahruhiya, Varakhsha and Zarautsoy.
   A distance is a comparison, not a correction. Threshold 1 km is a triage
@@ -93,8 +112,19 @@ python scripts/build_archaeological_passports.py \
   --reviewed data/official_heritage_register/site_enrichment.json \
   --register /tmp/uzpac-register.txt \
   --external data/archaeological_passports/external_sources.json \
+  --admin data/archaeological_passports/administrative_point_screen.csv \
   --out /tmp/uzpac-passports
 python -m unittest discover -s tests -p test_archaeological_passports.py -v
+```
+
+To independently reproduce the GIS screen, retrieve the five exact files from the pinned URLs in administrative_boundary_sources.json into a local directory, then run:
+
+```sh
+python scripts/screen_archaeological_admin.py \
+  --sites data/uzb_archaeological_sites.json \
+  --boundaries /tmp/uzpac-boundaries \
+  --manifest data/archaeological_passports/administrative_boundary_sources.json \
+  --out /tmp/uzpac-admin.csv
 ```
 
 The 220-site canonical/legacy input snapshot is base

@@ -1,35 +1,35 @@
 {
   "data/archaeological_passports/README.md": {
-    "sha256": "2d73b95b0e183e77e9942b2267b4f08f1809164d5d2d87cdf5270a33e1bfba9a",
-    "bytes": 5864
+    "sha256": "9d1204b761e832b80172d005c4095d3564095681212fa970e15c654db09eb350",
+    "bytes": 8163
   },
   "data/archaeological_passports/independent_evidence.csv": {
-    "sha256": "2d1cf02b896e96b3d1dda514d92b3b19f31a2e6262faef1fc5550c015b04d589",
-    "bytes": 10088
+    "sha256": "eeb65ae4062db9a86b2f43a2411feb69827ed1dde26a24939167a3121c0f09cb",
+    "bytes": 14928
   },
   "data/archaeological_passports/external_sources.json": {
-    "sha256": "53a24fa129677d4479d73821d59bab8edf3dd1e1b56eec3d0e07860de9a29c5a",
-    "bytes": 18407
+    "sha256": "2d2c4f37bb0678ef9bab287eb1e3a3dd15d38f25065f27eb6db6c5ff94059917",
+    "bytes": 26857
   },
   "data/archaeological_passports/summary.json": {
-    "sha256": "1cd44427efff4cee8de3e19a46b7835fe6554587e260988358ca7a84bf0b4b9d",
-    "bytes": 675
+    "sha256": "9ff3daf839588b2f99e25f85e9403f4eab4feab1842e99477e8f97eae2f32dd7",
+    "bytes": 1471
   },
   "data/archaeological_passports/register_candidates.csv": {
-    "sha256": "91b846e35c9c639deda63c88b437e9008b33ece77fd9792495ccce599475dac6",
-    "bytes": 285282
+    "sha256": "8398996269478f7ae77b6953b270beb615c855d915819d1a19ac758c71df3d9d",
+    "bytes": 336138
   },
   "data/archaeological_passports/passports.csv": {
-    "sha256": "e1376f0ca7fc00788c383f21a10af8b6856a773c4c877ea878a3dfd9e2f5d466",
-    "bytes": 207668
+    "sha256": "e1542deb31de3fa9f715dded4e4f675309c789af96f8a730b7a015c58926a0ee",
+    "bytes": 225401
   },
   "scripts/build_archaeological_passports.py": {
-    "sha256": "4e945da9b329706fe8429194ff8cb5bcf0c732dfe4d832acbcbc422a4567c8d9",
-    "bytes": 21017
+    "sha256": "24b1d512e5066abe8da46e540e3cf2177b3c381f555e9bb71b0d0dcdbb1b6f6e",
+    "bytes": 25294
   },
   "tests/test_archaeological_passports.py": {
-    "sha256": "3f80097a0390bfe8d1892e7e1521f02d86f203039110f003d1c53dd7b826f8a0",
-    "bytes": 3325
+    "sha256": "0e5e032207c4ac6f68af08a0613950c2d0140b458410341b767b7d6f485e1ab8",
+    "bytes": 5487
   },
   "data/uzb_archaeological_sites.json": {
     "sha256": "297361f75829a56acfda6fb53b16c98a985d009dd7790a28868df7a06d6172bd",
@@ -46,5 +46,17 @@
   "archive_register.txt": {
     "sha256": "6fa9655d8dc0399a8363b1bb9e5a1715e6d09f11e8c4da5c6daf51a8387f63ea",
     "bytes": 1546877
+  },
+  "data/archaeological_passports/administrative_point_screen.csv": {
+    "sha256": "f8ae25f5a9bdf203b4480cb9cc2283df6001687de388ad12f2a1b18c897d47f8",
+    "bytes": 39556
+  },
+  "data/archaeological_passports/administrative_boundary_sources.json": {
+    "sha256": "7a9dbf5971e4aadfa56e687f9c5e00d77d0ea70ccebbe806b9bebdff2dc9af8b",
+    "bytes": 2727
+  },
+  "scripts/screen_archaeological_admin.py": {
+    "sha256": "49218fb738f1f97fa25b43ca2a1ab12aba7c5f5b89ff7b2dbb56fea36385935f",
+    "bytes": 4480
   }
 }

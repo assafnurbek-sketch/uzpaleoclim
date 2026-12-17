@@ -51,6 +51,35 @@ class TestPassports(unittest.TestCase):
         self.assertEqual(sum(self.summ["matches"].values()),220)
         self.assertEqual(len(self.candidates),self.summ["candidate_rows"])
         self.assertEqual(len({r["site_id"] for r in self.candidates}),self.summ["sites_with_register_candidates"])
+    def test_admin_and_disposition(self):
+        with (DATA/"administrative_point_screen.csv").open(encoding="utf-8") as f:screen=list(csv.DictReader(f))
+        self.assertEqual(len(screen),220)
+        self.assertEqual(len({x["site_id"] for x in screen}),220)
+        by_id={x["site_id"]:x for x in screen}
+        for r in self.rows:
+            a=by_id[r["site_id"]]
+            self.assertEqual((r["latitude"],r["longitude"]),(a["latitude"],a["longitude"]))
+            self.assertEqual(r["point_region_status"],a["region_screen_status"])
+            self.assertEqual(r["point_district_status"],a["district_screen_status"])
+            if r["match_status"] in {"SHARED_ENTRY_REVIEW","COMPLEX_COMPONENT_REVIEW","SOURCE_IDENTITY_CONFLICT"} or a["region_screen_status"]!="SINGLE_INTERIOR":
+                self.assertEqual(r["microclimate_use"],"REVIEW_COORDINATE_BEFORE_DEM")
+            if r["microclimate_use"]=="REFERENCE_CONCORDANT_SCREEN_ONLY":
+                self.assertEqual(r["coordinate_comparison_status"],"WITHIN_1KM")
+        self.assertEqual(sum(self.summ["dem_dispositions"].values()),220)
+        self.assertEqual(self.summ["production_identity_validation"],"NOT_COMPLETE")
+    def test_apostrophe_normalization(self):
+        self.assertEqual(p.norm("Boyovutʼ"),p.norm("Boyovut'"))
+        self.assertEqual(p.norm("Chigʻatoy"),p.norm("Chig‘atoy"))
+    def test_geometry_holes_and_border(self):
+        spec=importlib.util.spec_from_file_location("admin",ROOT/"scripts/screen_archaeological_admin.py")
+        mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+        outer=[[0,0],[2,0],[2,2],[0,2],[0,0]]
+        hole=[[.8,.8],[1.2,.8],[1.2,1.2],[.8,1.2],[.8,.8]]
+        f={"properties":{"n":"A"},"geometry":{"type":"Polygon","coordinates":[outer,hole]}}
+        self.assertEqual(mod.memberships((.5,.5),[f],"n")[:2],("A","SINGLE_INTERIOR"))
+        self.assertEqual(mod.memberships((1,1),[f],"n")[:2],("","OUTSIDE_POLYGONS"))
+        self.assertEqual(mod.memberships((.001,.5),[f],"n")[1],"BORDER_REVIEW")
+        self.assertEqual(mod.memberships((.5,.5),[f,{**f,"properties":{"n":"B"}}],"n")[1],"OVERLAP_REVIEW")
     def test_haversine(self):
         self.assertAlmostEqual(p.haversine(0,0,0,1),111.195,places=2)
         self.assertEqual(p.haversine(40,70,40,70),0)

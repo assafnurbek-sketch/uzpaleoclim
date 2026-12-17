@@ -1,22 +1,48 @@
 {
   "sites": 220,
-  "register_parsed_rows": 8156,
+  "register_parsed_rows": 8157,
   "matches": {
     "REVIEWED_NAME_CONTEXT": 10,
-    "SOURCE_IDENTITY_CONFLICT": 4,
+    "SOURCE_IDENTITY_CONFLICT": 5,
     "SHARED_ENTRY_REVIEW": 2,
-    "SINGLE_SCREENED_CANDIDATE": 132,
-    "NO_NAME_MATCH": 25,
-    "MULTIPLE_OR_UNSCREENED_CANDIDATES": 47
+    "SINGLE_SCREENED_CANDIDATE": 142,
+    "COMPLEX_COMPONENT_REVIEW": 6,
+    "NO_NAME_MATCH": 10,
+    "MULTIPLE_OR_UNSCREENED_CANDIDATES": 45
   },
-  "sites_with_register_candidates": 192,
-  "candidate_rows": 1142,
-  "listed_date_intervals": 95,
+  "sites_with_register_candidates": 208,
+  "candidate_rows": 1175,
+  "listed_date_intervals": 101,
   "verified_geo_unit": 13,
   "existing_chronology_sources": 10,
   "ownership_reviewed": 2,
   "register_sha256": "6fa9655d8dc0399a8363b1bb9e5a1715e6d09f11e8c4da5c6daf51a8387f63ea",
   "canonical_coordinates_changed": 0,
-  "independent_evidence_sites": 35,
-  "independent_coordinate_compared_sites": 19
+  "independent_evidence_sites": 48,
+  "independent_coordinate_compared_sites": 23,
+  "region_point_screen": {
+    "SINGLE_INTERIOR": 190,
+    "OUTSIDE_POLYGONS": 5,
+    "BORDER_REVIEW": 10,
+    "OVERLAP_REVIEW": 15
+  },
+  "district_point_screen": {
+    "DISTRICT_LAYER_NOT_AVAILABLE": 186,
+    "SINGLE_INTERIOR": 4,
+    "REGION_REVIEW_FIRST": 30
+  },
+  "coordinate_comparison": {
+    "WITHIN_1KM": 13,
+    "SOURCE_DISCREPANCY_REVIEW": 10,
+    "NO_COMPARED_COORDINATES": 196,
+    "SOURCE_COORDINATE_FORMAT_REVIEW": 1
+  },
+  "dem_dispositions": {
+    "REFERENCE_CONCORDANT_SCREEN_ONLY": 7,
+    "REVIEW_COORDINATE_BEFORE_DEM": 47,
+    "CANONICAL_POINT_ONLY_NOT_INDEPENDENTLY_VALIDATED": 166
+  },
+  "sites_without_register_candidates": 12,
+  "staging_audit_status": "COMPLETE_220_DISPOSITIONS",
+  "production_identity_validation": "NOT_COMPLETE"
 }

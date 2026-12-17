@@ -26,15 +26,34 @@ REGION_UNITS = {
     "lower_syrdarya_tagisken":[]}
 # Explicit search spellings, not accepted aliases until reviewed.
 SEARCH_VARIANTS = {3:["Chilhujra","Chilxujra","Chilxoʻjra"],6:["Dalvarzin tepa"],7:["Sopollitepa","Sopolli tepa","Sopollitepa manzilgohi"],8:["Mizdaxkon","Mizdahkan","Mizdaxkan"],11:["Adamli qalʼa","Adamli"],16:["Aqchaxon qalʼa","Aqchaxan qalʼa"],19:["Ayazqalʼa","Ayozqalʼa","Ayazqalʼa 1","Ayazqalʼa 2","Ayazqalʼa 3"],24:["Bolalik tepa"],27:["Boʻston VI","Boʻston 6"],33:["Chor Bakr","Chorbakr","Chor Bakr majmuasi"],37:["Dalvarzin tepa"],49:["Fayoz tepa buddizm ibodatxonasi","Fayoz tepa"],52:["Guldursun","Guldursun qalʼa","Katta Guldursun"],59:["Hammom qoldiqlari","Karvonsaroy va Hammom qoldiqlari"],67:["Jarqoʻton","Jarkutan","Jarqoʻton-2","Jarqoʻton-3","Jarqoʻrton-1"],73:["Jonbos IV","Jonbos 4"],78:["Kampir tepa"],83:["Kindiktepa"],84:["Kofirqalʼa"],85:["Kojtepa","Qoʻjtepa"],90:["Koʻlbuloq"],93:["Kugaittepa","Qoʻgʻaytepa"],102:["Afrosiyob"],103:["Ming oʻrik"],112:["Mugʻtepa","Koson shahristoni"],124:["Eski Termiz","Termiz shahristoni"],126:["Omonqoʻton gʻori"],146:["Sarmishsoy"],147:["Shahruhiya","Shohruxiya","Shoxruxiya"],158:["Siypantosh"],171:["Teshik qalʼa","Yerikli qala"],172:["Teshiktosh","Teshik tosh"],182:["Tuproqqalʼa","Toproqqalʼa","Tuproqqala harobasi","Tuproqqalʼa shaharchasi"],190:["Varaxsha","Varakhsha","Varaxsho shaxristoni","Varaxsho qoʻrgʻoni"],191:["Vardonze","Vardanza","Vardonze qoʻrgʻon"],198:["Yakka porson"],213:["Zarautsoy","Zarautsoy qoyatosh rasmlari","Zarautsoydagi qoyatosh rasmlari"],218:["Myk","Mik","Miq qalʼasi"],219:["Kuloltepa","Kulal tepa"],220:["Sariqtepa"]}
+# Documented names/components located on a final manual pass of the archived text.
+# Component spellings are search keys only, never automatic identity approvals.
+SEARCH_VARIANTS.update({
+    8:["Mizdaxkon","Mizdahkan","Mizdaxkan","Mizdakhan","Gyaurqalʼa"],
+    21:["Baraktam-1 (haoʻli)","Baraktam-2 (haoʻli)"],
+    30:["Chigʻatoy Oqtepa"],
+    33:["Chor Bakr","Chorbakr","Chor Bakr majmuasi","Nasriddinxoja xazira (Chor Bakr majmuasi)","Podshooyim xazirasi (Chor Bakr majmuasi)","Minora (Chor Bakr majmuasi)"],
+    41:["Mavlono Orif Degaroniy","Mavlono Orif Degaroniy majmuasi"],
+    49:["Fayoz tepa buddizm inshooti","Fayoz tepa buddizm ibodatxonasi","Fayoz tepa"],
+    52:["Guldursin","Katta Guldursin","Kichik Guldursin"],
+    102:["Afrosiyob qalʼasi","Afrosiyob"],
+    124:["Eski Termiz","Termiz shahristoni"],
+    144:["Sartepa"],
+    175:["Qorabogʻish Toshtepa-jingirtepa","Toshtepa-jingirtepa"],
+    194:["Xolchayontepa","Xolchayontepa-1","Xolchayontepa-2","Xolchayon qalʼa devori"],
+    198:["Yakka porsan"],
+    211:["Qalʼai Zahoki-Maron tepa"],
+    218:["Miqqalʼasi va hududi","Miq qalʼasi","Myk","Mik"]
+})
 CAT_RE = re.compile(r"(Arxeologiya yodgorliklari|Arxitektura yodgorliklari|Monumental san[ʻʼ‘’']at yodgorliklar[i]?|Diqqatga sazovor joylar)",re.I)
 DIST_RE = re.compile(r"([A-Zʻʼ][\wʻʼ‘’'-]*(?: [A-Zʻʼ][\wʻʼ‘’'-]*){0,2} (?:tumani|shahri|shahar))\s*$")
 # Split only an integer label with period followed by whitespace, not decimal or house identifiers.
 ENTRY_RE = re.compile(r"(?<![\w/.-])(\d{1,4})\s*\.\s+(?=[A-ZʻʼА-ЯЁ“])")
-DATE_RE = re.compile(r"(?<!\w)(?:[Mm]il\s*\.\s*(?:avv\s*\.?)?|[Aa]niqlanmagan|[Nn]oma[ʼʻ‘’']?lum|(?:[Ii]lk|[Ss]o[ʻʼ‘’']nggi|[Oo][ʻʼ‘’']rta|[Kk]echki|[Aa]ntik|[Bb]ronza|[Tt]emir|[Nn]eolit|[Pp]aleolit|[Mm]ezolit|[Ee]neolit|[Xx]alkolit)\s+(?:davr\w*|antik|o[ʻʼ‘’']rta|asr\w*|paleolit|neolit|mezolit)|[IVXLCDM]+(?=\s*(?:[-–—,]|asr|mil\s*\.))|\d{3,4}\s*(?=[-–— ]*(?:\d{3,4}\s*[-–— ]*)?yil))")
+DATE_RE = re.compile(r"(?<!\w)(?:[Mm]il\s*\.\s*(?:avv\s*\.?)?|[Ee]r\s*\.\s*avv\s*\.?|[Ee]ramizdan avvvalgi|[Aa]niqlanmagan|[Nn]o[ʼʻ‘’']?ma[ʼʻ‘’']?lum|(?:[Ii]lk|[Ss]o[ʻʼ‘’']nggi|[Oo][ʻʼ‘’']rta|[Kk]echki|[Aa]ntik|[Bb]ronza|[Tt]emir|[Nn]eolit|[Pp]aleolit|[Mm]ezolit|[Ee]neolit|[Xx]alkolit)\s+(?:davr\w*|antik|o[ʻʼ‘’']rta|asr\w*|paleolit|neolit|mezolit)|[IVXLCDM]+(?=\s*(?:[-–—,]|asr|mil\s*\.))|\d{3,4}\s*(?=[-–— ]*(?:\d{3,4}\s*[-–— ]*)?yil))")
 ADDRESS_RE = re.compile(r'(?<=\s)[“"«]|(?<=\s)(?:[A-Z][\wʻʼ‘’\-]+\s+(?:qishloq\w*|shahar\w*|ko[ʻʼ‘’]cha\w*|MFY|QFY|OFY|aholi))')
 OWN_RE=re.compile(r'\b(?:Davlat mulki|Xususiy mulk|Ko[ʻʼ‘’]chmas mulkka|Fuqarolar? mulki|Mulk huquqi|Oldingi tahrirga qarang)\b')
 def norm(s):
-    s=unicodedata.normalize("NFKC",s).casefold()
+    s=unicodedata.normalize("NFKC",s).casefold().translate(str.maketrans("", "", "ʻʼ‘’'`´"))
     return "".join(c for c in s if c.isalnum())
 def tidy(t): return " ".join(t.split())
 def base(s): return tidy(s.split("(")[0])
@@ -137,20 +156,24 @@ def write_csv(path, rows):
     with path.open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator="\n");w.writeheader();w.writerows(rows)
 
-def build(sites,legacy,reviewed,raw,out,external=None):
+def build(sites,legacy,reviewed,raw,out,external=None,admin=None):
     assert len(sites)==len(legacy)==220
     assert len({s["site_id"] for s in sites})==220
     previous={int(x["site_id"]):x for x in reviewed}
     registry=parse_rows(raw)
     index=defaultdict(list)
     for row in registry:
-        for name in {norm(row["official_name"]),norm(base(row["official_name"])),strip_suffix(norm(row["official_name"]))}:
+        for name in sorted({norm(row["official_name"]),norm(base(row["official_name"])),strip_suffix(norm(row["official_name"]))}):
             index[name].append(row)
     result=[]; candidates=[]
     external=external or []
     evidence_by_id=defaultdict(list)
     for item in external:evidence_by_id[int(item["legacy_site_id"])].append(item)
     legacy_by_id={l["site_id"]:l for l in legacy}
+    admin_by_id={r["site_id"]:r for r in (admin or [])}
+    if admin is None or len(admin)!=220 or set(admin_by_id)!={s["site_id"] for s in sites}:raise ValueError("Administrative point screen must have exactly the canonical 220 IDs")
+    def admin_norm(x):
+        return norm(x).replace("toshkentsh","toshkentshahri") if x=="Toshkent sh." else norm(x)
     assert len(legacy_by_id)==220
     for s in sites:
         l=legacy_by_id[int(s["site_id"].split("_")[-1])]
@@ -164,17 +187,24 @@ def build(sites,legacy,reviewed,raw,out,external=None):
             names.append(par[1])
         units=([s["region_id"]] if s.get("region_id") else [])+s.get("candidate_region_ids",[])
         region_prefixes={norm(x) for u in units for x in REGION_UNITS.get(u,[])}
+        ap=admin_by_id.get(s["site_id"],{})
+        if ap and (float(ap["latitude"]),float(ap["longitude"]))!=(s["lat"],s["lon"]):raise ValueError("Administrative screen coordinate mismatch")
+        if ap.get("region_screen_status")=="SINGLE_INTERIOR":
+            point_region=admin_norm(ap["point_region"])
+        else:point_region=""
         found={}
         for q in names:
             nq=norm(q)
-            for k in {nq,strip_suffix(nq)}:
+            for k in sorted({nq,strip_suffix(nq)}):
                 for r in index.get(k,[]):
                     key=(r["page"],r["entry"])
                     score=3 if nq==norm(r["official_name"]) else 2 if nq==norm(base(r["official_name"])) else 1
-                    compatible=any(norm(r["region"]).startswith(x) for x in region_prefixes) if region_prefixes else None
+                    compatible=(admin_norm(r["region"])==point_region) if point_region else any(norm(r["region"]).startswith(x) for x in region_prefixes) if region_prefixes else None
                     if not r["category"].lower().startswith(("arxeologiya","arxitektura","diqqatga")): score-=1
                     item=dict(site_id=s["site_id"],**r,search_name=q,name_match_score=score,
-                              coarse_region_screen="compatible" if compatible else "outside_candidate_regions" if compatible is False else "unknown")
+                              coarse_region_screen="compatible" if compatible else "outside_candidate_regions" if compatible is False else "unknown",
+                              point_region_screen_basis="OSM-derived polygon" if point_region else "coarse geographic candidates",
+                              point_district_screen=("compatible" if norm(r["district"])==norm(ap["point_district"]) else "different_or_unparsed") if ap.get("district_screen_status")=="SINGLE_INTERIOR" else "not_available")
                     if key not in found or score>found[key]["name_match_score"]:found[key]=item
         possible=sorted(found.values(),key=lambda x:(x["coarse_region_screen"]=="compatible",x["name_match_score"]),reverse=True)
         for x in possible:candidates.append(x)
@@ -187,6 +217,8 @@ def build(sites,legacy,reviewed,raw,out,external=None):
         else:
             local=[a for a in possible if a["coarse_region_screen"]=="compatible" and a["name_match_score"]>=1]
             top=[a for a in local if a["name_match_score"]==max((k["name_match_score"] for k in local),default=0)]
+            district_top=[a for a in top if a["point_district_screen"]=="compatible"]
+            if district_top:top=district_top
             chosen=top[0] if len(top)==1 else {}
             status="SINGLE_SCREENED_CANDIDATE" if chosen else "MULTIPLE_OR_UNSCREENED_CANDIDATES" if possible else "NO_NAME_MATCH"
             note="Name and coarse archaeological geography only; not verified identity. Review original page and independent location."
@@ -194,6 +226,12 @@ def build(sites,legacy,reviewed,raw,out,external=None):
         if n in {3,31}:
             chosen={};status="SOURCE_IDENTITY_CONFLICT"
             note="UNESCO 6649 names the Pop settlement Chilhujra/Chillamozortepa; ID 031 coordinates match that source while VMQ Quva name match conflicts. ID 003 must be distinguished from it."
+        if n in {8,21,33,41,52,194} and possible:
+            chosen={};status="COMPLEX_COMPONENT_REVIEW"
+            note="Whole-site identity may differ from one or more listed components; compare the source and VMQ rows before merging."
+        if n==102:
+            chosen={};status="SOURCE_IDENTITY_CONFLICT"
+            note="Maracanda is a historical name for ancient Samarkand; relationship with ID 004 Afrosiyob needs explicit extent review, not automatic deduplication."
         if n in {14,86}:
             chosen={};status="SOURCE_IDENTITY_CONFLICT"
             note="Existing canonical identity review: "+s["identity_review"]["note"]["en"]
@@ -214,7 +252,7 @@ def build(sites,legacy,reviewed,raw,out,external=None):
         extstatus="NO_COMPARED_COORDINATES"
         if coordinate_refs: extstatus="WITHIN_1KM" if all(x["distance_km"]<=1 for x in coordinate_refs) else "SOURCE_DISCREPANCY_REVIEW" if any(x["distance_km"]>1 for x in coordinate_refs) else extstatus
         if any(x.get("coordinate_note") for x in external_rows) and not coordinate_refs:extstatus="SOURCE_COORDINATE_FORMAT_REVIEW"
-        result.append(dict(site_id=s["site_id"],legacy_site_id=n,site_name_uz=name,site_name_en=next((x["source_name"] for x in external_rows if x["source_name"] and n not in {3,6,14,35,38,86}),name),
+        result.append(dict(site_id=s["site_id"],legacy_site_id=n,site_name_uz=name,site_name_en=next((x["source_name"] for x in external_rows if x["source_name"] and n not in {3,6,14,35,38,86,102}),name),
             latitude=s["lat"],longitude=s["lon"],coordinate_status="CANONICAL_UNCHANGED_UNVERIFIED",
             original_type=s.get("type",""),original_source=s.get("source",""),verified_geo_unit=s.get("region_id") or "",
             candidate_geo_units=";".join(s.get("candidate_region_ids",[])),geo_classification_status=s.get("classification_status",""),
@@ -237,7 +275,8 @@ def build(sites,legacy,reviewed,raw,out,external=None):
             portal_status="no record-level export verified",caal_status="public location detail limited; record-level check pending",
             review_notes_en="Existing review only" if status.startswith("REVIEWED") else "Candidate or unresolved: do not promote without independent identification",
             review_notes_uz="Avvalgi manba va kontekst tekshiruvi; koordinata alohida tasdiqlanmagan." if status.startswith("REVIEWED") else "Nomzod yoki ochiq masala; mustaqil joylashuv tekshiruvisiz tasdiqlanmaydi.",
-            microclimate_use="REVIEW_COORDINATE_BEFORE_DEM" if extstatus in {"SOURCE_DISCREPANCY_REVIEW","SOURCE_COORDINATE_FORMAT_REVIEW"} or status=="SOURCE_IDENTITY_CONFLICT" or n==167 else "CANONICAL_POINT_ONLY_NOT_INDEPENDENTLY_VALIDATED"))
+            point_region=ap.get("point_region",""),point_region_status=ap.get("region_screen_status","NOT_RUN"),point_district=ap.get("point_district",""),point_district_status=ap.get("district_screen_status","NOT_RUN"),
+            microclimate_use="REVIEW_COORDINATE_BEFORE_DEM" if extstatus in {"SOURCE_DISCREPANCY_REVIEW","SOURCE_COORDINATE_FORMAT_REVIEW"} or status in {"SOURCE_IDENTITY_CONFLICT","COMPLEX_COMPONENT_REVIEW"} or ap.get("region_screen_status") in {"OUTSIDE_POLYGONS","BORDER_REVIEW","OVERLAP_REVIEW"} or n==167 else "REFERENCE_CONCORDANT_SCREEN_ONLY" if extstatus=="WITHIN_1KM" else "CANONICAL_POINT_ONLY_NOT_INDEPENDENTLY_VALIDATED"))
     # Never promote duplicate proposed register identities.
     groups=defaultdict(list)
     for r in result:
@@ -247,6 +286,8 @@ def build(sites,legacy,reviewed,raw,out,external=None):
             for r in group:
                 r["coordinate_note"]+=" Shared register entry with "+", ".join(x["site_id"] for x in group if x is not r)+"."
                 if r["match_status"]=="SINGLE_SCREENED_CANDIDATE":r["match_status"]="SHARED_ENTRY_REVIEW";r["microclimate_use"]="REVIEW_COORDINATE_BEFORE_DEM"
+    for row in result:
+        if row["match_status"]=="SHARED_ENTRY_REVIEW":row["microclimate_use"]="REVIEW_COORDINATE_BEFORE_DEM"
     out.mkdir(parents=True,exist_ok=True)
     write_csv(out/"passports.csv",result);write_csv(out/"register_candidates.csv",candidates)
     if external:
@@ -259,7 +300,14 @@ def build(sites,legacy,reviewed,raw,out,external=None):
              "existing_chronology_sources":sum(bool(r["chronology_sources"]) for r in result),
              "ownership_reviewed":sum(bool(r["property_rights"]) for r in result),
              "register_sha256":hashlib.sha256(raw.encode()).hexdigest(),
-             "canonical_coordinates_changed":0,"independent_evidence_sites":len(evidence_by_id.keys() & {int(x["legacy_site_id"]) for x in external}),"independent_coordinate_compared_sites":sum(bool(r["source_distances_km"]) for r in result)}
+             "canonical_coordinates_changed":0,"independent_evidence_sites":len(evidence_by_id.keys() & {int(x["legacy_site_id"]) for x in external}),"independent_coordinate_compared_sites":sum(bool(r["source_distances_km"]) for r in result),
+             "region_point_screen":dict(Counter(r["point_region_status"] for r in result)),
+             "district_point_screen":dict(Counter(r["point_district_status"] for r in result)),
+             "coordinate_comparison":dict(Counter(r["coordinate_comparison_status"] for r in result)),
+             "dem_dispositions":dict(Counter(r["microclimate_use"] for r in result)),
+             "sites_without_register_candidates":sum(r["register_candidate_count"]==0 for r in result),
+             "staging_audit_status":"COMPLETE_220_DISPOSITIONS",
+             "production_identity_validation":"NOT_COMPLETE"}
     (out/"summary.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return summary
 
@@ -276,11 +324,13 @@ def main():
     p.add_argument("--register",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--external",type=Path,required=True)
+    p.add_argument("--admin",type=Path,required=True)
     a=p.parse_args()
     raw=a.register.read_bytes()
     if hashlib.sha256(raw).hexdigest()!=ARCHIVE_SHA256:
         raise ValueError("Archived register hash mismatch; review new source before use")
+    with a.admin.open(encoding="utf-8") as f: admin=list(csv.DictReader(f))
     print(json.dumps(build(json.loads(a.sites.read_text()),json.loads(a.legacy.read_text())["sites"],
-      json.loads(a.reviewed.read_text())["records"],raw.decode(),a.out,json.loads(a.external.read_text())),ensure_ascii=False,indent=2))
+      json.loads(a.reviewed.read_text())["records"],raw.decode(),a.out,json.loads(a.external.read_text()),admin),ensure_ascii=False,indent=2))
 
 if __name__=="__main__":main()
