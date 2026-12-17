@@ -1,0 +1,35 @@
+name: Read back 363 private research objects
+on:
+  push:
+    branches: [infra/drive-verify-363]
+    paths: ['.github/workflows/drive-verify-363.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && github.ref == 'refs/heads/infra/drive-verify-363'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Install rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+      - name: Validate pinned manifest and read all bytes
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          export RCLONE_CONFIG="$RUNNER_TEMP/verify.conf"
+          trap 'rm -f "$RCLONE_CONFIG" ALL363.sha256 verified.list private.log' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          base='UzPac:UzPaC/12_Research/2026-12-17'
+          rclone copyto "$base/manifests/ALL363.sha256" ALL363.sha256 --retries 3 --timeout 120s
+          echo 'dedea67f96a5dce2dbd7692c913aba0d5fe809e1da96f6a5e571177b015cfc5b  ALL363.sha256' | sha256sum -c -
+          test "$(wc -l < ALL363.sha256)" -eq 363
+          rclone checksum sha256 ALL363.sha256 "$base/files" --download --one-way --match verified.list --timeout 120s --contimeout 120s --checkers 4 --retries 3 --log-file private.log || { echo "Readback verification failed"; exit 1; }
+          test "$(sort -u verified.list | wc -l)" -eq 363
+          echo "Verified all 363 unique files against original SHA-256 manifest."
