@@ -12,6 +12,8 @@ import gzip
 import hashlib
 import json
 import re
+import signal
+import threading
 import urllib.error
 import urllib.request
 import zipfile
@@ -246,13 +248,32 @@ def verify_archived_sources(repository_root: Path) -> list[dict]:
         results.append(record)
     return results
 
+def bounded_fetch(source: dict, output_dir: Path, seconds: int = 120) -> dict:
+    """Bound the whole request in Linux CI, including slow trickle responses."""
+    if not hasattr(signal, "SIGALRM") or threading.current_thread() is not threading.main_thread():
+        return fetch_source(source, output_dir)
+
+    def deadline(signum, frame):
+        raise TimeoutError(f"Live source exceeded {seconds}s total time")
+
+    previous = signal.signal(signal.SIGALRM, deadline)
+    try:
+        signal.alarm(seconds)
+        return fetch_source(source, output_dir)
+    except TimeoutError as exc:
+        return {**source, "http_status": None, "download_status": "FETCH_FAILED", "error": str(exc)}
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", default="artifacts/case21_source_access")
     args = parser.parse_args()
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    records = [fetch_source(source, output_dir) for source in SOURCES]
+    records = [bounded_fetch(source, output_dir) for source in SOURCES]
     live_statuses = [item["download_status"] for item in records]
     repository_root = Path(__file__).resolve().parents[1]
     archived_sources = verify_archived_sources(repository_root)
