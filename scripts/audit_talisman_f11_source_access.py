@@ -12,14 +12,18 @@ import gzip
 import hashlib
 import json
 import re
-import signal
-import threading
 import urllib.error
 import urllib.request
 import zipfile
 import zlib
 from pathlib import Path
 from xml.etree import ElementTree
+
+
+if __package__:
+    from .talisman_http import read_with_retry
+else:
+    from talisman_http import read_with_retry
 
 SOURCES = (
     {
@@ -134,18 +138,17 @@ def inspect_xlsx(path: Path) -> dict:
     except Exception as exc:
         return {"valid_xlsx_container": False, "xlsx_error": str(exc)}
 
-def fetch_source(source: dict, output_dir: Path) -> dict:
+def fetch_source(source: dict, output_dir: Path, seconds: int = 120) -> dict:
     result = {**source, "http_status": None, "download_status": "FETCH_FAILED"}
     try:
         request = urllib.request.Request(
             source["url"],
             headers={"User-Agent": "UzPaC-source-access-audit/1.0"},
         )
-        with urllib.request.urlopen(request, timeout=45) as response:
-            payload = response.read()
-            result["http_status"] = response.status
-            result["content_type"] = response.headers.get("Content-Type")
-            result["content_length_header"] = response.headers.get("Content-Length")
+        payload, status, headers = read_with_retry(request, timeout=45, seconds=seconds)
+        result["http_status"] = status
+        result["content_type"] = headers.get("Content-Type")
+        result["content_length_header"] = headers.get("Content-Length")
         result["byte_count"] = len(payload)
         result["sha256"] = hashlib.sha256(payload).hexdigest()
         if not payload:
@@ -249,22 +252,8 @@ def verify_archived_sources(repository_root: Path) -> list[dict]:
     return results
 
 def bounded_fetch(source: dict, output_dir: Path, seconds: int = 120) -> dict:
-    """Bound the whole request in Linux CI, including slow trickle responses."""
-    if not hasattr(signal, "SIGALRM") or threading.current_thread() is not threading.main_thread():
-        return fetch_source(source, output_dir)
-
-    def deadline(signum, frame):
-        raise TimeoutError(f"Live source exceeded {seconds}s total time")
-
-    previous = signal.signal(signal.SIGALRM, deadline)
-    try:
-        signal.alarm(seconds)
-        return fetch_source(source, output_dir)
-    except TimeoutError as exc:
-        return {**source, "http_status": None, "download_status": "FETCH_FAILED", "error": str(exc)}
-    finally:
-        signal.alarm(0)
-        signal.signal(signal.SIGALRM, previous)
+    """Each network attempt has its own wall-clock limit, separate from retry waits."""
+    return fetch_source(source, output_dir, seconds=seconds)
 
 
 def main() -> None:

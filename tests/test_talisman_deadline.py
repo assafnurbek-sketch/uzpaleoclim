@@ -7,7 +7,8 @@ from scripts import audit_talisman_f11_source_access as audit
 
 @unittest.skipUnless(hasattr(signal,'SIGALRM'),'Linux CI deadline')
 class DeadlineTests(unittest.TestCase):
-    def test_deadline_is_visible_and_handler_restored(self):
+    @patch("scripts.talisman_http.time.sleep")
+    def test_deadline_is_visible_and_handler_restored(self, sleep):
         old=signal.getsignal(signal.SIGALRM)
         def expire(*args,**kwargs):
             signal.raise_signal(signal.SIGALRM)
@@ -16,5 +17,6 @@ class DeadlineTests(unittest.TestCase):
             self.assertEqual(r['download_status'],'FETCH_FAILED')
             self.assertIn('exceeded 120s',r['error'])
             self.assertFalse(list(Path(d).iterdir()))
+        self.assertEqual(sleep.call_count,4)
         self.assertEqual(signal.getsignal(signal.SIGALRM),old)
         self.assertEqual(signal.alarm(0),0)
