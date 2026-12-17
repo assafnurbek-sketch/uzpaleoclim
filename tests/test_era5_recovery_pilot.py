@@ -1,7 +1,12 @@
 import json
 import unittest
 from datetime import date
-from scripts.era5_recovery_pilot import UNITS, dates, chunks, EXPECTED, validate
+from urllib.error import HTTPError
+from email.message import Message
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from scripts.era5_recovery_pilot import UNITS, dates, chunks, EXPECTED, validate, retry_seconds, run
 
 class PilotTest(unittest.TestCase):
     def setUp(self):
@@ -33,3 +38,20 @@ class PilotTest(unittest.TestCase):
     def test_nonfinite(self):
         self.g["daily"]["snow_depth_mean"]=[float("nan"),0]
         with self.assertRaises(ValueError): self.check()
+
+    def test_rate_limit_backoff(self):
+        headers=Message()
+        headers["Retry-After"]="300"
+        error=HTTPError("https://example.test",429,"limit",headers,None)
+        self.assertEqual(retry_seconds(error,0),300)
+        self.assertEqual(retry_seconds(HTTPError("https://example.test",429,"limit",Message(),None),1),120)
+    def test_rate_limit_stops_network_globally_but_checks_cache(self):
+        sites=[dict(site_id="a",name="A",lat=43.24,lon=58.67),dict(site_id="b",name="B",lat=43.24,lon=58.67)]
+        with TemporaryDirectory() as d:
+            root=Path(d); registry=root/"registry.json";registry.write_text("[]")
+            with patch("scripts.era5_recovery_pilot.select_sites",return_value=sites), patch("scripts.era5_recovery_pilot.chunks",return_value=[(self.lo,self.hi)]), patch("scripts.era5_recovery_pilot.acquire",side_effect=[HTTPError("https://example.test",429,"limit",Message(),None),(self.g,{"sha256":"test"})]) as acquire:
+                # The second site still reads its cached data in offline mode.
+                rows=run(registry,root)
+                self.assertFalse(acquire.call_args_list[0].args[-1])
+                self.assertTrue(acquire.call_args_list[1].args[-1])
+                self.assertEqual(rows[1]["returned_days"],2)

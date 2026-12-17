@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen, Request
 from urllib.error import HTTPError, URLError
-from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
 
 API = "https://archive-api.open-meteo.com/v1/archive"
 IDS = [f"uzpac_site_{i:03d}" for i in range(21, 26)]
@@ -60,6 +60,16 @@ def validate(raw,site,lo,hi):
             if d[k][i] is not None and not 0<=d[k][i]<=upper: raise ValueError("out of range "+k)
         if d["surface_pressure_mean"][i] is not None and d["surface_pressure_mean"][i]<=0: raise ValueError("invalid pressure")
     return g
+def retry_seconds(error, attempt):
+    delay=error.headers.get("Retry-After","") if error.headers else ""
+    minimum=(60 if error.code==429 else 5)*2**attempt
+    if delay.isdigit(): return max(minimum,int(delay))
+    if delay:
+        try:
+            return max(minimum,math.ceil((parsedate_to_datetime(delay)-datetime.now(timezone.utc)).total_seconds()))
+        except (ValueError,TypeError,OverflowError):
+            pass
+    return minimum
 def acquire(site,lo,hi,root,offline=False):
     url=request_url(site,lo,hi)
     key=sha(url.encode())
@@ -83,12 +93,14 @@ def acquire(site,lo,hi,root,offline=False):
                       provider_elevation=g.get("elevation"),file=p.name,bytes=len(raw))
             tmp=p.with_suffix(".part");tmp.write_bytes(raw);tmp.replace(p)
             tmp=m.with_suffix(".part");tmp.write_text(json.dumps(meta,indent=2));tmp.replace(m)
+            # Pace only network acquisitions, never cached blocks.
+            time.sleep(20)
             return g,meta
         except HTTPError as e:
             if e.code not in (429,500,502,503,504) or attempt==3: raise
-            delay=e.headers.get("Retry-After","")
-            seconds=max(5*2**attempt,int(delay) if delay.isdigit() else 0)
-            if seconds>180: raise
+            seconds=retry_seconds(e,attempt)
+            # Do not retry if the provider requests a longer cooldown.
+            if seconds>240: raise
             print(f"Retry {site['site_id']} {lo}: HTTP {e.code}, wait {seconds}s",flush=True)
             time.sleep(seconds)
         except (URLError,TimeoutError) as e:
@@ -96,22 +108,23 @@ def acquire(site,lo,hi,root,offline=False):
             time.sleep(5*2**attempt)
 def run(registry,root,offline=False):
     sites=select_sites(registry);root.mkdir(parents=True,exist_ok=True)
-    manifest=[]; summary=[]; errors=[]
+    manifest=[]; summary=[]; errors=[]; provider_limited=False
     for site in sites:
         accum={k:[] for k in ("time",*UNITS)}
         coords=set()
         for lo,hi in chunks():
             try:
-                g,m=acquire(site,lo,hi,root,offline)
+                g,m=acquire(site,lo,hi,root,offline or provider_limited)
                 coords.add((g["latitude"],g["longitude"],g.get("elevation")))
                 manifest.append(m)
                 for k in accum: accum[k].extend(g["daily"][k])
                 print(site["site_id"],lo,hi,"OK",flush=True)
             except Exception as e:
-                errors.append(dict(site_id=site["site_id"],start=str(lo),end=str(hi),error=str(e)))
+                message=("Deferred: provider rate limit; block not cached" if provider_limited and isinstance(e,FileNotFoundError) else str(e))
+                errors.append(dict(site_id=site["site_id"],start=str(lo),end=str(hi),error=message))
                 print(site["site_id"],lo,hi,str(e),flush=True)
                 # Stop on provider rate-limit instead of flooding requests.
-                if isinstance(e,HTTPError) and e.code==429: break
+                if isinstance(e,HTTPError) and e.code==429: provider_limited=True
                 if isinstance(e,HTTPError) and e.code in (400,401,403): break
         if len(coords)>1: raise ValueError("grid changed across chunks")
         if accum["time"]!=sorted(set(accum["time"])): raise ValueError("overlapping or unordered chunks")
