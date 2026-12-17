@@ -1,5 +1,7 @@
 name: Archive new main research data
 on:
+  push:
+    branches: [infra/scientific-artifact-archive]
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
@@ -9,7 +11,7 @@ permissions:
 concurrency: drive-daily-backup
 jobs:
   archive:
-    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && github.ref == 'refs/heads/main'
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && (github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.ref == 'refs/heads/infra/scientific-artifact-archive'))
     timeout-minutes: 180
     runs-on: ubuntu-latest
     steps:

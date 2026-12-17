@@ -6,7 +6,16 @@ from urllib.request import Request, urlopen
 API='https://api.github.com/repos/assafnurbek-sketch/uzpaleoclim'
 DEST='UzPac:UzPaC/13_Automatic'
 ALLOWED=re.compile(r'(?:uzpac-era5-|uzpac-ghcnd-|era5-|station-audit-|dem-phase|uzpac-dem-)[A-Za-z0-9._-]+')
-FLAGS=['--retries','3','--timeout','120s','--contimeout','120s']
+SCIENTIFIC_ARTIFACTS = {
+    'case21-talisman-f11-source-access', 'speleothem-proxy-evidence',
+    'chronology-evidence-resolution', 'phase6-chronology-uncertainty',
+    'talisman-f11-copra2-reproduction', 'phase1-data-audit',
+    'real-data-ml-benchmark', 'phase3-instrumental-calibration',
+    'phase7-pseudoproxy-experiments', 'phase4-independent-backtest',
+    'case14-16-integrated-scientific-validation', 'case26-uzpac-scientific-report',
+    'case8-final-integration',
+}
+FLAGS=['--retries','4','--retries-sleep','60s','--timeout','120s','--contimeout','120s']
 
 def rc(*args):
     return subprocess.check_output(['rclone',*args,*FLAGS],text=True)
@@ -15,7 +24,7 @@ def eligible(a):
     w=a.get('workflow_run') or {}
     return (not a['expired'] and w.get('head_branch')=='main'
             and w.get('head_repository_id')==1490486703
-            and bool(ALLOWED.fullmatch(a['name'])))
+            and (a['name'] in SCIENTIFIC_ARTIFACTS or bool(ALLOWED.fullmatch(a['name']))))
 
 def fingerprint(p):
     h=hashlib.sha256()
