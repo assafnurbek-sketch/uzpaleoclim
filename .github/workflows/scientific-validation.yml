@@ -15,8 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-
-  python-validation:
+  quick-validation:
     if: ${{ !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -31,6 +30,7 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            pyproject.toml
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -52,8 +52,83 @@ jobs:
             predict_baseline.py build_holocene_composite.py build_dual_ssp_dashboard.py \
             train_co2_ssp_model.py build_final_dashboard.py agro_ghg_220.py \
             provenance_runtime.py soil_self_healing.py uzpac tests scripts/run_case8_final_integration.py scripts/fetch_era5_daily_sites.py scripts/audit_phase1_data.py scripts/audit_d13c_sources.py scripts/validate_contracts.py scripts/validate_formula_registry.py scripts/validate_calibration_audit.py uzpac/science/independent_backtest.py scripts/run_phase3_tree_ring_calibration.py scripts/run_phase4_independent_backtest.py scripts/fetch_pages2k_reference_series.py scripts/run_phase3_pages2k_calibration.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py scripts/run_ml_benchmark.py scripts/run_real_data_ml_benchmark.py scripts/metrics_oasis_dem.py scripts/georeference_historical_map.py scripts/run_case14_16_scientific_validation.py scripts/build_speleothem_proxy_evidence.py scripts/audit_talisman_f11_source_access.py scripts/import_talisman_f11_sources.py
+      - name: Check JavaScript syntax
+        run: python tests/check_js_syntax.py
+      - name: Lint new domain/API package and audit code
+        run: |
+          python -m ruff check \
+            uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
+            tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
+            tests/test_formula_registry.py tests/test_calculation_modes.py tests/test_ml_readiness.py tests/test_ml_benchmark.py tests/test_calibration_audit.py tests/test_real_data_ml_benchmark.py tests/test_oasis_geography.py tests/test_oasis_source_radar.py tests/test_oasis_dem_metrics.py tests/test_historical_map_georeferencing.py \
+            tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
+            tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py tests/test_chronology_evidence_resolution.py tests/test_phase7_pseudoproxy_experiments.py tests/test_formula_policy.py tests/test_fao56.py tests/test_era5_acquisition.py tests/test_crop_water_balance.py tests/test_catchment_water_balance.py tests/test_radiative_forcing.py \
+            uzpac/science/fao56.py uzpac/science/crop_water_balance.py uzpac/science/catchment_water_balance.py uzpac/science/radiative_forcing.py scripts/fetch_era5_daily_sites.py uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/run_phase4_independent_backtest.py scripts/audit_phase1_data.py \
+            scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
+            scripts/run_phase3_pages2k_calibration.py scripts/run_real_data_ml_benchmark.py \
+            scripts/validate_contracts.py scripts/validate_formula_registry.py \
+            scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py uzpac/science/chronology_evidence.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py \
+            scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py \
+            scripts/run_case8_final_integration.py tests/test_case8_final_integration.py \
+            uzpac/api/evidence_analysis.py uzpac/science/exploratory_execution.py \
+            tests/test_evidence_analysis.py tests/test_exploratory_execution.py \
+            uzpac/api/calibration_validation.py uzpac/science/monte_carlo_uncertainty.py \
+            tests/test_calibration_validation_report.py tests/test_monte_carlo_uncertainty.py \
+            scripts/run_case14_16_scientific_validation.py tests/test_case14_16_scientific_validation.py tests/test_speleothem_proxy_evidence.py scripts/build_speleothem_proxy_evidence.py tests/test_talisman_source_access_audit.py tests/test_talisman_f11_import.py scripts/audit_talisman_f11_source_access.py scripts/import_talisman_f11_sources.py scripts/run_case17_19_evidence_closure.py tests/test_case17_19_evidence_closure.py scripts/build_uzpac_scientific_report_pdf.py tests/test_uzpac_scientific_report_pdf.py
+
+
+  unit-regression:
+    if: ${{ !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
+    needs: quick-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            pyproject.toml
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,ml]"
       - name: Run unit and regression tests
         run: python -m unittest discover -s tests -v
+
+  external-source-audit:
+    if: ${{ !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
+    needs: quick-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            pyproject.toml
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,ml]"
       - name: Audit Talisman F11 published source access
         run: |
           python scripts/audit_talisman_f11_source_access.py \
@@ -65,6 +140,32 @@ jobs:
           path: ${{ runner.temp }}/case21-source-access
           if-no-files-found: error
           retention-days: 14
+
+  scientific-computation:
+    if: ${{ !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
+    needs: quick-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            pyproject.toml
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install project and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,ml]"
       - name: Build provenance-preserving speleothem proxy evidence indices
         run: |
           python scripts/build_speleothem_proxy_evidence.py \
@@ -150,8 +251,6 @@ jobs:
             ${{ runner.temp }}/phase1-data-audit.md
           if-no-files-found: error
           retention-days: 30
-      - name: Check JavaScript syntax
-        run: python tests/check_js_syntax.py
       - name: Validate scientific JSON contracts
         run: |
           python scripts/validate_contracts.py
@@ -245,27 +344,6 @@ jobs:
           path: ${{ runner.temp }}/case14-16-integrated-validation
           if-no-files-found: error
           retention-days: 90
-      - name: Lint new domain/API package and audit code
-        run: |
-          python -m ruff check \
-            uzpac tests/test_domain_contracts.py tests/test_contract_registry.py \
-            tests/test_phase1_data_audit.py tests/test_temporal_validation.py \
-            tests/test_formula_registry.py tests/test_calculation_modes.py tests/test_ml_readiness.py tests/test_ml_benchmark.py tests/test_calibration_audit.py tests/test_real_data_ml_benchmark.py tests/test_oasis_geography.py tests/test_oasis_source_radar.py tests/test_oasis_dem_metrics.py tests/test_historical_map_georeferencing.py \
-            tests/test_phase3_tree_ring_calibration.py tests/test_pages2k_reference_inventory.py \
-            tests/test_phase3_pages2k_calibration.py tests/test_independent_backtest.py tests/test_phase4_independent_backtest.py tests/test_chronology_uncertainty.py tests/test_chronology_evidence_resolution.py tests/test_phase7_pseudoproxy_experiments.py tests/test_formula_policy.py tests/test_fao56.py tests/test_era5_acquisition.py tests/test_crop_water_balance.py tests/test_catchment_water_balance.py tests/test_radiative_forcing.py \
-            uzpac/science/fao56.py uzpac/science/crop_water_balance.py uzpac/science/catchment_water_balance.py uzpac/science/radiative_forcing.py scripts/fetch_era5_daily_sites.py uzpac/science/temporal_validation.py uzpac/science/independent_backtest.py scripts/run_phase4_independent_backtest.py scripts/audit_phase1_data.py \
-            scripts/run_phase3_tree_ring_calibration.py scripts/fetch_pages2k_reference_series.py \
-            scripts/run_phase3_pages2k_calibration.py scripts/run_real_data_ml_benchmark.py \
-            scripts/validate_contracts.py scripts/validate_formula_registry.py \
-            scripts/validate_calibration_audit.py uzpac/science/chronology_uncertainty.py uzpac/science/chronology_evidence.py scripts/audit_phase6_chronology_uncertainty.py scripts/audit_chronology_evidence_resolution.py \
-            scripts/phase7_pseudoproxy_experiments.py scripts/validate_oasis_geography.py scripts/discover_oasis_sources.py \
-            scripts/run_case8_final_integration.py tests/test_case8_final_integration.py \
-            uzpac/api/evidence_analysis.py uzpac/science/exploratory_execution.py \
-            tests/test_evidence_analysis.py tests/test_exploratory_execution.py \
-            uzpac/api/calibration_validation.py uzpac/science/monte_carlo_uncertainty.py \
-            tests/test_calibration_validation_report.py tests/test_monte_carlo_uncertainty.py \
-            scripts/run_case14_16_scientific_validation.py tests/test_case14_16_scientific_validation.py tests/test_speleothem_proxy_evidence.py scripts/build_speleothem_proxy_evidence.py tests/test_talisman_source_access_audit.py tests/test_talisman_f11_import.py scripts/audit_talisman_f11_source_access.py scripts/import_talisman_f11_sources.py scripts/run_case17_19_evidence_closure.py tests/test_case17_19_evidence_closure.py scripts/build_uzpac_scientific_report_pdf.py tests/test_uzpac_scientific_report_pdf.py
-
       - name: Build Case 8 final integration manifest
         run: |
           python scripts/run_case8_final_integration.py \
@@ -302,3 +380,19 @@ jobs:
             ${{ runner.temp }}/case8-final-integration/case8_integration_report.md
           if-no-files-found: error
           retention-days: 90
+
+  python-validation:
+    if: ${{ always() && !startsWith(github.event.pull_request.head.ref || github.ref_name, 'case2/') }}
+    needs: [quick-validation, unit-regression, external-source-audit, scientific-computation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Require every validation job to succeed
+        env:
+          QUICK: ${{ needs.quick-validation.result }}
+          UNIT: ${{ needs.unit-regression.result }}
+          EXTERNAL: ${{ needs.external-source-audit.result }}
+          SCIENCE: ${{ needs.scientific-computation.result }}
+        run: |
+          printf 'quick=%s unit=%s external=%s science=%s\n' "$QUICK" "$UNIT" "$EXTERNAL" "$SCIENCE"
+          test "$QUICK" = success && test "$UNIT" = success && test "$EXTERNAL" = success && test "$SCIENCE" = success
