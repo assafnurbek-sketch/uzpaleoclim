@@ -1,0 +1,33 @@
+name: NOAA station selection audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/station_selection.py'
+      - 'scripts/station_ensemble.py'
+      - 'tests/test_station_ensemble.py'
+      - 'tests/test_station_selection.py'
+      - '.github/workflows/station-selection.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_station_*.py'
+      - run: python -u -m scripts.station_selection
+      - run: python -u -m scripts.station_ensemble
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-audit-${{ github.run_attempt }}
+          path: station-audit/
+          if-no-files-found: error
+          retention-days: 30
