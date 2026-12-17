@@ -15,7 +15,7 @@ jobs:
   recover:
     if: github.head_ref == 'data/era5-recovery-150' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 130
+    timeout-minutes: 255
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +33,7 @@ jobs:
           key: uzpac150-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: uzpac150-v1-
       - name: Recover in order and compare NOAA observations
-        timeout-minutes: 115
+        timeout-minutes: 240
         run: python -u -m scripts.era5_batch150
       - uses: actions/cache/save@v4
         if: always() && hashFiles('batch150/group-*/raw/*.meta.json') != ''

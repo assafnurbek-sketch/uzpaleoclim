@@ -2,7 +2,8 @@
 import csv
 import json
 from pathlib import Path
-from time import monotonic
+from time import monotonic, sleep
+from urllib.error import HTTPError
 from contextlib import contextmanager
 from scripts import era5_recovery_pilot as era
 from scripts import era5_recovery_noaa as noaa
@@ -42,6 +43,35 @@ def group(ids):
         era.IDS, noaa.IDS = old
 
 
+def acquire_with_cooldown(fetch, deadline, *args, **kwargs):
+    """Extend the pilot's short retries only for persistent provider limits."""
+    for attempt in range(3):
+        if monotonic() >= deadline:
+            raise TimeoutError("Batch time budget reached; checkpoint pending")
+        try:
+            return fetch(*args, **kwargs)
+        except HTTPError as exc:
+            if exc.code != 429:
+                raise
+            delay = max(600 * 2**attempt, era.retry_seconds(exc, 0))
+            if attempt == 2 or delay > 3600 or monotonic() + delay + 120 >= deadline:
+                print(f"HTTP 429: defer, required wait {delay}s, retry or time limit reached", flush=True)
+                raise
+            print(f"HTTP 429: waiting {delay}s before retrying the same block", flush=True)
+            sleep(delay)
+
+
+@contextmanager
+def cooldown(deadline):
+    # Scoped to this serial batch. Leave the standalone pilot unchanged.
+    original = era.acquire
+    try:
+        era.acquire = lambda *a, **kw: acquire_with_cooldown(original, deadline, *a, **kw)
+        yield
+    finally:
+        era.acquire = original
+
+
 def main():
     groups = plan()
     for ids in groups:
@@ -56,15 +86,16 @@ def main():
         tmp.write_text(json.dumps(audit, indent=2, ensure_ascii=False))
         tmp.replace(report)
     save()
-    started = monotonic()
+    deadline = monotonic() + 210 * 60
     for i, ids in enumerate(groups, 1):
-        if monotonic() - started > 5400:
+        if monotonic() >= deadline:
             print("Checkpoint at batch boundary; resume with Re-run failed jobs")
             return 1
         path = ROOT / f"group-{i:02d}"
         print(f"Group {i}/30", ids, flush=True)
         with group(ids):
-            rows = era.run(REGISTRY, path)
+            with cooldown(deadline):
+                rows = era.run(REGISTRY, path)
             core = len(rows) == 5 and all(r["complete_core"] for r in rows)
             paired = None
             if core:
