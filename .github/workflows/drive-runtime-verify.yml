@@ -1,0 +1,42 @@
+name: Verify Drive runtime research inputs
+on:
+  push:
+    branches: [infra/drive-render-reader]
+  pull_request:
+    paths: ['uzpac/api/drive_read.py', 'scripts/verify_drive_runtime.py', 'tests/test_drive_runtime.py', 'requirements.txt', '.github/workflows/drive-runtime-verify.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_drive_runtime.py' -v && python3 -m unittest discover -s tests -p 'test_drive_read.py' -v
+  readback:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && ((github.event_name == 'push' && github.ref == 'refs/heads/infra/drive-render-reader') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends rclone
+      - name: Compare original Drive data and all site profile calculations
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export UZPAC_DRIVE_READ_CONFIG="$RUNNER_TEMP/drive.conf"
+          trap 'rm -f "$UZPAC_DRIVE_READ_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$UZPAC_DRIVE_READ_CONFIG"
+          unset CONF
+          export RCLONE_CONFIG="$UZPAC_DRIVE_READ_CONFIG"
+          python3 -m scripts.verify_drive_runtime
+          export UZPAC_DATA_COMMIT=416d79059b89cb34c880f71f1bd2094e16d77be9
+          export UZPAC_DATA_MANIFEST_SHA256=d8e44b01321113bda7cf013964a78f544325335d4987fce4a7d3d7e345079662
+          python3 -m scripts.start_with_drive_data --restore-only
