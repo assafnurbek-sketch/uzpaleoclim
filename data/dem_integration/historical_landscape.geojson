@@ -1,0 +1,290 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "HIST-001",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral late highstand",
+        "period": "16th–20th centuries CE",
+        "time_unit": "CE",
+        "period_start": 1501,
+        "period_end": 2000,
+        "elevation_m_as_reported": 53,
+        "interpretation": "reported highstand",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-001"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-002",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral Kerderi lowstand",
+        "period": "12th–15th centuries CE",
+        "time_unit": "CE",
+        "period_start": 1101,
+        "period_end": 1500,
+        "elevation_m_as_reported": 29,
+        "interpretation": "reported lowstand",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-002"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-003",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral early medieval highstand",
+        "period": "4th–11th centuries CE",
+        "time_unit": "CE",
+        "period_start": 301,
+        "period_end": 1100,
+        "elevation_m_as_reported": 52,
+        "interpretation": "reported highstand",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-003"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-004",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral approximate buried shore-bar",
+        "period": "approx. 4500 cal BP",
+        "time_unit": "cal BP",
+        "period_start": 4500,
+        "period_end": 4500,
+        "elevation_m_as_reported": 38,
+        "interpretation": "sediment elevation, not exact contemporaneous water level",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-004"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-005",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral shallow-water sediments",
+        "period": "approx. 5600 cal BP",
+        "time_unit": "cal BP",
+        "period_start": 5600,
+        "period_end": 5600,
+        "elevation_m_as_reported": 44,
+        "interpretation": "sediment elevation",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-005"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-006",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral shallow-water sediments",
+        "period": "approx. 7200 cal BP",
+        "time_unit": "cal BP",
+        "period_start": 7200,
+        "period_end": 7200,
+        "elevation_m_as_reported": 28,
+        "interpretation": "sediment elevation",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-006"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-007",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral shallow-water sediments",
+        "period": "approx. 8000 cal BP",
+        "time_unit": "cal BP",
+        "period_start": 8000,
+        "period_end": 8000,
+        "elevation_m_as_reported": 26.5,
+        "interpretation": "sediment elevation",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-007"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-008",
+      "geometry": null,
+      "properties": {
+        "theme": "Aral Sea",
+        "event": "Aral near BC/AD lowstand",
+        "period": "near BC/AD boundary",
+        "time_unit": "qualitative",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "level unknown",
+        "source": "https://doi.org/10.1017/S0033822200045598",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not established here; no conversion to EGM2008",
+        "evidence_id": "HIST-008"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-009",
+      "geometry": null,
+      "properties": {
+        "theme": "Zarafshan",
+        "event": "Dargom and Yanghiaryk canals south of Samarqand",
+        "period": "2nd century CE",
+        "time_unit": "qualitative",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "Geoarchaeological and radiocarbon evidence of canal development; no vector supplied",
+        "source": "https://doi.org/10.2458/azu_js_rc.v54i1.15839",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not applicable",
+        "evidence_id": "HIST-009"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-010",
+      "geometry": null,
+      "properties": {
+        "theme": "Amu Darya",
+        "event": "Khorezm and Chermen-yab distributary change",
+        "period": "Late Iron Age / Antique",
+        "time_unit": "qualitative",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "Historical landscape and water supply context, not a mapped course",
+        "source": "https://academic.oup.com/edited-volume/43506/chapter/364133181",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not applicable",
+        "evidence_id": "HIST-010"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-011",
+      "geometry": null,
+      "properties": {
+        "theme": "Amu Darya / Syr Darya",
+        "event": "Aral drainage change",
+        "period": "Holocene",
+        "time_unit": "qualitative",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "Drainage dynamics discussed in review, no individual dated channel geometry",
+        "source": "https://www.sciencedirect.com/science/article/pii/S0277379100000020",
+        "geometry_status": "NOT_SPATIALIZED",
+        "vertical_datum": "not applicable",
+        "evidence_id": "HIST-011"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-012",
+      "geometry": null,
+      "properties": {
+        "theme": "Syr Darya",
+        "event": "Dated individual palaeochannel geometry",
+        "period": "",
+        "time_unit": "",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "No verified downloadable geometry in this release",
+        "source": "",
+        "geometry_status": "SOURCE_PENDING",
+        "vertical_datum": "",
+        "evidence_id": "HIST-012"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-013",
+      "geometry": null,
+      "properties": {
+        "theme": "Zarafshan",
+        "event": "Historic channel vector",
+        "period": "",
+        "time_unit": "",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "No verified downloadable geometry in this release",
+        "source": "",
+        "geometry_status": "SOURCE_PENDING",
+        "vertical_datum": "",
+        "evidence_id": "HIST-013"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-014",
+      "geometry": null,
+      "properties": {
+        "theme": "Qizilqum / Qoraqum",
+        "event": "Dated dune and desert boundaries",
+        "period": "",
+        "time_unit": "",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "No verified downloadable geometry in this release",
+        "source": "",
+        "geometry_status": "SOURCE_PENDING",
+        "vertical_datum": "",
+        "evidence_id": "HIST-014"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "HIST-015",
+      "geometry": null,
+      "properties": {
+        "theme": "Palaeolakes",
+        "event": "Georeferenced dated shorelines outside Aral",
+        "period": "",
+        "time_unit": "",
+        "period_start": "",
+        "period_end": "",
+        "elevation_m_as_reported": "",
+        "interpretation": "No verified downloadable geometry in this release",
+        "source": "",
+        "geometry_status": "SOURCE_PENDING",
+        "vertical_datum": "",
+        "evidence_id": "HIST-015"
+      }
+    }
+  ]
+}

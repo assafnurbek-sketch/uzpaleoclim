@@ -1,0 +1,26 @@
+name: DEM site integration checks
+on:
+  pull_request:
+    paths:
+      - 'data/dem_integration/**'
+      - 'scripts/dem_site_*.py'
+      - 'scripts/dem_spatial_links.py'
+      - 'scripts/dem_river_distance.py'
+      - 'scripts/dem_historical_catalog.py'
+      - 'scripts/dem_finalize.py'
+      - 'scripts/dem_research_access.py'
+      - 'tests/test_dem_site_integration.py'
+      - '.github/workflows/dem-site-integration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-dem-snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_dem_site_integration.py -v
+      - run: python3 scripts/dem_research_access.py uzpac_site_001 > /tmp/uzpac-dem-site.json

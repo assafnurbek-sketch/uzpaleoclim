@@ -1,0 +1,7 @@
+{
+  "product": "HydroBASINS Asia level 6 v1c",
+  "url": "https://data.hydrosheds.org/file/hydrobasins/standard/hybas_as_lev06_v1c.zip",
+  "sha256": "7131e675b93e4e0d1185fa597c966026c8fc25cb4616ab0622505fa3caf2ce2c",
+  "bytes": 12871684,
+  "limitations": "Modern SRTM-derived mapped subbasins; no historical hydrology inferred."
+}
