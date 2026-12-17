@@ -1,22 +1,43 @@
 name: Archive new main research data
 on:
-  push:
-    branches: [infra/scientific-artifact-archive]
+  workflow_run:
+    workflows: ["ERA5 next 50 sites", "ERA5 remaining 150 sites"]
+    types: [completed]
+    branches: [data/era5-recovery-next50, data/era5-recovery-150]
+  pull_request:
+    paths: ['scripts/drive_daily.py', 'tests/test_drive_daily.py', '.github/workflows/drive-daily.yml']
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
-concurrency: drive-daily-backup
 jobs:
+  policy-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p test_drive_daily.py -v
   archive:
-    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && (github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.ref == 'refs/heads/infra/scientific-artifact-archive'))
+    if: >-
+      github.repository == 'assafnurbek-sketch/uzpaleoclim' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.id == 1490486703 &&
+      ((github.event.workflow_run.id == 50013521313 && github.event.workflow_run.head_sha == '2525ed45a993af953538998310b466dcd1e6fa37') ||
+       (github.event.workflow_run.id == 50000894980 && github.event.workflow_run.head_sha == '3851704aa450f3b00f9389e98a1e7c8d2064d0f6'))))
+    concurrency:
+      group: drive-daily-backup
+      cancel-in-progress: false
     timeout-minutes: 180
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - run: |
           python3 -m unittest discover -s tests -p test_drive_daily.py -v
@@ -26,6 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+          TARGET_RUN: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || '' }}
         run: |
           set -eu
           umask 077
@@ -34,4 +56,8 @@ jobs:
           test -n "$CONF"
           printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
           unset CONF
-          python3 scripts/drive_daily.py
+          if [ -n "$TARGET_RUN" ]; then
+            python3 scripts/drive_daily.py --run-id "$TARGET_RUN"
+          else
+            python3 scripts/drive_daily.py
+          fi
