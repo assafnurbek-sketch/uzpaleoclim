@@ -1,0 +1,33 @@
+name: Read-only CSV provenance and Drive comparison
+on:
+  push:
+    branches: [audit/csv-provenance-inventory]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends rclone
+      - name: Read and compare actual CSV data; no writes to Drive
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/csv-audit.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          python3 -m scripts.audit_csv_provenance_inventory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: csv-provenance-inventory
+          path: ${{ runner.temp }}/csv-audit-output
+          retention-days: 90
