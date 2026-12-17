@@ -1,0 +1,152 @@
+{
+  "scope": "313 canonical/metadata points, 220 sites and 93 stations; experimental modern surface only",
+  "source_artifact": {
+    "pr": 142,
+    "run_id": 50004952441,
+    "artifact_id": 17093415919
+  },
+  "inputs": {
+    "canonical_registry": {
+      "sha256": "297361f75829a56acfda6fb53b16c98a985d009dd7790a28868df7a06d6172bd",
+      "bytes": 226855
+    },
+    "archaeological_passports": {
+      "sha256": "e1542deb31de3fa9f715dded4e4f675309c789af96f8a730b7a015c58926a0ee",
+      "bytes": 225401
+    },
+    "station_audit_zip": {
+      "sha256": "849aa33fda0f982c83a97037b3a5bd9493cba3889f4f84ab5c3ee5305df961d5",
+      "bytes": 62611726
+    },
+    "original_recommendations": {
+      "sha256": "d4ca1daa2be592e4b43576aea93dda9568cbde03701e5f384430c5c50d8cc5ab",
+      "bytes": 90388
+    },
+    "original_candidates": {
+      "sha256": "137cb2131d91efd1ceaf296438c64f78722905860cb1753d7e7ba16447ed2192",
+      "bytes": 251300
+    },
+    "station_metadata": {
+      "sha256": "c0269123866a93632092b211a78aa8263a48ebcf8636e361b80351d1b6822056",
+      "bytes": 11441526
+    },
+    "old_audit_manifest": {
+      "sha256": "0a681a162cd4ebd817ed452207dc3fdad3190b21b22cf8387d0721c581bffeab",
+      "bytes": 120685
+    }
+  },
+  "files": {
+    "basin_provenance.json": {
+      "sha256": "f14601afbc89bc1c476ad3729a77ac8c5c20f0d7704c5501530360b1ef717dd0",
+      "bytes": 329
+    },
+    "diagnostics.json": {
+      "sha256": "b27efcac268b52ae5eb0212107422d52ef350f270c46090d97c4aa7bd38a7a5d",
+      "bytes": 733
+    },
+    "historical_landscape.csv": {
+      "sha256": "eb812c46a80eaa4cd6aefa8985569aec096dbd8e7cc4fa087443431dcb441e2d",
+      "bytes": 3157,
+      "rows": 15
+    },
+    "historical_landscape.geojson": {
+      "sha256": "d2deb5f5097a493cd6644be152262365fa43a80f29bec19d36409a3e453526c5",
+      "bytes": 9379
+    },
+    "local_hydrology.csv": {
+      "sha256": "b47ae3fec005bc1fa0a49c8fc768f5697d79980a3717b1a3d1a15d66acbdf61f",
+      "bytes": 50593,
+      "rows": 313
+    },
+    "modern_basins.csv": {
+      "sha256": "92a8bef6761eec843fc6d37c404cd237afd77b430ddacc65b744b13749ffd822",
+      "bytes": 19964,
+      "rows": 313
+    },
+    "modern_river_distance.csv": {
+      "sha256": "f2ca1dfeff230b22390e5e1cfbe8cbbc5684db6a756bd573721d7a08b9d827d6",
+      "bytes": 20789,
+      "rows": 313
+    },
+    "noaa_audit_manifest.json": {
+      "sha256": "0a681a162cd4ebd817ed452207dc3fdad3190b21b22cf8387d0721c581bffeab",
+      "bytes": 120685
+    },
+    "noaa_candidates_input.csv": {
+      "sha256": "137cb2131d91efd1ceaf296438c64f78722905860cb1753d7e7ba16447ed2192",
+      "bytes": 251300,
+      "rows": 1980
+    },
+    "noaa_recommendations_input.csv": {
+      "sha256": "d4ca1daa2be592e4b43576aea93dda9568cbde03701e5f384430c5c50d8cc5ab",
+      "bytes": 90388,
+      "rows": 660
+    },
+    "noaa_station_input.csv": {
+      "sha256": "feef7b9e6c704885d59f6d4ef0201d9788826d4349c7140f323ca27e3d8f82be",
+      "bytes": 3836,
+      "rows": 93
+    },
+    "resolution_comparison.csv": {
+      "sha256": "d1ff1459c55b697b0eba47422a28bbd47a5485c17d1d706ca71a86258720e8a7",
+      "bytes": 26393,
+      "rows": 313
+    },
+    "river_provenance.json": {
+      "sha256": "7b7219dc878d9f44ab1766aaef683c993b8f4657de2224c205116c4b18597cf1",
+      "bytes": 322
+    },
+    "site_dem_readiness.csv": {
+      "sha256": "0c4e56307edf197c16d80b5baa39acdd842a07641ac82e38c67e6ac4fbd080d0",
+      "bytes": 54631,
+      "rows": 220
+    },
+    "source_tiles.csv": {
+      "sha256": "765f7209c973a620528553b375fc7db7d1a8ccf17d2d85685ffc6aad0287de4a",
+      "bytes": 54724,
+      "rows": 136
+    },
+    "station_elevation_diagnostic.csv": {
+      "sha256": "709f5380775f812b1b4612c14bf51d78d1e892527ced53070915912c8c8d6e31",
+      "bytes": 6319,
+      "rows": 93
+    },
+    "station_terrain_links.csv": {
+      "sha256": "808759cfeba79eac928e8780b5f913b54377757b888c38e58a3de495e7d33638",
+      "bytes": 399921,
+      "rows": 1980
+    },
+    "station_transects.csv": {
+      "sha256": "9d2632f75d90e48d9fe0eaf7ffd495d33dedb2a9ba9f51b876f6f498c153b92f",
+      "bytes": 106101,
+      "rows": 930
+    },
+    "task_status.csv": {
+      "sha256": "eb48a854e7d773f65b936b3e1f7278aa92d845cc231099821aa0a4480851e563",
+      "bytes": 3860,
+      "rows": 51
+    },
+    "terrain_buffers_30m.csv": {
+      "sha256": "e0d31c23f7e9aeb8d8e8dda1fba04c34153d252b50a773d30891fcbc2bec44d5",
+      "bytes": 257424,
+      "rows": 1565
+    },
+    "terrain_buffers_90m.csv": {
+      "sha256": "0596d70601bf753a6df33ac429842090de29d8ffde82a957dfab143dfdd2c5cb",
+      "bytes": 254452,
+      "rows": 1565
+    },
+    "terrain_exposure.csv": {
+      "sha256": "5cf67cec1683ee18af01a8a30efd500863c768e05b4e932f8dd5c3c17cd48941",
+      "bytes": 127942,
+      "rows": 313
+    },
+    "terrain_points.csv": {
+      "sha256": "1e11426daf342757e34300445b02340e8fd4dd1bdb7028dc5773d3266993e957",
+      "bytes": 185407,
+      "rows": 626
+    }
+  },
+  "production_climate_adjustment_enabled": false,
+  "status": "NOT_VALIDATED"
+}

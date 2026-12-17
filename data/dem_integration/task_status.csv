@@ -1,0 +1,52 @@
+task_id,task,status,scope_limit
+48,Canonical site registry join,COMPLETE_SCREEN,220 unchanged IDs
+49,Site DSM elevation,COMPLETE_SCREEN,30 and 90 m; bilinear local grid
+50,500 m terrain zone,COMPLETE_SCREEN,Two resolutions
+51,1 km terrain zone,COMPLETE_SCREEN,Two resolutions
+52,5 km terrain zone,COMPLETE_SCREEN,Two resolutions
+53,10 km terrain zone,COMPLETE_SCREEN,Two resolutions
+54,25 km terrain zone,COMPLETE_SCREEN,Two resolutions
+55,Elevation range and relief,COMPLETE_SCREEN,Min/max/mean/median/std
+56,Site slope and aspect,COMPLETE_SCREEN,Local gradients
+57,TPI TRI roughness curvature,COMPLETE_SCREEN,"300 m TPI, adjacent TRI"
+58,Geomorphological position and exposure,PARTIAL,"Simple screens, no validated landform classification"
+59,Site hydrology and river proximity,COMPLETE_SCREEN,Local model and modern HydroRIVERS
+60,NOAA station geography,COMPLETE_SCREEN,93 unique stations
+61,Station official versus DSM height,COMPLETE_SCREEN,Datum unknown; diagnostic
+62,Station-site terrain difference,COMPLETE_SCREEN,1980 proposed ranked links
+63,Terrain transect/barrier,PARTIAL,898/930 complete; 32 missing
+64,Modern basin similarity,PARTIAL,307/313 unique basin; 24 unknown pairs
+65,Station suitability sensitivity,COMPLETE_SCREEN,Prior score x height penalty; not selection
+66,ERA5 grid height alignment,BLOCKED_SOURCE,Native ERA5 orography not acquired
+67,Historical Aral Sea evidence,DOCUMENTED,Published elevations and time periods; no polygons
+68,Amu Darya palaeochannels,PARTIAL,Khorezm literature; no dated geometry
+69,Syr Darya palaeochannels,BLOCKED_SOURCE,No verified dated vectors
+70,Zarafshan palaeochannels,PARTIAL,Canal chronology literature only
+71,Ancient irrigation systems,PARTIAL,Samarkand and Khorezm sources; no invented geometry
+72,Palaeolakes and shorelines,PARTIAL,Aral evidence; no spatialized shorelines
+73,Desert dune boundaries,BLOCKED_SOURCE,No verified dated geospatial dataset
+74,Historical landscape GeoJSON,DOCUMENTED,Null geometries explicitly; modern layers separate
+75,GLO30/90 cross-resolution checks,COMPLETE_SCREEN,Same-product diagnostic
+76,Independent SRTM accuracy,BLOCKED_SOURCE,USGS test URL delivered HTML; no raster
+77,AW3D30 independent comparison,BLOCKED_SOURCE,Unacquired
+78,FABDEM independent comparison,BLOCKED_SOURCE,Unacquired; terms
+79,Vertical datum harmonization,BLOCKED_SOURCE,EGM2008 documented; no conversion
+80,Coordinate sensitivity,COMPLETE_SCREEN,1 km relief not positional uncertainty
+81,Coordinate verification hold,COMPLETE_SCREEN,47 review; no score
+82,Local computational quality checks,COMPLETE_SCREEN,"Coverage, ranges, keys, checksum tests"
+83,Scientific site climate validation,BLOCKED_VALIDATION,No calibrated climate correction
+84,Site DEM compact dataset,COMPLETE_SCREEN,site_dem_readiness.csv
+85,Station compact dataset,COMPLETE_SCREEN,terrain_points.csv and metadata
+86,Multi-scale terrain CSV,COMPLETE_SCREEN,3130 rows
+87,Hydrology dataset,COMPLETE_SCREEN,Local and modern mapped reaches
+88,Station link data,COMPLETE_SCREEN,1980 prior nominations preserved
+89,Historical catalog,COMPLETE_SCREEN,Sources/gaps; no spatial claims
+90,Source provenance,COMPLETE_SCREEN,Checksums and source URLs
+91,Artifact manifest,COMPLETE_SCREEN,File hashes and row counts
+92,Reproducible acquisition,COMPLETE_SCREEN,120-second timeout and 3 attempts inherited
+93,Research reader,COMPLETE_SCREEN,Explicit file reader with hash checks
+94,Research readiness gates,COMPLETE_SCREEN,Historical and climate gates
+95,Automated checks,COMPLETE_SCREEN,Dedicated tests and CI workflow
+96,Platform display integration,PARTIAL,Reader prepared; no production API/UI wiring
+97,Documentation and limitations,COMPLETE_SCREEN,"Methods, limitations and rerun instructions"
+98,Render integration test,NOT_RUN_AUTHORIZATION,No deployment or production change

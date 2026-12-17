@@ -1,0 +1,16 @@
+theme,event,period,time_unit,period_start,period_end,elevation_m_as_reported,interpretation,source,geometry_status,vertical_datum,evidence_id
+Aral Sea,Aral late highstand,16th–20th centuries CE,CE,1501,2000,53,reported highstand,https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-001
+Aral Sea,Aral Kerderi lowstand,12th–15th centuries CE,CE,1101,1500,29,reported lowstand,https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-002
+Aral Sea,Aral early medieval highstand,4th–11th centuries CE,CE,301,1100,52,reported highstand,https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-003
+Aral Sea,Aral approximate buried shore-bar,approx. 4500 cal BP,cal BP,4500,4500,38,"sediment elevation, not exact contemporaneous water level",https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-004
+Aral Sea,Aral shallow-water sediments,approx. 5600 cal BP,cal BP,5600,5600,44,sediment elevation,https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-005
+Aral Sea,Aral shallow-water sediments,approx. 7200 cal BP,cal BP,7200,7200,28,sediment elevation,https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-006
+Aral Sea,Aral shallow-water sediments,approx. 8000 cal BP,cal BP,8000,8000,26.5,sediment elevation,https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-007
+Aral Sea,Aral near BC/AD lowstand,near BC/AD boundary,qualitative,,,,level unknown,https://doi.org/10.1017/S0033822200045598,NOT_SPATIALIZED,not established here; no conversion to EGM2008,HIST-008
+Zarafshan,Dargom and Yanghiaryk canals south of Samarqand,2nd century CE,qualitative,,,,Geoarchaeological and radiocarbon evidence of canal development; no vector supplied,https://doi.org/10.2458/azu_js_rc.v54i1.15839,NOT_SPATIALIZED,not applicable,HIST-009
+Amu Darya,Khorezm and Chermen-yab distributary change,Late Iron Age / Antique,qualitative,,,,"Historical landscape and water supply context, not a mapped course",https://academic.oup.com/edited-volume/43506/chapter/364133181,NOT_SPATIALIZED,not applicable,HIST-010
+Amu Darya / Syr Darya,Aral drainage change,Holocene,qualitative,,,,"Drainage dynamics discussed in review, no individual dated channel geometry",https://www.sciencedirect.com/science/article/pii/S0277379100000020,NOT_SPATIALIZED,not applicable,HIST-011
+Syr Darya,Dated individual palaeochannel geometry,,,,,,No verified downloadable geometry in this release,,SOURCE_PENDING,,HIST-012
+Zarafshan,Historic channel vector,,,,,,No verified downloadable geometry in this release,,SOURCE_PENDING,,HIST-013
+Qizilqum / Qoraqum,Dated dune and desert boundaries,,,,,,No verified downloadable geometry in this release,,SOURCE_PENDING,,HIST-014
+Palaeolakes,Georeferenced dated shorelines outside Aral,,,,,,No verified downloadable geometry in this release,,SOURCE_PENDING,,HIST-015
