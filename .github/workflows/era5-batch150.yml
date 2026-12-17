@@ -47,6 +47,28 @@ jobs:
         if: steps.provider.outputs.ready == 'true'
         timeout-minutes: 240
         run: python -u -m scripts.era5_batch150
+      - name: Report ERA5 coverage even after a failed download
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          try:
+              audit = json.loads(Path("batch150/audit.json").read_text())
+          except (OSError, ValueError):
+              audit = {"reason": "missing or invalid audit"}
+          results = audit.get("results", [])
+          paired = sum(bool(r.get("core") and r.get("paired")) for r in results)
+          deferred = len(audit.get("deferred", []))
+          complete = audit.get("complete") is True and paired == len(results) == 30 and not deferred
+          status = "COMPLETE" if complete else "INCOMPLETE"
+          summary = f"ERA5_CORE={status} paired_groups={paired}/30 deferred_blocks={deferred}"
+          print(summary)
+          if not complete:
+              print("::warning::" + summary + " " + audit.get("reason", "Review group manifests"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print(summary, file=out)
+          PY
       - uses: actions/cache/save@v4
         if: always() && hashFiles('batch150/group-*/raw/*.meta.json') != ''
         with:
