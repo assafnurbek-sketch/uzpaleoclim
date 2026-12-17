@@ -1,6 +1,7 @@
 """Read-only, manifest-pinned research data; never silently use local fallback."""
 import hashlib
 import json
+import logging
 import os
 import re
 import subprocess
@@ -169,7 +170,7 @@ def _reader():
         def copy(row, dest):
             subprocess.run(
                 ["rclone", "--config", config, "copyto", ARCHIVE + row["path"], str(dest),
-                 "--max-size", str(row["bytes"]) + "B", "--retries", "1",
+                 "--max-transfer", str(row["bytes"]) + "B", "--cutoff-mode", "HARD", "--retries", "1",
                  "--low-level-retries", "2", "--timeout", "15s", "--contimeout", "10s"],
                 timeout=40, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         yield copy
@@ -191,7 +192,8 @@ def verified_snapshot(names):
                 for name in names:
                     copy(records[name], root / name)
                     _verify(root / name, records[name])
-            except Exception:
+            except Exception as exc:
+                logging.getLogger(__name__).warning("Drive verification failed for approved table %s (%s)", name, type(exc).__name__)
                 # The public API must never expose credential or transport details.
                 raise RuntimeError("Verified Drive source unavailable") from None
             yield root
