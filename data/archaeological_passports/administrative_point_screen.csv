@@ -1,0 +1,221 @@
+site_id,latitude,longitude,point_region,region_screen_status,near_region_boundaries,point_district,district_screen_status,near_district_boundaries,provenance
+uzpac_site_001,40.88,71.45,Namangan viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_002,40.87,69,Toshkent viloyati,SINGLE_INTERIOR,,Quyi Chirchiq tumani,SINGLE_INTERIOR,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_003,39.75,68.78,,OUTSIDE_POLYGONS,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_004,39.67,66.99,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_005,39.58,64.01,Buxoro viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_006,38.22,67.91,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_007,37.65,66.95,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_008,42.4,59.38,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_009,40.75692,71.97876,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_010,40.75331,72.7153,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_011,41.74052,61.12193,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_012,39.39736,67.36065,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_013,39.283,66.217,Qashqadaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_014,40.25,69.63333,,OUTSIDE_POLYGONS,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_015,40.73163,72.60808,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_016,41.8281,60.71907,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_017,40.85201,72.83256,Andijon viloyati,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_018,39.46231,67.42979,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_019,42.00972,61.02722,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_020,40.83333,71.03333,Namangan viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_021,43.24202,58.67069,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_022,40.71248,72.64325,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_023,37.6925,67.01679,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_024,37.37615,67.25112,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_025,40.88684,71.86252,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_026,40.13823,65.39405,Navoiy viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_027,37.44857,67.10471,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_028,40.86739,71.69794,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_029,40.60021,72.17743,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_030,41.35025,69.18592,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_031,40.84853,71.11185,Namangan viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_032,41.3082,69.20633,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_033,39.77444,64.33444,Buxoro viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_034,40.79026,72.3244,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_035,41.3736,69.31442,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_036,39.42447,67.23249,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_037,40.82299,72.77765,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_038,38.10111,67.86056,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_039,40.79992,72.66508,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_040,40.88476,71.83778,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_041,40.15547,65.01114,Navoiy viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_042,40.68939,72.14237,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_043,40.74184,72.96267,,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_044,40.76087,72.4674,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_045,40.74913,72.82727,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_046,40.70965,72.66504,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_047,40.86478,72.18915,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_048,40.92215,72.16552,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_049,37.28627,67.18803,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_050,41.27786,69.16135,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_051,40.82654,72.72679,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_052,41.69308,60.9815,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_053,40.74969,72.05991,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_054,40.65785,72.97731,,OUTSIDE_POLYGONS,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_055,40.64829,72.73405,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_056,40.12956,64.79673,Buxoro viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_057,40.56644,72.66445,Andijon viloyati,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_058,40.52229,72.3135,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_059,39.77846,64.41019,Buxoro viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_060,37.2767,67.28562,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_061,41.33986,69.22284,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_062,40.77,72.76747,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_063,39.48071,67.14088,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_064,40.74909,72.80372,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_065,40.76698,72.91448,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_066,40.70632,72.97214,,OUTSIDE_POLYGONS,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_067,37.62806,66.95944,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_068,39.41095,67.00529,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_069,40.79796,72.74673,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_070,40.55131,72.34146,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_071,40.7691,72.68506,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_072,40.95357,72.29298,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_073,41.98443,61.08545,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_074,37.37204,67.20168,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_075,40.47575,72.28661,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_076,40.7814,71.99528,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_077,40.69096,72.01472,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_078,37.4105,67.02812,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_079,41.27663,60.72478,Xorazm viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_080,39.43946,67.09624,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_081,40.74298,72.63485,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_082,40.91992,72.26651,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_083,37.85333,67.36194,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_084,39.57203,67.02155,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_085,39.60556,66.67139,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_086,40.41629,66.17124,Navoiy viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_087,39.5257,67.11602,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_088,39.89333,66.91806,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_089,40.95792,72.49068,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_090,41.00868,70.00635,Toshkent viloyati,SINGLE_INTERIOR,,Ohangaron tumani,SINGLE_INTERIOR,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_091,39.65472,66.96889,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_092,37.35816,67.16619,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_093,41.25439,69.22133,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_094,37.42715,67.16465,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_095,40.59516,72.68363,Andijon viloyati,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_096,40.56997,72.34349,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_097,40.55035,72.27475,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_098,40.50051,72.29947,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_099,40.96125,72.22701,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_100,39.31684,66.95015,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_101,39.50581,67.1592,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_102,39.6564,66.9472,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_103,41.29833,69.28611,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_104,40.60659,72.30801,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_105,40.90357,72.20866,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_106,40.55403,72.36527,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_107,40.6723,72.22381,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_108,39.36393,67.40789,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_109,39.49555,67.11765,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_110,40.56041,72.47617,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_111,40.50389,70.94937,Fargʻona viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_112,41.27608,71.54015,Namangan viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_113,40.73801,72.50378,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_114,40.74938,72.40889,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_115,40.97593,72.21341,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_116,40.73011,72.83422,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_117,40.66534,72.57358,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_118,40.73339,72.87823,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_119,39.52531,67.09494,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_120,39.53753,67.35728,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_121,39.46459,67.12053,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_122,41.36734,69.24444,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_123,39.52346,67.28297,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_124,37.26398,67.19249,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_125,41.31687,69.34148,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_126,39.47751,67.21318,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_127,41.35504,69.27976,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_128,40.67791,72.20742,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_129,40.73169,72.65884,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_130,40.53734,72.34542,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_131,40.69359,72.12149,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_132,40.55633,72.25752,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_133,40.78787,72.72964,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_134,40.58987,72.51411,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_135,40.75141,72.36141,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_136,39.06586,67.02908,Qashqadaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_137,40.94814,72.51017,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_138,39.48273,67.26842,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_139,39.49756,67.27794,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_140,39.41025,67.34724,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_141,41.34972,69.37589,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_142,41.3039,69.14994,Toshkent sh.;Toshkent viloyati,BORDER_REVIEW,Toshkent sh.;Toshkent viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_143,39.49788,67.25649,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_144,39.62614,66.94844,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_145,40.3348,71.02155,Fargʻona viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_146,40.2833,65.5833,Navoiy viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_147,40.76611,68.90139,Toshkent viloyati,BORDER_REVIEW,Sirdaryo viloyati;Toshkent viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_148,40.89249,72.1674,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_149,40.74464,72.48701,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_150,40.78182,71.96083,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_151,40.70765,72.68637,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_152,40.62228,72.43217,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_153,41.23194,69.18889,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_154,41.32352,69.20335,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_155,40.53816,72.29487,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_156,39.46117,67.26976,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_157,39.44625,67.43236,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_158,39.25,66.6667,Qashqadaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_159,40.63151,72.55646,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_160,39.51313,67.29506,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_161,39.38081,67.24189,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_162,40.76634,72.98546,Andijon viloyati,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_163,40.76897,72.95913,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_164,40.94026,72.24705,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_165,40.78409,72.95684,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_166,40.60683,72.53624,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_167,44.26806,63.65549,,OUTSIDE_POLYGONS,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_168,40.61137,72.51513,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_169,40.58941,72.47606,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_170,40.54619,70.93703,Fargʻona viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_171,43.18778,58.64563,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_172,37.96596,67.15651,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_173,40.77514,72.74485,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_174,40.66695,72.16842,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_175,40.5865,72.45365,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_176,40.84852,72.16574,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_177,40.76997,72.01252,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_178,40.50015,72.27972,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_179,40.9272,72.41526,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_180,40.88682,72.18938,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_181,39.70324,68.26573,Jizzax viloyati,SINGLE_INTERIOR,,Baxmal tumani,SINGLE_INTERIOR,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_182,41.92861,60.82083,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_183,40.66049,72.06022,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_184,40.83069,72.14837,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_185,40.5907,72.66687,Andijon viloyati,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_186,40.77308,72.82861,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_187,40.70423,72.62713,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_188,39.48271,67.33433,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_189,40.62119,72.49526,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_190,39.86293,64.07318,Buxoro viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_191,40.16028,64.43556,Buxoro viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_192,40.73272,72.93684,Andijon viloyati,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_193,41.28758,69.20673,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_194,38.29361,67.97889,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_195,41.2222,69.27107,Toshkent sh.;Toshkent viloyati,OVERLAP_REVIEW,,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_196,40.95631,72.42499,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_197,40.52641,72.36054,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_198,43.27614,58.61679,Qoraqalpogʻiston Respublikasi,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_199,40.7726,72.30939,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_200,40.762,72.78357,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_201,40.92259,72.29657,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_202,40.83887,72.41464,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_203,40.49934,72.35083,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_204,40.75425,72.95454,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_205,39.51049,67.35991,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_206,39.40765,67.19981,Samarqand viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_207,40.51577,72.29705,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_208,40.5902,72.7502,Andijon viloyati,BORDER_REVIEW,Andijon viloyati,,REGION_REVIEW_FIRST,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_209,40.63441,72.36264,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_210,40.80186,72.09055,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_211,38.82079,65.78335,Qashqadaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_212,40.55854,72.6492,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_213,37.85807,66.73466,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_214,40.78444,72.10783,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_215,40.61569,72.46949,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_216,37.4103,67.15352,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_217,40.58354,72.19666,Andijon viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_218,39.64833,68.41389,Jizzax viloyati,SINGLE_INTERIOR,,Zomin tumani,SINGLE_INTERIOR,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_219,37.31887,67.39405,Surxondaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
+uzpac_site_220,39.28383,65.08952,Qashqadaryo viloyati,SINGLE_INTERIOR,,,DISTRICT_LAYER_NOT_AVAILABLE,,Pinned OSM-derived community geometry; see administrative_boundary_sources.json
