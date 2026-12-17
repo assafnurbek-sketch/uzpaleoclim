@@ -1,0 +1,113 @@
+name: ERA5 next 50 sites
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'scripts/era5_next50.py'
+      - 'tests/test_era5_next50.py'
+      - '.github/workflows/era5-next50.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: era5-recovery-150
+  cancel-in-progress: false
+jobs:
+  recover50:
+    if: github.head_ref == 'data/era5-recovery-next50' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check selection, connection deadline and checkpoints
+        run: python -m unittest discover -s tests -p 'test_era5*.py'
+      - name: Retrieve verified raw-block candidates from PR 141
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: era5-150-50000894980-1
+          run-id: 50000894980
+          github-token: ${{ github.token }}
+          path: previous141
+      - name: Honor provider cooldown
+        id: provider
+        run: |
+          mkdir -p batch50
+          if (( $(date -u +%s) < $(date -ud '2026-12-18 00:01 UTC' +%s) )); then
+            echo "::warning::Waiting for provider cooldown. No ERA5 requests before 2026-12-18 00:01 UTC."
+            echo '{"complete":false,"reason":"HTTP 429 cooldown","retry_after_utc":"2026-12-18T00:01:00Z"}' > batch50/audit.json
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/cache/restore@v4
+        if: steps.provider.outputs.ready == 'true'
+        with:
+          path: |
+            batch50/group-*/raw
+            batch50/stations
+          key: uzpac50-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: uzpac50-v1-
+      - name: Seed previously retrieved windows
+        if: steps.provider.outputs.ready == 'true'
+        run: |
+          if [ -d previous141/group-02/raw ]; then
+            mkdir -p batch50/group-02/raw
+            cp -n previous141/group-02/raw/*.json batch50/group-02/raw/
+            echo "Previous PR 141 windows staged for URL, SHA-256 and schema validation."
+          else
+            echo "::warning::Previous raw windows unavailable. Resume only from available cache."
+          fi
+      - name: Recover ERA5 and compare NOAA observations
+        if: steps.provider.outputs.ready == 'true'
+        timeout-minutes: 170
+        run: |
+          status=0
+          timeout --kill-after=30s 165m python -u -m scripts.era5_next50 || status=$?
+          if [ "$status" -eq 124 ]; then
+            echo "::warning::Acquisition time budget expired. Saving completed windows."
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+      - name: Report coverage and completeness
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          try:
+              audit = json.loads(Path("batch50/audit.json").read_text())
+          except (OSError, ValueError):
+              audit = {"reason": "missing or invalid audit"}
+          results = audit.get("results", [])
+          paired = sum(bool(r.get("core") and r.get("paired")) for r in results)
+          all_values = sum(bool(r.get("all_variables") and r.get("paired")) for r in results)
+          deferred = len(audit.get("deferred", []))
+          complete = audit.get("complete") is True and paired == all_values == len(results) == 10 and not deferred
+          summary = f"ERA5_NEXT50={'COMPLETE' if complete else 'INCOMPLETE'} paired_groups={paired}/10 all_12_groups={all_values}/10 deferred_blocks={deferred}"
+          print(summary)
+          if not complete:
+              print("::warning::" + summary + " " + audit.get("reason", "Review group manifests and logs"))
+          if audit.get("retry_after_utc"):
+              print("Retry after UTC:", audit["retry_after_utc"])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print(summary, file=out)
+          PY
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('batch50/group-*/raw/*.meta.json') != ''
+        with:
+          path: |
+            batch50/group-*/raw
+            batch50/stations
+          key: uzpac50-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: era5-next50-${{ github.run_id }}-${{ github.run_attempt }}
+          path: batch50/
+          retention-days: 30
+          if-no-files-found: error
