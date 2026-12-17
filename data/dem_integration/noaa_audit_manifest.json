@@ -1,0 +1,3265 @@
+{
+  "summary": {
+    "total": 660,
+    "proposed": 660,
+    "changes": 384,
+    "sensitive": 33,
+    "failures": {}
+  },
+  "sources": {
+    "inventory.txt": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-inventory.txt",
+      "sha256": "6d5df5bb5c4f204591afa00e528df531f914fc48dff797c5540259c62801143c",
+      "read_utc": "2026-12-17T07:54:53.563986+00:00"
+    },
+    "stations.txt": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/ghcnd-stations.txt",
+      "sha256": "c0269123866a93632092b211a78aa8263a48ebcf8636e361b80351d1b6822056",
+      "read_utc": "2026-12-17T07:55:15.834350+00:00"
+    },
+    "KG000038471.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038471.csv",
+      "sha256": "0b5d87e7eebc985aff4f074e9ea1e4380bbc5edab9b656bd2ecfb14174b46e43",
+      "read_utc": "2026-12-17T07:55:16.215779+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 14389,
+          "PRCP_measurement_T_excluded": 489,
+          "TMAX_source_rows": 1165,
+          "other_element_rows": 2709,
+          "TMIN_source_rows": 519,
+          "accepted_values": 15584,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 67,
+          "PRCP:BLANK": 13833,
+          "PRCP:T": 489,
+          "TMAX:BLANK": 1165,
+          "TMIN:BLANK": 519
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 13900,
+          "TMAX": 1165,
+          "TMIN": 519
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038474.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038474.csv",
+      "sha256": "271d268f199b32fa0acdfb6318ac9c87e0b90478b00dc91a5d20b2376ff8dfc6",
+      "read_utc": "2026-12-17T07:55:16.710137+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 9719,
+          "PRCP_measurement_T_excluded": 236,
+          "accepted_values": 9483,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 9483,
+          "PRCP:T": 236
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 9483
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038478.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038478.csv",
+      "sha256": "6d9f8e9cad71d5d668e82526c5de0eb20ac8ef134ce544de86db7e254d638747",
+      "read_utc": "2026-12-17T07:55:17.090455+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 9838,
+          "PRCP_measurement_T_excluded": 262,
+          "accepted_values": 9576,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 9576,
+          "PRCP:T": 262
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 9576
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038479.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038479.csv",
+      "sha256": "21c6d2b697f994c16ffbedfb271e9832855be43e93967d6b4199f8add9da6654",
+      "read_utc": "2026-12-17T07:55:17.442342+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 10880,
+          "PRCP_measurement_T_excluded": 304,
+          "accepted_values": 10576,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 10576,
+          "PRCP:T": 304
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 10576
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038608.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038608.csv",
+      "sha256": "181253eabf2488ceb3a1726777e4f4a6239a297ce71ae5ac8a22f7e33abfbef5",
+      "read_utc": "2026-12-17T07:55:17.822817+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 5049,
+          "PRCP_measurement_T_excluded": 188,
+          "accepted_values": 4861,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 4861,
+          "PRCP:T": 188
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 4861
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038609.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038609.csv",
+      "sha256": "87d4fa6e4d748c385bdafb5ff6f25926d159bd8024fa48f9652a4daaa93971ab",
+      "read_utc": "2026-12-17T07:55:18.167525+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 6368,
+          "PRCP_source_rows": 15892,
+          "PRCP_measurement_T_excluded": 946,
+          "TMAX_source_rows": 5099,
+          "TMIN_source_rows": 3367,
+          "TMAX_quality_flag_rejected": 4,
+          "TMIN_quality_flag_rejected": 4,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 23403,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 70,
+          "PRCP:BLANK": 14340,
+          "PRCP:D": 536,
+          "PRCP:T": 946,
+          "TMAX:BLANK": 5099,
+          "TMIN:BLANK": 3367
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 14945,
+          "TMAX": 5095,
+          "TMIN": 3363
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038610.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038610.csv",
+      "sha256": "2b595ac26f6f7ba313d2f4a0f6cc013d7c2758c5ac7f906371ad44ba032d9834",
+      "read_utc": "2026-12-17T07:55:18.651698+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 5768,
+          "PRCP_measurement_T_excluded": 67,
+          "accepted_values": 5701,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5701,
+          "PRCP:T": 67
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5701
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038613.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038613.csv",
+      "sha256": "b1f6f2cdc823e7f13ee042b2649a028b199055b202967390e8ffb1d97c0d3ae1",
+      "read_utc": "2026-12-17T07:55:19.102434+00:00",
+      "qc": {
+        "counters": {
+          "TMIN_source_rows": 17061,
+          "other_element_rows": 24195,
+          "TMAX_source_rows": 21011,
+          "PRCP_source_rows": 13548,
+          "PRCP_measurement_T_excluded": 267,
+          "TMIN_quality_flag_rejected": 17,
+          "TMAX_quality_flag_rejected": 16,
+          "PRCP_quality_flag_rejected": 5,
+          "accepted_values": 51315,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 3361,
+          "PRCP:BLANK": 9875,
+          "PRCP:D": 45,
+          "PRCP:T": 267,
+          "TMAX:BLANK": 20652,
+          "TMAX:H": 359,
+          "TMIN:BLANK": 16702,
+          "TMIN:H": 359
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMIN": 17044,
+          "TMAX": 20995,
+          "PRCP": 13276
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038615.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038615.csv",
+      "sha256": "5a8078abf7918649dffaefbb9e08d0062c1790237cca48d0ae3b921497e998d3",
+      "read_utc": "2026-12-17T07:55:19.843813+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 7832,
+          "PRCP_measurement_T_excluded": 415,
+          "TMAX_source_rows": 5121,
+          "TMIN_source_rows": 3354,
+          "other_element_rows": 7293,
+          "TMIN_quality_flag_rejected": 4,
+          "accepted_values": 15888,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 251,
+          "PRCP:BLANK": 7153,
+          "PRCP:D": 13,
+          "PRCP:T": 415,
+          "TMAX:BLANK": 5121,
+          "TMIN:BLANK": 3354
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7417,
+          "TMAX": 5121,
+          "TMIN": 3350
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KG000038616.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KG000038616.csv",
+      "sha256": "46f16ef3edb606e4f2e14b90beac54ac7de2199ddaf6a50add143404bcb9320b",
+      "read_utc": "2026-12-17T07:55:20.312537+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 12278,
+          "PRCP_measurement_T_excluded": 521,
+          "TMAX_source_rows": 9538,
+          "TMIN_source_rows": 7542,
+          "other_element_rows": 10633,
+          "TMAX_quality_flag_rejected": 9,
+          "TMIN_quality_flag_rejected": 9,
+          "accepted_values": 28819,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 5,
+          "PRCP:BLANK": 11752,
+          "PRCP:T": 521,
+          "TMAX:BLANK": 9180,
+          "TMAX:H": 358,
+          "TMIN:BLANK": 7184,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 11757,
+          "TMAX": 9529,
+          "TMIN": 7533
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KZ000038049.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KZ000038049.csv",
+      "sha256": "e8a3d84c6fae3b5bf88b059cc254d28bb3d10889982988cd414fe80a28700192",
+      "read_utc": "2026-12-17T07:55:20.941412+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 13490,
+          "PRCP_source_rows": 15846,
+          "PRCP_measurement_T_excluded": 841,
+          "TMIN_source_rows": 8087,
+          "TMAX_source_rows": 10552,
+          "TMAX_quality_flag_rejected": 2,
+          "TMIN_quality_flag_rejected": 2,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 33639,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 190,
+          "PRCP:BLANK": 14166,
+          "PRCP:D": 649,
+          "PRCP:T": 841,
+          "TMAX:BLANK": 10552,
+          "TMIN:BLANK": 8087
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 15004,
+          "TMIN": 8085,
+          "TMAX": 10550
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KZ000038051.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KZ000038051.csv",
+      "sha256": "4fdccfcf8e494bf27e03bfac87482c5b1d4a575b728415f3a2e2e400dc7d05c4",
+      "read_utc": "2026-12-17T07:55:21.558816+00:00",
+      "qc": {
+        "counters": {
+          "TMIN_source_rows": 3035,
+          "PRCP_source_rows": 11635,
+          "PRCP_measurement_T_excluded": 560,
+          "other_element_rows": 5269,
+          "TMAX_source_rows": 4016,
+          "TMAX_quality_flag_rejected": 3,
+          "TMIN_quality_flag_rejected": 1,
+          "accepted_values": 18122,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 49,
+          "PRCP:BLANK": 11026,
+          "PRCP:T": 560,
+          "TMAX:BLANK": 4016,
+          "TMIN:BLANK": 3035
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMIN": 3034,
+          "PRCP": 11075,
+          "TMAX": 4013
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KZ000038052.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KZ000038052.csv",
+      "sha256": "83d0b5d3a3fc4c0e3b7a0d000286d0b0f4c01eb1594171bdeede19fb8a3b816a",
+      "read_utc": "2026-12-17T07:55:21.953905+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 3986,
+          "PRCP_measurement_T_excluded": 98,
+          "accepted_values": 3888,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 3888,
+          "PRCP:T": 98
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 3888
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KZ000038452.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KZ000038452.csv",
+      "sha256": "3d660f51ae6419705c40dc2af017eed25a5acce88317713740122e01abfd8654",
+      "read_utc": "2026-12-17T07:55:22.341227+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 12598,
+          "PRCP_measurement_T_excluded": 228,
+          "TMAX_source_rows": 358,
+          "TMIN_source_rows": 358,
+          "other_element_rows": 731,
+          "TMIN_quality_flag_rejected": 4,
+          "TMAX_quality_flag_rejected": 4,
+          "accepted_values": 13078,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 12370,
+          "PRCP:T": 228,
+          "TMAX:H": 358,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 12370,
+          "TMAX": 354,
+          "TMIN": 354
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KZ000038582.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KZ000038582.csv",
+      "sha256": "8ab19017aea76ddfea7e5b0634af74a04afa929a891ea181fdcff9fb99f3f60b",
+      "read_utc": "2026-12-17T07:55:22.737485+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 7840,
+          "PRCP_measurement_T_excluded": 117,
+          "TMAX_source_rows": 1291,
+          "TMIN_source_rows": 992,
+          "other_element_rows": 1659,
+          "TMAX_quality_flag_rejected": 1,
+          "TMIN_quality_flag_rejected": 1,
+          "accepted_values": 10004,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 38,
+          "PRCP:BLANK": 7685,
+          "PRCP:T": 117,
+          "TMAX:BLANK": 1291,
+          "TMIN:BLANK": 992
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7723,
+          "TMAX": 1290,
+          "TMIN": 991
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "KZ000038584.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/KZ000038584.csv",
+      "sha256": "33d2bb09f51ab2c91674639267dddc5c3ad76002fbbd9ed73b2c8daf15484517",
+      "read_utc": "2026-12-17T07:55:23.070964+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 5019,
+          "PRCP_measurement_T_excluded": 138,
+          "TMAX_source_rows": 358,
+          "TMIN_source_rows": 358,
+          "other_element_rows": 702,
+          "TMAX_quality_flag_rejected": 2,
+          "TMIN_quality_flag_rejected": 2,
+          "accepted_values": 5593,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 4881,
+          "PRCP:T": 138,
+          "TMAX:H": 358,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 4881,
+          "TMAX": 356,
+          "TMIN": 356
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038598.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038598.csv",
+      "sha256": "c2126a26b661298feddaa4db96618b9f22a5f750cddc8fa82941f7f36e2dba03",
+      "read_utc": "2026-12-17T07:55:23.379688+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 5274,
+          "PRCP_measurement_T_excluded": 125,
+          "TMAX_source_rows": 356,
+          "TMIN_source_rows": 356,
+          "other_element_rows": 692,
+          "TMAX_quality_flag_rejected": 1,
+          "TMIN_quality_flag_rejected": 1,
+          "accepted_values": 5859,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 11,
+          "PRCP:BLANK": 5138,
+          "PRCP:T": 125,
+          "TMAX:H": 356,
+          "TMIN:H": 356
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5149,
+          "TMAX": 355,
+          "TMIN": 355
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038599.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038599.csv",
+      "sha256": "864fa575f12f37c0c6a9e9bf51a7c349a9cf6cb4e890ba7408111ad93071e34e",
+      "read_utc": "2026-12-17T07:55:23.886997+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 29576,
+          "TMAX_source_rows": 23609,
+          "TMIN_source_rows": 22259,
+          "PRCP_source_rows": 17724,
+          "PRCP_measurement_T_excluded": 1721,
+          "TMAX_quality_flag_rejected": 9,
+          "TMIN_quality_flag_rejected": 8,
+          "PRCP_quality_flag_rejected": 3,
+          "accepted_values": 61851,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 317,
+          "PRCP:BLANK": 15620,
+          "PRCP:D": 66,
+          "PRCP:T": 1721,
+          "TMAX:BLANK": 23255,
+          "TMAX:H": 354,
+          "TMIN:BLANK": 21905,
+          "TMIN:H": 354
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 23600,
+          "TMIN": 22251,
+          "PRCP": 16000
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038600.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038600.csv",
+      "sha256": "d9ba3aa6d61b8e27d0a4f6262013c1147765c6d79b5a33a8a54408046b6dbba9",
+      "read_utc": "2026-12-17T07:55:24.694398+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 3196,
+          "PRCP_measurement_T_excluded": 133,
+          "accepted_values": 3063,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 3063,
+          "PRCP:T": 133
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 3063
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038602.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038602.csv",
+      "sha256": "7911c9388b57d095e8a21edd27098dbe27deb57698f996bfa886feddcf92cc64",
+      "read_utc": "2026-12-17T07:55:25.013063+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 5077,
+          "PRCP_measurement_T_excluded": 195,
+          "accepted_values": 4882,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 4882,
+          "PRCP:T": 195
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 4882
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038705.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038705.csv",
+      "sha256": "c53f468128c4d3f4cb915ff42b98554dedc8178750090b8f0aeb15cab722101d",
+      "read_utc": "2026-12-17T07:55:25.430268+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 15300,
+          "PRCP_measurement_T_excluded": 878,
+          "TMAX_source_rows": 4582,
+          "TMIN_source_rows": 2834,
+          "other_element_rows": 6683,
+          "TMIN_quality_flag_rejected": 4,
+          "TMAX_quality_flag_rejected": 2,
+          "accepted_values": 21832,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 393,
+          "PRCP:BLANK": 14029,
+          "PRCP:T": 878,
+          "TMAX:BLANK": 4226,
+          "TMAX:H": 356,
+          "TMIN:BLANK": 2478,
+          "TMIN:H": 356
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 14422,
+          "TMAX": 4580,
+          "TMIN": 2830
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038708.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038708.csv",
+      "sha256": "4d946274fa8bf89903a952393848c8627d7d6b5947769129b5e242d730bbfe61",
+      "read_utc": "2026-12-17T07:55:26.024441+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 8247,
+          "PRCP_measurement_T_excluded": 379,
+          "accepted_values": 7868,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 7868,
+          "PRCP:T": 379
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7868
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038713.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038713.csv",
+      "sha256": "af3546bda9f20d58052942201c25dd8f710f0f0df6c0f96c76ccd0b70e54238f",
+      "read_utc": "2026-12-17T07:55:26.426759+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 16443,
+          "PRCP_measurement_T_excluded": 530,
+          "TMAX_source_rows": 10665,
+          "other_element_rows": 13272,
+          "TMIN_source_rows": 7698,
+          "TMAX_quality_flag_rejected": 12,
+          "TMIN_quality_flag_rejected": 12,
+          "accepted_values": 34252,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 569,
+          "PRCP:BLANK": 14765,
+          "PRCP:D": 579,
+          "PRCP:T": 530,
+          "TMAX:BLANK": 10309,
+          "TMAX:H": 356,
+          "TMIN:BLANK": 7342,
+          "TMIN:H": 356
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 15913,
+          "TMAX": 10653,
+          "TMIN": 7686
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038715.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038715.csv",
+      "sha256": "5e2e6074b22f3f9583d531b7c8f107e2833cd95db14ddd9b208a03c2ac26f55b",
+      "read_utc": "2026-12-17T07:55:27.138413+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 15353,
+          "PRCP_measurement_T_excluded": 913,
+          "TMAX_source_rows": 5437,
+          "other_element_rows": 9861,
+          "TMIN_source_rows": 2723,
+          "TMAX_quality_flag_rejected": 9,
+          "TMIN_quality_flag_rejected": 8,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 22582,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 263,
+          "PRCP:BLANK": 14177,
+          "PRCP:T": 913,
+          "TMAX:BLANK": 5081,
+          "TMAX:H": 356,
+          "TMIN:BLANK": 2367,
+          "TMIN:H": 356
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 14439,
+          "TMAX": 5428,
+          "TMIN": 2715
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038716.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038716.csv",
+      "sha256": "70265b53acfeb7d7a48493c4066214e937b8dd65fa7ef4cd0990514a1501ef5e",
+      "read_utc": "2026-12-17T07:55:27.673710+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 14767,
+          "PRCP_measurement_T_excluded": 1015,
+          "TMAX_source_rows": 330,
+          "other_element_rows": 491,
+          "TMIN_source_rows": 96,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 14177,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1,
+          "PRCP:BLANK": 13751,
+          "PRCP:T": 1015,
+          "TMAX:BLANK": 330,
+          "TMIN:BLANK": 96
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 13751,
+          "TMAX": 330,
+          "TMIN": 96
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038721.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038721.csv",
+      "sha256": "8ed7a68bbb01d5d7d80a37289d53af2cd7ce1dd6897cfb2bacbe7e0e24a68c52",
+      "read_utc": "2026-12-17T07:55:28.040943+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6977,
+          "PRCP_measurement_T_excluded": 233,
+          "accepted_values": 6744,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 6744,
+          "PRCP:T": 233
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 6744
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038835.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038835.csv",
+      "sha256": "215f3043ab281b59e256442eebe166ab14e2299484a9ad0b7e1bd4642b0e2ea9",
+      "read_utc": "2026-12-17T07:55:28.402989+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 15016,
+          "PRCP_measurement_T_excluded": 626,
+          "other_element_rows": 1092,
+          "TMIN_source_rows": 278,
+          "TMAX_source_rows": 663,
+          "TMAX_quality_flag_rejected": 1,
+          "TMIN_quality_flag_rejected": 1,
+          "accepted_values": 15329,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 14390,
+          "PRCP:T": 626,
+          "TMAX:BLANK": 663,
+          "TMIN:BLANK": 278
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 14390,
+          "TMIN": 277,
+          "TMAX": 662
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038838.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038838.csv",
+      "sha256": "d4bd1211de9d40775e2612f01f1b9a6bf9dd553c5f0fde4908f6a56508354fae",
+      "read_utc": "2026-12-17T07:55:28.807905+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 9221,
+          "PRCP_measurement_T_excluded": 233,
+          "accepted_values": 8988,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 8988,
+          "PRCP:T": 233
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 8988
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038930.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038930.csv",
+      "sha256": "fc3c267f20cbc01891e7d9f8594c63b45323d2befc162b911c8d26a4a3b6d643",
+      "read_utc": "2026-12-17T07:55:29.235953+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 14669,
+          "PRCP_measurement_T_excluded": 422,
+          "accepted_values": 14247,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 14247,
+          "PRCP:T": 422
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 14247
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TI000038937.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TI000038937.csv",
+      "sha256": "ab758ff7ba964921255cd41d833f24c20aa1207247b19826203988ab77edbf44",
+      "read_utc": "2026-12-17T07:55:29.720823+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 14990,
+          "PRCP_measurement_T_excluded": 529,
+          "TMAX_source_rows": 2632,
+          "other_element_rows": 3353,
+          "TMIN_source_rows": 1268,
+          "TMAX_quality_flag_rejected": 1,
+          "TMIN_quality_flag_rejected": 1,
+          "accepted_values": 18359,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 14453,
+          "PRCP:D": 8,
+          "PRCP:T": 529,
+          "TMAX:BLANK": 2632,
+          "TMIN:BLANK": 1268
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 14461,
+          "TMAX": 2631,
+          "TMIN": 1267
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TX000038261.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TX000038261.csv",
+      "sha256": "91ce96c32f12da06f4d74d3b6c935ca677236702330a5814dcd5ad2819540f06",
+      "read_utc": "2026-12-17T07:55:30.183937+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 11803,
+          "PRCP_measurement_T_excluded": 230,
+          "TMIN_source_rows": 1773,
+          "other_element_rows": 4333,
+          "TMAX_source_rows": 2822,
+          "TMAX_quality_flag_rejected": 3,
+          "TMIN_quality_flag_rejected": 3,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 16161,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 2,
+          "PRCP:BLANK": 11427,
+          "PRCP:D": 144,
+          "PRCP:T": 230,
+          "TMAX:BLANK": 2822,
+          "TMIN:BLANK": 1773
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 11572,
+          "TMIN": 1770,
+          "TMAX": 2819
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TX000038267.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TX000038267.csv",
+      "sha256": "cd51562ac657947257abf9dfc774f32c4a71163c0455792eed468540a2512e16",
+      "read_utc": "2026-12-17T07:55:30.590622+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 11286,
+          "PRCP_measurement_T_excluded": 637,
+          "accepted_values": 10649,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 10649,
+          "PRCP:T": 637
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 10649
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TX000038392.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TX000038392.csv",
+      "sha256": "cda4132470712deca6a31c9945d8eb60a7417e2a000b74fce43af413df167e88",
+      "read_utc": "2026-12-17T07:55:31.122303+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 22603,
+          "TMAX_source_rows": 19388,
+          "TMIN_source_rows": 15653,
+          "PRCP_source_rows": 16480,
+          "PRCP_measurement_T_excluded": 782,
+          "TMAX_quality_flag_rejected": 12,
+          "TMIN_quality_flag_rejected": 12,
+          "PRCP_quality_flag_rejected": 7,
+          "accepted_values": 50708,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 2777,
+          "PRCP:BLANK": 10569,
+          "PRCP:D": 2352,
+          "PRCP:T": 782,
+          "TMAX:BLANK": 19029,
+          "TMAX:H": 359,
+          "TMIN:BLANK": 15294,
+          "TMIN:H": 359
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 19376,
+          "TMIN": 15641,
+          "PRCP": 15691
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TX000038408.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TX000038408.csv",
+      "sha256": "86e3b8ea2945d1c44bf3a2597f1db3815e9255474df4359556149c8162a6586a",
+      "read_utc": "2026-12-17T07:55:31.820096+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 7426,
+          "PRCP_measurement_T_excluded": 374,
+          "TMAX_source_rows": 856,
+          "other_element_rows": 1372,
+          "TMIN_source_rows": 485,
+          "TMIN_quality_flag_rejected": 2,
+          "accepted_values": 8391,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 5,
+          "PRCP:BLANK": 7047,
+          "PRCP:T": 374,
+          "TMAX:BLANK": 856,
+          "TMIN:BLANK": 485
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7052,
+          "TMAX": 856,
+          "TMIN": 483
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "TX000038687.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/TX000038687.csv",
+      "sha256": "5f0f11a10b39eea27ca87cd424205c130e2fcb8e61ad8ecde35e462bc61e63dc",
+      "read_utc": "2026-12-17T07:55:32.440936+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 44564,
+          "TMAX_source_rows": 26715,
+          "TMIN_source_rows": 25117,
+          "PRCP_source_rows": 19369,
+          "TMAX_quality_flag_rejected": 4,
+          "TMIN_quality_flag_rejected": 4,
+          "PRCP_measurement_T_excluded": 630,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 70562,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 577,
+          "PRCP:BLANK": 17278,
+          "PRCP:D": 884,
+          "PRCP:T": 630,
+          "TMAX:BLANK": 26715,
+          "TMIN:BLANK": 25117
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 26711,
+          "TMIN": 25113,
+          "PRCP": 18738
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038143.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038143.csv",
+      "sha256": "5ee12a0352469be3e38aaed1d66520b9e9de4f335f607b21d2d75cfc4c40dcd5",
+      "read_utc": "2026-12-17T07:55:33.381881+00:00",
+      "qc": {
+        "counters": {
+          "TMAX_source_rows": 1295,
+          "TMIN_source_rows": 727,
+          "PRCP_source_rows": 4457,
+          "other_element_rows": 1688,
+          "PRCP_measurement_T_excluded": 329,
+          "TMAX_quality_flag_rejected": 1,
+          "TMIN_quality_flag_rejected": 1,
+          "accepted_values": 6148,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 779,
+          "PRCP:BLANK": 3349,
+          "PRCP:T": 329,
+          "TMAX:BLANK": 1295,
+          "TMIN:BLANK": 727
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 1294,
+          "TMIN": 726,
+          "PRCP": 4128
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038146.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038146.csv",
+      "sha256": "7eccc56edc02f8246b7592656dd564547403fe058f293e2aee6d656fec3ba638",
+      "read_utc": "2026-12-17T07:55:33.682699+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6194,
+          "PRCP_measurement_T_excluded": 629,
+          "TMAX_source_rows": 352,
+          "TMIN_source_rows": 352,
+          "other_element_rows": 673,
+          "TMAX_quality_flag_rejected": 3,
+          "TMIN_quality_flag_rejected": 2,
+          "accepted_values": 6264,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5565,
+          "PRCP:T": 629,
+          "TMAX:H": 352,
+          "TMIN:H": 352
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5565,
+          "TMAX": 349,
+          "TMIN": 350
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038149.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038149.csv",
+      "sha256": "fb4731590a74475f0d8aeda5cba2e3f59dffa5611cd4b2db1c3a55afa64c6217",
+      "read_utc": "2026-12-17T07:55:34.201332+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 17946,
+          "TMIN_source_rows": 11409,
+          "TMAX_source_rows": 15567,
+          "PRCP_source_rows": 10293,
+          "PRCP_measurement_T_excluded": 469,
+          "PRCP_quality_flag_rejected": 3,
+          "TMAX_quality_flag_rejected": 11,
+          "TMIN_quality_flag_rejected": 11,
+          "accepted_values": 36775,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1347,
+          "PRCP:BLANK": 8208,
+          "PRCP:D": 269,
+          "PRCP:T": 469,
+          "TMAX:BLANK": 15230,
+          "TMAX:H": 337,
+          "TMIN:BLANK": 11072,
+          "TMIN:H": 337
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMIN": 11398,
+          "TMAX": 15556,
+          "PRCP": 9821
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038178.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038178.csv",
+      "sha256": "e71e249811f31dc5bd259a928aba629611510a26ca32fc3a020dde143e17f256",
+      "read_utc": "2026-12-17T07:55:34.847631+00:00",
+      "qc": {
+        "counters": {
+          "TMIN_source_rows": 15384,
+          "other_element_rows": 22823,
+          "TMAX_source_rows": 19147,
+          "PRCP_source_rows": 10807,
+          "PRCP_measurement_T_excluded": 492,
+          "TMAX_quality_flag_rejected": 25,
+          "TMIN_quality_flag_rejected": 25,
+          "accepted_values": 44796,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1883,
+          "PRCP:BLANK": 8352,
+          "PRCP:D": 80,
+          "PRCP:T": 492,
+          "TMAX:BLANK": 18789,
+          "TMAX:H": 358,
+          "TMIN:BLANK": 15026,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMIN": 15359,
+          "TMAX": 19122,
+          "PRCP": 10315
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038262.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038262.csv",
+      "sha256": "d65741984e1a97e7cbc0e60466089a6f097af4a6894b8661715321721ac1dc21",
+      "read_utc": "2026-12-17T07:55:35.705213+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 33102,
+          "TMAX_source_rows": 27624,
+          "TMIN_source_rows": 27155,
+          "PRCP_source_rows": 20622,
+          "PRCP_measurement_T_excluded": 803,
+          "TMIN_quality_flag_rejected": 214,
+          "TMAX_quality_flag_rejected": 91,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 74292,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 4,
+          "PRCP:BLANK": 19808,
+          "PRCP:D": 7,
+          "PRCP:T": 803,
+          "TMAX:BLANK": 27266,
+          "TMAX:H": 358,
+          "TMIN:BLANK": 26797,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 27533,
+          "TMIN": 26941,
+          "PRCP": 19818
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038264.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038264.csv",
+      "sha256": "6a9acd351cd0fd426a127d3c38a9634cfaf335aeafcd3f6985bd887d50cb8996",
+      "read_utc": "2026-12-17T07:55:36.833456+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 18863,
+          "PRCP_measurement_T_excluded": 1674,
+          "other_element_rows": 17727,
+          "TMAX_source_rows": 15573,
+          "TMIN_source_rows": 11916,
+          "PRCP_quality_flag_rejected": 3,
+          "TMAX_quality_flag_rejected": 8,
+          "TMIN_quality_flag_rejected": 8,
+          "accepted_values": 44659,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 788,
+          "PRCP:BLANK": 16066,
+          "PRCP:D": 335,
+          "PRCP:T": 1674,
+          "TMAX:BLANK": 15573,
+          "TMIN:BLANK": 11916
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 17186,
+          "TMAX": 15565,
+          "TMIN": 11908
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038265.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038265.csv",
+      "sha256": "2338dd10178f02997bfefa2df4b9978fa0ea2eb2d7713305f017507aec246423",
+      "read_utc": "2026-12-17T07:55:37.633218+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 16856,
+          "PRCP_measurement_T_excluded": 1468,
+          "other_element_rows": 6209,
+          "accepted_values": 15388,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 15388,
+          "PRCP:T": 1468
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 15388
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038396.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038396.csv",
+      "sha256": "21366d880b3b6b312c307e0371fdce7c084a818a916b6469d23b3063d7a477df",
+      "read_utc": "2026-12-17T07:55:38.180487+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 19984,
+          "TMAX_source_rows": 16408,
+          "TMIN_source_rows": 12798,
+          "PRCP_source_rows": 18908,
+          "PRCP_measurement_T_excluded": 1554,
+          "TMAX_quality_flag_rejected": 2,
+          "TMIN_quality_flag_rejected": 2,
+          "PRCP_quality_flag_rejected": 2,
+          "accepted_values": 46554,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1249,
+          "PRCP:BLANK": 15835,
+          "PRCP:D": 270,
+          "PRCP:T": 1554,
+          "TMAX:BLANK": 16408,
+          "TMIN:BLANK": 12798
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 16406,
+          "TMIN": 12796,
+          "PRCP": 17352
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038399.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038399.csv",
+      "sha256": "72037f32b5aed5f7c074c7d45e2eab66c2c125f1fecccb21473eff597dc716ec",
+      "read_utc": "2026-12-17T07:55:38.861678+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 11227,
+          "PRCP_measurement_T_excluded": 531,
+          "other_element_rows": 6208,
+          "accepted_values": 10696,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 10696,
+          "PRCP:T": 531
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 10696
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038403.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038403.csv",
+      "sha256": "4651fd9a399975a8d13a5fa0a5f598120c86d7549bc378bbf6ac58d48f60f86f",
+      "read_utc": "2026-12-17T07:55:39.361282+00:00",
+      "qc": {
+        "counters": {
+          "TMAX_source_rows": 16683,
+          "other_element_rows": 20552,
+          "TMIN_source_rows": 13259,
+          "PRCP_source_rows": 8258,
+          "PRCP_measurement_T_excluded": 343,
+          "TMAX_quality_flag_rejected": 11,
+          "TMIN_quality_flag_rejected": 11,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 37834,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 2030,
+          "PRCP:BLANK": 5764,
+          "PRCP:D": 121,
+          "PRCP:T": 343,
+          "TMAX:BLANK": 16327,
+          "TMAX:H": 356,
+          "TMIN:BLANK": 12903,
+          "TMIN:H": 356
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 16672,
+          "TMIN": 13248,
+          "PRCP": 7914
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038427.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038427.csv",
+      "sha256": "ee4db65122806f33e9cdf87686f8b1c7f7520c2b8f50ccff9d2c84fda941d038",
+      "read_utc": "2026-12-17T07:55:39.936318+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 9331,
+          "PRCP_measurement_T_excluded": 283,
+          "TMAX_source_rows": 3387,
+          "other_element_rows": 5573,
+          "TMIN_source_rows": 2314,
+          "TMIN_quality_flag_rejected": 5,
+          "TMAX_quality_flag_rejected": 3,
+          "accepted_values": 14741,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 517,
+          "PRCP:BLANK": 8508,
+          "PRCP:D": 23,
+          "PRCP:T": 283,
+          "TMAX:BLANK": 3035,
+          "TMAX:H": 352,
+          "TMIN:BLANK": 1962,
+          "TMIN:H": 352
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 9048,
+          "TMAX": 3384,
+          "TMIN": 2309
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038447.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038447.csv",
+      "sha256": "6f294027c1b768a4207b2a049e9367a69ceb5661c7ab85f28a2e8a63ec131d3d",
+      "read_utc": "2026-12-17T07:55:40.317601+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6101,
+          "PRCP_measurement_T_excluded": 370,
+          "accepted_values": 5731,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5731,
+          "PRCP:T": 370
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5731
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038454.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038454.csv",
+      "sha256": "88796ed3d08d11ba1202aa12fcffb3c6d50738d046b4faeaf7e3dced74d4ed69",
+      "read_utc": "2026-12-17T07:55:40.589003+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 3875,
+          "PRCP_measurement_T_excluded": 273,
+          "accepted_values": 3602,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 3602,
+          "PRCP:T": 273
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 3602
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038457.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038457.csv",
+      "sha256": "15b7638799c119e7baaf0eec9da2d9f872bd180e949aa7b946d5ab563c69a786",
+      "read_utc": "2026-12-17T07:55:41.170503+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 52570,
+          "TMAX_source_rows": 26408,
+          "TMIN_source_rows": 26009,
+          "PRCP_source_rows": 21787,
+          "PRCP_measurement_T_excluded": 1257,
+          "TMAX_quality_flag_rejected": 127,
+          "TMIN_quality_flag_rejected": 156,
+          "accepted_values": 72664,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 961,
+          "PRCP:BLANK": 19569,
+          "PRCP:T": 1257,
+          "TMAX:BLANK": 26408,
+          "TMIN:BLANK": 26009
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 26281,
+          "TMIN": 25853,
+          "PRCP": 20530
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038460.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038460.csv",
+      "sha256": "1f2c4dda653ec5ad14d6d9eab90901a1cfb7792c59e78566d29f8feef2ca4ed5",
+      "read_utc": "2026-12-17T07:55:42.298156+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6072,
+          "PRCP_measurement_T_excluded": 165,
+          "accepted_values": 5907,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5907,
+          "PRCP:T": 165
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5907
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038468.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038468.csv",
+      "sha256": "eefb5023014dc080fcfd15d8365d5896836355712983648d05a8661ee8210073",
+      "read_utc": "2026-12-17T07:55:42.599750+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6560,
+          "PRCP_measurement_T_excluded": 521,
+          "accepted_values": 6039,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 6039,
+          "PRCP:T": 521
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 6039
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038475.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038475.csv",
+      "sha256": "38e8771671677d4e0cbd1c6d982615a37d35d62f70ce9428b5cf167059e16ff0",
+      "read_utc": "2026-12-17T07:55:42.977374+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 17861,
+          "PRCP_measurement_T_excluded": 672,
+          "TMAX_source_rows": 1458,
+          "TMIN_source_rows": 994,
+          "other_element_rows": 10369,
+          "accepted_values": 19641,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 197,
+          "PRCP:BLANK": 16992,
+          "PRCP:T": 672,
+          "TMAX:BLANK": 1458,
+          "TMIN:BLANK": 994
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 17189,
+          "TMAX": 1458,
+          "TMIN": 994
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038477.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038477.csv",
+      "sha256": "b0aaacb7a08b513e25c91c1f544b883464eb1dc48b28d663928c6e4334ddd8bd",
+      "read_utc": "2026-12-17T07:55:43.486976+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 10744,
+          "PRCP_measurement_T_excluded": 729,
+          "accepted_values": 10015,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 10015,
+          "PRCP:T": 729
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 10015
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038553.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038553.csv",
+      "sha256": "d217d727ea5953b99e3ce4a564a3ea037332f1d7ce5ab19378e523366562d58f",
+      "read_utc": "2026-12-17T07:55:43.886036+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 12888,
+          "PRCP_measurement_T_excluded": 682,
+          "TMAX_source_rows": 3378,
+          "other_element_rows": 5326,
+          "TMIN_source_rows": 2375,
+          "TMAX_quality_flag_rejected": 3,
+          "TMIN_quality_flag_rejected": 3,
+          "PRCP_quality_flag_rejected": 2,
+          "accepted_values": 17951,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 398,
+          "PRCP:BLANK": 11627,
+          "PRCP:D": 181,
+          "PRCP:T": 682,
+          "TMAX:BLANK": 3026,
+          "TMAX:H": 352,
+          "TMIN:BLANK": 2023,
+          "TMIN:H": 352
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 12204,
+          "TMAX": 3375,
+          "TMIN": 2372
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038562.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038562.csv",
+      "sha256": "ff06bb02598190ab2b497117f7f8a064872947a84d0d652e01e7d3dd1fd9a375",
+      "read_utc": "2026-12-17T07:55:44.432367+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6209,
+          "other_element_rows": 6209,
+          "PRCP_measurement_T_excluded": 105,
+          "accepted_values": 6104,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 6104,
+          "PRCP:T": 105
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 6104
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038563.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038563.csv",
+      "sha256": "2b36b5693fbeeacca9e99865d9d306ea42c99db34100dd0c55e503d25afaa432",
+      "read_utc": "2026-12-17T07:55:44.751355+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 7873,
+          "PRCP_measurement_T_excluded": 96,
+          "accepted_values": 7777,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 7777,
+          "PRCP:T": 96
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7777
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038565.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038565.csv",
+      "sha256": "df751577d75b72cbcd99bf1d8e80818a2a8c29cd936cff5c1a8a13921ad0adc4",
+      "read_utc": "2026-12-17T07:55:45.175358+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 23589,
+          "TMAX_source_rows": 18817,
+          "TMIN_source_rows": 14558,
+          "PRCP_source_rows": 18453,
+          "PRCP_measurement_T_excluded": 352,
+          "TMIN_quality_flag_rejected": 8,
+          "TMAX_quality_flag_rejected": 6,
+          "PRCP_quality_flag_rejected": 2,
+          "accepted_values": 51460,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 2602,
+          "PRCP:BLANK": 11963,
+          "PRCP:D": 3536,
+          "PRCP:T": 352,
+          "TMAX:BLANK": 18459,
+          "TMAX:H": 358,
+          "TMIN:BLANK": 14200,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 18811,
+          "TMIN": 14550,
+          "PRCP": 18099
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038566.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038566.csv",
+      "sha256": "18c5d5b4b1c921d3cd8add61ba0557621d31189e67dc5897999d7f2a3efb7f24",
+      "read_utc": "2026-12-17T07:55:45.873031+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 1922,
+          "PRCP_measurement_T_excluded": 64,
+          "accepted_values": 1858,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 1858,
+          "PRCP:T": 64
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 1858
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038567.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038567.csv",
+      "sha256": "85a0f3fbaa5b9335354ea561796270975490eba3f9eb51783c96337d72a124c6",
+      "read_utc": "2026-12-17T07:55:46.209796+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 12241,
+          "TMAX_source_rows": 1550,
+          "TMIN_source_rows": 930,
+          "other_element_rows": 7730,
+          "PRCP_measurement_T_excluded": 276,
+          "accepted_values": 14445,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 201,
+          "PRCP:BLANK": 11764,
+          "PRCP:T": 276,
+          "TMAX:BLANK": 1190,
+          "TMAX:H": 360,
+          "TMIN:BLANK": 570,
+          "TMIN:H": 360
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 11965,
+          "TMAX": 1550,
+          "TMIN": 930
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038583.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038583.csv",
+      "sha256": "743c5582edd66a0e0ec5bbe084d758a0f6e9ddb4cbaf02145a8093710085dbe9",
+      "read_utc": "2026-12-17T07:55:46.827698+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 14546,
+          "PRCP_measurement_T_excluded": 765,
+          "TMAX_source_rows": 15919,
+          "TMIN_source_rows": 11745,
+          "other_element_rows": 17913,
+          "TMIN_quality_flag_rejected": 9,
+          "TMAX_quality_flag_rejected": 6,
+          "PRCP_quality_flag_rejected": 3,
+          "accepted_values": 41427,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1782,
+          "PRCP:BLANK": 11436,
+          "PRCP:D": 563,
+          "PRCP:T": 765,
+          "TMAX:BLANK": 15560,
+          "TMAX:H": 359,
+          "TMIN:BLANK": 11386,
+          "TMIN:H": 359
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 13778,
+          "TMAX": 15913,
+          "TMIN": 11736
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038586.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038586.csv",
+      "sha256": "e5d7d0a35fade181c8f0f23545e0e50fa8ba52d0d623f8cda323802f8f637a6e",
+      "read_utc": "2026-12-17T07:55:47.450033+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 5726,
+          "PRCP_measurement_T_excluded": 375,
+          "accepted_values": 5351,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5351,
+          "PRCP:T": 375
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5351
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038591.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038591.csv",
+      "sha256": "b403d742da23f76d9ec85766b4285e1b23a5b1e650451751791ec0f9845b1a21",
+      "read_utc": "2026-12-17T07:55:47.823199+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 11816,
+          "PRCP_measurement_T_excluded": 717,
+          "other_element_rows": 6209,
+          "accepted_values": 11099,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 11099,
+          "PRCP:T": 717
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 11099
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038594.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038594.csv",
+      "sha256": "e62a869b2112b3d01f3bfe425e6dadec13df5fbe63d76de32b7b90354ffe2eda",
+      "read_utc": "2026-12-17T07:55:48.277671+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 14203,
+          "PRCP_measurement_T_excluded": 728,
+          "other_element_rows": 6209,
+          "accepted_values": 13475,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 13475,
+          "PRCP:T": 728
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 13475
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038601.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038601.csv",
+      "sha256": "d78077b989419b429bc374300de578a24fbea95af5052e128bc46eaca0705cca",
+      "read_utc": "2026-12-17T07:55:48.666126+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 8887,
+          "PRCP_measurement_T_excluded": 352,
+          "other_element_rows": 6209,
+          "accepted_values": 8535,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 8535,
+          "PRCP:T": 352
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 8535
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038605.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038605.csv",
+      "sha256": "0d93a7bf40f21ed7293d3c6c06a11676db47fed31560598be6e1a986b75323ed",
+      "read_utc": "2026-12-17T07:55:49.014380+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 8566,
+          "PRCP_measurement_T_excluded": 211,
+          "accepted_values": 8355,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 8355,
+          "PRCP:T": 211
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 8355
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038606.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038606.csv",
+      "sha256": "ffaf820ba3bc3e6cb78b07764e51456d55da4772add8165fc3ab62210e83a647",
+      "read_utc": "2026-12-17T07:55:49.379143+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 2505,
+          "TMAX_source_rows": 1678,
+          "TMIN_source_rows": 1218,
+          "PRCP_source_rows": 6379,
+          "PRCP_measurement_T_excluded": 507,
+          "TMAX_quality_flag_rejected": 1,
+          "TMIN_quality_flag_rejected": 1,
+          "accepted_values": 8766,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 129,
+          "PRCP:BLANK": 5743,
+          "PRCP:T": 507,
+          "TMAX:BLANK": 1327,
+          "TMAX:H": 351,
+          "TMIN:BLANK": 867,
+          "TMIN:H": 351
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 1677,
+          "TMIN": 1217,
+          "PRCP": 5872
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038611.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038611.csv",
+      "sha256": "33abb97a126a60d07a261c1876c8da2df492460935e891a68c87e17a151dc0bb",
+      "read_utc": "2026-12-17T07:55:49.805439+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 17405,
+          "PRCP_source_rows": 14200,
+          "TMAX_source_rows": 15187,
+          "TMIN_source_rows": 11006,
+          "PRCP_measurement_T_excluded": 312,
+          "PRCP_quality_flag_rejected": 2,
+          "TMAX_quality_flag_rejected": 2,
+          "TMIN_quality_flag_rejected": 2,
+          "accepted_values": 40075,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1546,
+          "PRCP:BLANK": 12123,
+          "PRCP:D": 219,
+          "PRCP:T": 312,
+          "TMAX:BLANK": 15187,
+          "TMIN:BLANK": 11006
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 13886,
+          "TMAX": 15185,
+          "TMIN": 11004
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038612.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038612.csv",
+      "sha256": "4603ba6d21a00a65a669cee84aaa91791744c22211525afca5ce728956430c8e",
+      "read_utc": "2026-12-17T07:55:50.431957+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 5727,
+          "PRCP_measurement_T_excluded": 331,
+          "accepted_values": 5396,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5396,
+          "PRCP:T": 331
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5396
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038614.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038614.csv",
+      "sha256": "610c8f6a0f3d869f6e4b5b86848b4ecd861f86b89b750485f59ba577839990af",
+      "read_utc": "2026-12-17T07:55:50.724122+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 4569,
+          "PRCP_measurement_T_excluded": 197,
+          "accepted_values": 4372,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 4372,
+          "PRCP:T": 197
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 4372
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038617.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038617.csv",
+      "sha256": "80accadbbebaa4c917b4f5e63813412fb5f23c3445d23667c74edde22c55f504",
+      "read_utc": "2026-12-17T07:55:51.066481+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 11620,
+          "PRCP_measurement_T_excluded": 853,
+          "other_element_rows": 6209,
+          "accepted_values": 10767,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 10767,
+          "PRCP:T": 853
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 10767
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038618.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038618.csv",
+      "sha256": "fd8b78a27bd84b9866107222e521e6e9290ffd4f5f4e3517598c3867fd77a9d6",
+      "read_utc": "2026-12-17T07:55:51.553683+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 50451,
+          "TMAX_source_rows": 27035,
+          "TMIN_source_rows": 24973,
+          "PRCP_source_rows": 20826,
+          "PRCP_measurement_T_excluded": 2078,
+          "TMIN_quality_flag_rejected": 1,
+          "PRCP_quality_flag_rejected": 2,
+          "accepted_values": 70753,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1,
+          "PRCP:BLANK": 18747,
+          "PRCP:T": 2078,
+          "TMAX:BLANK": 27035,
+          "TMIN:BLANK": 24973
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 27035,
+          "TMIN": 24972,
+          "PRCP": 18746
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038620.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038620.csv",
+      "sha256": "33698f919a41f332754be833d7be49f34aca6a5c4b79f25f3ea43c14a9fb27ff",
+      "read_utc": "2026-12-17T07:55:52.610380+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 4704,
+          "PRCP_measurement_T_excluded": 215,
+          "accepted_values": 4489,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 4489,
+          "PRCP:T": 215
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 4489
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038682.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038682.csv",
+      "sha256": "e9c480f13d652453482bfecab2258d2674ef1bb9652ab3791e465925846161ab",
+      "read_utc": "2026-12-17T07:55:52.924031+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 8343,
+          "PRCP_measurement_T_excluded": 611,
+          "accepted_values": 7732,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 7732,
+          "PRCP:T": 611
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7732
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038683.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038683.csv",
+      "sha256": "c4adaf018c9f26fa69e24082248340af42fbb5f5d00d4165ffd0e664d48192cd",
+      "read_utc": "2026-12-17T07:55:53.333085+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 18760,
+          "TMIN_source_rows": 12484,
+          "TMAX_source_rows": 16201,
+          "PRCP_source_rows": 9338,
+          "TMAX_quality_flag_rejected": 7,
+          "TMIN_quality_flag_rejected": 7,
+          "PRCP_measurement_T_excluded": 589,
+          "PRCP_quality_flag_rejected": 2,
+          "accepted_values": 37418,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 662,
+          "PRCP:BLANK": 8076,
+          "PRCP:D": 11,
+          "PRCP:T": 589,
+          "TMAX:BLANK": 15843,
+          "TMAX:H": 358,
+          "TMIN:BLANK": 12126,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMIN": 12477,
+          "TMAX": 16194,
+          "PRCP": 8747
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038685.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038685.csv",
+      "sha256": "647e7c1fe588ae6ffc87430d8f1b38c6db46d500ad8f8f6aed6e90c33d45f932",
+      "read_utc": "2026-12-17T07:55:53.972916+00:00",
+      "qc": {
+        "counters": {
+          "TMIN_source_rows": 353,
+          "other_element_rows": 7490,
+          "PRCP_source_rows": 11919,
+          "PRCP_measurement_T_excluded": 570,
+          "TMAX_source_rows": 883,
+          "TMAX_quality_flag_rejected": 3,
+          "TMIN_quality_flag_rejected": 3,
+          "accepted_values": 12579,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 11349,
+          "PRCP:T": 570,
+          "TMAX:BLANK": 533,
+          "TMAX:H": 350,
+          "TMIN:BLANK": 3,
+          "TMIN:H": 350
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMIN": 350,
+          "PRCP": 11349,
+          "TMAX": 880
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038694.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038694.csv",
+      "sha256": "e085435ffbf9a6a3e856fdfabcd1dec1e763f40c5c42c3abf11af70d3b9de36b",
+      "read_utc": "2026-12-17T07:55:54.399318+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 8627,
+          "PRCP_measurement_T_excluded": 420,
+          "accepted_values": 8207,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 8207,
+          "PRCP:T": 420
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 8207
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038695.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038695.csv",
+      "sha256": "3d55cb62b62344d1aaf9952e9d154f98caf825db4e33263d538d595d12502abc",
+      "read_utc": "2026-12-17T07:55:54.645702+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 4645,
+          "PRCP_measurement_T_excluded": 232,
+          "accepted_values": 4413,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 4413,
+          "PRCP:T": 232
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 4413
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038696.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038696.csv",
+      "sha256": "7539c01de2670ab7d8779de7ad85ea77ff79d35975df69b8964edcfde61121b9",
+      "read_utc": "2026-12-17T07:55:55.067778+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 33246,
+          "TMAX_source_rows": 25729,
+          "TMIN_source_rows": 23416,
+          "PRCP_source_rows": 21595,
+          "PRCP_measurement_T_excluded": 1112,
+          "PRCP_quality_flag_rejected": 2,
+          "accepted_values": 69626,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 766,
+          "PRCP:BLANK": 19717,
+          "PRCP:T": 1112,
+          "TMAX:BLANK": 25729,
+          "TMIN:BLANK": 23416
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 25729,
+          "TMIN": 23416,
+          "PRCP": 20481
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038697.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038697.csv",
+      "sha256": "399596a8e7e176a0e76acb9553d1f4ff0d6346786699ff0287f16d215813e1dc",
+      "read_utc": "2026-12-17T07:55:56.115255+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 10090,
+          "PRCP_measurement_T_excluded": 420,
+          "accepted_values": 9670,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 9670,
+          "PRCP:T": 420
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 9670
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038699.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038699.csv",
+      "sha256": "6a5d7672a836fd5ba4cae66a22761539ba0afed4d499a244129e38155a79166a",
+      "read_utc": "2026-12-17T07:55:56.522243+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 7580,
+          "PRCP_measurement_T_excluded": 354,
+          "TMAX_source_rows": 350,
+          "TMAX_quality_flag_rejected": 3,
+          "TMIN_source_rows": 350,
+          "TMIN_quality_flag_rejected": 3,
+          "other_element_rows": 668,
+          "accepted_values": 7920,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 27,
+          "PRCP:BLANK": 7199,
+          "PRCP:T": 354,
+          "TMAX:H": 350,
+          "TMIN:H": 350
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7226,
+          "TMAX": 347,
+          "TMIN": 347
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038702.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038702.csv",
+      "sha256": "f5fe8ef6fb54f956cf62df02d03864ba4d9bc159c4c4e012689a09074c9095bd",
+      "read_utc": "2026-12-17T07:55:56.833210+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6074,
+          "PRCP_measurement_T_excluded": 247,
+          "accepted_values": 5827,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5827,
+          "PRCP:T": 247
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5827
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038711.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038711.csv",
+      "sha256": "22d980b947fc7f77742f7c8d464e58509b2a65c259f90b1678d7cde90cf70cfd",
+      "read_utc": "2026-12-17T07:55:57.234624+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 17247,
+          "PRCP_measurement_T_excluded": 484,
+          "other_element_rows": 6858,
+          "TMAX_source_rows": 353,
+          "TMIN_source_rows": 353,
+          "TMAX_quality_flag_rejected": 2,
+          "TMIN_quality_flag_rejected": 2,
+          "accepted_values": 17465,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 22,
+          "PRCP:BLANK": 16741,
+          "PRCP:T": 484,
+          "TMAX:H": 353,
+          "TMIN:H": 353
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 16763,
+          "TMAX": 351,
+          "TMIN": 351
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038712.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038712.csv",
+      "sha256": "6b38ada974cf1cc19294ac5f9ca842dba619f368e7866cc5b9905ec00dd1bc4c",
+      "read_utc": "2026-12-17T07:55:57.658749+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 6238,
+          "PRCP_measurement_T_excluded": 371,
+          "accepted_values": 5867,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 5867,
+          "PRCP:T": 371
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 5867
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038811.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038811.csv",
+      "sha256": "cbf610904e208acb57ecdba2575269b7f66da83c37ba61372a763698db55f60b",
+      "read_utc": "2026-12-17T07:55:58.015702+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 14107,
+          "PRCP_measurement_T_excluded": 396,
+          "other_element_rows": 6117,
+          "accepted_values": 13711,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:BLANK": 13711,
+          "PRCP:T": 396
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 13711
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038812.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038812.csv",
+      "sha256": "199bbb2dde0f889a50be4e6ef68b4ebcf816619de7a2f17c2d6366f74a8fe773",
+      "read_utc": "2026-12-17T07:55:58.481846+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 8347,
+          "PRCP_measurement_T_excluded": 417,
+          "TMAX_source_rows": 15687,
+          "TMIN_source_rows": 11485,
+          "other_element_rows": 17490,
+          "TMAX_quality_flag_rejected": 8,
+          "TMIN_quality_flag_rejected": 8,
+          "accepted_values": 35086,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 1491,
+          "PRCP:BLANK": 6221,
+          "PRCP:D": 218,
+          "PRCP:T": 417,
+          "TMAX:BLANK": 15329,
+          "TMAX:H": 358,
+          "TMIN:BLANK": 11127,
+          "TMIN:H": 358
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 7930,
+          "TMAX": 15679,
+          "TMIN": 11477
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038815.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038815.csv",
+      "sha256": "5d32bd706844d4dbeb27fb5e33ff0aa94cd122c65cd4de9739fac04e4dbb50c0",
+      "read_utc": "2026-12-17T07:55:59.042390+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 2666,
+          "PRCP_source_rows": 12089,
+          "TMIN_source_rows": 764,
+          "TMAX_source_rows": 1634,
+          "PRCP_measurement_T_excluded": 436,
+          "TMAX_quality_flag_rejected": 5,
+          "TMIN_quality_flag_rejected": 5,
+          "accepted_values": 14041,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 145,
+          "PRCP:BLANK": 11508,
+          "PRCP:T": 436,
+          "TMAX:BLANK": 1283,
+          "TMAX:H": 351,
+          "TMIN:BLANK": 413,
+          "TMIN:H": 351
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 11653,
+          "TMIN": 759,
+          "TMAX": 1629
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038816.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038816.csv",
+      "sha256": "674d1c7a376a6738dc3c85fda65bf9564ad87418058c72e24091a1d298db83d2",
+      "read_utc": "2026-12-17T07:55:59.538518+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 9732,
+          "PRCP_measurement_T_excluded": 337,
+          "TMAX_source_rows": 3713,
+          "TMIN_source_rows": 2395,
+          "other_element_rows": 6396,
+          "TMAX_quality_flag_rejected": 7,
+          "TMIN_quality_flag_rejected": 7,
+          "accepted_values": 15489,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 581,
+          "PRCP:BLANK": 8478,
+          "PRCP:D": 336,
+          "PRCP:T": 337,
+          "TMAX:BLANK": 3362,
+          "TMAX:H": 351,
+          "TMIN:BLANK": 2044,
+          "TMIN:H": 351
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 9395,
+          "TMAX": 3706,
+          "TMIN": 2388
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038818.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038818.csv",
+      "sha256": "80c040c8e88b5fc0666b06b098f2d0a7d7197f3d0ac4ad1cfd98e2f0bc1b78d6",
+      "read_utc": "2026-12-17T07:56:00.076388+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 9439,
+          "PRCP_measurement_T_excluded": 317,
+          "TMAX_source_rows": 3263,
+          "other_element_rows": 5723,
+          "TMIN_source_rows": 2023,
+          "TMAX_quality_flag_rejected": 9,
+          "TMIN_quality_flag_rejected": 10,
+          "accepted_values": 14389,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 588,
+          "PRCP:BLANK": 8406,
+          "PRCP:D": 128,
+          "PRCP:T": 317,
+          "TMAX:BLANK": 2912,
+          "TMAX:H": 351,
+          "TMIN:BLANK": 1672,
+          "TMIN:H": 351
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 9122,
+          "TMAX": 3254,
+          "TMIN": 2013
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038827.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038827.csv",
+      "sha256": "521f1e06423b8feb76cff75ea81d5cbc2f00d714fc9944afa5eb207ebbd0fae1",
+      "read_utc": "2026-12-17T07:56:00.532267+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 11862,
+          "PRCP_measurement_T_excluded": 316,
+          "TMAX_source_rows": 351,
+          "TMAX_quality_flag_rejected": 6,
+          "TMIN_source_rows": 351,
+          "TMIN_quality_flag_rejected": 6,
+          "other_element_rows": 668,
+          "accepted_values": 12236,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 29,
+          "PRCP:BLANK": 11517,
+          "PRCP:T": 316,
+          "TMAX:H": 351,
+          "TMIN:H": 351
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 11546,
+          "TMAX": 345,
+          "TMIN": 345
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038828.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038828.csv",
+      "sha256": "7369116f8051b9b37c432de131fddc6a3520fe24a6b5b77028a9e843e788d3d2",
+      "read_utc": "2026-12-17T07:56:01.035133+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 12658,
+          "PRCP_measurement_T_excluded": 213,
+          "other_element_rows": 6847,
+          "TMAX_source_rows": 352,
+          "TMAX_quality_flag_rejected": 2,
+          "TMIN_source_rows": 352,
+          "TMIN_quality_flag_rejected": 2,
+          "accepted_values": 13145,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 18,
+          "PRCP:BLANK": 12427,
+          "PRCP:T": 213,
+          "TMAX:H": 352,
+          "TMIN:H": 352
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 12445,
+          "TMAX": 350,
+          "TMIN": 350
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038829.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038829.csv",
+      "sha256": "52502a80f7dcac9f4cb908c3b71ced69f4ee8d812d41e77a2c1522ea538d91a0",
+      "read_utc": "2026-12-17T07:56:01.572697+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 12840,
+          "PRCP_measurement_T_excluded": 493,
+          "TMAX_source_rows": 3094,
+          "other_element_rows": 5139,
+          "TMIN_source_rows": 2050,
+          "TMAX_quality_flag_rejected": 8,
+          "TMIN_quality_flag_rejected": 10,
+          "PRCP_quality_flag_rejected": 1,
+          "accepted_values": 17472,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 405,
+          "PRCP:BLANK": 11656,
+          "PRCP:D": 286,
+          "PRCP:T": 493,
+          "TMAX:BLANK": 2743,
+          "TMAX:H": 351,
+          "TMIN:BLANK": 1699,
+          "TMIN:H": 351
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 12346,
+          "TMAX": 3086,
+          "TMIN": 2040
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038921.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038921.csv",
+      "sha256": "5ff5fd44f2fe308ad011496813e84948b6864a684bd5a93cafa1e7b0d98686c2",
+      "read_utc": "2026-12-17T07:56:02.080724+00:00",
+      "qc": {
+        "counters": {
+          "PRCP_source_rows": 17677,
+          "PRCP_measurement_T_excluded": 506,
+          "TMAX_source_rows": 1450,
+          "TMIN_source_rows": 630,
+          "other_element_rows": 8431,
+          "TMAX_quality_flag_rejected": 5,
+          "TMIN_quality_flag_rejected": 5,
+          "accepted_values": 19241,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 94,
+          "PRCP:BLANK": 17077,
+          "PRCP:T": 506,
+          "TMAX:BLANK": 1103,
+          "TMAX:H": 347,
+          "TMIN:BLANK": 283,
+          "TMIN:H": 347
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "PRCP": 17171,
+          "TMAX": 1445,
+          "TMIN": 625
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    },
+    "UZM00038927.csv": {
+      "url": "https://noaa-ghcn-pds.s3.amazonaws.com/csv/by_station/UZM00038927.csv",
+      "sha256": "747d70a23cb8163585fb164a3ff0a77514bf01d8be67c3a2959620eeddc57491",
+      "read_utc": "2026-12-17T07:56:02.686642+00:00",
+      "qc": {
+        "counters": {
+          "other_element_rows": 32447,
+          "TMAX_source_rows": 25574,
+          "TMIN_source_rows": 24622,
+          "PRCP_source_rows": 21108,
+          "PRCP_measurement_T_excluded": 1169,
+          "TMAX_quality_flag_rejected": 1,
+          "TMIN_quality_flag_rejected": 346,
+          "PRCP_quality_flag_rejected": 2,
+          "accepted_values": 69786,
+          "unique_obs_time_bins": 0
+        },
+        "measurement_flag_counts": {
+          "PRCP:B": 487,
+          "PRCP:BLANK": 19452,
+          "PRCP:T": 1169,
+          "TMAX:BLANK": 25574,
+          "TMIN:BLANK": 24622
+        },
+        "obs_time_counts_by_element": {
+          "TMAX": {},
+          "TMIN": {},
+          "PRCP": {}
+        },
+        "obs_time_missing_by_element": {
+          "TMAX": 25573,
+          "TMIN": 24276,
+          "PRCP": 19937
+        },
+        "obs_time_invalid_by_element": {},
+        "obs_time_interpretation": "NOAA OBS_TIME is local station HHMM",
+        "date_alignment_policy": "Join by published date label only; no automatic UTC conversion or day shift. OBS_TIME alone does not establish each element's full 24-hour observation window."
+      }
+    }
+  },
+  "registry_sha256": "297361f75829a56acfda6fb53b16c98a985d009dd7790a28868df7a06d6172bd",
+  "baseline_sha256": "3f6ca81299ae5a6dc8a1429ea86e44f6b0ef51a04bd42d4d54c9ed24539ea592",
+  "period": [
+    "1950-01-01",
+    "2025-12-31"
+  ],
+  "scales_km": [
+    10,
+    25,
+    50
+  ],
+  "research_only": true
+}

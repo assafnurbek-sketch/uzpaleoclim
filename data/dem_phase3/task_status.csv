@@ -1,0 +1,48 @@
+task_id,task,status,scope_limit
+1,GLO-30,REAL_SOURCE_PILOT,Actual GeoTIFF and checksum
+2,GLO-90,REAL_SOURCE_PILOT,Seven regional sample GeoTIFFs
+3,SRTM,DOCUMENTATION_REVIEW,Not downloaded; EGM96
+4,AW3D30,DOCUMENTATION_REVIEW,JAXA registration; not downloaded
+5,FABDEM,DOCUMENTATION_REVIEW,CC BY-NC-SA; not downloaded
+6,MERIT Hydro / HydroSHEDS,DOCUMENTATION_REVIEW,Not downloaded; license review
+7,"License, accuracy, datum",DOCUMENTATION_REVIEW,Source registry; acquired metadata exact; cross-datum conversion deferred
+8,"Download, cut, cache",REAL_SOURCE_PILOT,"Bounded downloader, SHA-256, full raster read, UTM cut, cache; batches and mosaic command"
+9,Uzbekistan,REAL_SOURCE_PILOT,One 90 m sample tile; not full national coverage
+10,Kazakhstan,REAL_SOURCE_PILOT,One 90 m sample tile; not full national coverage
+11,Kyrgyzstan,REAL_SOURCE_PILOT,One 90 m sample tile; not full national coverage
+12,Tajikistan,REAL_SOURCE_PILOT,One 90 m sample tile; not full national coverage
+13,Turkmenistan,REAL_SOURCE_PILOT,One 90 m sample tile; not full national coverage
+14,Northern Afghanistan,REAL_SOURCE_PILOT,One 90 m sample tile; not full national coverage
+15,Western China adjoining mountains,REAL_SOURCE_PILOT,One 90 m sample tile; not full national coverage
+16,Regional 90 m mosaic,PARTIAL_ACQUISITION,7/912 tiles; VRT only available tiles
+17,Local 30 m mosaic,PARTIAL_ACQUISITION,1/231 tiles; local pilot only
+18,Elevation,REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+19,Slope,REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+20,Aspect,REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+21,TPI,REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+22,TRI,REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+23,Curvature (Laplacian),REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+24,Relative relief,REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+25,Roughness,REAL_DSM_PILOT,Axsikent exploratory 30 and 90 m window
+26,Geomorphons,ADAPTER_NOT_RUN,GRASS unavailable locally; exact r.geomorphon adapter
+27,Hypsometry,REAL_DSM_PILOT,Window percentiles; not hypsometric integral
+28,Flow direction,LOCAL_HYDROLOGY_PILOT,Boundary-truncated modeled local drainage; not verified hydrography
+29,Flow accumulation,LOCAL_HYDROLOGY_PILOT,Boundary-truncated modeled local drainage; not verified hydrography
+30,Watershed (local outlets),LOCAL_HYDROLOGY_PILOT,Boundary-truncated modeled local drainage; not verified hydrography
+31,TWI,LOCAL_HYDROLOGY_PILOT,Boundary-truncated modeled local drainage; not verified hydrography
+32,HAND,LOCAL_HYDROLOGY_PILOT,Boundary-truncated modeled local drainage; not verified hydrography
+33,Drainage density,LOCAL_HYDROLOGY_PILOT,Boundary-truncated modeled local drainage; not verified hydrography
+34,Stream power index,LOCAL_HYDROLOGY_PILOT,Boundary-truncated modeled local drainage; not verified hydrography
+35,River distance,PARTIAL_PROXY,Modeled channel distance only; official river layer pending
+36,Floodplain screening,LOCAL_HYDROLOGY_PILOT,HAND and slope indicators; no inundation prediction
+37,Depression mapping,LOCAL_HYDROLOGY_PILOT,Priority-flood depth; modern DSM
+38,Solar radiation,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+39,Sky view factor,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+40,Terrain shading,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+41,Horizon angle,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+42,Potential sunshine duration,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+43,Wind exposure,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+44,Wind shelter,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+45,Cold air pooling,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+46,Orographic exposure,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model
+47,Terrain barrier,GEOMETRIC_PROXY_PILOT,Real DEM geometry; not meteorological observation or calibrated climate model

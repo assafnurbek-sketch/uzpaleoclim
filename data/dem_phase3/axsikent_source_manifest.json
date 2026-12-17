@@ -1,0 +1,74 @@
+[
+  {
+    "resolution_m_nominal": 30,
+    "lat_tile": 40,
+    "lon_tile": 71,
+    "tile_id": "Copernicus_DSM_COG_10_N40_00_E071_00_DEM",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N40_00_E071_00_DEM/Copernicus_DSM_COG_10_N40_00_E071_00_DEM.tif",
+    "study_envelopes": "Uzbekistan;Kazakhstan;Kyrgyzstan;Tajikistan",
+    "status": "VERIFIED_RASTER",
+    "bytes": 39035358,
+    "etag": "306e123d667e78acb6ef5f03fad1696b",
+    "last_modified": "Mon, 09 May 2022 14:21:22 GMT",
+    "sha256": "e0412b6b3eed51d38e5ea516b1ba4c4d13f5116c315cc422903e0bba4ed91cec",
+    "retrieved_utc": "2026-12-17T13:35:37.161544+00:00",
+    "vertical_datum": "EGM2008 (provider specification)",
+    "raster": {
+      "size": [
+        3600,
+        3600
+      ],
+      "bounds": [
+        70.99986111111112,
+        40.00013888888889,
+        71.99986111111112,
+        41.00013888888889
+      ],
+      "pixel_degrees": [
+        0.0002777777777777778,
+        0.0002777777777777778
+      ],
+      "crs_wkt": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+      "nodata": null,
+      "valid_cells": 12960000,
+      "elevation_min_m": 362.7329406738281,
+      "elevation_max_m": 3369.8369140625
+    }
+  },
+  {
+    "resolution_m_nominal": 90,
+    "lat_tile": 40,
+    "lon_tile": 71,
+    "tile_id": "Copernicus_DSM_COG_30_N40_00_E071_00_DEM",
+    "url": "https://copernicus-dem-90m.s3.amazonaws.com/Copernicus_DSM_COG_30_N40_00_E071_00_DEM/Copernicus_DSM_COG_30_N40_00_E071_00_DEM.tif",
+    "study_envelopes": "Uzbekistan;Kazakhstan;Kyrgyzstan;Tajikistan",
+    "status": "VERIFIED_RASTER",
+    "bytes": 4584333,
+    "etag": "10f547f4b44ba9ae83e57d2ec4f866a6",
+    "last_modified": "Mon, 09 May 2022 12:59:16 GMT",
+    "sha256": "ad2eb3ee25c1748da565fe5a0f2c8cc26bee3665e97165d0f61d8e19130e0ffe",
+    "retrieved_utc": "2026-12-17T13:35:40.585701+00:00",
+    "vertical_datum": "EGM2008 (provider specification)",
+    "raster": {
+      "size": [
+        1200,
+        1200
+      ],
+      "bounds": [
+        70.99958333333333,
+        40.000416666666666,
+        71.99958333333333,
+        41.000416666666666
+      ],
+      "pixel_degrees": [
+        0.0008333333333333334,
+        0.0008333333333333334
+      ],
+      "crs_wkt": "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST],AUTHORITY[\"EPSG\",\"4326\"]]",
+      "nodata": null,
+      "valid_cells": 1440000,
+      "elevation_min_m": 363.5,
+      "elevation_max_m": 3361.668212890625
+    }
+  }
+]

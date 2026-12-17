@@ -1,0 +1,7 @@
+{
+  "product": "HydroRIVERS v1.0 Asia",
+  "url": "https://data.hydrosheds.org/file/HydroRIVERS/HydroRIVERS_v10_as_shp.zip",
+  "bytes": 90510995,
+  "sha256": "29780b0a75f90024f22e7e2029e5e3045f7325cda0528db65c5cc4c864b98525",
+  "limitations": "Mapped river network; small channels and irrigation omitted; not historical."
+}

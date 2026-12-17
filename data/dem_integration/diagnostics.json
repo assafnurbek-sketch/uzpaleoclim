@@ -1,0 +1,28 @@
+{
+  "30m_minus_90m_same_product": {
+    "site": {
+      "n": 220,
+      "bias_m": 1.502832409090909,
+      "mae_m": 1.852441681818182,
+      "rmse_m": 2.8698780518308533
+    },
+    "station": {
+      "n": 93,
+      "bias_m": -0.09293956989247312,
+      "mae_m": 1.1970632258064515,
+      "rmse_m": 2.9456211372527368
+    }
+  },
+  "30m_minus_noaa_metadata_unknown_vertical_datum": {
+    "n": 93,
+    "bias_m": 25.546946451612904,
+    "mae_m": 83.95473161290323,
+    "rmse_m": 213.91985688663854
+  },
+  "independent_accuracy_validation": "NOT_VALIDATED",
+  "coordinate_review_counts": {
+    "REFERENCE_CONCORDANT_SCREEN_ONLY": 7,
+    "REVIEW_COORDINATE_BEFORE_DEM": 47,
+    "CANONICAL_POINT_ONLY_NOT_INDEPENDENTLY_VALIDATED": 166
+  }
+}
