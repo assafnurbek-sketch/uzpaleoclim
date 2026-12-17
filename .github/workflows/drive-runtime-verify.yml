@@ -1,0 +1,94 @@
+name: Verify Drive runtime research inputs
+on:
+  push:
+    branches: [infra/drive-render-reader]
+  pull_request:
+    paths: ['uzpac/api/drive_read.py', 'scripts/verify_drive_runtime.py', 'tests/test_drive_runtime.py', 'requirements.txt', '.github/workflows/drive-runtime-verify.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -p 'test_drive_runtime.py' -v && python3 -m unittest discover -s tests -p 'test_drive_read.py' -v
+  readback:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && ((github.event_name == 'push' && github.ref == 'refs/heads/infra/drive-render-reader') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends rclone
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - name: Prepare disposable checkout without research payloads
+        run: |
+          set -eu
+          mkdir "$RUNNER_TEMP/drive-only"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/drive-only"
+          python - <<'PYCODE'
+          import os
+          from pathlib import Path
+          from scripts.repository_data_store import inventory, safe_path
+          root = Path(os.environ["RUNNER_TEMP"]) / "drive-only"
+          omit = [r for r in inventory(Path.cwd()) if r["kind"] == "external_candidate"]
+          if len(omit) != 262:
+              raise SystemExit("Review changed research inventory before enabling")
+          for row in omit:
+              safe_path(root, row["path"]).unlink()
+          print("Disposable checkout omitted", len(omit), "inputs")
+          PYCODE
+      - name: Compare original Drive data and all site profile calculations
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export UZPAC_DRIVE_READ_CONFIG="$RUNNER_TEMP/drive.conf"
+          trap 'rm -f "$UZPAC_DRIVE_READ_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$UZPAC_DRIVE_READ_CONFIG"
+          unset CONF
+          export RCLONE_CONFIG="$UZPAC_DRIVE_READ_CONFIG"
+          python3 -m scripts.verify_drive_runtime
+          export UZPAC_DATA_COMMIT=416d79059b89cb34c880f71f1bd2094e16d77be9
+          export UZPAC_DATA_MANIFEST_SHA256=d8e44b01321113bda7cf013964a78f544325335d4987fce4a7d3d7e345079662
+          cd "$RUNNER_TEMP/drive-only"
+          python3 -m scripts.start_with_drive_data --restore-only
+      - name: Verify recovered inputs and compare application analysis
+        run: |
+          python - <<'PYCODE'
+          import hashlib, os, subprocess, sys
+          from pathlib import Path
+          from scripts.repository_data_store import inventory, safe_path, verify_file
+          local = Path.cwd()
+          clone = Path(os.environ["RUNNER_TEMP"]) / "drive-only"
+          for row in inventory(local):
+              verify_file(safe_path(clone, row["path"]), row)
+          print("Every tracked file matches the current checkout", flush=True)
+          code = """
+          import json
+          from uzpac.api.evidence_analysis import build_data_analysis
+          for years in [(900,1200),(1950,2025)]:
+              result = build_data_analysis(*years)
+              if not result.get('data_analysis', {}).get('datasets'):
+                  raise RuntimeError('Empty analysis')
+              print(json.dumps(result, sort_keys=True, allow_nan=False))
+          """
+          import textwrap
+          def compute(root):
+              env = dict(os.environ, PYTHONHASHSEED="0")
+              env.pop("PYTHONPATH", None)
+              return subprocess.check_output([sys.executable, "-c", textwrap.dedent(code)], cwd=root, env=env)
+          a, b = compute(local), compute(clone)
+          if a != b:
+              raise SystemExit("Application analysis mismatch")
+          print("Both descriptive analyses match", hashlib.sha256(a).hexdigest())
+          PYCODE

@@ -3,3 +3,4 @@ netCDF4
 scikit-learn
 boto3>=1.35,<2
 reportlab>=4.2,<5
+google-auth[requests]>=2.38,<3
