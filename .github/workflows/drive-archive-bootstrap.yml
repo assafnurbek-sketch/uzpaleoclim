@@ -1,0 +1,77 @@
+name: UzPaC private Drive archive
+on:
+  push:
+    branches: [infra/drive-archive-bootstrap]
+    paths:
+      - '.github/workflows/drive-archive-bootstrap.yml'
+      - 'scripts/drive_archive.py'
+      - 'tests/test_drive_archive.py'
+      - 'data/drive_archive/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: uzpac-drive-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && (github.ref == 'refs/heads/infra/drive-archive-bootstrap' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test archive validation
+        run: python3 -m unittest discover -s tests -p test_drive_archive.py -v
+      - name: Install rclone
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+          rclone version
+      - name: Verify and stage immutable archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/drive_archive.py --out "$RUNNER_TEMP/uzpac-archive"
+      - name: Private Drive connection and verified copy
+        env:
+          UZPAC_RCLONE_CONFIG: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$UZPAC_RCLONE_CONFIG" || { echo "Drive secret missing"; exit 1; }
+          export RCLONE_CONFIG="$RUNNER_TEMP/uzpac-rclone.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          printf '%s\n' "$UZPAC_RCLONE_CONFIG" > "$RCLONE_CONFIG"
+          chmod 600 "$RCLONE_CONFIG"
+          rclone listremotes | grep -Fxq 'UzPac:'
+          remote="UzPac:UzPaC/11_Version_Archives/github-actions/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          printf 'UzPaC Drive verification run %s-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/drive_probe.txt"
+          rclone copyto "$RUNNER_TEMP/drive_probe.txt" "$remote/connection_probe.txt" --immutable --retries 3 --contimeout 30s --timeout 120s
+          rclone cat "$remote/connection_probe.txt" | cmp - "$RUNNER_TEMP/drive_probe.txt"
+          echo "Drive probe: content verified"
+          rclone copy "$RUNNER_TEMP/uzpac-archive" "$remote/files" --immutable --checksum --transfers 2 --checkers 4 --retries 3 --contimeout 30s --timeout 120s
+          rclone check "$RUNNER_TEMP/uzpac-archive" "$remote/files" --download --one-way --checkers 2 --retries 3 --contimeout 30s --timeout 120s
+          echo "Drive archive remote verification passed"
+      - name: Report partial source coverage
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"uzpac-archive"/"manifest.json"
+          if not p.exists(): raise SystemExit("No archive manifest generated")
+          m=json.loads(p.read_text())
+          print("Staged:",len(m["files"]),"Unavailable:",len(m["failed"]))
+          if m["failed"]: raise SystemExit("Partial archive; inspect missing objects before any pruning")
+          PY
+      - name: Preserve archive manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drive-archive-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/uzpac-archive/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
