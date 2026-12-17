@@ -1,0 +1,35 @@
+name: Archive new main research data
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency: drive-daily-backup
+jobs:
+  archive:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && github.ref == 'refs/heads/main'
+    timeout-minutes: 180
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m unittest discover -s tests -p test_drive_daily.py -v
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+      - name: Save and read back new data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/drive.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          python3 scripts/drive_daily.py

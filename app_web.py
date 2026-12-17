@@ -18,7 +18,7 @@ from uzpac.api.security import resolve_result_download
 from uzpac.api.calculation_readiness import assess_calculation_readiness
 from uzpac.api.evidence_analysis import build_data_analysis, build_oasis_comparison, build_ml_readiness, build_speleothem_proxy_evidence, build_regional_proxy_analysis
 from uzpac.api.scientific_status import build_scientific_status_report
-from uzpac.api.csv_provenance import enrich_site_csv_with_coordinates
+from uzpac.api.csv_provenance import enrich_site_csv_with_coordinates, send_result_file
 from uzpac.api.historical_climate_anomalies import (
     build_historical_climate_anomalies,
     historical_anomalies_csv,
@@ -4928,18 +4928,47 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
                 self.send_error(404, "Generated workspace report not found or expired")
                 return
             try:
-                pdf_bytes = report_path.read_bytes()
+                pdf_stream = report_path.open("rb")
             except OSError:
                 self.send_error(404, "Generated workspace report not found or expired")
                 return
-            self.send_response(200)
-            self.send_header("Content-Type", "application/pdf")
-            self.send_header("Content-Disposition", f'attachment; filename="uzpac_report_{report_id[:8]}.pdf"')
-            self.send_header("Cache-Control", "private, no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Length", str(len(pdf_bytes)))
-            self.end_headers()
-            self.wfile.write(pdf_bytes)
+            with pdf_stream:
+                import shutil
+                self.send_response(200)
+                self.send_header("Content-Type", "application/pdf")
+                self.send_header("Content-Disposition", f'attachment; filename="uzpac_report_{report_id[:8]}.pdf"')
+                self.send_header("Cache-Control", "private, no-store")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Content-Length", str(os.fstat(pdf_stream.fileno()).st_size))
+                self.end_headers()
+                shutil.copyfileobj(pdf_stream, self.wfile, length=65536)
+            return
+        if _uzp_path.startswith("/api/drive-tables/"):
+            from uzpac.api.drive_read import TABLES, verified_table
+            import subprocess
+            import shutil
+            key = _uzp_path.rsplit("/", 1)[-1]
+            if (_uzp_path != "/api/drive-tables/" + key or key not in TABLES
+                    or not os.environ.get("UZPAC_DRIVE_READ_CONFIG")):
+                self.send_error(404, "Table unavailable")
+                return
+            started = False
+            try:
+                with verified_table(key) as (table, checksum), table.open("rb") as stream:
+                    started = True
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/csv; charset=utf-8")
+                    self.send_header("Content-Length", str(os.fstat(stream.fileno()).st_size))
+                    self.send_header("X-Content-Type-Options", "nosniff")
+                    self.send_header("X-Source-SHA256", checksum)
+                    self.send_header("Cache-Control", "public, max-age=3600")
+                    self.end_headers()
+                    shutil.copyfileobj(stream, self.wfile, length=65536)
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+                if not started:
+                    self.send_error(503, "Verified Drive source unavailable")
+                else:
+                    self.close_connection = True
             return
         if _uzp_path == "/healthz":
             body = json.dumps({"status": "ok", "version": __version__}).encode("utf-8")
@@ -5616,18 +5645,7 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", ctype)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
-            with candidate.open("rb") as stream:
-                file_bytes = stream.read()
-            if candidate.suffix.lower() == ".csv":
-                try:
-                    csv_text = file_bytes.decode("utf-8-sig")
-                    enriched_csv = enrich_site_csv_with_coordinates(csv_text)
-                    self.wfile.write(enriched_csv.encode("utf-8-sig"))
-                except (UnicodeDecodeError, csv.Error, ValueError):
-                    # Preserve the original download if a file is not a valid text CSV.
-                    self.wfile.write(file_bytes)
-            else:
-                self.wfile.write(file_bytes)
+            send_result_file(candidate, self.wfile)
         else:
             self.send_error(404, "Route not found")
 
