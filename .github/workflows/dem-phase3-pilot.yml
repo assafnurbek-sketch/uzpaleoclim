@@ -1,0 +1,76 @@
+name: DEM Phase III pilot
+on:
+  pull_request:
+    paths:
+      - 'scripts/dem_acquire.py'
+      - 'scripts/dem_features.py'
+      - 'tests/test_dem_phase3.py'
+      - 'data/dem_phase3/**'
+      - '.github/workflows/dem-phase3-pilot.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'pilot, regional-pilot, or batch'
+        type: choice
+        options: [pilot, regional-pilot, batch]
+        default: pilot
+      resolution:
+        description: 'Batch resolution'
+        type: choice
+        options: ['30', '90']
+        default: '90'
+      start:
+        description: 'Zero-based tile offset within resolution'
+        type: number
+        default: 0
+      limit:
+        description: 'Batch limit (1–20 tiles)'
+        type: number
+        default: 10
+permissions:
+  contents: read
+jobs:
+  dem-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install open-source GIS tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gdal-bin python3-gdal python3-numpy python3-scipy curl
+      - name: Test terrain contracts
+        run: /usr/bin/python3 -m unittest discover -s tests -p test_dem_phase3.py -v
+      - name: Acquire verified DEM tiles
+        env:
+          MODE: ${{ inputs.mode || 'pilot' }}
+          RES: ${{ inputs.resolution || '90' }}
+          START: ${{ inputs.start || '0' }}
+          LIMIT: ${{ inputs.limit || '10' }}
+        run: |
+          set -eu
+          [[ "$START" =~ ^[0-9]+$ && "$LIMIT" =~ ^[0-9]+$ ]]
+          (( LIMIT >= 1 && LIMIT <= 20 ))
+          /usr/bin/python3 scripts/dem_acquire.py --out dem-output --cache dem-cache --mode "$MODE" --resolution "$RES" --start "$START" --limit "$LIMIT" --budget-seconds 1800
+      - name: Calculate real Axsikent point-window pilot
+        if: github.event_name == 'pull_request' || inputs.mode == 'pilot'
+        run: |
+          set -eu
+          for p in 10 30; do
+            name="Copernicus_DSM_COG_${p}_N40_00_E071_00_DEM"
+            /usr/bin/python3 scripts/dem_features.py --raster "dem-cache/${name}.tif" --manifest "dem-cache/${name}.json" --lat 40.88 --lon 71.45 --out "dem-output/pilot-${p}"
+          done
+      - name: Preserve audit, actual tiles and derived rasters
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dem-phase3-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            dem-output/
+            dem-cache/*.json
+            dem-cache/*.tif
+            data/dem_phase3/sources.json
+          retention-days: 30
+          if-no-files-found: warn

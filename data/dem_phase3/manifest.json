@@ -1,0 +1,62 @@
+{
+  ".github/workflows/dem-phase3-pilot.yml": {
+    "bytes": 2712,
+    "sha256": "6583163c2f1c85605941076d1d743898dfb985a74a62e2d2ff976dd95e1c7187"
+  },
+  "data/dem_phase3/axsikent_30m.json": {
+    "bytes": 6329,
+    "sha256": "0f5c454b22ab7ed4cb71620d1a728880ff8d778125c99ca7ef0902ad1a902af3"
+  },
+  "data/dem_phase3/axsikent_90m.json": {
+    "bytes": 6302,
+    "sha256": "db66ec7a9a77a8fc893a80b3e57a0b8e1febf13ca1dff4b83b2ecc0bc1192c5d"
+  },
+  "data/dem_phase3/axsikent_pilot.csv": {
+    "bytes": 1931,
+    "sha256": "784171de69a6c5e9564437db9e0cf22e1c940545d0384d15ed121e19096ec735"
+  },
+  "data/dem_phase3/axsikent_source_manifest.json": {
+    "bytes": 3006,
+    "sha256": "1a7c577d7d22be20e5c69859292adf31382e6329987eaf52fb8fb4fbb55657f6"
+  },
+  "data/dem_phase3/regional_sample.csv": {
+    "bytes": 2538,
+    "sha256": "0e9c8aa07165ae9b80dd4211f99bd2a1d357245e5ea8bcccfc61141049ede3ab"
+  },
+  "data/dem_phase3/regional_sample_manifest.json": {
+    "bytes": 10509,
+    "sha256": "5d203787f3f55a18b7621254bdf0386e01a57348b2536f021eef2007f86e4a88"
+  },
+  "data/dem_phase3/sources.json": {
+    "bytes": 3279,
+    "sha256": "541d607e5404318a13f8138bae057e9ade3da661381efa0b49812632e3854934"
+  },
+  "data/dem_phase3/task_status.csv": {
+    "bytes": 4381,
+    "sha256": "df3b0665136b528d7509affeab841905d11d4816411ad4de4d78f566bce12cdf"
+  },
+  "data/dem_phase3/tile_plan.csv": {
+    "bytes": 236395,
+    "sha256": "f7ea81855c7d70e0ae3d4119be90eb9219b27ec9a8969b107f6137dff0ebf171"
+  },
+  "docs/dem_phase3.md": {
+    "bytes": 8036,
+    "sha256": "9d8419b58e202fbf2758d43b40516e13306c34c9827007d1f92f7a899454bb93"
+  },
+  "scripts/dem_acquire.py": {
+    "bytes": 10685,
+    "sha256": "48411aedbf16efe76ff065985687178e76ec067c4640376c452a41b2bf2cf42d"
+  },
+  "scripts/dem_features.py": {
+    "bytes": 14407,
+    "sha256": "32eca6f735629dc782cc4900de0c445ae0dd4fcc8df936d2b7f8af4a4f3431c1"
+  },
+  "scripts/dem_geomorphons.py": {
+    "bytes": 2273,
+    "sha256": "b9302077df44e42bf79c3e416cbd7c40adfcdba9d74f457c6f363017c92710f7"
+  },
+  "tests/test_dem_phase3.py": {
+    "bytes": 4863,
+    "sha256": "727846f207f7acb21fe810cdfd6d63245e8e32de6ed193c0f57c158d7dd8fee3"
+  }
+}
