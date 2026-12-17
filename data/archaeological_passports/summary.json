@@ -1,0 +1,22 @@
+{
+  "sites": 220,
+  "register_parsed_rows": 8156,
+  "matches": {
+    "REVIEWED_NAME_CONTEXT": 10,
+    "SOURCE_IDENTITY_CONFLICT": 4,
+    "SHARED_ENTRY_REVIEW": 2,
+    "SINGLE_SCREENED_CANDIDATE": 132,
+    "NO_NAME_MATCH": 25,
+    "MULTIPLE_OR_UNSCREENED_CANDIDATES": 47
+  },
+  "sites_with_register_candidates": 192,
+  "candidate_rows": 1142,
+  "listed_date_intervals": 95,
+  "verified_geo_unit": 13,
+  "existing_chronology_sources": 10,
+  "ownership_reviewed": 2,
+  "register_sha256": "6fa9655d8dc0399a8363b1bb9e5a1715e6d09f11e8c4da5c6daf51a8387f63ea",
+  "canonical_coordinates_changed": 0,
+  "independent_evidence_sites": 35,
+  "independent_coordinate_compared_sites": 19
+}

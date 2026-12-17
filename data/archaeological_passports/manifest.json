@@ -1,0 +1,50 @@
+{
+  "data/archaeological_passports/README.md": {
+    "sha256": "2d73b95b0e183e77e9942b2267b4f08f1809164d5d2d87cdf5270a33e1bfba9a",
+    "bytes": 5864
+  },
+  "data/archaeological_passports/independent_evidence.csv": {
+    "sha256": "2d1cf02b896e96b3d1dda514d92b3b19f31a2e6262faef1fc5550c015b04d589",
+    "bytes": 10088
+  },
+  "data/archaeological_passports/external_sources.json": {
+    "sha256": "53a24fa129677d4479d73821d59bab8edf3dd1e1b56eec3d0e07860de9a29c5a",
+    "bytes": 18407
+  },
+  "data/archaeological_passports/summary.json": {
+    "sha256": "1cd44427efff4cee8de3e19a46b7835fe6554587e260988358ca7a84bf0b4b9d",
+    "bytes": 675
+  },
+  "data/archaeological_passports/register_candidates.csv": {
+    "sha256": "91b846e35c9c639deda63c88b437e9008b33ece77fd9792495ccce599475dac6",
+    "bytes": 285282
+  },
+  "data/archaeological_passports/passports.csv": {
+    "sha256": "e1376f0ca7fc00788c383f21a10af8b6856a773c4c877ea878a3dfd9e2f5d466",
+    "bytes": 207668
+  },
+  "scripts/build_archaeological_passports.py": {
+    "sha256": "4e945da9b329706fe8429194ff8cb5bcf0c732dfe4d832acbcbc422a4567c8d9",
+    "bytes": 21017
+  },
+  "tests/test_archaeological_passports.py": {
+    "sha256": "3f80097a0390bfe8d1892e7e1521f02d86f203039110f003d1c53dd7b826f8a0",
+    "bytes": 3325
+  },
+  "data/uzb_archaeological_sites.json": {
+    "sha256": "297361f75829a56acfda6fb53b16c98a985d009dd7790a28868df7a06d6172bd",
+    "bytes": 226855
+  },
+  "data/master_220_sites.json": {
+    "sha256": "75d93444a3e0a82913b0aeb58455b2de9ae791306f9659123107a06794a3ae33",
+    "bytes": 80849
+  },
+  "data/official_heritage_register/site_enrichment.json": {
+    "sha256": "5ce3b460b4727e48d644b9313f5f8639720d393d30948e8b52f2af0a9e2e5ab1",
+    "bytes": 8604
+  },
+  "archive_register.txt": {
+    "sha256": "6fa9655d8dc0399a8363b1bb9e5a1715e6d09f11e8c4da5c6daf51a8387f63ea",
+    "bytes": 1546877
+  }
+}
