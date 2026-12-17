@@ -1,0 +1,47 @@
+[
+  {
+    "file": "uzbekistan_regional.geojson",
+    "source_url": "https://github.com/akbartus/GeoJSON-Uzbekistan/blob/e816d095d6908754d54dede54d774e12cc9fc89b/geojson/uzbekistan_regional.geojson",
+    "git_blob_sha": "073c192695d2749fa776ca45ee434e72e216d25b",
+    "feature_count": 14,
+    "license": "Repository GPL-3.0; underlying OpenStreetMap attribution required",
+    "data_type": "community boundary screening, not official cadastral evidence",
+    "sha256": "303287c7b56fc65f678fd129f6a1ae8763fa898ee0d27808f69cd72eb6b358d9"
+  },
+  {
+    "file": "tashkent_districts.geojson",
+    "source_url": "https://github.com/akbartus/GeoJSON-Uzbekistan/blob/e816d095d6908754d54dede54d774e12cc9fc89b/geojson/tashkent_districts.geojson",
+    "git_blob_sha": "d584a865326324a504b0943b636adbb631403c89",
+    "feature_count": 12,
+    "license": "Repository GPL-3.0; underlying OpenStreetMap attribution required",
+    "data_type": "community boundary screening, not official cadastral evidence",
+    "sha256": "4280378879f17556c8640c702136d50a578643c89ab58e053976a6edce76e68c"
+  },
+  {
+    "file": "sirdaryo_region_districts.geojson",
+    "source_url": "https://github.com/akbartus/GeoJSON-Uzbekistan/blob/e816d095d6908754d54dede54d774e12cc9fc89b/geojson/sirdaryo_region_districts.geojson",
+    "git_blob_sha": "262c9968f91685acb1b7544fd58dad3389ecc813",
+    "feature_count": 11,
+    "license": "Repository GPL-3.0; underlying OpenStreetMap attribution required",
+    "data_type": "community boundary screening, not official cadastral evidence",
+    "sha256": "5f4f1eb2d5efcdb60349ef81cd8dd3d14b9f38f0617659eae71ae34193f4c88d"
+  },
+  {
+    "file": "jizzakh_region_districts.geojson",
+    "source_url": "https://github.com/akbartus/GeoJSON-Uzbekistan/blob/e816d095d6908754d54dede54d774e12cc9fc89b/geojson/jizzakh_region_districts.geojson",
+    "git_blob_sha": "6e99baa6f1db8fe57c82e1f1702b44b1d8f010dd",
+    "feature_count": 13,
+    "license": "Repository GPL-3.0; underlying OpenStreetMap attribution required",
+    "data_type": "community boundary screening, not official cadastral evidence",
+    "sha256": "44a583f4dfa6d1b1ff3f709bf81efedde5cc24f8afec6698231fc46bd9c54524"
+  },
+  {
+    "file": "tashkent_region_districts..geojson",
+    "source_url": "https://github.com/akbartus/GeoJSON-Uzbekistan/blob/e816d095d6908754d54dede54d774e12cc9fc89b/geojson/tashkent_region_districts..geojson",
+    "git_blob_sha": "01a81fe603b816101e505a37c6c9930bcab58588",
+    "feature_count": 22,
+    "license": "Repository GPL-3.0; underlying OpenStreetMap attribution required",
+    "data_type": "community boundary screening, not official cadastral evidence",
+    "sha256": "657289edcf72a1c4c98832f8ee85e140079bd6449a79b57fd8b9b2414860ddcd"
+  }
+]
