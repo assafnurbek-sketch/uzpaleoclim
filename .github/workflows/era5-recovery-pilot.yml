@@ -1,0 +1,50 @@
+name: ERA5 five-site recovery pilot
+on:
+  pull_request:
+    paths:
+      - 'scripts/era5_recovery_pilot.py'
+      - 'scripts/era5_recovery_noaa.py'
+      - 'tests/test_era5_recovery_pilot.py'
+      - '.github/workflows/era5-recovery-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test quality checks
+        run: python -m unittest discover -s tests -p test_era5_recovery_pilot.py
+      - name: Restore verified raw cache
+        uses: actions/cache@v4
+        with:
+          path: era5-pilot/raw
+          key: era5-pilot-v1-${{ github.run_id }}
+          restore-keys: era5-pilot-v1-
+      - name: Acquire and audit explicit ERA5
+        id: era5
+        continue-on-error: true
+        run: python -m scripts.era5_recovery_pilot --output era5-pilot
+      - name: Compare with GHCN-Daily
+        id: noaa
+        if: always()
+        continue-on-error: true
+        run: python -m scripts.era5_recovery_noaa --output era5-pilot
+      - name: Upload raw snapshots, comparisons and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzpac-era5-recovery-five-sites
+          path: era5-pilot/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Require complete core coverage and paired station comparisons
+        if: always()
+        run: |
+          test "${{ steps.era5.outcome }}" = success
+          test "${{ steps.noaa.outcome }}" = success
