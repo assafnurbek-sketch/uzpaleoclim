@@ -5,13 +5,44 @@ import re
 import subprocess
 import sys
 import tempfile
+import shutil
 import json
 
 # Support both the documented direct script invocation and python -m.
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.repository_data_store import digest, restore
+from scripts.repository_data_store import digest, restore, archived, safe_path, verify_file
 from uzpac.api.drive_read import service_reader
+
+
+def install_inputs(stage, manifest, root):
+    """Keep the live dependency list. Verify every other archived path first."""
+    pending = []
+    compared = 0
+    for row in manifest["files"]:
+        if not archived(row):
+            continue
+        name = row["path"]
+        if name == "requirements.txt" and row["kind"] == "keep_metadata":
+            # This is the build dependency list, never a data input.
+            print("Keeping current requirements.txt (archive copy verified separately)", flush=True)
+            continue
+        src, dst = safe_path(stage, name), safe_path(root, name)
+        verify_file(src, row)
+        if dst.exists() or dst.is_symlink():
+            verify_file(dst, row)
+            compared += 1
+        elif row["kind"] == "external_candidate":
+            pending.append((src, dst, row))
+        else:
+            raise ValueError("Missing retained repository file: " + name)
+    for src, dst, row in pending:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        with src.open("rb") as source, dst.open("xb") as output:
+            shutil.copyfileobj(source, output, 1048576)
+        dst.chmod(int(row["mode"], 8) & 0o777)
+        verify_file(dst, row)
+    print(f"Matched {compared} existing files, restored {len(pending)} inputs", flush=True)
 
 
 def hydrate(commit, pin, verify_only=False):
@@ -37,7 +68,11 @@ def hydrate(commit, pin, verify_only=False):
                             "--retries", "4", "--retries-sleep", "60s",
                             "--contimeout", "120s", "--timeout", "120s"], check=True)
             manifest = check_manifest(manifest_path, commit, pin)
-        restore(target / "research.zip", manifest, None if verify_only else ROOT)
+        stage = target / "verified"
+        stage.mkdir()
+        restore(target / "research.zip", manifest, stage)
+        if not verify_only:
+            install_inputs(stage, manifest, ROOT)
     print("UZPAC_DRIVE_REPOSITORY_VERIFIED", commit, flush=True)
 
 
@@ -59,7 +94,8 @@ def main():
         hydrate(os.environ.get("UZPAC_DATA_COMMIT", ""),
                 os.environ.get("UZPAC_DATA_MANIFEST_SHA256", ""),
                 verify_only=args == ["--verify-only"])
-    except Exception:
+    except Exception as exc:
+        print("Drive archive check failed", type(exc).__name__, flush=True)
         raise SystemExit("Pinned Drive archive unavailable or invalid; no app startup") from None
     if args:
         return
