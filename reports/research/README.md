@@ -15,10 +15,10 @@ Holatlar shu tarmoqda tekshirilgan ishni bildiradi. Qisman bajarilgan ishda keyi
 | 9 | Daraxt halqalari | Qisman | 13 qator olindi. Xom nusxalar qo‘shilmadi. Mahalliy kalibrlash kerak. |
 | 10 | Quyosh | Qisman | 429 TSI farqi olindi. Ikki eski faylni ajratish qolgan. |
 | 11 | Vulqonlar | Qisman | 2 401 yillik aerozol bahosi. Hududiy ta’sir aniqlanmagan. |
-| 12 | Lyoss | To‘siq | SciDB to‘plamining asl fayllari olinmagan. |
+| 12 | Lyoss | Qisman | PR #138: 6 asl fayl, 63 profil qatori, 63 GIS nuqta; kalibrlash qolgan. |
 | 13 | 112 arxiv | Ochiq | To‘liq ro‘yxat va manbalarning takrorlanishi tekshirilmagan. |
 | 14 | ERA5 | Qisman | 15 to‘liq, 50 qisman, 155 joyda qator olinmagan. |
-| 15 | GHCN | Qisman | 46 stansiya olindi. 65 joyda kamida bir ko‘rsatkich solishtirildi. |
+| 15 | GHCN | Qisman | 46 stansiya; 65 joyda kamida bir, 60 joyda uchala ko‘rsatkich solishtirildi. |
 | 16 | ET₀ | Qisman | FAO-56 kod sinovlari o‘tdi. Mustaqil dala o‘lchovi kerak. |
 | 17 | GloFAS | Qisman | 16 fayl tekshirildi. 1984–1996 bo‘sh. Daryo havzasi tasdiqlanmagan. |
 | 18 | SoilGrids | Qisman | Soxta zaxira qiymatidan himoya sinovlari o‘tdi. Tuproq kuzatuvi kerak. |
@@ -66,3 +66,14 @@ TUSDB uses square roots of relative pollen composition and ridge regression with
 VMQ-846 data/official_heritage_register/site_enrichment.json is a snapshot from data/official-heritage-register. Name and numeric ID checked together. Periods converted manually as inclusive centuries, astronomical 0 = 1 BCE. overlap.csv counts nominal co-occurrence only, independent of site occupation continuity. Distance is a geographic diagnostic, not a transfer rule. No original coordinates modified.
 
 Loess catalogue https://www.scidb.cn/en/detail?dataSetId=3cecccce1032464fb9153e37aee9cee8
+
+
+## Merge’dan keyingi qo‘shimcha tekshiruv (2026-12-17)
+
+PR #137 va #138 main’ga birlashtirilgan. Ikkalasida scientific-validation va Case 12-13 tekshiruvlari muvaffaqiyatli; case2-integrated-validation o‘tkazib yuborilgan. #137 da CSV coordinate provenance tests ham muvaffaqiyatli. Bu CI holati ilmiy kalibrlash yoki Render deploy tasdig‘i emas. Avvalgi UzPaC-40.pdf tarixiy snapshot bo‘lib qoladi; ushbu qo‘shimcha tekshiruv PDF’ga hali ko‘chirilmagan.
+
+Reproduce the snapshot audit: `python scripts/audit_research_readiness.py --output /tmp/uzpac-readiness.json`. The output contains input SHA-256, all 220 site-level grid and pair counts, and held-out proxy benchmark metrics. Six focused tests: `python -m unittest discover -s tests -p test_research_readiness.py`.
+
+660 site-element rows independently recounted: 15 complete grids, 50 partial, 155 missing; 65 sites have at least one paired element, 60 have all three. No missing day is imputed. The 26 saved F11 predictions have RMSE 0.570125, MAE 0.440613 and bias -0.195294 (source index units). Training mean RMSE 0.582175 and last available training bin RMSE 0.612075; MSE skill 4.10% and 13.24% respectively. The model was not retrained; same-cave dependence, contemporaneous predictors and age uncertainty prevent independent ancient climate validation. These are exploratory descriptive scores, not °C/mm or a forecast.
+
+Loess manifest reports 2,572 candidates, 13,860 distances, 80 sites within 50 km and 165 within 100 km; Karasu 110 bracketed and 13 outside. Manifest counts are not an independent raw archive re-audit. The 64 vs 63 discrepancy, source calendar reference and redistribution permissions remain unresolved. See data/external_sources/loess2025/README.md.
