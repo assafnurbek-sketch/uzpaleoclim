@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/station_selection.py'
+      - 'scripts/station_ensemble.py'
+      - 'tests/test_station_ensemble.py'
       - 'tests/test_station_selection.py'
       - '.github/workflows/station-selection.yml'
 permissions:
@@ -19,8 +21,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -p test_station_selection.py
+      - run: python -m unittest discover -s tests -p 'test_station_*.py'
       - run: python -u -m scripts.station_selection
+      - run: python -u -m scripts.station_ensemble
       - uses: actions/upload-artifact@v4
         if: always()
         with:
