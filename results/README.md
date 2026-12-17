@@ -79,3 +79,7 @@ The paired `axsikent_qanqa_paleo_300_400_CE` CSV/HTML, per-site 300–400 CE ML/
 ## Preservation
 
 The unverified Axsikent–Qanqa paired 300–400 CE reconstruction, its site-specific 300–400 CE ML/seasonal/master/agro outputs, and legacy multi-site comparison exports containing these targets were removed from the current repository tree. Canonical Axsikent and Qanqa site records and their separate modern-climate source files were retained. Git history still contains prior versions; they are no longer available as current project results. Other result files were not changed.
+
+## Scientific quarantine (2026-12-18)
+
+59 legacy CSVs are excluded from active runtime and downloads; see `docs/csv_quarantine_manifest.json`. Archive originals remain intact. Missing citation alone is not proof of fabrication: other uncertain files require separate review. Do not regenerate or reinstate these legacy outputs until their scientific provenance and independent validation are established.

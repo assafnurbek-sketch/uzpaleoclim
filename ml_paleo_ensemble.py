@@ -396,6 +396,8 @@ def run_ml_reconstruction(lat, lon, start_ce, end_ce, step_yr, label):
             "source is verified or the feature is removed and the model retrained."
         ),
     )
+    from uzpac.science.quarantine_policy import require_legacy_pipeline_disabled
+    require_legacy_pipeline_disabled()
     proxy_files = [
         "clean_ks06a.csv", "clean_ks08.csv", "clean_ton1.csv", "clean_ton2.csv",
         "clean_d13c_ks06a.csv", "clean_d13c_ks08.csv",

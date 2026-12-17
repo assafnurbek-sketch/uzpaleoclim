@@ -1,9 +1,9 @@
 name: Verify Drive runtime research inputs
 on:
   push:
-    branches: [infra/drive-render-reader]
+    branches: [infra/drive-render-reader, data/quarantine-unverified-csv]
   pull_request:
-    paths: ['uzpac/api/drive_read.py', 'scripts/verify_drive_runtime.py', 'tests/test_drive_runtime.py', 'requirements.txt', '.github/workflows/drive-runtime-verify.yml']
+    paths: ['uzpac/api/drive_read.py', 'scripts/verify_drive_runtime.py', 'tests/test_drive_runtime.py', 'tests/test_csv_quarantine.py', 'uzpac/science/quarantine_policy.py', 'scripts/start_with_drive_data.py', 'requirements.txt', '.github/workflows/drive-runtime-verify.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,9 +14,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s tests -p 'test_drive_runtime.py' -v && python3 -m unittest discover -s tests -p 'test_drive_read.py' -v
+      - run: python3 -m unittest discover -s tests -p 'test_csv_quarantine.py' -v && python3 -m unittest discover -s tests -p 'test_drive_runtime.py' -v && python3 -m unittest discover -s tests -p 'test_drive_read.py' -v
   readback:
-    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && ((github.event_name == 'push' && github.ref == 'refs/heads/infra/drive-render-reader') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && ((github.event_name == 'push' && (github.ref == 'refs/heads/infra/drive-render-reader' || github.ref == 'refs/heads/data/quarantine-unverified-csv')) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -39,7 +39,7 @@ jobs:
           from scripts.repository_data_store import inventory, safe_path
           root = Path(os.environ["RUNNER_TEMP"]) / "drive-only"
           omit = [r for r in inventory(Path.cwd()) if r["kind"] == "external_candidate"]
-          if len(omit) != 262:
+          if len(omit) != 203:
               raise SystemExit("Review changed research inventory before enabling")
           for row in omit:
               safe_path(root, row["path"]).unlink()
@@ -58,6 +58,9 @@ jobs:
           unset CONF
           export RCLONE_CONFIG="$UZPAC_DRIVE_READ_CONFIG"
           python3 -m scripts.verify_drive_runtime
+          if [ "$GITHUB_REF" = refs/heads/data/quarantine-unverified-csv ]; then
+            python3 -m scripts.archive_csv_quarantine
+          fi
           export UZPAC_DATA_COMMIT=416d79059b89cb34c880f71f1bd2094e16d77be9
           export UZPAC_DATA_MANIFEST_SHA256=d8e44b01321113bda7cf013964a78f544325335d4987fce4a7d3d7e345079662
           cd "$RUNNER_TEMP/drive-only"
@@ -72,7 +75,11 @@ jobs:
           clone = Path(os.environ["RUNNER_TEMP"]) / "drive-only"
           for row in inventory(local):
               verify_file(safe_path(clone, row["path"]), row)
-          print("Every tracked file matches the current checkout", flush=True)
+          from uzpac.science.quarantine_policy import QUARANTINED_CSV
+          for name in QUARANTINED_CSV:
+              if safe_path(clone, name).exists() or safe_path(local, name).exists():
+                  raise SystemExit("Quarantined file is active: " + name)
+          print("Every tracked file matches; all 59 quarantined paths are absent", flush=True)
           code = """
           import json
           from uzpac.api.evidence_analysis import build_data_analysis

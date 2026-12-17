@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.repository_data_store import digest, restore, archived, safe_path, verify_file
 from uzpac.api.drive_read import service_reader
+from uzpac.science.quarantine_policy import is_quarantined
 
 
 def install_inputs(stage, manifest, root):
@@ -29,6 +30,11 @@ def install_inputs(stage, manifest, root):
             continue
         src, dst = safe_path(stage, name), safe_path(root, name)
         verify_file(src, row)
+        if is_quarantined(name):
+            if dst.exists() or dst.is_symlink():
+                raise ValueError("Quarantined file present in active checkout: " + name)
+            print("Quarantined (archive verified, not restored): " + name, flush=True)
+            continue
         if dst.exists() or dst.is_symlink():
             verify_file(dst, row)
             compared += 1
@@ -70,7 +76,7 @@ def hydrate(commit, pin, verify_only=False):
             manifest = check_manifest(manifest_path, commit, pin)
         stage = target / "verified"
         stage.mkdir()
-        restore(target / "research.zip", manifest, stage)
+        restore(target / "research.zip", manifest, stage, verification_stage=True)
         if not verify_only:
             install_inputs(stage, manifest, ROOT)
     print("UZPAC_DRIVE_REPOSITORY_VERIFIED", commit, flush=True)

@@ -121,6 +121,8 @@ def run_seasonal_paleo(lat, lon, start_ce, end_ce, step_yr, label):
             "disabled until its source and calibration are established."
         ),
     )
+    from uzpac.science.quarantine_policy import require_legacy_pipeline_disabled
+    require_legacy_pipeline_disabled()
     base = get_era5_seasonal_baseline(lat, lon, provenance=provenance)
     w_ks, w_ton, w_iss = compute_weights(lat, lon)
     ks_o  = load_cave_group([("clean_ks06a.csv", 1000.0), ("clean_ks08.csv", 1000.0)], max(1, step_yr))

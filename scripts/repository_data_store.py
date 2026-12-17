@@ -13,6 +13,10 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+# Direct script invocation must also find the shared policy.
+import sys
+sys.path.insert(0, str(ROOT))
+from uzpac.science.quarantine_policy import is_quarantined
 PAYLOAD_SUFFIXES = {".csv", ".tsv", ".json", ".jsonl", ".geojson", ".txt", ".dat",
                     ".nc", ".nc4", ".tif", ".tiff", ".grib", ".grib2", ".xlsx",
                     ".xls", ".zip", ".gz", ".parquet", ".npy", ".npz", ".pkl",
@@ -118,7 +122,7 @@ def build(root, out):
           f"{sum(r['bytes'] for r in candidates)} bytes", flush=True)
 
 
-def restore(archive, manifest, root):
+def restore(archive, manifest, root, *, verification_stage=False):
     if archive.stat().st_size != manifest["archive_bytes"] or digest(archive) != manifest["archive_sha256"]:
         raise ValueError("Archive SHA-256 or length mismatch")
     rows = {r["path"]: r for r in manifest["files"] if archived(r)}
@@ -140,6 +144,8 @@ def restore(archive, manifest, root):
         if root is not None:
             # First validate every existing member. Never replace different local data.
             for row in rows.values():
+                if is_quarantined(row["path"]) and not verification_stage:
+                    continue
                 dst = safe_path(root, row["path"])
                 if dst.exists():
                     verify_file(dst, row)
