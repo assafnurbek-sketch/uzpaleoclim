@@ -1,0 +1,426 @@
+{
+  "source_doi": "10.12262/lsdc.17050.2452",
+  "paper_doi": "10.11922/11-6035.csd.2025.0107.zh",
+  "files": [
+    {
+      "file": "中亚东部.xls",
+      "bytes": 80384,
+      "sha256": "bf6a700cab89b85813ab6138ed8338ae2cfc95fbac5e96bcf027a75950f812af"
+    },
+    {
+      "file": "中亚北部.xls",
+      "bytes": 4666368,
+      "sha256": "6970410295e42c73ca60dfe02c0ee2d3ad51990e4ae1f208b8efe36e3dca3754"
+    },
+    {
+      "file": "中亚西部.xls",
+      "bytes": 3895296,
+      "sha256": "0221564a1b63c0b6f5062d88adb67bc3a16af1bd3d0882d0a206597f4a6e4c0c"
+    },
+    {
+      "file": "中亚黄土分布数据集.zip",
+      "bytes": 2609590,
+      "sha256": "bcc9e683e476e8e76b7433f413fa5552da86013fb1a92481d8c64e0a79207af3"
+    },
+    {
+      "file": "中亚黄土剖面数据集（年代学）.xlsx",
+      "bytes": 483508,
+      "sha256": "8c70c971660b15fbc753cc5c2bb8d0fab5fdf0f00bae3d03f3e4ecb2d746b48b"
+    },
+    {
+      "file": "黄土剖面地理位置数据.rar",
+      "bytes": 3343,
+      "sha256": "19de32927d4aea40f09481ae3e743e2ee8514b67011160686cdcdaaf941325b5"
+    }
+  ],
+  "chronology_rows": 63,
+  "gis_points": 63,
+  "chronology_detail_sheets": 54,
+  "proxy_detail_sheets": 13,
+  "proxy_age_axes": [
+    {
+      "file": "中亚东部.xls",
+      "sheet": "AQ16",
+      "rows": 826,
+      "cols": 8,
+      "age_axes": [
+        {
+          "col": 1,
+          "header": "Age(a BP)",
+          "n": 401,
+          "minimum": 8042.0,
+          "maximum": 15010.0,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 5,
+          "header": "Age(a BP)",
+          "n": 377,
+          "minimum": 38.0,
+          "maximum": 8206.5,
+          "duplicate_numeric": 184,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚东部.xls",
+      "sheet": "YM22",
+      "rows": 145,
+      "cols": 7,
+      "age_axes": [
+        {
+          "col": 1,
+          "header": "YM22 Age(a)",
+          "n": 73,
+          "minimum": 1000.0,
+          "maximum": 8200.0,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 5,
+          "header": "YM22 Age(a)",
+          "n": 143,
+          "minimum": 1071.0,
+          "maximum": 8534.0,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚北部.xls",
+      "sheet": "NLK",
+      "rows": 1028,
+      "cols": 81,
+      "age_axes": [
+        {
+          "col": 9,
+          "header": "Age (Ka)",
+          "n": 976,
+          "minimum": 14.0,
+          "maximum": 68.0455879999997,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 33,
+          "header": "Age",
+          "n": 463,
+          "minimum": 0.0,
+          "maximum": 57.12739366,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 76,
+          "header": "Age-ka",
+          "n": 42,
+          "minimum": 2.2411999999999996,
+          "maximum": 72.9507,
+          "duplicate_numeric": 20,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 79,
+          "header": "Age-ka",
+          "n": 493,
+          "minimum": 10.31405,
+          "maximum": 72.7519760000002,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚北部.xls",
+      "sheet": "ZS",
+      "rows": 1643,
+      "cols": 31,
+      "age_axes": [
+        {
+          "col": 1,
+          "header": "Age(ka)",
+          "n": 1641,
+          "minimum": 1.7,
+          "maximum": 150.00575815739,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 6,
+          "header": "Age(ka BP)",
+          "n": 69,
+          "minimum": 0.49479999999999996,
+          "maximum": 28.644000000000002,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 2
+        },
+        {
+          "col": 9,
+          "header": "Age (ka)",
+          "n": 34,
+          "minimum": 2.4217499999999985,
+          "maximum": 25.704,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 15,
+          "header": "Age (ka)",
+          "n": 74,
+          "minimum": 0.0,
+          "maximum": 25.974,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 26,
+          "header": "Age(ka BP)",
+          "n": 19,
+          "minimum": 0.492,
+          "maximum": 11.7216,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚北部.xls",
+      "sheet": "XEBLK",
+      "rows": 617,
+      "cols": 124,
+      "age_axes": [
+        {
+          "col": 1,
+          "header": "XEBLK  Age(ka)",
+          "n": 553,
+          "minimum": 11.035,
+          "maximum": 29.546,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 21,
+          "header": "age (ka)",
+          "n": 53,
+          "minimum": 11.252,
+          "maximum": 26.819,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 3
+        },
+        {
+          "col": 52,
+          "header": "age (ka)",
+          "n": 53,
+          "minimum": 11.252,
+          "maximum": 26.819,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 3
+        },
+        {
+          "col": 84,
+          "header": "age (ka)",
+          "n": 53,
+          "minimum": 11.252,
+          "maximum": 26.819,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 3
+        },
+        {
+          "col": 88,
+          "header": "Age (ka)",
+          "n": 561,
+          "minimum": 11.2184,
+          "maximum": 27.0528,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 100,
+          "header": "age(ka)",
+          "n": 561,
+          "minimum": 11.2184,
+          "maximum": 27.0528,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 111,
+          "header": "Age(ka BP)",
+          "n": 15,
+          "minimum": 1.0596,
+          "maximum": 12.2372,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 117,
+          "header": "Age(ka BP)",
+          "n": 27,
+          "minimum": 1.061,
+          "maximum": 28.856,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 2
+        }
+      ]
+    },
+    {
+      "file": "中亚北部.xls",
+      "sheet": "TLD",
+      "rows": 105,
+      "cols": 20,
+      "age_axes": [
+        {
+          "col": 2,
+          "header": "interp. Age (ka BP)",
+          "n": 30,
+          "minimum": 0.275333333333333,
+          "maximum": 22.327,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        },
+        {
+          "col": 11,
+          "header": "Age(ka BP)",
+          "n": 101,
+          "minimum": 0.6558,
+          "maximum": 30.3905,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 2
+        }
+      ]
+    },
+    {
+      "file": "中亚北部.xls",
+      "sheet": "SGX",
+      "rows": 9348,
+      "cols": 10,
+      "age_axes": [
+        {
+          "col": 7,
+          "header": "tuned age",
+          "n": 9285,
+          "minimum": 0.0,
+          "maximum": 893.176741008552,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚北部.xls",
+      "sheet": "KETB",
+      "rows": 702,
+      "cols": 19,
+      "age_axes": [
+        {
+          "col": 1,
+          "header": "wmean age (ka)",
+          "n": 567,
+          "minimum": 28.7889,
+          "maximum": 55.0057,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚北部.xls",
+      "sheet": "BL",
+      "rows": 642,
+      "cols": 16,
+      "age_axes": []
+    },
+    {
+      "file": "中亚西部.xls",
+      "sheet": "CMG",
+      "rows": 1252,
+      "cols": 146,
+      "age_axes": [
+        {
+          "col": 112,
+          "header": "Age-Ka",
+          "n": 1000,
+          "minimum": 17.61633483,
+          "maximum": 66.15300515,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚西部.xls",
+      "sheet": "Osh",
+      "rows": 352,
+      "cols": 157,
+      "age_axes": []
+    },
+    {
+      "file": "中亚西部.xls",
+      "sheet": "KA",
+      "rows": 125,
+      "cols": 14,
+      "age_axes": [
+        {
+          "col": 2,
+          "header": "Age(ka)",
+          "n": 123,
+          "minimum": 0.131,
+          "maximum": 9.601,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    },
+    {
+      "file": "中亚西部.xls",
+      "sheet": "BSK",
+      "rows": 902,
+      "cols": 156,
+      "age_axes": [
+        {
+          "col": 144,
+          "header": "Age (ka)",
+          "n": 150,
+          "minimum": 0.100576,
+          "maximum": 25.9144,
+          "duplicate_numeric": 0,
+          "non_numeric_nonblank": 0
+        }
+      ]
+    }
+  ],
+  "summary_control_counts": [
+    762,
+    71,
+    263
+  ],
+  "chronology_distinct_locations": 56,
+  "gis_distinct_locations": 63,
+  "chronology_rows_without_gis": 0,
+  "gis_points_without_chronology": 6,
+  "gis_points_multiple_matches": 6,
+  "gis_without_either_source": 0,
+  "karasu_bracketed": 110,
+  "karasu_outside": 13,
+  "polygon": {
+    "records": 58,
+    "bbox": [
+      46.584830226792576,
+      33.11685415572776,
+      94.19970237503549,
+      48.47697124220347
+    ],
+    "shape_type": 5,
+    "prj_present": false
+  },
+  "sites": 220,
+  "distance_pairs": 13860,
+  "nearest_within_50km": 80,
+  "nearest_within_100km": 165,
+  "candidate_values": 2572,
+  "registry_sha256": "297361f75829a56acfda6fb53b16c98a985d009dd7790a28868df7a06d6172bd"
+}

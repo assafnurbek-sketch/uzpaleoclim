@@ -1,0 +1,67 @@
+sheet,column,header_row,header,nonempty,simple_number_or_plusminus,review_required
+Tepe Pardis,12,1,Quartz Age (ka),10,10,0
+Neka,19,1,Uncorrected Age [ka],28,28,0
+Neka,20,1,Corrected Age [ka](Huntley and Lamothe 2001),14,14,0
+Neka,23,1,"Corrected Age [ka](Kars et al., 2008)",9,8,1
+Neka,29,1,"Corrected Age [ka](Lamothe et al., 2003)",14,13,1
+Toshan-19,16,1,pIRIR290 age (ka),52,52,0
+Toshan,14,1,PIRIR290 age (ka); uncorr.,27,27,0
+Toshan,15,1,Corr. age (ka),27,15,12
+YBD,13,1,Age (ka),13,13,0
+Rudak,8,1,Qz age (ka),8,8,0
+Rudak,11,1,Fs age (ka),4,4,0
+TJK,10,1,Quartz Age (ka),9,9,0
+KP,14,1,Age (SAR) (ka),7,7,0
+KP,15,1,Age (SGC) (ka),7,5,2
+Valikhanova（VAL）,10,1,Age (ka),20,20,0
+Maibulak（MBK）,10,1,Age (ka),14,14,0
+Hoalin,11,1,Age (ka),9,9,0
+NRO,9,2,Age c (ka),20,19,1
+NRO,13,2,Age(ka),20,12,8
+Remizovka（REM）,15,1,Age (ka),7,7,0
+Panfilov (PAN),11,1,Age (ka),5,5,0
+Ashubulaq (ASH),11,1,Age (ka),5,5,0
+Taukaraturyuk (TAU),11,1,Age (ka),9,8,1
+Malubai (MAL),11,1,Age (ka),9,8,1
+ZSP,11,1,OSL Age (ka),14,14,0
+qingshuihe（QSH）,11,1,Age (ka),18,17,1
+Tuergen（TEG）,11,1,Age (ka),9,9,0
+Ake（AK）,9,1,OSL age (kyr BP),5,5,0
+Giyeke（GYK）,9,1,OSL age (kyr BP),3,3,0
+Handishan（HDS）,9,1,OSL age (kyr BP),5,5,0
+SGX,9,1,OSL age (ka),12,12,0
+SG18,14,1,IR200 Age (ka),25,25,0
+SG18,15,1,pIR200IR290 Age (ka),25,25,0
+Yumin（YM）,9,1,OSL age (ka),5,5,0
+Tacheng（TC）,9,1,OSL age (ka),31,28,3
+KETB,9,1,"Age
+(ka)",8,8,0
+XY17,13,1,IR Age (ka),35,35,0
+XY17,14,1,pIRIR Age (ka),35,35,0
+QS16,11,1,OSL age (ka),61,60,1
+NLT17,11,1,OSL age (ka),41,40,1
+NLK,13,1,OSL Age (ka),22,22,0
+ZKT,14,1,OSL age (ka),15,15,0
+KS15,13,1,pIR200IR290 age (ka),37,33,4
+KS15,14,1,IR200 age(ka),37,33,4
+KS15,15,1,pIR50IR290 age (ka),37,37,0
+KS15,16,1,IR50 age (ka),37,37,0
+URS,12,1,OSL age(ka),3,3,0
+BYH10,12,1,Quartz OSL age (ka),8,8,0
+KY,4,1,14C age (a BP),4,4,0
+KY,5,1,Calendar age (cal. a BP),4,4,0
+KMA,4,1,校正年代 /cal a B.P.,3,0,3
+Osh,6,1,Age Cal yr BP (1σ)a,8,0,8
+KA,10,1,"Age
+(ka)",6,6,0
+AQ16,10,1,Age (ka),15,15,0
+KLA,4,1,Age (cal.ka),4,4,0
+KLB,4,1,Age(cal.ka),5,5,0
+YE,10,1,Water content used in age calculation (%),10,10,0
+YE,12,1,Quartz Age (ka),10,10,0
+ZD17,16,1,Water content used in age calculation (%),17,16,1
+ZD17,19,1,IR200  Age (ka),17,16,1
+ZD17,20,1,pIR200IR290 Age (ka),17,16,1
+Shayan,5,1,Age(cal.ka),6,6,0
+WQ1,5,1,Age(ka),5,5,0
+WQ2,5,1,Age(ka),3,3,0
