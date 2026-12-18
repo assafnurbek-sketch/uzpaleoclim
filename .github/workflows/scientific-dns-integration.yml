@@ -1,0 +1,53 @@
+name: Scientific DNS integration
+on:
+  push:
+    branches: [feature/scientific-library-auto-download]
+    paths: ['.github/workflows/scientific-dns-integration.yml']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aria2 rclone dnscrypt-proxy dnsutils
+          curl --version
+          aria2c --version
+          rclone version
+          dnscrypt-proxy -version
+      - name: Compare DNS and HTTPS
+        shell: bash
+        run: |
+          mkdir -p report
+          for host in doi.org www.cawater-info.net doi.pangaea.de; do
+            echo "HOST $host" >> report/dns.txt
+            getent ahostsv4 "$host" >> report/dns.txt || echo SYSTEM_DNS_FAILED >> report/dns.txt
+            curl --fail --max-time 20 --resolve cloudflare-dns.com:443:1.1.1.1 -H 'accept: application/dns-json' "https://cloudflare-dns.com/dns-query?name=$host&type=A" >> report/dns.txt || echo DOH_FAILED >> report/dns.txt
+            echo >> report/dns.txt
+          done
+          sudo systemctl start dnscrypt-proxy.socket || true
+          sudo systemctl start dnscrypt-proxy.service || true
+          dig @127.0.2.1 doi.org A +time=5 +tries=1 >> report/dns.txt || echo DNSCRYPT_FAILED >> report/dns.txt
+          url=https://www.cawater-info.net/aral/pdf/burr-et-al-en.pdf
+          mkdir -p downloads mirror
+          if ! curl --fail --location --connect-timeout 30 --max-time 90 --max-filesize 50000000 -o downloads/sample.pdf "$url"; then
+            rm -f downloads/sample.pdf
+            curl --fail --location --connect-timeout 30 --max-time 90 --max-filesize 50000000 --doh-url https://cloudflare-dns.com/dns-query --resolve cloudflare-dns.com:443:1.1.1.1 -o downloads/sample.pdf "$url" || rm -f downloads/sample.pdf
+          fi
+          timeout 120 aria2c --max-tries=2 --timeout=30 --connect-timeout=20 --max-connection-per-server=1 --auto-file-renaming=false --dir=downloads --out=aria.pdf "$url" >> report/aria.txt 2>&1 || rm -f downloads/aria.pdf
+          for f in downloads/*.pdf; do
+            [ -f "$f" ] || continue
+            if [ "$(head -c 5 "$f")" != '%PDF-' ]; then rm "$f"; continue; fi
+            sha256sum "$f" >> report/hashes.txt
+          done
+          test -s report/hashes.txt
+          rclone copy downloads mirror --exclude '*.aria2'
+          rclone check downloads mirror --exclude '*.aria2' >> report/rclone.txt 2>&1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scientific-dns-integration-report
+          path: report/
