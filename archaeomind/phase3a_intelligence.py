@@ -21,6 +21,11 @@ ONTOLOGY = {
     "bronze_age": ("bronze age", "bronza davri", "эпоха бронзы", "бронза даври"),
     "medieval": ("medieval", "o‘rta asr", "средневековье", "ўрта аср"),
 }
+# Draft retrieval vocabulary, not scientific assertions.
+_LEXICON = json.loads(Path(__file__).with_name("archaeology_lexicon.json").read_text(encoding="utf-8"))
+for entry in _LEXICON["concepts"]:
+    aliases = tuple(a for values in entry["terms"].values() for a in values)
+    ONTOLOGY[entry["id"]] = tuple(dict.fromkeys(ONTOLOGY.get(entry["id"], ()) + aliases))
 # Relationship labels are vocabulary navigation, not scientific assertions.
 RELATIONS = {"irrigation": ["agriculture"], "archaeobotany": ["agriculture"],
              "stratigraphy": ["chronology"], "crisis": ["settlement"]}
