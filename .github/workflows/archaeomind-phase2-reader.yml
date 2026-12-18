@@ -1,0 +1,27 @@
+name: ArchaeoMind phase II reader
+on:
+  pull_request:
+    paths:
+      - 'archaeomind/**'
+      - '.github/workflows/archaeomind-phase2-reader.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reader-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline processing engines
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-writer djvulibre-bin tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-uzb tesseract-ocr-uzb-cyrl fonts-dejavu-core
+          python -m pip install PyMuPDF Pillow python-docx
+          for command in soffice c44 djvused djvutxt ddjvu tesseract; do command -v "$command"; done
+          for lang in eng rus uzb uzb_cyrl; do tesseract --list-langs | grep -Fx "$lang"; done
+      - name: Test phase II
+        run: python -m unittest archaeomind.test_phase2_reader -v
