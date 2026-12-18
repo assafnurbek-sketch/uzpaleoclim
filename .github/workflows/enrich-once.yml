@@ -1,0 +1,40 @@
+name: Research source snapshot
+on:
+  push:
+    branches: [research/source-enrichment-chronology]
+    paths: ['scripts/enrich_sources.py', '.github/workflows/enrich-once.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -u -m scripts.enrich_sources
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enrichment-ledger
+          path: |
+            enrichment/requests.json
+            enrichment/checksums.json
+          if-no-files-found: error
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone
+      - name: Private research backup and byte readback
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/drive.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          dest="UzPac:UzPaC/16_Enrichment/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          rclone copyto research_bundle.zip "$dest/research_bundle.zip" --immutable
+          rclone copyto "$dest/research_bundle.zip" "$RUNNER_TEMP/readback.zip"
+          cmp research_bundle.zip "$RUNNER_TEMP/readback.zip"
+          sha256sum research_bundle.zip
