@@ -78,3 +78,22 @@ TLS and security review. Do not expose this service as-is on Render.
 Synthetic embedding/generation test doubles exercise synchronization,
 deduplication, persistence, original checksum, exact quote handling and
 local HTTP protection. They do not prove model accuracy.
+
+### OCR-language readiness
+
+The worker now fails before loading AI models or indexing files if default
+OCR languages (uzb, uzb_cyrl, rus, eng) are not installed. Check first:
+
+    python -m archaeomind.ocr_setup
+
+For a private, locally unpacked Tesseract data directory:
+
+    python -m archaeomind.ocr_setup --tessdata-dir /actual/tessdata
+
+Pass the same `--tessdata-dir` to the worker. A deliberate restricted
+`--ocr-langs rus+uzb_cyrl+eng` is possible for known Cyrillic/English documents
+but is not a full multilingual corpus configuration. No silent fallback.
+
+The dedicated CI installs distro language packages, tests actual OCR of
+synthetic Latin Uzbek, Cyrillic Uzbek, Russian and English text, and archives
+only the redistributable traineddata and checksums; no research sources.
