@@ -1,0 +1,6 @@
+# Install in a separate worker, not Render. Model weights must be pre-staged locally.
+transformers>=4.51,<5
+sentence-transformers>=3.4,<6
+torch>=2.4,<3
+qdrant-client>=1.12,<2
+safetensors>=0.4,<1
