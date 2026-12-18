@@ -9,19 +9,37 @@ import uuid
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-ONTOLOGY = {
-    "stratigraphy": ("stratigraphy", "stratigraphy and layers", "stratigrafiya", "madaniy qatlam", "стратиграфия", "культурный слой", "маданий қатлам"),
-    "chronology": ("radiocarbon", "14c", "u-th", "uranium-thorium", "radiokarbon", "радиоуглерод", "уран-торий", "радиокарбон"),
-    "archaeobotany": ("archaeobotany", "archaeobotanical", "phytolith", "pollen", "arxeobotanika", "fitolit", "археоботаника", "фитолит", "пыльца"),
-    "archaeozoology": ("archaeozoology", "zooarchaeology", "faunal remains", "arxeozoologiya", "археозоология", "кости животных"),
-    "irrigation": ("irrigation", "canal", "sug‘orish", "ариқ", "орошение", "канал"),
-    "agriculture": ("agriculture", "farming", "dehqonchilik", "земледелие", "деҳқончилик"),
-    "settlement": ("settlement", "urbanization", "yodgorlik", "shahriston", "поселение", "городище", "ёдгорлик"),
-    "crisis": ("abandonment", "decline", "inqiroz", "tashlab ketish", "упадок", "запустение"),
-    "bronze_age": ("bronze age", "bronza davri", "эпоха бронзы", "бронза даври"),
-    "medieval": ("medieval", "o‘rta asr", "средневековье", "ўрта аср"),
-}
-# Relationship labels are vocabulary navigation, not scientific assertions.
+LANGUAGES = ("uz_latn", "uz_cyrl", "ru", "en")
+
+
+def normalize(text):
+    text = unicodedata.normalize("NFKC", text).casefold()
+    text = re.sub("[’ʻʼ`´‘']", "‘", text.replace("ё", "е"))
+    return " ".join(text.replace("‐", "-").replace("‑", "-").split())
+
+
+def vocabulary(data):
+    labels, index = {}, {}
+    if data["schema_version"] != 2 or not data["concepts"]:
+        raise ValueError("Invalid vocabulary version or empty concepts")
+    for row in data["concepts"]:
+        key, terms = row["id"], row["terms"]
+        if not key or key in labels or set(terms) != set(LANGUAGES):
+            raise ValueError(f"Bad concept: {key}")
+        if any(not isinstance(t, list) or not t for t in terms.values()):
+            raise ValueError(f"Missing language: {key}")
+        labels[key] = tuple(dict.fromkeys(t for lang in LANGUAGES for t in terms[lang]))
+        for term in (*labels[key], *row.get("forms", [])):
+            alias = normalize(term)
+            if not alias or index.setdefault(alias, key) != key:
+                raise ValueError(f"Ambiguous or empty alias: {term}")
+    # At a given start position match the longest whole phrase only.
+    pattern = "|".join(map(re.escape, sorted(index, key=lambda a: (-len(a), a))))
+    return labels, index, re.compile(r"(?<!\w)(?:" + pattern + r")(?!\w)")
+
+
+_LEXICON = json.loads(Path(__file__).with_name("archaeology_lexicon.json").read_text(encoding="utf-8"))
+ONTOLOGY, ALIASES, MATCHER = vocabulary(_LEXICON)
 RELATIONS = {"irrigation": ["agriculture"], "archaeobotany": ["agriculture"],
              "stratigraphy": ["chronology"], "crisis": ["settlement"]}
 HEX = re.compile(r"[a-f0-9]{64}")
@@ -31,24 +49,20 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def normalize(text):
-    return unicodedata.normalize("NFC", text).casefold().replace("'", "‘").replace("’", "‘").replace("ʻ", "‘").replace("ʼ", "‘")
-
-
 def ontology_tags(text):
-    normalized = normalize(text)
-    tags = []
-    for key, aliases in ONTOLOGY.items():
-        matches = [a for a in aliases if re.search(r"(?<!\w)" + re.escape(normalize(a)) + r"(?!\w)", normalized)]
-        if matches:
-            tags.append({"concept": key, "matched_aliases": matches, "status": "MENTION_ONLY"})
-    return tags
+    found = {}
+    for match in MATCHER.finditer(normalize(text)):
+        alias = match.group()
+        found.setdefault(ALIASES[alias], {})[alias] = None
+    return [{"concept": key, "matched_aliases": list(matches), "status": "MENTION_ONLY"}
+            for key, matches in found.items()]
 
 
 def expand_query(query):
     tags = ontology_tags(query)
-    # Exact synonyms only; do not broaden by inferred relationships.
-    return query + ("\n" + " | ".join(" / ".join(ONTOLOGY[t["concept"]]) for t in tags) if tags else "")
+    if not tags:
+        return query
+    return query + "\n" + " | ".join(" / ".join(ONTOLOGY[t["concept"]]) for t in tags)
 
 
 @dataclass(frozen=True)
