@@ -1,0 +1,23 @@
+name: ArchaeoMind private live library
+on:
+  pull_request:
+    paths:
+      - 'archaeomind/live*'
+      - 'archaeomind/test_live_library.py'
+      - 'docs/archaeomind-live-library.md'
+      - '.github/workflows/archaeomind-live-library.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy Pillow pymupdf
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      - run: python -m unittest archaeomind.test_live_library -v
