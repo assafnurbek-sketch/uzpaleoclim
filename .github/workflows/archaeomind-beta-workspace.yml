@@ -1,0 +1,32 @@
+name: ArchaeoMind Beta workspace
+on:
+  pull_request:
+    paths:
+      - 'app_web.py'
+      - 'frontend/archaeomind_beta.html'
+      - 'uzpac/api/archaeomind_beta.py'
+      - 'tests/test_archaeomind_beta.py'
+      - '.github/workflows/archaeomind-beta-workspace.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test tools
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify integration
+        run: |
+          python -m py_compile app_web.py uzpac/api/archaeomind_beta.py
+          python -m unittest discover -s tests -p test_archaeomind_beta.py -v
