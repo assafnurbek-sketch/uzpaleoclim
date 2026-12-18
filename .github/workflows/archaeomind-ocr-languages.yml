@@ -1,0 +1,38 @@
+name: ArchaeoMind OCR language packs
+on:
+  pull_request:
+    paths:
+      - 'archaeomind/ocr_setup.py'
+      - 'archaeomind/test_ocr_setup.py'
+      - 'archaeomind/live_library.py'
+      - '.github/workflows/archaeomind-ocr-languages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-rus tesseract-ocr-uzb tesseract-ocr-uzb-cyrl fonts-dejavu-core
+      - run: python -m pip install Pillow numpy PyMuPDF
+      - run: python -m archaeomind.ocr_setup
+      - run: REQUIRE_ALL_OCR_LANGS=1 python -m unittest archaeomind.test_ocr_setup -v
+      - name: Package verified redistributable OCR language data
+        run: |
+          mkdir -p ocr-packs
+          for lang in eng rus uzb uzb_cyrl osd; do
+            f=$(find /usr/share/tesseract-ocr -name "$lang.traineddata" -print -quit)
+            test -n "$f"
+            cp "$f" ocr-packs/
+          done
+          cp /usr/share/doc/tesseract-ocr-uzb/copyright ocr-packs/LICENSE-debian-uzb.txt
+          (cd ocr-packs && sha256sum *.traineddata > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archaeomind-ocr-languages
+          path: ocr-packs/
