@@ -1,0 +1,58 @@
+name: Scientific Batch 001
+on:
+  push:
+    branches: [feature/scientific-library-auto-download]
+    paths: ['.github/workflows/scientific-batch-001.yml']
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Fetch and inventory candidate originals
+        shell: bash
+        run: |
+          mkdir -p Batch_001/{01_Original_PDF,02_Original_Datasets,04_Download_Logs}
+          printf 'id\tsource\tstatus\tfile\tbytes\tsha256\n' > Batch_001/master_registry.tsv
+          i=0
+          for url in 'https://doi.org/10.1016/j.catena.2025.109759' 'https://doi.org/10.1016/j.palaeo.2020.109695' 'https://www.sciencedirect.com/science/article/pii/S0277379125003737' 'https://www.geobiostratdata.com/wp-content/uploads/2007.-Sorrel-et-al.QR_.pdf' 'https://doi.org/10.1016/j.quaint.2008.03.007' 'https://www.cambridge.org/core/journals/quaternary-research/article/last-1100-yr-of-precipitation-variability-in-western-central-asia-as-revealed-by-treering-data-from-the-pamiralay/58BDFD95FE76DBE0858A991517FA7A50' 'https://doi.org/10.1016/j.quaint.2014.10.054' 'https://doi.org/10.1016/j.palaeo.2017.05.029' 'https://doi.org/10.1016/j.quascirev.2014.01.023' 'https://doi.org/10.1016/j.quaint.2007.11.020' 'https://doi.pangaea.de/10.1594/PANGAEA.987392?format=textfile' 'https://doi.pangaea.de/10.1594/PANGAEA.981867?format=textfile' 'https://www.cawater-info.net/aral/pdf/burr-et-al-en.pdf'; do
+            i=$((i+1))
+            id=$(printf 'PC-%03d' "$i")
+            tmp=$(mktemp)
+            status=NOT_DOWNLOADED
+            dest=''
+            bytes=''
+            hash=''
+            if curl -fL --connect-timeout 20 --max-time 60 --max-filesize 50000000 --retry 1 -o "$tmp" "$url" > "Batch_001/04_Download_Logs/$id.log" 2>&1; then
+              if [ "$(head -c 5 "$tmp")" = '%PDF-' ]; then
+                dest="01_Original_PDF/$id.pdf"
+              elif [[ "$url" == *pangaea.de* ]] && grep -q $'\t' "$tmp" && ! grep -qi '<html' "$tmp"; then
+                dest="02_Original_Datasets/$id.tab"
+              else
+                status=LANDING_PAGE_OR_UNVERIFIED_FORMAT
+              fi
+              if [ -n "$dest" ]; then
+                hash=$(sha256sum "$tmp" | cut -d' ' -f1)
+                bytes=$(wc -c < "$tmp")
+                existing=$(awk -v h="$hash" '$1==h {print $2;exit}' Batch_001/SHA256SUMS.txt 2>/dev/null || true)
+                if [ -n "$existing" ]; then
+                  dest="$existing"
+                  status=DUPLICATE
+                else
+                  mv "$tmp" "Batch_001/$dest"
+                  printf '%s  %s\n' "$hash" "$dest" >> Batch_001/SHA256SUMS.txt
+                  status=FORMAT_CHECKED
+                fi
+              fi
+            fi
+            rm -f "$tmp"
+            printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$id" "$url" "$status" "$dest" "$bytes" "$hash" >> Batch_001/master_registry.tsv
+          done
+          cat Batch_001/master_registry.tsv
+          if [ -f Batch_001/SHA256SUMS.txt ]; then (cd Batch_001 && sha256sum -c SHA256SUMS.txt); fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Batch_001
+          path: Batch_001/
