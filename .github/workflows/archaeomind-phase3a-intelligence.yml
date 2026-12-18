@@ -1,0 +1,25 @@
+name: ArchaeoMind III-A intelligence
+on:
+  pull_request:
+    paths:
+      - 'archaeomind/phase3a*'
+      - 'archaeomind/test_phase3a.py'
+      - 'archaeomind/PHASE3A.md'
+      - 'archaeomind/requirements-phase3a.txt'
+      - '.github/workflows/archaeomind-phase3a-intelligence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install local database only
+        run: python -m pip install 'qdrant-client>=1.12,<2'
+      - name: Run source integrity and local database tests
+        run: python -m unittest archaeomind.test_phase3a -v
