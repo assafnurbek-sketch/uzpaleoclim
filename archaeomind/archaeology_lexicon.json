@@ -1,7 +1,7 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "status": "DRAFT_EXPERT_REVIEW_REQUIRED",
-  "provenance": "Assistant-authored starter vocabulary; not extracted from publications or externally verified. Aliases are retrieval hints only.",
+  "provenance": "Authored retrieval hints, not certified translations. Forms match input only. Scope references do not validate all language labels.",
   "languages": [
     "uz_latn",
     "uz_cyrl",
@@ -41,7 +41,15 @@
         "en": [
           "ceramic vessel"
         ]
-      }
+      },
+      "forms": [
+        "sopol idishlar",
+        "сопол идишлар",
+        "керамические сосуды",
+        "керамическом сосуде",
+        "керамических сосудов",
+        "ceramic vessels"
+      ]
     },
     {
       "id": "fortification",
@@ -58,7 +66,12 @@
         "en": [
           "defensive wall"
         ]
-      }
+      },
+      "forms": [
+        "оборонительной стены",
+        "оборонительные стены",
+        "defensive walls"
+      ]
     },
     {
       "id": "citadel",
@@ -75,7 +88,16 @@
         "en": [
           "citadel"
         ]
-      }
+      },
+      "scope_uz": "Shahar qal’asi. Butun shahristonga tenglashtirmang.",
+      "references": [
+        "unesco"
+      ],
+      "forms": [
+        "arkda",
+        "аркда",
+        "цитадели"
+      ]
     },
     {
       "id": "necropolis",
@@ -143,7 +165,11 @@
         "en": [
           "pottery kiln"
         ]
-      }
+      },
+      "forms": [
+        "гончарной печи",
+        "pottery kilns"
+      ]
     },
     {
       "id": "numismatics",
@@ -211,7 +237,11 @@
         "en": [
           "Neolithic"
         ]
-      }
+      },
+      "forms": [
+        "неолита",
+        "неолите"
+      ]
     },
     {
       "id": "chalcolithic",
@@ -432,7 +462,11 @@
         "en": [
           "wheat"
         ]
-      }
+      },
+      "forms": [
+        "пшеницы",
+        "пшеницу"
+      ]
     },
     {
       "id": "barley",
@@ -449,7 +483,10 @@
         "en": [
           "barley"
         ]
-      }
+      },
+      "forms": [
+        "ячменя"
+      ]
     },
     {
       "id": "rice",
@@ -500,7 +537,11 @@
         "en": [
           "pollen"
         ]
-      }
+      },
+      "forms": [
+        "пыльцевые зерна",
+        "пыльцы"
+      ]
     },
     {
       "id": "phytolith",
@@ -517,7 +558,13 @@
         "en": [
           "phytolith"
         ]
-      }
+      },
+      "forms": [
+        "fitolitlar",
+        "фитолитлар",
+        "фитолиты",
+        "phytoliths"
+      ]
     },
     {
       "id": "axsikent",
@@ -529,12 +576,25 @@
           "Ахсикент"
         ],
         "ru": [
-          "Ахсикент"
+          "Ахсикент",
+          "Ахсикет"
         ],
         "en": [
-          "Akhsikent"
+          "Akhsikent",
+          "Ahsiket",
+          "Akhsiket"
         ]
-      }
+      },
+      "scope_uz": "Toponim varianti. Tarixiy bosqich va joylashuvni manbadan tekshiring.",
+      "references": [
+        "unesco"
+      ],
+      "forms": [
+        "Axsikentda",
+        "Ахсикентда",
+        "Ахсикента",
+        "Ахсикенте"
+      ]
     },
     {
       "id": "qanqa",
@@ -551,7 +611,11 @@
         "en": [
           "Kanka"
         ]
-      }
+      },
+      "forms": [
+        "Qanqada",
+        "Қанқада"
+      ]
     },
     {
       "id": "fergana",
@@ -636,7 +700,12 @@
         "en": [
           "irrigation canal"
         ]
-      }
+      },
+      "forms": [
+        "оросительному каналу",
+        "оросительного канала",
+        "irrigation canals"
+      ]
     },
     {
       "id": "cultural_layer",
@@ -653,7 +722,14 @@
         "en": [
           "cultural layer"
         ]
-      }
+      },
+      "forms": [
+        "madaniy qatlamda",
+        "маданий қатламда",
+        "культурного слоя",
+        "культурном слое",
+        "cultural layers"
+      ]
     },
     {
       "id": "radiocarbon_dating",
@@ -670,7 +746,14 @@
         "en": [
           "radiocarbon dating"
         ]
-      }
+      },
+      "forms": [
+        "radiocarbon",
+        "14C",
+        "radiokarbon",
+        "радиокарбон",
+        "радиоуглеродный анализ"
+      ]
     },
     {
       "id": "urbanization",
@@ -688,6 +771,1119 @@
           "urbanization"
         ]
       }
+    },
+    {
+      "id": "shahristan",
+      "terms": {
+        "uz_latn": [
+          "shahriston"
+        ],
+        "uz_cyrl": [
+          "шаҳристон"
+        ],
+        "ru": [
+          "шахристан"
+        ],
+        "en": [
+          "shahristan",
+          "shakhristan"
+        ]
+      },
+      "scope_uz": "Ichki shahar. Ark va raboddan alohida qidiring.",
+      "references": [
+        "unesco",
+        "bre"
+      ],
+      "forms": [
+        "shahristonda",
+        "shahristonning",
+        "шаҳристонда",
+        "шаҳристоннинг",
+        "шахристана",
+        "шахристане"
+      ]
+    },
+    {
+      "id": "rabad",
+      "terms": {
+        "uz_latn": [
+          "rabod",
+          "rabad"
+        ],
+        "uz_cyrl": [
+          "рабод",
+          "рабад"
+        ],
+        "ru": [
+          "рабад"
+        ],
+        "en": [
+          "rabad"
+        ]
+      },
+      "scope_uz": "Shahar atrofi. Ichki shahar bilan aralashtirmang.",
+      "references": [
+        "unesco"
+      ],
+      "forms": [
+        "rabodda",
+        "рабодда",
+        "рабаде",
+        "рабада"
+      ]
+    },
+    {
+      "id": "settlement",
+      "terms": {
+        "uz_latn": [
+          "manzilgoh"
+        ],
+        "uz_cyrl": [
+          "манзилгоҳ"
+        ],
+        "ru": [
+          "поселение"
+        ],
+        "en": [
+          "settlement"
+        ]
+      }
+    },
+    {
+      "id": "site",
+      "terms": {
+        "uz_latn": [
+          "arxeologik yodgorlik"
+        ],
+        "uz_cyrl": [
+          "археологик ёдгорлик"
+        ],
+        "ru": [
+          "археологический памятник"
+        ],
+        "en": [
+          "archaeological site"
+        ]
+      }
+    },
+    {
+      "id": "fortified_site",
+      "terms": {
+        "uz_latn": [
+          "qal’ali manzilgoh"
+        ],
+        "uz_cyrl": [
+          "қалъали манзилгоҳ"
+        ],
+        "ru": [
+          "городище"
+        ],
+        "en": [
+          "fortified settlement site"
+        ]
+      }
+    },
+    {
+      "id": "stratigraphy",
+      "terms": {
+        "uz_latn": [
+          "stratigrafiya"
+        ],
+        "uz_cyrl": [
+          "стратиграфия"
+        ],
+        "ru": [
+          "стратиграфия"
+        ],
+        "en": [
+          "stratigraphy"
+        ]
+      }
+    },
+    {
+      "id": "chronology",
+      "terms": {
+        "uz_latn": [
+          "xronologiya"
+        ],
+        "uz_cyrl": [
+          "хронология"
+        ],
+        "ru": [
+          "хронология"
+        ],
+        "en": [
+          "chronology"
+        ]
+      }
+    },
+    {
+      "id": "uth",
+      "terms": {
+        "uz_latn": [
+          "uran-toriy usuli"
+        ],
+        "uz_cyrl": [
+          "уран-торий усули"
+        ],
+        "ru": [
+          "уран-ториевое датирование"
+        ],
+        "en": [
+          "uranium-thorium dating",
+          "U-Th"
+        ]
+      }
+    },
+    {
+      "id": "archaeobotany",
+      "terms": {
+        "uz_latn": [
+          "arxeobotanika"
+        ],
+        "uz_cyrl": [
+          "археоботаника"
+        ],
+        "ru": [
+          "археоботаника"
+        ],
+        "en": [
+          "archaeobotany",
+          "archaeobotanical"
+        ]
+      }
+    },
+    {
+      "id": "archaeozoology",
+      "terms": {
+        "uz_latn": [
+          "arxeozoologiya"
+        ],
+        "uz_cyrl": [
+          "археозоология"
+        ],
+        "ru": [
+          "археозоология"
+        ],
+        "en": [
+          "archaeozoology",
+          "zooarchaeology"
+        ]
+      }
+    },
+    {
+      "id": "fauna",
+      "terms": {
+        "uz_latn": [
+          "hayvon suyaklari"
+        ],
+        "uz_cyrl": [
+          "ҳайвон суяклари"
+        ],
+        "ru": [
+          "кости животных"
+        ],
+        "en": [
+          "animal bones"
+        ]
+      }
+    },
+    {
+      "id": "irrigation",
+      "terms": {
+        "uz_latn": [
+          "sug‘orish"
+        ],
+        "uz_cyrl": [
+          "суғориш"
+        ],
+        "ru": [
+          "орошение"
+        ],
+        "en": [
+          "irrigation"
+        ]
+      },
+      "forms": [
+        "орошения",
+        "орошении"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "terms": {
+        "uz_latn": [
+          "dehqonchilik"
+        ],
+        "uz_cyrl": [
+          "деҳқончилик"
+        ],
+        "ru": [
+          "земледелие"
+        ],
+        "en": [
+          "agriculture",
+          "farming"
+        ]
+      }
+    },
+    {
+      "id": "crisis",
+      "terms": {
+        "uz_latn": [
+          "inqiroz"
+        ],
+        "uz_cyrl": [
+          "инқироз"
+        ],
+        "ru": [
+          "кризис"
+        ],
+        "en": [
+          "crisis"
+        ]
+      }
+    },
+    {
+      "id": "abandonment",
+      "terms": {
+        "uz_latn": [
+          "manzilgohning tashlab ketilishi"
+        ],
+        "uz_cyrl": [
+          "манзилгоҳнинг ташлаб кетилиши"
+        ],
+        "ru": [
+          "запустение поселения"
+        ],
+        "en": [
+          "settlement abandonment"
+        ]
+      }
+    },
+    {
+      "id": "bronze_age",
+      "terms": {
+        "uz_latn": [
+          "bronza davri"
+        ],
+        "uz_cyrl": [
+          "бронза даври"
+        ],
+        "ru": [
+          "эпоха бронзы",
+          "бронзовый век"
+        ],
+        "en": [
+          "Bronze Age"
+        ]
+      },
+      "forms": [
+        "bronza davrida",
+        "бронза даврида",
+        "эпохи бронзы",
+        "бронзового века"
+      ]
+    },
+    {
+      "id": "medieval",
+      "terms": {
+        "uz_latn": [
+          "o‘rta asr",
+          "o‘rta asrlar"
+        ],
+        "uz_cyrl": [
+          "ўрта аср",
+          "ўрта асрлар"
+        ],
+        "ru": [
+          "средневековье",
+          "средневековый"
+        ],
+        "en": [
+          "Middle Ages",
+          "medieval"
+        ]
+      }
+    },
+    {
+      "id": "mesolithic",
+      "terms": {
+        "uz_latn": [
+          "mezolit"
+        ],
+        "uz_cyrl": [
+          "мезолит"
+        ],
+        "ru": [
+          "мезолит"
+        ],
+        "en": [
+          "Mesolithic"
+        ]
+      }
+    },
+    {
+      "id": "grape_seed",
+      "terms": {
+        "uz_latn": [
+          "uzum urug‘i",
+          "uzum danagi"
+        ],
+        "uz_cyrl": [
+          "узум уруғи",
+          "узум данаги"
+        ],
+        "ru": [
+          "виноградная косточка",
+          "косточка винограда"
+        ],
+        "en": [
+          "grape seed",
+          "grape pip"
+        ]
+      },
+      "forms": [
+        "uzum urug‘lari",
+        "узум уруғлари",
+        "uzum danaklari",
+        "узум данаклари",
+        "косточки винограда",
+        "виноградные косточки",
+        "grape seeds",
+        "grape pips"
+      ]
+    },
+    {
+      "id": "tandoor",
+      "terms": {
+        "uz_latn": [
+          "tandir"
+        ],
+        "uz_cyrl": [
+          "тандир"
+        ],
+        "ru": [
+          "тандыр"
+        ],
+        "en": [
+          "tandoor",
+          "tandir"
+        ]
+      },
+      "forms": [
+        "tandirda",
+        "тандирда",
+        "тандыре"
+      ]
+    },
+    {
+      "id": "flint",
+      "terms": {
+        "uz_latn": [
+          "chaqmoqtosh"
+        ],
+        "uz_cyrl": [
+          "чақмоқтош"
+        ],
+        "ru": [
+          "кремень"
+        ],
+        "en": [
+          "flint"
+        ]
+      },
+      "forms": [
+        "chaqmoqtoshdan",
+        "чақмоқтошдан"
+      ]
+    },
+    {
+      "id": "sickle",
+      "terms": {
+        "uz_latn": [
+          "o‘roq"
+        ],
+        "uz_cyrl": [
+          "ўроқ"
+        ],
+        "ru": [
+          "серп"
+        ],
+        "en": [
+          "sickle"
+        ]
+      },
+      "forms": [
+        "o‘roqlar",
+        "ўроқлар"
+      ]
+    },
+    {
+      "id": "quern",
+      "terms": {
+        "uz_latn": [
+          "yorg‘uchoq",
+          "yorg‘ichoq"
+        ],
+        "uz_cyrl": [
+          "ёрғучоқ",
+          "ёрғичоқ"
+        ],
+        "ru": [
+          "зернотёрка"
+        ],
+        "en": [
+          "quern"
+        ]
+      }
+    },
+    {
+      "id": "pestle",
+      "terms": {
+        "uz_latn": [
+          "hovoncha dastasi"
+        ],
+        "uz_cyrl": [
+          "ҳовонча дастаси"
+        ],
+        "ru": [
+          "пест"
+        ],
+        "en": [
+          "pestle"
+        ]
+      }
+    },
+    {
+      "id": "cotton",
+      "terms": {
+        "uz_latn": [
+          "g‘o‘za"
+        ],
+        "uz_cyrl": [
+          "ғўза"
+        ],
+        "ru": [
+          "хлопчатник"
+        ],
+        "en": [
+          "cotton plant"
+        ]
+      }
+    },
+    {
+      "id": "millet",
+      "terms": {
+        "uz_latn": [
+          "tariq"
+        ],
+        "uz_cyrl": [
+          "тариқ"
+        ],
+        "ru": [
+          "просо"
+        ],
+        "en": [
+          "millet"
+        ]
+      }
+    },
+    {
+      "id": "peach",
+      "terms": {
+        "uz_latn": [
+          "shaftoli"
+        ],
+        "uz_cyrl": [
+          "шафтоли"
+        ],
+        "ru": [
+          "персик"
+        ],
+        "en": [
+          "peach"
+        ]
+      }
+    },
+    {
+      "id": "apple",
+      "terms": {
+        "uz_latn": [
+          "olma"
+        ],
+        "uz_cyrl": [
+          "олма"
+        ],
+        "ru": [
+          "яблоко"
+        ],
+        "en": [
+          "apple"
+        ]
+      }
+    },
+    {
+      "id": "pistachio",
+      "terms": {
+        "uz_latn": [
+          "pista"
+        ],
+        "uz_cyrl": [
+          "писта"
+        ],
+        "ru": [
+          "фисташка"
+        ],
+        "en": [
+          "pistachio"
+        ]
+      }
+    },
+    {
+      "id": "seed",
+      "terms": {
+        "uz_latn": [
+          "urug‘"
+        ],
+        "uz_cyrl": [
+          "уруғ"
+        ],
+        "ru": [
+          "семя"
+        ],
+        "en": [
+          "seed"
+        ]
+      }
+    },
+    {
+      "id": "flotation",
+      "terms": {
+        "uz_latn": [
+          "flotatsiya"
+        ],
+        "uz_cyrl": [
+          "флотация"
+        ],
+        "ru": [
+          "флотация"
+        ],
+        "en": [
+          "flotation"
+        ]
+      }
+    },
+    {
+      "id": "sherd",
+      "terms": {
+        "uz_latn": [
+          "sopol parcha",
+          "sopol siniqlari"
+        ],
+        "uz_cyrl": [
+          "сопол парча",
+          "сопол синиқлари"
+        ],
+        "ru": [
+          "черепок",
+          "фрагмент керамики"
+        ],
+        "en": [
+          "potsherd",
+          "pottery sherd"
+        ]
+      }
+    },
+    {
+      "id": "glazed",
+      "terms": {
+        "uz_latn": [
+          "sirlangan sopol"
+        ],
+        "uz_cyrl": [
+          "сирланган сопол"
+        ],
+        "ru": [
+          "поливная керамика"
+        ],
+        "en": [
+          "glazed pottery"
+        ]
+      }
+    },
+    {
+      "id": "wheel",
+      "terms": {
+        "uz_latn": [
+          "kulolchilik charxi"
+        ],
+        "uz_cyrl": [
+          "кулолчилик чархи"
+        ],
+        "ru": [
+          "гончарный круг"
+        ],
+        "en": [
+          "potter's wheel"
+        ]
+      }
+    },
+    {
+      "id": "mudbrick",
+      "terms": {
+        "uz_latn": [
+          "xom g‘isht"
+        ],
+        "uz_cyrl": [
+          "хом ғишт"
+        ],
+        "ru": [
+          "кирпич-сырец",
+          "сырцовый кирпич"
+        ],
+        "en": [
+          "mudbrick",
+          "unfired brick"
+        ]
+      }
+    },
+    {
+      "id": "brick",
+      "terms": {
+        "uz_latn": [
+          "pishiq g‘isht"
+        ],
+        "uz_cyrl": [
+          "пишиқ ғишт"
+        ],
+        "ru": [
+          "жжёный кирпич"
+        ],
+        "en": [
+          "fired brick"
+        ]
+      }
+    },
+    {
+      "id": "moat",
+      "terms": {
+        "uz_latn": [
+          "mudofaa xandaqi"
+        ],
+        "uz_cyrl": [
+          "мудофаа хандақи"
+        ],
+        "ru": [
+          "оборонительный ров"
+        ],
+        "en": [
+          "defensive ditch"
+        ]
+      }
+    },
+    {
+      "id": "gate",
+      "terms": {
+        "uz_latn": [
+          "shahar darvozasi"
+        ],
+        "uz_cyrl": [
+          "шаҳар дарвозаси"
+        ],
+        "ru": [
+          "городские ворота"
+        ],
+        "en": [
+          "city gate"
+        ]
+      }
+    },
+    {
+      "id": "workshop",
+      "terms": {
+        "uz_latn": [
+          "hunarmandchilik ustaxonasi"
+        ],
+        "uz_cyrl": [
+          "ҳунармандчилик устахонаси"
+        ],
+        "ru": [
+          "ремесленная мастерская"
+        ],
+        "en": [
+          "craft workshop"
+        ]
+      }
+    },
+    {
+      "id": "metallurgy",
+      "terms": {
+        "uz_latn": [
+          "metallurgiya"
+        ],
+        "uz_cyrl": [
+          "металлургия"
+        ],
+        "ru": [
+          "металлургия"
+        ],
+        "en": [
+          "metallurgy"
+        ]
+      }
+    },
+    {
+      "id": "slag",
+      "terms": {
+        "uz_latn": [
+          "metallurgiya shlaki"
+        ],
+        "uz_cyrl": [
+          "металлургия шлаки"
+        ],
+        "ru": [
+          "металлургический шлак"
+        ],
+        "en": [
+          "metallurgical slag"
+        ]
+      }
+    },
+    {
+      "id": "coin",
+      "terms": {
+        "uz_latn": [
+          "tanga"
+        ],
+        "uz_cyrl": [
+          "танга"
+        ],
+        "ru": [
+          "монета"
+        ],
+        "en": [
+          "coin"
+        ]
+      },
+      "forms": [
+        "tangalar",
+        "тангалар",
+        "монеты",
+        "coins"
+      ]
+    },
+    {
+      "id": "hoard",
+      "terms": {
+        "uz_latn": [
+          "tangalar xazinasi"
+        ],
+        "uz_cyrl": [
+          "тангалар хазинаси"
+        ],
+        "ru": [
+          "монетный клад"
+        ],
+        "en": [
+          "coin hoard"
+        ]
+      }
+    },
+    {
+      "id": "seal",
+      "terms": {
+        "uz_latn": [
+          "bosma muhr"
+        ],
+        "uz_cyrl": [
+          "босма муҳр"
+        ],
+        "ru": [
+          "штемпельная печать"
+        ],
+        "en": [
+          "stamp seal"
+        ]
+      }
+    },
+    {
+      "id": "inscription",
+      "terms": {
+        "uz_latn": [
+          "bitik"
+        ],
+        "uz_cyrl": [
+          "битик"
+        ],
+        "ru": [
+          "надпись"
+        ],
+        "en": [
+          "inscription"
+        ]
+      }
+    },
+    {
+      "id": "kurgan",
+      "terms": {
+        "uz_latn": [
+          "mozorqo‘rg‘on"
+        ],
+        "uz_cyrl": [
+          "мозорқўрғон"
+        ],
+        "ru": [
+          "погребальный курган"
+        ],
+        "en": [
+          "burial mound"
+        ]
+      }
+    },
+    {
+      "id": "grave",
+      "terms": {
+        "uz_latn": [
+          "qabr"
+        ],
+        "uz_cyrl": [
+          "қабр"
+        ],
+        "ru": [
+          "могила"
+        ],
+        "en": [
+          "grave"
+        ]
+      }
+    },
+    {
+      "id": "cremation",
+      "terms": {
+        "uz_latn": [
+          "krematsiya"
+        ],
+        "uz_cyrl": [
+          "кремация"
+        ],
+        "ru": [
+          "кремация"
+        ],
+        "en": [
+          "cremation"
+        ]
+      }
+    },
+    {
+      "id": "ossuary",
+      "terms": {
+        "uz_latn": [
+          "ostadon"
+        ],
+        "uz_cyrl": [
+          "остадон"
+        ],
+        "ru": [
+          "оссуарий"
+        ],
+        "en": [
+          "ossuary"
+        ]
+      }
+    },
+    {
+      "id": "skeleton",
+      "terms": {
+        "uz_latn": [
+          "skelet"
+        ],
+        "uz_cyrl": [
+          "скелет"
+        ],
+        "ru": [
+          "скелет"
+        ],
+        "en": [
+          "skeleton"
+        ]
+      }
+    },
+    {
+      "id": "trench",
+      "terms": {
+        "uz_latn": [
+          "qazishma xandaqi"
+        ],
+        "uz_cyrl": [
+          "қазишма хандақи"
+        ],
+        "ru": [
+          "раскопочная траншея"
+        ],
+        "en": [
+          "excavation trench"
+        ]
+      }
+    },
+    {
+      "id": "profile",
+      "terms": {
+        "uz_latn": [
+          "stratigrafik kesma"
+        ],
+        "uz_cyrl": [
+          "стратиграфик кесма"
+        ],
+        "ru": [
+          "стратиграфический разрез"
+        ],
+        "en": [
+          "stratigraphic section"
+        ]
+      }
+    },
+    {
+      "id": "survey",
+      "terms": {
+        "uz_latn": [
+          "arxeologik qidiruv"
+        ],
+        "uz_cyrl": [
+          "археологик қидирув"
+        ],
+        "ru": [
+          "археологическая разведка"
+        ],
+        "en": [
+          "archaeological survey"
+        ]
+      }
+    },
+    {
+      "id": "dating",
+      "terms": {
+        "uz_latn": [
+          "sanani aniqlash"
+        ],
+        "uz_cyrl": [
+          "санани аниқлаш"
+        ],
+        "ru": [
+          "датирование"
+        ],
+        "en": [
+          "dating"
+        ]
+      }
+    },
+    {
+      "id": "typology",
+      "terms": {
+        "uz_latn": [
+          "tipologiya"
+        ],
+        "uz_cyrl": [
+          "типология"
+        ],
+        "ru": [
+          "типология"
+        ],
+        "en": [
+          "typology"
+        ]
+      }
+    },
+    {
+      "id": "silk_road",
+      "terms": {
+        "uz_latn": [
+          "Buyuk ipak yo‘li"
+        ],
+        "uz_cyrl": [
+          "Буюк ипак йўли"
+        ],
+        "ru": [
+          "Великий шёлковый путь"
+        ],
+        "en": [
+          "Silk Road"
+        ]
+      }
+    },
+    {
+      "id": "oasis",
+      "terms": {
+        "uz_latn": [
+          "voha"
+        ],
+        "uz_cyrl": [
+          "воҳа"
+        ],
+        "ru": [
+          "оазис"
+        ],
+        "en": [
+          "oasis"
+        ]
+      }
+    },
+    {
+      "id": "zarafshan",
+      "terms": {
+        "uz_latn": [
+          "Zarafshon"
+        ],
+        "uz_cyrl": [
+          "Зарафшон"
+        ],
+        "ru": [
+          "Зарафшан"
+        ],
+        "en": [
+          "Zarafshan",
+          "Zeravshan"
+        ]
+      }
+    },
+    {
+      "id": "zamanbaba",
+      "terms": {
+        "uz_latn": [
+          "Zamonbobo"
+        ],
+        "uz_cyrl": [
+          "Замонбобо"
+        ],
+        "ru": [
+          "Заманбаба"
+        ],
+        "en": [
+          "Zamanbaba"
+        ]
+      }
+    },
+    {
+      "id": "palaeography",
+      "terms": {
+        "uz_latn": [
+          "paleografiya"
+        ],
+        "uz_cyrl": [
+          "палеография"
+        ],
+        "ru": [
+          "палеография"
+        ],
+        "en": [
+          "palaeography",
+          "paleography"
+        ]
+      }
     }
-  ]
+  ],
+  "references": {
+    "unesco": "https://whc.unesco.org/en/tentativelists/5500/",
+    "bre": "https://old.bigenc.ru/geography/text/4691526"
+  }
 }
