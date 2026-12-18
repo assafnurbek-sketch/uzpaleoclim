@@ -247,9 +247,17 @@ def main():
     p.add_argument("--dtype",choices=["float32","float16","bfloat16"],default="float32")
     p.add_argument("--interval",type=int,default=120)
     p.add_argument("--batch",type=int,default=3)
+    p.add_argument("--ocr-langs",default=reader.OCR_DEFAULT)
+    p.add_argument("--tessdata-dir",type=Path)
     a=p.parse_args()
     if a.interval<60 or not 1<=a.batch<=10: p.error("Interval >=60 seconds; batch 1–10")
-    lib=Library(a.source,a.state,BGE(a.bge,a.device),Qwen(a.qwen,a.device,a.dtype) if a.qwen else None,limit=a.batch)
+    from archaeomind.ocr_setup import check
+    from functools import partial
+    try:
+        check(a.ocr_langs,a.tessdata_dir)
+    except (ValueError,RuntimeError,OSError) as exc:
+        p.error(str(exc))
+    lib=Library(a.source,a.state,BGE(a.bge,a.device),Qwen(a.qwen,a.device,a.dtype) if a.qwen else None,limit=a.batch,read=partial(reader.read_document,langs=a.ocr_langs))
     def loop():
         while True:
             lib.scan()
