@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchaeoMind · UzPaC</title>
+<style>
+:root{color-scheme:light;--ink:#17283a;--muted:#607387;--line:#d9e3eb;--nav:#102439;--blue:#226b91;--light:#f3f7fa;--gold:#805116}*{box-sizing:border-box}body{margin:0;background:var(--light);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}header{background:var(--nav);color:#fff;padding:18px max(24px,calc((100vw - 1200px)/2));display:flex;align-items:center;gap:22px;justify-content:space-between}header a{text-decoration:none}header strong{font-size:20px;letter-spacing:.02em}header .back{color:#d5e6f4;font-size:14px}main{max-width:1240px;padding:32px 24px 60px;margin:auto}.hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-bottom:24px}.hero h1{font-size:clamp(28px,4vw,46px);margin:0 0 5px;line-height:1.13;letter-spacing:-.03em}.hero p{margin:0;color:var(--muted);max-width:670px}.badge{display:inline-block;font-size:12px;border:1px solid #e8ca85;background:#fff2d6;color:var(--gold);border-radius:8px;padding:6px 10px;white-space:nowrap;font-weight:650}.notice{border-left:4px solid #c68e36;background:#fff9eb;padding:12px 16px;margin:0 0 22px;border-radius:4px 10px 10px 4px;color:#664618}.layout{display:grid;grid-template-columns: minmax(240px,320px) minmax(0,1fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:20px;min-width:0;box-shadow:0 2px 6px #17283a08}.panel h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}.file-label{display:block;background:var(--blue);color:white;text-align:center;padding:11px 12px;border-radius:8px;cursor:pointer;font-weight:650}input[type=file]{width:100%;margin-top:8px;font-size:12px;color:var(--muted)}button.secondary{border:1px solid var(--line);background:#fff;border-radius:7px;color:var(--ink);padding:8px 11px}button:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #72b4d2;outline-offset:2px}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.metric{border:1px solid var(--line);border-radius:8px;padding:10px}.metric strong{display:block;font-size:24px;color:var(--nav)}.metric small{color:var(--muted)}#libraryList{display:grid;gap:7px;max-height:380px;overflow:auto}.doc-button{border:1px solid var(--line);background:#f8fafc;border-radius:8px;width:100%;text-align:left;padding:9px;color:var(--ink);overflow-wrap:anywhere}.doc-button[aria-current=true]{border-color:var(--blue);background:#e8f4fa}.doc-button small{display:block;color:var(--muted)}.search{display:flex;gap:8px;margin:12px 0 18px}.search input{width:100%;min-width:0;border:1px solid #bacbd8;border-radius:8px;padding:10px 11px}.search button{background:var(--nav);color:#fff;border:0;border-radius:8px;padding:10px 14px}.empty{color:var(--muted);font-size:13px;padding:16px 0;overflow-wrap:anywhere}.result{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.result:last-child{border:0}.result button{border:0;padding:0;background:none;color:var(--blue);font-weight:700;text-align:left}.result p{margin:5px 0;color:var(--muted);font-size:13px}.workspace{display:grid;gap:18px}.viewer-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:start}.viewer-head h2{overflow-wrap:anywhere}.viewer-controls{display:flex;align-items:center;gap:6px}.viewer-controls select{max-width:180px;padding:6px;border:1px solid var(--line);border-radius:6px}.page-text{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:15px;max-height:510px;overflow:auto;line-height:1.65;font:14px/1.65 system-ui,-apple-system,sans-serif}.citation{background:#f4f8fa;border-left:3px solid var(--blue);border-radius:6px;padding:12px;margin:10px 0;overflow-wrap:anywhere}.citation p{white-space:pre-wrap;margin:8px 0}.metadata{overflow-wrap:anywhere}.metadata dl{margin:10px 0}.metadata dt{font-weight:700}.metadata dd{margin:0 0 9px;color:var(--muted);font-size:13px;white-space:pre-wrap}.small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.status{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;max-height:170px;overflow:auto;color:var(--muted)}[hidden]{display:none!important}@media(max-width:800px){.layout{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column;gap:10px}main{padding:24px 14px 40px}header{padding:14px}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<header><a href="/" aria-label="UzPaC bosh sahifa"><strong>UzPaC</strong></a><a class="back" href="/">← Asosiy platforma</a></header>
+<main>
+<section class="hero"><div><h1>ArchaeoMind</h1><p>Arxeologik nashrlar, sahifama-sahifa ilmiy dalillar va manbaga bog‘langan AI iqtiboslari.</p></div><span class="badge">Beta · NOT VALIDATED</span></section>
+<div class="notice" role="note">Ilmiy validatsiya yakunlanmagan. Bu bo‘lim hech qanday paleoiqlim hisob-kitobini o‘zgartirmaydi va AI modelini Render serverida ishlatmaydi.</div>
+<div class="layout">
+<aside class="panel">
+<h2>Ilmiy kutubxona</h2><p class="sub">Colab natijalaridan JSON fayllarni tanlang. Asl nashrlar serverga yuborilmaydi.</p>
+<label class="file-label" for="importFiles">JSON fayllarni ochish</label>
+<input id="importFiles" type="file" accept=".json,application/json" multiple aria-describedby="fileHelp">
+<p id="fileHelp" class="small">Reader, Bibliography, AI answer yoki model_smoke JSON. Ma’lumot faqat ushbu brauzer sessiyasida qoladi.</p>
+<div class="metrics"><div class="metric"><strong id="docCount">0</strong><small>Hujjat</small></div><div class="metric"><strong id="pageCount">0</strong><small>Sahifa</small></div></div>
+<p id="importStatus" class="status" role="status" aria-live="polite">Fayl tanlanmagan.</p>
+<button class="secondary" id="clear" type="button">Sessiyani tozalash</button>
+<h2 style="margin-top:22px">Nashrlar</h2><div id="libraryList"><p class="empty">Fayllar import qilingach shu yerda ko‘rinadi.</p></div>
+</aside>
+<div class="workspace">
+<section class="panel"><h2>Qidiruv</h2><p class="sub">Matn, asar nomi va tasdiqlanmagan bibliografik nomzodlar bo‘yicha lokal qidiruv.</p><form class="search" id="searchForm"><input id="query" aria-label="Ilmiy matnni qidirish" placeholder="Masalan: Axsikent, stratigrafiya, pollen" maxlength="160" type="search"><button type="submit">Qidirish</button></form><div id="results" role="status" aria-live="polite" class="empty">Qidiruv uchun avval reader JSON oching.</div></section>
+<section class="panel"><div class="viewer-head"><div><h2 id="documentTitle">Hujjat o‘quvchisi</h2><p class="sub" id="pageBasis">Nashr va sahifani tanlang.</p></div><div id="viewerControls" class="viewer-controls" hidden><button class="secondary" id="prev" type="button" aria-label="Oldingi sahifa">←</button><select id="pageSelect" aria-label="Sahifa"></select><button class="secondary" id="next" type="button" aria-label="Keyingi sahifa">→</button></div></div><div id="pageText" class="page-text" tabindex="0">Hujjat tanlanmagan.</div><div class="metadata" id="metadata"></div></section>
+<section class="panel"><h2>AI tadqiqot yordamchisi</h2><p class="sub">Colab hisoblagan iqtiboslarni oching. Faqat mos reader hash, sahifa va aniq matn bilan tekshirilgan iqtiboslar ko‘rsatiladi. Savolni hisoblash bu yerda hozircha mavjud emas.</p><div id="aiSummary" class="empty">AI natijasi import qilinmagan.</div><div id="citations"></div></section>
+</div></div></main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const documents=new Map(), bibliographies=[], aiReports=[];
+let active=null, activeIndex=0, totalBytes=0, generation=0, loading=false;
+const hex=/^[a-f0-9]{64}$/;
+const goodStatus=new Set(["ok","partial","error","empty_or_unreadable"]);
+const LIMIT=25*1024*1024, TOTAL=100*1024*1024;
+const txt=(value,limit=250)=>typeof value==="string"?value.slice(0,limit):"";
+const element=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const clear=e=>e.replaceChildren();
+const same=(a,b)=>a===b;
+const digest=async buffer=>{if(!globalThis.crypto?.subtle)throw new Error("SHA-256 uchun HTTPS yoki localhost kerak.");return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",buffer)),x=>x.toString(16).padStart(2,"0")).join("")};
+function validateReader(r){
+ if(r.schema_version!==1||!hex.test(r.source_sha256)||!["original","libreoffice_rendered_pdf"].includes(r.page_number_basis)||!Array.isArray(r.pages)||!r.pages.length||r.pages.length>3000)throw new Error("Reader sxemasi mos emas.");
+ let last=0;
+ for(const p of r.pages){if(!Number.isInteger(p.page)||p.page<=last||typeof p.text!=="string"||p.text.length>300000||!goodStatus.has(p.status))throw new Error("Sahifa ma’lumoti yaroqsiz.");last=p.page}
+}
+function selectDoc(hash,page){const d=documents.get(hash);if(!d)return;active=hash;activeIndex=Math.max(0,d.report.pages.findIndex(p=>p.page===page));renderLibrary();renderViewer()}
+function renderLibrary(){clear($("libraryList"));$("docCount").textContent=documents.size;$("pageCount").textContent=[...documents.values()].reduce((n,d)=>n+d.report.pages.length,0);
+ if(!documents.size)$("libraryList").append(element("p","Fayllar import qilingach shu yerda ko‘rinadi.","empty"));
+ for(const [hash,d] of documents){const b=element("button",undefined,"doc-button");b.type="button";b.setAttribute("aria-current",String(hash===active));b.append(element("span",txt(d.report.source_name)||"Nomsiz nashr"),element("small",d.report.pages.length+" sahifa · "+(d.report.status==="ok"?"o‘qildi":"qisman")));b.onclick=()=>selectDoc(hash);$("libraryList").append(b)}
+}
+function verifiedMetadata(d){
+ const b=bibliographies.find(x=>x.source_sha256===d.report.source_sha256&&x.reader_report_sha256===d.hash);
+ if(!b)return [];
+ const labels={authors:"Muallif",title:"Asar nomi",year:"Yil",journal:"Jurnal",publisher:"Nashriyot",doi:"DOI",isbn:"ISBN",document_type:"Nashr turi"};
+ const out=[];
+ for(const [key,label] of Object.entries(labels)){const entries=b.metadata_candidates?.[key];if(!Array.isArray(entries))continue;for(const e of entries.slice(0,5)){const p=d.report.pages.find(p=>p.page===e.page&&p.status==="ok");if(!p||!Number.isInteger(e.line_start)||!Number.isInteger(e.line_end)||e.line_start<1||e.line_end<e.line_start||typeof e.evidence!=="string")continue;
+ const lines=p.text.split(/\r\n|[\n\r\v\f\x1c-\x1e\x85\u2028\u2029]/);
+ if(lines.slice(e.line_start-1,e.line_end).join("\n")!==e.evidence)continue;
+ // Display the actual source excerpt, not an unverified transformed candidate value.
+ out.push({label,excerpt:txt(e.evidence,600),page:e.page})
+ }}return out;
+}
+function renderViewer(){const d=documents.get(active);clear($("metadata"));clear($("pageSelect"));$("viewerControls").hidden=!d;if(!d){$("documentTitle").textContent="Hujjat o‘quvchisi";$("pageBasis").textContent="Nashr va sahifani tanlang.";$("pageText").textContent="Hujjat tanlanmagan.";return}
+ const p=d.report.pages[activeIndex];$("documentTitle").textContent=txt(d.report.source_name)||"Nomsiz nashr";
+ $("pageBasis").textContent=(d.report.page_number_basis==="original"?"Asl raqamlash":"LibreOffice PDF raqamlashi")+" · "+p.status+" · "+d.report.source_sha256.slice(0,12)+"…";
+ for(const [i,page] of d.report.pages.entries()){const o=element("option",String(page.page));o.value=String(i);$("pageSelect").append(o)}$("pageSelect").value=String(activeIndex);$("prev").disabled=activeIndex===0;$("next").disabled=activeIndex>=d.report.pages.length-1;
+ $("pageText").textContent=p.text||"Ushbu sahifada o‘qiladigan matn yo‘q.";
+ const m=verifiedMetadata(d);$("metadata").append(element("h3","Bibliografik dalillar · NOT VALIDATED"));
+ if(!m.length){$("metadata").append(element("p","Mos bibliografik JSON yoki tekshirilgan matn parchasi yo‘q.","small"));return}
+ const dl=element("dl");for(const item of m){dl.append(element("dt",item.label+" · "+item.page+"-sahifa"),element("dd",item.excerpt))}$("metadata").append(dl)
+}
+function search(){clear($("results"));const q=$("query").value.trim().toLocaleLowerCase();if(!q){$("results").append(element("p","Qidiruv so‘zini kiriting.","small"));return}let hits=0;
+ for(const [hash,d] of documents){const title=txt(d.report.source_name);const meta=verifiedMetadata(d).some(e=>e.excerpt.toLocaleLowerCase().includes(q));
+ for(const p of d.report.pages){const pos=p.text.toLocaleLowerCase().indexOf(q);if(pos===-1&&!(p===d.report.pages[0]&&(title.toLocaleLowerCase().includes(q)||meta)))continue;const row=element("div",undefined,"result");const b=element("button",title+" · "+p.page+"-sahifa");b.type="button";b.onclick=()=>selectDoc(hash,p.page);row.append(b,element("p",pos<0?"Nashr nomi yoki bibliografik dalil mos keldi.":p.text.slice(Math.max(0,pos-65),pos+q.length+95)));$("results").append(row);if(++hits>=50)break}if(hits>=50)break}
+ if(!hits)$("results").append(element("p","Mos natija topilmadi.","small"));
+}
+function verifiedCitation(c){
+ if(!c||!hex.test(c.reader_report_sha256)||!hex.test(c.source_sha256)||!Number.isInteger(c.page)||!Number.isInteger(c.start)||!Number.isInteger(c.end)||typeof c.quote!=="string"||c.quote.length<12||c.quote.length>1600||c.end<=c.start||c.start<0)return null;
+ const d=documents.get(c.reader_report_sha256);if(!d||d.report.source_sha256!==c.source_sha256||d.report.page_number_basis!==c.page_basis)return null;
+ const p=d.report.pages.find(p=>p.page===c.page&&p.status==="ok");if(!p)return null;
+ // Python offsets count Unicode code points, unlike JS string offsets.
+ const chars=Array.from(p.text);if(c.end>chars.length||chars.slice(c.start,c.end).join("")!==c.quote)return null;
+ return {d,p,quote:c.quote,hash:c.reader_report_sha256}
+}
+function renderAI(){clear($("citations"));let accepted=0,rejected=0;
+ for(const report of aiReports){const results=Array.isArray(report.results)?report.results.slice(0,20):[{result:report}];for(const entry of results){const r=entry.result;if(!r||r.status!=="EXTRACTS_ONLY_NOT_VALIDATED"||!Array.isArray(r.citations)||r.citations.length>8)continue;for(const c of r.citations){const v=verifiedCitation(c);if(!v){rejected++;continue}const box=element("article",undefined,"citation");const b=element("button",txt(v.d.report.source_name)+" · "+v.p.page+"-sahifa","secondary");b.type="button";b.onclick=()=>selectDoc(v.hash,v.p.page);box.append(b,element("p",v.quote),element("small","Matn va hash mos · ilmiy talqin tasdiqlanmagan","small"));$("citations").append(box);accepted++}}}
+ $("aiSummary").textContent=aiReports.length?accepted+" ta matn bilan mos iqtibos, "+rejected+" ta mos kelmagan yoki reader fayli hali ochilmagan.": "AI natijasi import qilinmagan.";
+}
+$("importFiles").addEventListener("change",async e=>{if(loading)return;loading=true;$("importFiles").disabled=true;const files=Array.from(e.target.files).slice(0,60);const token=generation;let imported=0,errors=[];
+ try{for(const f of files){try{if(f.size>LIMIT||totalBytes+f.size>TOTAL)throw new Error("JSON hajmi chegaradan oshdi (25 MB, jami 100 MB).");const bytes=await f.arrayBuffer();const r=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));if(token!==generation)break;if(!r||typeof r!=="object"||Array.isArray(r))throw new Error("JSON obyekt kerak.");
+ if(Array.isArray(r.pages)){validateReader(r);const hash=await digest(bytes);if(token!==generation)break;if(!documents.has(hash)){documents.set(hash,{report:r,hash});totalBytes+=f.size}if(!active)active=hash;}
+ else if(r.metadata_candidates&&hex.test(r.source_sha256)&&hex.test(r.reader_report_sha256)){bibliographies.push(r);totalBytes+=f.size}
+ else if(Array.isArray(r.results)||Array.isArray(r.citations)){aiReports.push(r);totalBytes+=f.size}
+ else throw new Error("ArchaeoMind reader, bibliography yoki AI JSON topilmadi.");imported++;
+ }catch(err){errors.push(txt(f.name,80)+": "+txt(err.message,160))}}
+ if(token===generation){$("importStatus").textContent=imported+" ta fayl qabul qilindi."+(errors.length?"\n"+errors.join("\n"):"");renderLibrary();renderViewer();renderAI();if($("query").value.trim())search()}
+ }finally{loading=false;$("importFiles").disabled=false;$("importFiles").value=""}
+});
+$("clear").onclick=()=>{generation++;documents.clear();bibliographies.length=0;aiReports.length=0;totalBytes=0;active=null;activeIndex=0;$("query").value="";$("importStatus").textContent="Sessiya tozalandi.";$("results").textContent="Qidiruv uchun avval reader JSON oching.";renderLibrary();renderViewer();renderAI()};
+$("searchForm").onsubmit=e=>{e.preventDefault();search()};$("pageSelect").onchange=e=>{activeIndex=Number(e.target.value);renderViewer()};$("prev").onclick=()=>{if(activeIndex>0){activeIndex--;renderViewer()}};$("next").onclick=()=>{const d=documents.get(active);if(d&&activeIndex<d.report.pages.length-1){activeIndex++;renderViewer()}};
+</script>
+</body></html>
