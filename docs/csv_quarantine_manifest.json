@@ -1,0 +1,308 @@
+{
+  "state": "QUARANTINED_UNVALIDATED",
+  "source_archive": "UzPac:UzPaC/14_Repository_Data/416d79059b89cb34c880f71f1bd2094e16d77be9",
+  "manifest_sha256": "d8e44b01321113bda7cf013964a78f544325335d4987fce4a7d3d7e345079662",
+  "quarantine_archive": "UzPac:UzPaC/15_Quarantine/2026-12-18-unverified-csv",
+  "files": [
+    {
+      "path": "results/ML_TOP3_Abdullabiytepa_II_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Afrosiyob_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Afrosiyob__Samarqand_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Afrosiyob__Samarqand_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Ajdohotepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Antiochia_in_Scythia_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Aqchatepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Axsikent_-300_2026_CE.csv",
+      "rows": 233,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Axsikent__Farg_ona_vodiysi_-300_2026_CE.csv",
+      "rows": 233,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Axsikent__Farg_ona_vodiysi_-300_2200_CE.csv",
+      "rows": 251,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Axsikent__Farg_ona_vodiysi_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Axsikent__Farg_ona_vodiysi_1_400_CE.csv",
+      "rows": 40,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Axsikent__Farg_ona_vodiysi_2000_2200_CE.csv",
+      "rows": 21,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Beshqoʻrgʻontepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Burquttepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Chilhujra__Ustrushona_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Chilhujra__Ustrushona_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Chilla_mozortepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Choshtepa_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Choshtepa__Samarqand_viloyati__Urgut_tumani_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Mizdaxkon__Xorazm_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Mizdaxkon__Xorazm___Nukus_-20_1200_CE.csv",
+      "rows": 25,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Poykent__Buxoro_vohasi_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Qanqa__Toshkent_vohasi_-300_2026_CE.csv",
+      "rows": 233,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Qanqa__Toshkent_vohasi_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Qanqa__Toshkent_vohasi_1_400_CE.csv",
+      "rows": 40,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Siypantosh_0_2000_CE.csv",
+      "rows": 201,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Siypantosh_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/ML_TOP3_Zartepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Abdullabiytepa_II_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Afrosiyob_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Afrosiyob__Samarqand_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Afrosiyob__Samarqand_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Ajdohotepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Antiochia_in_Scythia_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Aqchatepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Axsikent_-300_2026_CE.csv",
+      "rows": 233,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Axsikent__Farg_ona_vodiysi_-300_2026_CE.csv",
+      "rows": 233,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Axsikent__Farg_ona_vodiysi_-300_2200_CE.csv",
+      "rows": 251,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Axsikent__Farg_ona_vodiysi_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Axsikent__Farg_ona_vodiysi_1_400_CE.csv",
+      "rows": 40,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Axsikent__Farg_ona_vodiysi_2000_2200_CE.csv",
+      "rows": 21,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Beshqoʻrgʻontepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Burquttepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Chilhujra__Ustrushona_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Chilhujra__Ustrushona_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Chilla_mozortepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Choshtepa_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Choshtepa__Samarqand_viloyati__Urgut_tumani_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Mizdaxkon__Xorazm_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Poykent__Buxoro_vohasi_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Qanqa__Toshkent_vohasi_-300_2026_CE.csv",
+      "rows": 233,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Qanqa__Toshkent_vohasi_0_400_CE.csv",
+      "rows": 41,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Qanqa__Toshkent_vohasi_1_400_CE.csv",
+      "rows": 40,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Siypantosh_0_2000_CE.csv",
+      "rows": 201,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Siypantosh_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/SEASONAL_Zartepa_300_400_CE.csv",
+      "rows": 11,
+      "reason": "legacy ML/seasonal output without specific source or run lineage"
+    },
+    {
+      "path": "results/paleo_reconstruction_300_400_CE.csv",
+      "rows": 11,
+      "reason": "unsupported paleo transfer/interpolation"
+    },
+    {
+      "path": "results/series_220_1900_2025.csv",
+      "rows": 16720,
+      "reason": "99.87% synthesized; circular ERA5 leakage"
+    }
+  ],
+  "review_order": [
+    "Add verified scientific data",
+    "Review quarantined data against primary sources and independent validation",
+    "Only then interface work"
+  ]
+}

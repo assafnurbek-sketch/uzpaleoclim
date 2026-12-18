@@ -67,6 +67,8 @@ def _zone_offset(geo_unit: str, lat: float, lon: float) -> float:
 def run_full_220():
     from uzpac.science.formula_policy import require_scientific_formula_use
     require_scientific_formula_use(["CAL-001", "CAL-002"])
+    from uzpac.science.quarantine_policy import require_legacy_pipeline_disabled
+    require_legacy_pipeline_disabled()
     master_path = "data/master_220_sites.json"
     if not os.path.exists(master_path):
         raise FileNotFoundError("data/master_220_sites.json topilmadi")
