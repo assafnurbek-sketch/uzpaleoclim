@@ -1,0 +1,51 @@
+name: Research evidence and age models
+on:
+  push:
+    branches: [research/source-enrichment-chronology]
+    paths: ['scripts/enrichment_review.py', '.github/workflows/enrichment-review.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy scipy
+      - run: sudo apt-get update -qq && sudo apt-get install -y rclone
+      - name: Retrieve pinned archives
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/drive.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          rclone copyto UzPac:UzPaC/16_Enrichment/50189096027-1/research_bundle.zip snapshot.zip
+          rclone copyto UzPac:UzPaC/12_Research/2026-12-17/files/dem_integration/input/station-audit.zip station.zip
+          echo '35a8c2e2b04b29470290435deabe5d6889080c9950f212ab531616e830172268  snapshot.zip' | sha256sum -c
+          echo '849aa33fda0f982c83a97037b3a5bd9493cba3889f4f84ab5c3ee5305df961d5  station.zip' | sha256sum -c
+      - run: python -u -m scripts.enrichment_review
+      - name: Private research backup and byte readback
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/drive.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          dest="UzPac:UzPaC/16_Enrichment/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          rclone copyto research_bundle.zip "$dest/research_bundle.zip" --immutable
+          rclone copyto "$dest/research_bundle.zip" "$RUNNER_TEMP/readback.zip"
+          cmp research_bundle.zip "$RUNNER_TEMP/readback.zip"
+          sha256sum research_bundle.zip
