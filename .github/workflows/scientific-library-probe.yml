@@ -1,0 +1,29 @@
+name: Scientific library connectivity probe
+on:
+  push:
+    branches: [feature/scientific-library-auto-download]
+    paths: ['.github/workflows/scientific-library-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Probe public sources
+        shell: bash
+        run: |
+          mkdir -p probe
+          for url in 'https://www.cawater-info.net/aral/pdf/burr-et-al-en.pdf' 'https://doi.org/10.1016/j.catena.2025.109759' 'https://doi.org/10.1594/PANGAEA.987392'; do
+            host=$(echo "$url" | cut -d/ -f3)
+            echo "SOURCE $url" | tee -a probe/report.txt
+            getent ahosts "$host" >> probe/report.txt || echo DNS_FAILED >> probe/report.txt
+            tmp=$(mktemp)
+            curl -L --fail --connect-timeout 30 --max-time 120 --retry 1 --max-filesize 50000000 -o "$tmp" -w 'HTTP=%{http_code} TYPE=%{content_type} BYTES=%{size_download} FINAL=%{url_effective}\n' "$url" >> probe/report.txt 2>&1 && { file "$tmp" >> probe/report.txt; sha256sum "$tmp" >> probe/report.txt; } || echo FETCH_FAILED >> probe/report.txt
+            rm -f "$tmp"
+          done
+          cat probe/report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scientific-connectivity-report
+          path: probe/report.txt
