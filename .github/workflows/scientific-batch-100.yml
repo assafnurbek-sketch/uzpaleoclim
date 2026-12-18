@@ -1,0 +1,172 @@
+name: Scientific Batch 100
+on:
+  push:
+    branches: [feature/scientific-library-auto-download]
+    paths: ['.github/workflows/scientific-batch-100.yml']
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - run: pip install requests pypdf
+      - name: Discover and download
+        shell: bash
+        run: |
+          cat > sources.txt <<'EOF'
+          Holocene moisture evolution in arid central Asia and its out-of-phase relationship with Asian monsoon history
+          Late Holocene climatic and environmental changes in arid central Asia
+          Climate variations of Central Asia on orbital to millennial timescales
+          Holocene moisture changes in western China Central Asia inferred from stalagmites
+          Causes of early Holocene desertification in arid central Asia
+          A persistent Holocene wetting trend in arid central Asia with wettest conditions in the late Holocene
+          Quaternary paleoclimate and paleoenvironmental changes in Central Asia Preface volume I
+          Time-Transgressive Onset of Holocene Climate Optimum in Arid Central Asia and Its Association with Cultural Exchanges
+          Holocene C3/C4 vegetation variations in arid Central Asia Implications for paleoclimate
+          The twentieth century was the wettest period in northern Pakistan over the past millennium
+          Low-frequency signals in long tree-ring chronologies for reconstructing past temperature variability
+          The last 1100 yr of precipitation variability in western Central Asia as revealed by tree-ring data from the Pamir-Alay
+          Aichner Late Holocene paleoclimate in arid Central Asia
+          Wolff Holocene climate variability in Central Asia from a stalagmite record from Kyrgyzstan
+          Dugerdil Lake Fazilman paleoclimate and multiproxy reconstruction
+          Zhang Rudak loess sequence Uzbekistan
+          Tropical climate instability The last glacial cycle from a Qinghai-Tibetan ice core
+          Holocene-Late Pleistocene climatic ice core records from Qinghai-Tibetan Plateau
+          Different glacier status with atmospheric circulations in Tibetan Plateau and surroundings
+          Holocene glacier fluctuations
+          Bradley Paleoclimatology Reconstructing Climates of the Quaternary
+          Ruddiman Earth's Climate Past and Future
+          Fritts Tree Rings and Climate
+          Cook Kairiukstis Methods of Dendrochronology Applications in the Environmental Sciences
+          Speer Fundamentals of Tree-Ring Research
+          Fairchild Baker Speleothem Science From Process to Past Environments
+          Palaeo-climate reconstruction from stable isotope variations in speleothems a review
+          Climatic and environmental controls on speleothem oxygen-isotope values
+          Global analysis reveals climatic controls on the oxygen isotope composition of cave drip water
+          The SISAL database a global resource to document oxygen and carbon isotope records from speleothems
+          SISALv2 a comprehensive speleothem isotope database with multiple age-depth models
+          Continental-scale temperature variability during the past two millennia
+          A global multiproxy database for temperature reconstructions of the Common Era
+          A global database of Holocene paleotemperature records
+          Holocene global mean surface temperature a multi-method reconstruction approach
+          A reconstruction of regional and global temperature for the past 11300 years
+          Globally resolved surface temperatures since the Last Glacial Maximum
+          Flexible paleoclimate age-depth models using an autoregressive gamma process
+          The IntCal20 Northern Hemisphere radiocarbon age calibration curve
+          StalAge An algorithm designed for construction of speleothem age models
+          Climate variability in the Aral Sea basin Central Asia during the late Holocene based on vegetation changes
+          Advances in understanding the late Holocene history of the Aral Sea region
+          A history of the modern Aral Sea Central Asia since the Late Pleistocene
+          The Holocene paleolimnology of Lake Issyk-Kul Kyrgyzstan trace element and stable isotope composition of ostracodes
+          The nature of fluctuating lakes in the southern Amu-darya delta
+          Micro-dynamics and macro-patterns Exploring new archaeological data for the late Holocene human-water relationship in the Murghab alluvial fan
+          A high-resolution diatom-inferred palaeoconductivity and lake-level record of the Aral Sea
+          The palaeolimnology of the Aral Sea a review
+          The Kara Bogaz Gol Bay Lake Issyk Kul and Aral Sea sediments as archives of climate change
+          Mathis Lake Son Kul Holocene environmental history
+          Lauterbach Holocene environmental changes in the Issyk-Kul region Kyrgyzstan
+          Mischke Holocene environmental changes at Lake Karakul eastern Pamirs
+          The fluctuating Aral Sea A multidisciplinary-based history of the last two thousand years
+          Aral Sea Holocene lake level history
+          Central Asia paleohydrology Amu Darya
+          Древние оросительные системы Приаралья
+          Древний Хорезм
+          Дельты Окса и Яксарта
+          История орошения Бухарского оазиса
+          Canals versus horses political power in the oasis of Samarkand
+          Cremaschi Tosi The Murghab delta in the late Holocene
+          The rivers of civilization
+          Palaeohydrology Understanding Global Change
+          Paleoflood hydrology Origin progress prospects
+          Quantitative paleoflood hydrology
+          Pollution of Lakes and Rivers A Paleoenvironmental Perspective
+          Tracking Environmental Change Using Lake Sediments Volume 1 Basin Analysis Coring and Chronological Techniques
+          Tracking Environmental Change Using Lake Sediments Volume 2 Physical and Geochemical Methods
+          Tracking Environmental Change Using Lake Sediments Volume 3 Terrestrial Algal and Siliceous Indicators
+          Tracking Environmental Change Using Lake Sediments Volume 4 Zoological Indicators
+          Zooarchaeology of ancient Termez Uzbekistan From the Greco-Bactrian period to Islamic times
+          From sheep to some horses 4500 years of herd structure at the pastoralist settlement of Begash
+          Investigating ancient animal economies and exchange in Kyrgyzstan's Alay Valley
+          The earliest horse harnessing and milking
+          Patterns of pastoralism in later Bronze Age Kazakhstan new evidence from faunal and lipid residue analyses
+          Origins of equine dentistry
+          Evidence for early dispersal of domestic sheep into Central Asia
+          Ancient genomes revisit the ancestry of domestic and Przewalski's horses
+          The origins and spread of domestic horses from the Western Eurasian steppes
+          Tracking five millennia of horse management with extensive ancient genome time series
+          Pastoralist Landscapes and Social Interaction in Bronze Age Eurasia
+          Multiregional emergence of mobile pastoralism and nonuniform institutional complexity across Eurasia
+          The Horse the Wheel and Language
+          Reitz Wing Zooarchaeology
+          Vertebrate Taphonomy
+          Quantitative Paleozoology
+          The Archaeology of Animal Bones
+          The Archaeology of Animals
+          Quantitative Zooarchaeology Topics in the Analysis of Archaeological Faunas
+          The Analysis of Animal Bones from Archeological Sites
+          Kill-off patterns in sheep and goats the mandibles from Aşvan Kale
+          The use of tooth wear as a guide to the age of domestic ungulates
+          Osteological differences between sheep and goat
+          Assessing the reliability of criteria used to identify postcranial bones in sheep and goats
+          Assessing the reliability of criteria used to identify mandibles and mandibular teeth in sheep and goats
+          Species identification by analysis of bone collagen using matrix-assisted laser desorption ionisation time-of-flight mass spectrometry
+          Isotopic evidence for the diets of European Neanderthals and early modern humans
+          Isotopic study of the biology of modern and fossil vertebrates
+          Paleozoology and Paleoenvironments Fundamentals Assumptions Techniques
+          Assessing the causes of Late Pleistocene extinctions on the continents
+          EOF
+          python - <<'PY'
+          import requests,csv,pathlib,hashlib,re,time,io
+          from difflib import SequenceMatcher
+          from pypdf import PdfReader
+          root=pathlib.Path('Batch_100'); root.mkdir(exist_ok=True)
+          titles=pathlib.Path('sources.txt').read_text().splitlines()
+          assert len(titles)==100
+          seen={}
+          def norm(s): return ' '.join(re.findall(r'\w+',s.casefold()))
+          with (root/'master_registry.csv').open('w',newline='',encoding='utf-8') as f:
+              w=csv.writer(f); w.writerow(['id','query','matched_title','doi','url','file','sha256','status'])
+              for i,q in enumerate(titles,1):
+                  cat='01_Paleoclimatology' if i<=40 else '02_Paleohydrology' if i<=70 else '03_Paleozoology'
+                  (root/cat).mkdir(exist_ok=True)
+                  title=doi=url=path=h=''
+                  status='NO_MATCH'
+                  try:
+                      if i in (54,55): raise ValueError('SOURCE_TEXT_REVIEW_REQUIRED')
+                      r=requests.get('https://api.openalex.org/works',params={'search':q,'per-page':5},timeout=30); r.raise_for_status()
+                      candidates=r.json()['results']
+                      if candidates:
+                          a=max(candidates,key=lambda x:SequenceMatcher(None,norm(q),norm(x.get('display_name') or '')).ratio())
+                          title=a.get('display_name') or ''; doi=a.get('doi') or ''
+                          score=SequenceMatcher(None,norm(q),norm(title)).ratio()
+                          if score>=0.95 and len(norm(q))>=35:
+                              status='NO_OPEN_PDF'
+                              locs=[a.get('best_oa_location') or {}]+(a.get('locations') or [])
+                              for loc in locs:
+                                  url=loc.get('pdf_url') or ''
+                                  if not loc.get('is_oa') or not url.startswith('https://'): continue
+                                  try:
+                                      with requests.get(url,timeout=(30,60),stream=True) as p:
+                                          p.raise_for_status(); b=bytearray()
+                                          for chunk in p.iter_content(65536):
+                                              b.extend(chunk)
+                                              if len(b)>50000000: raise ValueError('size limit')
+                                      if not b.startswith(b'%PDF-'): continue
+                                      if len(PdfReader(io.BytesIO(b)).pages)<1: continue
+                                      h=hashlib.sha256(b).hexdigest()
+                                      if h in seen: path=seen[h]; status='DUPLICATE'
+                                      else:
+                                          path=f'{cat}/{i:03d}.pdf'; (root/path).write_bytes(b); seen[h]=path; status='PDF_CHECKED'
+                                      break
+                                  except Exception: continue
+                          else: status='MATCH_REVIEW_REQUIRED'
+                  except Exception as e: status='ERROR:'+str(e)[:200]
+                  w.writerow([i,q,title,doi,url,path,h,status]); f.flush(); print(i,status,flush=True); time.sleep(1)
+          (root/'SHA256SUMS.txt').write_text(''.join(f'{h}  {p}\n' for h,p in seen.items()))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Batch_100
+          path: Batch_100/
