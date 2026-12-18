@@ -1,0 +1,693 @@
+{
+  "schema_version": 1,
+  "status": "DRAFT_EXPERT_REVIEW_REQUIRED",
+  "provenance": "Assistant-authored starter vocabulary; not extracted from publications or externally verified. Aliases are retrieval hints only.",
+  "languages": [
+    "uz_latn",
+    "uz_cyrl",
+    "ru",
+    "en"
+  ],
+  "concepts": [
+    {
+      "id": "excavation",
+      "terms": {
+        "uz_latn": [
+          "arxeologik qazishma"
+        ],
+        "uz_cyrl": [
+          "археологик қазишма"
+        ],
+        "ru": [
+          "археологические раскопки"
+        ],
+        "en": [
+          "archaeological excavation"
+        ]
+      }
+    },
+    {
+      "id": "ceramics",
+      "terms": {
+        "uz_latn": [
+          "sopol idish"
+        ],
+        "uz_cyrl": [
+          "сопол идиш"
+        ],
+        "ru": [
+          "керамический сосуд"
+        ],
+        "en": [
+          "ceramic vessel"
+        ]
+      }
+    },
+    {
+      "id": "fortification",
+      "terms": {
+        "uz_latn": [
+          "mudofaa devori"
+        ],
+        "uz_cyrl": [
+          "мудофаа девори"
+        ],
+        "ru": [
+          "оборонительная стена"
+        ],
+        "en": [
+          "defensive wall"
+        ]
+      }
+    },
+    {
+      "id": "citadel",
+      "terms": {
+        "uz_latn": [
+          "ark"
+        ],
+        "uz_cyrl": [
+          "арк"
+        ],
+        "ru": [
+          "цитадель"
+        ],
+        "en": [
+          "citadel"
+        ]
+      }
+    },
+    {
+      "id": "necropolis",
+      "terms": {
+        "uz_latn": [
+          "qabriston"
+        ],
+        "uz_cyrl": [
+          "қабристон"
+        ],
+        "ru": [
+          "некрополь"
+        ],
+        "en": [
+          "necropolis"
+        ]
+      }
+    },
+    {
+      "id": "burial",
+      "terms": {
+        "uz_latn": [
+          "dafn"
+        ],
+        "uz_cyrl": [
+          "дафн"
+        ],
+        "ru": [
+          "погребение"
+        ],
+        "en": [
+          "burial"
+        ]
+      }
+    },
+    {
+      "id": "hearth",
+      "terms": {
+        "uz_latn": [
+          "o‘choq"
+        ],
+        "uz_cyrl": [
+          "ўчоқ"
+        ],
+        "ru": [
+          "очаг"
+        ],
+        "en": [
+          "hearth"
+        ]
+      }
+    },
+    {
+      "id": "kiln",
+      "terms": {
+        "uz_latn": [
+          "sopol pishirish xumdoni"
+        ],
+        "uz_cyrl": [
+          "сопол пишириш хумдони"
+        ],
+        "ru": [
+          "гончарная печь"
+        ],
+        "en": [
+          "pottery kiln"
+        ]
+      }
+    },
+    {
+      "id": "numismatics",
+      "terms": {
+        "uz_latn": [
+          "numizmatika"
+        ],
+        "uz_cyrl": [
+          "нумизматика"
+        ],
+        "ru": [
+          "нумизматика"
+        ],
+        "en": [
+          "numismatics"
+        ]
+      }
+    },
+    {
+      "id": "epigraphy",
+      "terms": {
+        "uz_latn": [
+          "epigrafika"
+        ],
+        "uz_cyrl": [
+          "эпиграфика"
+        ],
+        "ru": [
+          "эпиграфика"
+        ],
+        "en": [
+          "epigraphy"
+        ]
+      }
+    },
+    {
+      "id": "iron_age",
+      "terms": {
+        "uz_latn": [
+          "temir davri"
+        ],
+        "uz_cyrl": [
+          "темир даври"
+        ],
+        "ru": [
+          "железный век"
+        ],
+        "en": [
+          "iron age"
+        ]
+      }
+    },
+    {
+      "id": "neolithic",
+      "terms": {
+        "uz_latn": [
+          "neolit"
+        ],
+        "uz_cyrl": [
+          "неолит"
+        ],
+        "ru": [
+          "неолит"
+        ],
+        "en": [
+          "Neolithic"
+        ]
+      }
+    },
+    {
+      "id": "chalcolithic",
+      "terms": {
+        "uz_latn": [
+          "eneolit"
+        ],
+        "uz_cyrl": [
+          "энеолит"
+        ],
+        "ru": [
+          "энеолит"
+        ],
+        "en": [
+          "Chalcolithic"
+        ]
+      }
+    },
+    {
+      "id": "paleolithic",
+      "terms": {
+        "uz_latn": [
+          "paleolit"
+        ],
+        "uz_cyrl": [
+          "палеолит"
+        ],
+        "ru": [
+          "палеолит"
+        ],
+        "en": [
+          "Paleolithic"
+        ]
+      }
+    },
+    {
+      "id": "salinity",
+      "terms": {
+        "uz_latn": [
+          "tuproq sho‘rlanishi"
+        ],
+        "uz_cyrl": [
+          "тупроқ шўрланиши"
+        ],
+        "ru": [
+          "засоление почвы"
+        ],
+        "en": [
+          "soil salinization"
+        ]
+      }
+    },
+    {
+      "id": "drought",
+      "terms": {
+        "uz_latn": [
+          "qurg‘oqchilik"
+        ],
+        "uz_cyrl": [
+          "қурғоқчилик"
+        ],
+        "ru": [
+          "засуха"
+        ],
+        "en": [
+          "drought"
+        ]
+      }
+    },
+    {
+      "id": "precipitation",
+      "terms": {
+        "uz_latn": [
+          "yog‘in"
+        ],
+        "uz_cyrl": [
+          "ёғин"
+        ],
+        "ru": [
+          "атмосферные осадки"
+        ],
+        "en": [
+          "precipitation"
+        ]
+      }
+    },
+    {
+      "id": "groundwater",
+      "terms": {
+        "uz_latn": [
+          "yer osti suvlari"
+        ],
+        "uz_cyrl": [
+          "ер ости сувлари"
+        ],
+        "ru": [
+          "подземные воды"
+        ],
+        "en": [
+          "groundwater"
+        ]
+      }
+    },
+    {
+      "id": "river_discharge",
+      "terms": {
+        "uz_latn": [
+          "daryo suv sarfi"
+        ],
+        "uz_cyrl": [
+          "дарё сув сарфи"
+        ],
+        "ru": [
+          "расход воды реки"
+        ],
+        "en": [
+          "river discharge"
+        ]
+      }
+    },
+    {
+      "id": "paleoclimate",
+      "terms": {
+        "uz_latn": [
+          "qadimgi iqlim"
+        ],
+        "uz_cyrl": [
+          "қадимги иқлим"
+        ],
+        "ru": [
+          "палеоклимат"
+        ],
+        "en": [
+          "paleoclimate"
+        ]
+      }
+    },
+    {
+      "id": "dendrochronology",
+      "terms": {
+        "uz_latn": [
+          "dendroxronologiya"
+        ],
+        "uz_cyrl": [
+          "дендрохронология"
+        ],
+        "ru": [
+          "дендрохронология"
+        ],
+        "en": [
+          "dendrochronology"
+        ]
+      }
+    },
+    {
+      "id": "speleothem",
+      "terms": {
+        "uz_latn": [
+          "speleotem"
+        ],
+        "uz_cyrl": [
+          "спелеотем"
+        ],
+        "ru": [
+          "спелеотем"
+        ],
+        "en": [
+          "speleothem"
+        ]
+      }
+    },
+    {
+      "id": "stable_isotope",
+      "terms": {
+        "uz_latn": [
+          "barqaror izotop"
+        ],
+        "uz_cyrl": [
+          "барқарор изотоп"
+        ],
+        "ru": [
+          "стабильный изотоп"
+        ],
+        "en": [
+          "stable isotope"
+        ]
+      }
+    },
+    {
+      "id": "charred_seed",
+      "terms": {
+        "uz_latn": [
+          "kuygan urug‘"
+        ],
+        "uz_cyrl": [
+          "куйган уруғ"
+        ],
+        "ru": [
+          "обугленное семя"
+        ],
+        "en": [
+          "charred seed"
+        ]
+      }
+    },
+    {
+      "id": "wheat",
+      "terms": {
+        "uz_latn": [
+          "bug‘doy"
+        ],
+        "uz_cyrl": [
+          "буғдой"
+        ],
+        "ru": [
+          "пшеница"
+        ],
+        "en": [
+          "wheat"
+        ]
+      }
+    },
+    {
+      "id": "barley",
+      "terms": {
+        "uz_latn": [
+          "arpa"
+        ],
+        "uz_cyrl": [
+          "арпа"
+        ],
+        "ru": [
+          "ячмень"
+        ],
+        "en": [
+          "barley"
+        ]
+      }
+    },
+    {
+      "id": "rice",
+      "terms": {
+        "uz_latn": [
+          "sholi"
+        ],
+        "uz_cyrl": [
+          "шоли"
+        ],
+        "ru": [
+          "рис"
+        ],
+        "en": [
+          "rice"
+        ]
+      }
+    },
+    {
+      "id": "grape",
+      "terms": {
+        "uz_latn": [
+          "uzum"
+        ],
+        "uz_cyrl": [
+          "узум"
+        ],
+        "ru": [
+          "виноград"
+        ],
+        "en": [
+          "grape"
+        ]
+      }
+    },
+    {
+      "id": "pollen",
+      "terms": {
+        "uz_latn": [
+          "gul changi"
+        ],
+        "uz_cyrl": [
+          "гул чанги"
+        ],
+        "ru": [
+          "пыльца"
+        ],
+        "en": [
+          "pollen"
+        ]
+      }
+    },
+    {
+      "id": "phytolith",
+      "terms": {
+        "uz_latn": [
+          "fitolit"
+        ],
+        "uz_cyrl": [
+          "фитолит"
+        ],
+        "ru": [
+          "фитолит"
+        ],
+        "en": [
+          "phytolith"
+        ]
+      }
+    },
+    {
+      "id": "axsikent",
+      "terms": {
+        "uz_latn": [
+          "Axsikent"
+        ],
+        "uz_cyrl": [
+          "Ахсикент"
+        ],
+        "ru": [
+          "Ахсикент"
+        ],
+        "en": [
+          "Akhsikent"
+        ]
+      }
+    },
+    {
+      "id": "qanqa",
+      "terms": {
+        "uz_latn": [
+          "Qanqa"
+        ],
+        "uz_cyrl": [
+          "Қанқа"
+        ],
+        "ru": [
+          "Канка"
+        ],
+        "en": [
+          "Kanka"
+        ]
+      }
+    },
+    {
+      "id": "fergana",
+      "terms": {
+        "uz_latn": [
+          "Farg‘ona"
+        ],
+        "uz_cyrl": [
+          "Фарғона"
+        ],
+        "ru": [
+          "Фергана"
+        ],
+        "en": [
+          "Fergana"
+        ]
+      }
+    },
+    {
+      "id": "chach",
+      "terms": {
+        "uz_latn": [
+          "Choch"
+        ],
+        "uz_cyrl": [
+          "Чоч"
+        ],
+        "ru": [
+          "Чач"
+        ],
+        "en": [
+          "Chach"
+        ]
+      }
+    },
+    {
+      "id": "soil_erosion",
+      "terms": {
+        "uz_latn": [
+          "tuproq eroziyasi"
+        ],
+        "uz_cyrl": [
+          "тупроқ эрозияси"
+        ],
+        "ru": [
+          "эрозия почвы"
+        ],
+        "en": [
+          "soil erosion"
+        ]
+      }
+    },
+    {
+      "id": "flood",
+      "terms": {
+        "uz_latn": [
+          "suv toshqini"
+        ],
+        "uz_cyrl": [
+          "сув тошқини"
+        ],
+        "ru": [
+          "наводнение"
+        ],
+        "en": [
+          "flood"
+        ]
+      }
+    },
+    {
+      "id": "irrigation_canal",
+      "terms": {
+        "uz_latn": [
+          "sug‘orish kanali"
+        ],
+        "uz_cyrl": [
+          "суғориш канали"
+        ],
+        "ru": [
+          "оросительный канал"
+        ],
+        "en": [
+          "irrigation canal"
+        ]
+      }
+    },
+    {
+      "id": "cultural_layer",
+      "terms": {
+        "uz_latn": [
+          "madaniy qatlam"
+        ],
+        "uz_cyrl": [
+          "маданий қатлам"
+        ],
+        "ru": [
+          "культурный слой"
+        ],
+        "en": [
+          "cultural layer"
+        ]
+      }
+    },
+    {
+      "id": "radiocarbon_dating",
+      "terms": {
+        "uz_latn": [
+          "radiokarbon sanalash"
+        ],
+        "uz_cyrl": [
+          "радиокарбон саналаш"
+        ],
+        "ru": [
+          "радиоуглеродное датирование"
+        ],
+        "en": [
+          "radiocarbon dating"
+        ]
+      }
+    },
+    {
+      "id": "urbanization",
+      "terms": {
+        "uz_latn": [
+          "shaharlashuv"
+        ],
+        "uz_cyrl": [
+          "шаҳарлашув"
+        ],
+        "ru": [
+          "урбанизация"
+        ],
+        "en": [
+          "urbanization"
+        ]
+      }
+    }
+  ]
+}
