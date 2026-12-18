@@ -745,6 +745,7 @@ window.openAnalysis = function openAnalysis() {
       <button type="button" class="sb-link" onclick="uzpNavTo('compare')">⇄ <span>Vohalararo tahlil / Oasis comparison</span></button>
       <button type="button" class="sb-link" onclick="uzpNavTo('audit')">✓ <span>Ilmiy audit / Scientific audit</span></button>
       <button type="button" class="sb-link" onclick="uzpNavTo('export')">⇩ <span>Hisobot va eksport / Reports</span></button>
+      <button type="button" class="sb-link" onclick="window.location.href='/archaeomind'">▤ <span>ArchaeoMind · Beta</span></button>
       <button type="button" class="sb-link" onclick="window.location.href='/site-registry-editor'">📝 <span>Yodgorlik ma’lumotlarini tahrirlash / Edit site records</span></button>
     </nav>
   </div>
@@ -1032,6 +1033,7 @@ initUzpSidebarAndInfo();
     <button type="button" data-nav-uz="Manbalar" data-nav-en="Sources" onclick="uzpNavTo('sources')">Manbalar</button>
     <button type="button" data-nav-uz="Audit" data-nav-en="Audit" onclick="uzpNavTo('audit')">Audit</button>
     <button type="button" data-nav-uz="Hisobot" data-nav-en="Reports" onclick="uzpNavTo('export')">Hisobot</button>
+    <button type="button" onclick="window.location.href='/archaeomind'">ArchaeoMind · Beta</button>
   </nav>
   <div class="uzp-global-languages" aria-label="Language">
     <button type="button" id="btnLangUz" onclick="setLang('uz')">UZ</button>
@@ -1052,6 +1054,7 @@ initUzpSidebarAndInfo();
     <button type="button" class="uzp-home-primary" onclick="if(window.uzpNavTo){window.uzpNavTo('analysis')}else{openAnalysis()}" data-t="btn_site_analysis">Nuqta tahlili →</button>
     <button type="button" class="uzp-home-primary" onclick="if(window.uzpNavTo){window.uzpNavTo('compare')}else{openAnalysis()}" data-t="btn_oasis_analysis">Voha tahlili →</button>
     <button type="button" onclick="openSourcesView()" data-t="btn_sources">Ochiq ma’lumot manbalari →</button>
+    <button type="button" onclick="window.location.href='/archaeomind'">ArchaeoMind · Beta →</button>
   </div>
 
   <div style="background:#fffbeb; border:1px solid #fde68a; border-left:5px solid #f59e0b; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:#78350f; display:flex; align-items:center; gap:10px;">
@@ -4917,6 +4920,9 @@ class UnifiedPaleoHandler(BaseHTTPRequestHandler):
     def _do_GET_impl(self):
         # UZP_SIDEBAR_ROUTE_START
         _uzp_path = self.path.split("?", 1)[0]
+        if _uzp_path == "/archaeomind":
+            from uzpac.api.archaeomind_beta import serve_archaeomind_beta
+            return serve_archaeomind_beta(self)
         if _uzp_path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
