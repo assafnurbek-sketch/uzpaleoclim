@@ -16,3 +16,47 @@ jobs:
           python-version: '3.12'
       - run: pip install numpy
       - run: python -m unittest archaeomind.test_crosslingual -v
+  semantic:
+    if: github.head_ref == 'feature/archaeomind-crosslingual-validation'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HF_HUB_DISABLE_XET: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "120"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install sentence-transformers==5.1.2 transformers==4.57.3 sentencepiece huggingface-hub==0.36.0
+      - name: Stage pinned BGE-M3 for public fixtures only
+        run: |
+          python - <<'PY'
+          import hashlib, torch
+          from pathlib import Path
+          from huggingface_hub import snapshot_download, get_hf_file_metadata, hf_hub_url
+          from safetensors.torch import save_file
+          repo = 'BAAI/bge-m3'
+          rev = '5617a9f61b028005a4858fdac845db406aefb181'
+          root = Path('bge')
+          snapshot_download(repo, revision=rev, local_dir=root,
+                            allow_patterns=['*.json','sentencepiece.bpe.model','pytorch_model.bin'])
+          weights = root / 'pytorch_model.bin'
+          expected = get_hf_file_metadata(hf_hub_url(repo, weights.name, revision=rev)).etag
+          with weights.open('rb') as f:
+              if hashlib.file_digest(f,'sha256').hexdigest() != expected:
+                  raise ValueError('Weight checksum mismatch')
+          save_file(torch.load(weights, map_location='cpu', weights_only=True),
+                    str(root/'model.safetensors'), metadata={'format':'pt'})
+          weights.unlink()
+          PY
+      - run: python -m archaeomind.evaluate_languages bge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-language-results
+          path: scores.json
