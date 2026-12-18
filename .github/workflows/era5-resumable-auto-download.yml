@@ -1,0 +1,138 @@
+name: ERA5 resumable 50-site auto-download
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'scripts/era5_autodownload*.py'
+      - 'tests/test_era5_autodownload.py'
+      - '.github/workflows/era5-resumable-auto-download.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: era5-recovery-150
+  cancel-in-progress: false
+
+jobs:
+  recover50:
+    if: github.repository == 'assafnurbek-sketch/uzpaleoclim' && github.head_ref == 'fix/era5-resumable-auto-download' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline regression tests
+        run: python -m unittest discover -s tests -p 'test_era5*.py'
+      - name: Check approved Rome window
+        id: window
+        run: |
+          mkdir -p batch50
+          python - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          from scripts.era5_autodownload import window_end
+          end = window_end(time.time())
+          if end is None or end-time.time() <= 45*60:
+              Path("batch50/audit.json").write_text(json.dumps({"complete": False, "reason": "Outside approved Rome work window"}))
+              print("DEFERRED_WINDOW: no provider or Drive requests")
+          else:
+              with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                  print("ready=true", file=out)
+          PY
+      - name: Install Drive tool
+        if: steps.window.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends rclone
+      - name: Restore verified Drive checkpoint before any provider request
+        id: restore
+        if: steps.window.outputs.ready == 'true'
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/era5-restore.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          python -m scripts.era5_autodownload_drive restore
+      - name: Retrieve reviewed PR141 raw candidates
+        if: steps.restore.outcome == 'success'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: era5-150-50000894980-1
+          run-id: 50000894980
+          github-token: ${{ github.token }}
+          path: previous141
+      - name: Seed only missing raw blocks
+        if: steps.restore.outcome == 'success'
+        run: |
+          if [ -d previous141/group-02/raw ]; then
+            mkdir -p batch50/group-02/raw
+            cp -n previous141/group-02/raw/*.json batch50/group-02/raw/
+          fi
+      - name: Acquire missing ERA5 blocks and compare NOAA
+        id: acquisition
+        if: steps.restore.outcome == 'success'
+        run: |
+          # Prevent an unexpectedly slow response from consuming archive time.
+          seconds=$(python -c 'import time; from scripts.era5_autodownload import window_end; n=time.time(); print(max(1,int((window_end(n) or n)-n-25*60)))')
+          timeout --kill-after=20s "${seconds}s" python -u -m scripts.era5_autodownload
+      - name: Save and read back immutable Drive checkpoint
+        id: archive
+        if: always() && steps.restore.outcome == 'success' && steps.acquisition.outcome != 'skipped'
+        env:
+          CONF: ${{ secrets.UZPAC_RCLONE_CONFIG }}
+        run: |
+          set -eu
+          umask 077
+          export RCLONE_CONFIG="$RUNNER_TEMP/era5-save.conf"
+          trap 'rm -f "$RCLONE_CONFIG"' EXIT
+          test -n "$CONF"
+          printf '%s\n' "$CONF" > "$RCLONE_CONFIG"
+          unset CONF
+          python -m scripts.era5_autodownload_drive save
+      - name: Preserve audit and raw recovery artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: era5-resumable50-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            batch50/
+            drive-checkpoint-receipt.json
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Scientific and archive gate
+        if: always()
+        env:
+          ACQUISITION: ${{ steps.acquisition.outcome }}
+          ARCHIVE: ${{ steps.archive.outcome }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.era5_autodownload import audit_complete
+          try:
+              audit = json.loads(Path("batch50/audit.json").read_text())
+          except (OSError, ValueError):
+              audit = {"reason": "missing audit"}
+          results = audit.get("results", [])
+          paired = sum(r.get("core") is True and r.get("paired") is True for r in results)
+          all12 = sum(r.get("all_variables") is True and r.get("paired") is True for r in results)
+          archived = os.environ["ARCHIVE"] == "success" and Path("drive-checkpoint-receipt.json").is_file()
+          complete = os.environ["ACQUISITION"] == "success" and audit_complete(audit) and archived
+          summary = f"ERA5_NEXT50={'COMPLETE' if complete else 'INCOMPLETE'} paired_groups={paired}/10 all_12_groups={all12}/10 drive_verified={archived} reason={audit.get('reason', '')}"
+          print(summary)
+          if audit.get("retry_after_utc"):
+              print("Retry after UTC:", audit["retry_after_utc"])
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+              print(summary, file=stream)
+          raise SystemExit(0 if complete else 1)
+          PY
